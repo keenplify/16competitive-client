@@ -1,3 +1,4 @@
+import * as winterModes from '../src/renderer/src/features/matchmaking/winter-ffa-label.ts'
 import { requestBotMatch } from '../src/shared/bot-match-request.ts'
 import { gameForMode } from '../src/shared/game-version.ts'
 import { MatchmakingDiagnostics } from '../src/shared/matchmaking-diagnostics.ts'
@@ -177,6 +178,7 @@ async function harness({
       useLanguageStore: { getState: () => ({ language: 'en' }) }
     },
     '../../web-runtime': { isWebRuntime: () => web },
+    './winter-ffa-label': winterModes,
     './matchmaking-preferences': {
       readMatchmakingPreferences: () => ({
         mapIdsByMode: savedMaps ? { arena: savedMaps } : {}

@@ -1,3 +1,4 @@
+import * as winterModes from '../src/renderer/src/features/matchmaking/winter-ffa-label.ts'
 import { requestBotMatch } from '../src/shared/bot-match-request.ts'
 import { gameForMode } from '../src/shared/game-version.ts'
 import { readyCheckRemainingMs } from '../src/shared/matchmaking-ready-time.ts'
@@ -215,6 +216,7 @@ async function harness() {
       translate: (_lang, key) => key,
       useLanguageStore: { getState: () => ({ language: 'en' }) }
     },
+    './winter-ffa-label': winterModes,
     './matchmaking-preferences': {
       readMatchmakingPreferences: () => ({}),
       saveMatchmakingPreferences() {

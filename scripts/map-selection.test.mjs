@@ -87,3 +87,19 @@ test('anonymous and unavailable storage retain the all-maps default', () => {
   const h = harness()
   assert.deepEqual(h.select(undefined, '5v5', [map('dust2'), map('new')]), ['dust2', 'new'])
 })
+
+test('regular FFA and Winter FFA retain independent selections after migration', () => {
+  const h = harness()
+  h.saveMatchmakingPreferences('player', {
+    mode: 'ffa',
+    mapIds: ['cs_office', 'dm_molino'],
+    seenMapIds: ['cs_office', 'aim_glacier', 'dm_molino']
+  })
+  const winter = [map('cs_office'), map('aim_glacier', true)]
+  const regular = [map('dm_molino', true)]
+  assert.deepEqual(h.select('player', 'ffa', regular), ['dm_molino'])
+  h.saveMatchmakingPreferences('player', { mode: 'ffa', ffaTab: 'ffa', mapIds: [] })
+  assert.deepEqual(h.select('player', 'winter_ffa', winter), ['cs_office'])
+  assert.deepEqual(h.select('player', 'ffa', regular), [])
+  assert.equal(h.readMatchmakingPreferences('player').ffaTab, 'ffa')
+})

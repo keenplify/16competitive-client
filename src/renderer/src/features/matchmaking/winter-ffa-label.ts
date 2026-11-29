@@ -4,12 +4,17 @@ import type { MatchmakingMap } from '../../../../shared/matchmaking'
 export type RoomModeChoice = CustomGameMode | 'winter_ffa'
 const winterMaps = new Set(['cs_office', 'aim_glacier', 'fy_iceworld2k', 'de_dust2_snow'])
 
+export type FfaPool = 'winter_ffa' | 'ffa'
+export function ffaPool(id: string): FfaPool {
+  return winterMaps.has(id) ? 'winter_ffa' : 'ffa'
+}
+
 export function backendMode(choice: RoomModeChoice): CustomGameMode {
   return choice === 'winter_ffa' ? 'ffa' : choice
 }
 
 export function roomModeChoice(mode: CustomGameMode, mapId: string): RoomModeChoice {
-  return mode === 'ffa' && winterMaps.has(mapId) ? 'winter_ffa' : mode
+  return mode === 'ffa' ? ffaPool(mapId) : mode
 }
 
 export function supportsChoice(map: MatchmakingMap, choice: RoomModeChoice): boolean {

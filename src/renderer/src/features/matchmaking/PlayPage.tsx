@@ -1,3 +1,4 @@
+import { ffaPool, customModeLabel } from './winter-ffa-label'
 import { fundsMessage } from '../skins/funds-message'
 import { gameModeFallback } from '../../../../shared/game-mode-preference'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
@@ -96,6 +97,7 @@ export function PlayPage({
   const connectionStatus = useMatchmakingStore((state) => state.connectionStatus)
   const queueStatus = useMatchmakingStore((state) => state.queueStatus)
   const checkingForUpdates = useUpdaterStore((state) => state.status.state === 'checking')
+  const preferredFfaTab = useMatchmakingStore((state) => state.ffaTab)
   const selectedMode = useMatchmakingStore((state) => state.selectedMode)
   const maps = useMatchmakingStore((state) => state.maps)
   const modeOrder = useMatchmakingStore((state) => state.modeOrder)
@@ -339,8 +341,11 @@ export function PlayPage({
     allowsManualMatchConnection(match?.mode) ||
     (isCs16RankedMode(match?.mode) && maps.some((map) => map.webModes.includes(match.mode)))
   const webLaunchAllowed = manualConnectionAllowed || nativeCompetitiveReady
+  const activeFfaTab =
+    selectedMode === 'ffa' && selectedMapIds.length ? ffaPool(selectedMapIds[0]) : preferredFfaTab
   const availableMaps = maps.filter(
     (map) =>
+      (selectedMode !== 'ffa' || ffaPool(map.id) === activeFfaTab) &&
       map.supportedModes.includes(selectedMode) &&
       (!partyRequiresWeb || map.webModes.includes(selectedMode))
   )
@@ -373,7 +378,7 @@ export function PlayPage({
           ? 'arena'
           : selectedMode === 'cs13_3v3' || selectedMode === 'cs13_1v1'
             ? 'cs13'
-            : 'noncompetitive'
+            : activeFfaTab
         : 'competitive'
   const legacyFirst = branding?.partnerId === '583704ab-6fc5-4b58-8fc2-d91cf1d7c051'
   const legacyTabs = cs13Modes.length
@@ -638,17 +643,21 @@ export function PlayPage({
                     }
                   ]
                 : []),
-              ...((!preferredGame && !hideDesktopOnlyFeatures) || ffaTabModes.length > 0
-                ? [
-                    {
-                      value: 'noncompetitive',
-                      label: t('warmup.tab'),
-                      disabled:
-                        (isSearching && activePlayTab !== 'noncompetitive') ||
-                        (!isSearching && (!isLeader || ffaTabModes.length === 0))
-                    }
-                  ]
-                : []),
+              ...(['winter_ffa', 'ffa'] as const)
+                .filter(
+                  (pool) =>
+                    ffaTabModes.includes('ffa') &&
+                    maps.some(
+                      (map) =>
+                        ffaPool(map.id) === pool &&
+                        (partyRequiresWeb ? map.webModes : map.supportedModes).includes('ffa')
+                    )
+                )
+                .map((pool) => ({
+                  value: pool,
+                  label: t(customModeLabel(pool)),
+                  disabled: (isSearching && activePlayTab !== pool) || (!isSearching && !isLeader)
+                })),
               ...(noncompetitiveModes.includes('arena')
                 ? [
                     {
@@ -673,12 +682,7 @@ export function PlayPage({
                 else if (view === 'arena') selectMode('arena')
                 else if (view === 'cs13') {
                   if (cs13Modes[0]) selectMode(cs13Modes[0])
-                } else if (
-                  view === 'noncompetitive' &&
-                  !ffaTabModes.some((mode) => mode === selectedMode) &&
-                  ffaTabModes[0]
-                )
-                  selectMode(ffaTabModes.includes('ffa') ? 'ffa' : ffaTabModes[0])
+                } else if (view === 'ffa' || view === 'winter_ffa') selectMode('ffa', view)
               }
             }}
           />
