@@ -5321,3 +5321,13 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Rewards
 
 - Added VGUI2 reward reveals and rarity display.
+
+## v2026.1130.1 — 2026-11-29
+
+### Payments
+
+- Transfer references are now limited to the first five characters.
+
+### Discord
+
+- Discord account linking is confirmed after signing in on the web.
