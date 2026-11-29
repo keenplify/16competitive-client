@@ -1,3 +1,4 @@
+import { caseId, parseCaseShop, parseCaseBalance, parseCasePurchase, parseCases, parseCaseReward } from '../shared/cases'
 import { allowedHelperApiOrigin } from '../shared/web-helper-link'
 import { parseGoldsrcCvars } from '../shared/goldsrc-cvars'
 import { createWebDiagnosticReports } from './diagnostic-reports'
@@ -1121,6 +1122,16 @@ const api: Window['api'] = {
     }
   },
 
+  cases: {
+    shop: async () => parseCaseShop(await authenticatedGet('/cases/shop')),
+    buy: async (id, input) => parseCaseBalance(await jsonPost('/cases/' + caseId(id) + '/buy', parseCasePurchase(input))),
+    inventory: async () => parseCases(await authenticatedGet('/cases/inventory')),
+    open: async (id: string) =>
+      parseCaseReward(await requestJson('/cases/' + caseId(id) + '/open', {
+        authenticated: true,
+        init: { method: 'POST' }
+      }))
+  },
   rewards: {
     pending: async () => parseRewardInbox(await authenticatedGet('/rewards/pending')),
     consume: async (ids: string[]): Promise<void> => {

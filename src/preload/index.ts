@@ -1,3 +1,4 @@
+import { CASE_CHANNELS, type CasesApi } from '../shared/cases'
 import { REWARD_CHANNELS, type RewardInboxApi } from '../shared/reward-inbox'
 import { PCASH_BET_CHANNELS, type PCashBetsApi } from '../shared/pcash-bets'
 import { STICKER_CHANNELS } from '../shared/stickers'
@@ -479,6 +480,12 @@ const api = {
   communityMembership,
   communityDirectory,
   antiCheat,
+  cases: {
+    shop: () => ipcRenderer.invoke(CASE_CHANNELS.shop),
+    buy: (id, input) => ipcRenderer.invoke(CASE_CHANNELS.buy, id, input),
+    inventory: () => ipcRenderer.invoke(CASE_CHANNELS.inventory),
+    open: (id) => ipcRenderer.invoke(CASE_CHANNELS.open, id)
+  } satisfies CasesApi,
   rewards,
   dailyQuests,
   customGames,

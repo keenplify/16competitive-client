@@ -46,7 +46,9 @@
     "stickerUnsupported": "Stickers not supported yet",
     "customStickerUnsupported": "Stickers on custom skins are not supported yet. Choose a stock weapon.",
     "openLoadout": "Open loadout",
-    "browseStickers": "Browse stickers"
+    "browseStickers": "Browse stickers",
+    "cases": "Cases",
+    "keys": "Keys"
   },
   "ru": {
     "inventory": "Инвентарь",
@@ -95,7 +97,9 @@
     "stickerUnsupported": "Наклейки пока не поддерживаются",
     "customStickerUnsupported": "Наклейки на пользовательских скинах пока не поддерживаются. Выберите стандартное оружие.",
     "openLoadout": "Открыть снаряжение",
-    "browseStickers": "Магазин наклеек"
+    "browseStickers": "Магазин наклеек",
+    "cases": "Кейсы",
+    "keys": "Ключи"
   },
   "tl": {
     "inventory": "Inventory",
@@ -144,7 +148,9 @@
     "stickerUnsupported": "Hindi pa suportado ang mga sticker",
     "customStickerUnsupported": "Hindi pa suportado ang stickers sa custom skins. Pumili ng stock na armas.",
     "openLoadout": "Buksan ang loadout",
-    "browseStickers": "Tumingin ng mga sticker"
+    "browseStickers": "Tumingin ng mga sticker",
+    "cases": "Mga case",
+    "keys": "Mga susi"
   },
   "th": {
     "inventory": "คลังไอเทม",
@@ -193,7 +199,9 @@
     "stickerUnsupported": "ยังไม่รองรับสติกเกอร์",
     "customStickerUnsupported": "ยังไม่รองรับสติกเกอร์บนสกินปรับแต่ง กรุณาเลือกอาวุธมาตรฐาน",
     "openLoadout": "เปิดชุดอุปกรณ์",
-    "browseStickers": "เลือกซื้อสติกเกอร์"
+    "browseStickers": "เลือกซื้อสติกเกอร์",
+    "cases": "กล่อง",
+    "keys": "กุญแจ"
   },
   "id": {
     "inventory": "Inventaris",
@@ -242,7 +250,9 @@
     "stickerUnsupported": "Stiker belum didukung",
     "customStickerUnsupported": "Stiker pada skin kustom belum didukung. Pilih senjata bawaan.",
     "openLoadout": "Buka perlengkapan",
-    "browseStickers": "Lihat stiker di toko"
+    "browseStickers": "Lihat stiker di toko",
+    "cases": "Peti",
+    "keys": "Kunci"
   },
   "hi": {
     "inventory": "इन्वेंटरी",
@@ -291,7 +301,9 @@
     "stickerUnsupported": "स्टिकर अभी समर्थित नहीं हैं",
     "customStickerUnsupported": "कस्टम स्किन पर स्टिकर अभी समर्थित नहीं हैं। मूल हथियार चुनें।",
     "openLoadout": "लोडआउट खोलें",
-    "browseStickers": "स्टिकर स्टोर देखें"
+    "browseStickers": "स्टिकर स्टोर देखें",
+    "cases": "केस",
+    "keys": "चाबियाँ"
   },
   "pt": {
     "inventory": "Inventário",
@@ -340,7 +352,9 @@
     "stickerUnsupported": "Adesivos ainda não disponíveis",
     "customStickerUnsupported": "Adesivos em skins personalizadas ainda não são suportados. Escolha uma arma padrão.",
     "openLoadout": "Abrir equipamento",
-    "browseStickers": "Ver adesivos na loja"
+    "browseStickers": "Ver adesivos na loja",
+    "cases": "Caixas",
+    "keys": "Chaves"
   },
   "ja": {
     "inventory": "インベントリ",
@@ -389,6 +403,8 @@
     "stickerUnsupported": "ステッカーはまだ未対応です",
     "customStickerUnsupported": "カスタムスキンへのステッカーはまだ対応していません。標準の武器を選んでください。",
     "openLoadout": "ロードアウトを開く",
-    "browseStickers": "ステッカーストア"
+    "browseStickers": "ステッカーストア",
+    "cases": "ケース",
+    "keys": "鍵"
   }
 }

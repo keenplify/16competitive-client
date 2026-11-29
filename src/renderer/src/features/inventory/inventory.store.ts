@@ -30,7 +30,7 @@ export type WeaponTarget = { gameVersion?: GameVersion; key: string; name: strin
 type InventoryState = {
   snapshot: StickerSnapshot | null
   weapons: OwnedSkin[]
-  filter: 'all' | 'stickers' | 'consumables'
+  filter: 'all' | 'stickers' | 'cases' | 'keys' | 'consumables'
   loading: boolean
   error: boolean
   notice: { kind: 'pending' | 'success' | 'error'; key: InventoryText } | null

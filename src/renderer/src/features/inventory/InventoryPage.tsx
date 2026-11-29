@@ -1,3 +1,8 @@
+import { useState } from 'react'
+import { useStore } from 'zustand'
+import { useAuthStore } from '../auth/auth.store'
+import { CaseOpening, CaseTiles } from '../cases/CaseOpening'
+import { createCaseStore } from '../cases/case-store'
 import { TopUpNow } from '../skins/TopUpNow'
 import { createPortal } from 'react-dom'
 import { LoadoutGameSwitch } from '../skins/LoadoutGameSwitch'
@@ -89,6 +94,15 @@ export function InventoryTile({
   )
 }
 export function InventoryPage({ toolbarTarget }: { toolbarTarget: HTMLElement | null }) {
+  const account = useAuthStore((s) => s.session?.player.id)
+  return <AccountInventory key={account} toolbarTarget={toolbarTarget} />
+}
+function AccountInventory({ toolbarTarget }: { toolbarTarget: HTMLElement | null }) {
+  const [cases] = useState(createCaseStore)
+  const caseState = useStore(cases.store)
+  useEffect(() => {
+    void cases.load()
+  }, [cases])
   const game = useLoadoutGameStore((s) => s.game)
   const state = useInventoryStore()
   const t = useInventoryText()
@@ -101,15 +115,28 @@ export function InventoryPage({ toolbarTarget }: { toolbarTarget: HTMLElement | 
     if (focus?.kind === 'sticker') useInventoryStore.setState({ filter: 'all' })
   }, [focus])
   const showStickers = ['all', 'stickers'].includes(state.filter)
+  if (caseState.view) return <CaseOpening cases={cases} />
+  const showCases = game === 'cs16' && ['all', 'consumables', 'cases'].includes(state.filter)
+  const showKeys = game === 'cs16' && ['all', 'consumables', 'keys'].includes(state.filter)
+  const showCaseInventory = showCases || showKeys
+  const emptyCaseInventory =
+    !showCaseInventory ||
+    (!caseState.loading &&
+      !caseState.failed &&
+      !caseState.items.some((i) => (showCases && i.cases > 0) || (showKeys && i.keys > 0)))
   return (
     <section className="min-h-[560px] py-6" aria-label={t('inventory')}>
       {toolbarTarget &&
-        createPortal(<LoadoutGameSwitch disabled={state.pending || state.editing} />, toolbarTarget)}
+        createPortal(
+          <LoadoutGameSwitch disabled={state.pending || state.editing} />,
+          toolbarTarget
+        )}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('inventory')}>
-          {(['all', 'stickers', 'consumables'] as const).map((filter) => (
+          {(['all', 'stickers', 'cases', 'keys', 'consumables'] as const).map((filter) => (
             <Button
               key={filter}
+              aria-pressed={state.filter === filter}
               variant={state.filter === filter ? 'primary' : 'ghost'}
               onClick={() => useInventoryStore.setState({ filter })}
             >
@@ -121,11 +148,16 @@ export function InventoryPage({ toolbarTarget }: { toolbarTarget: HTMLElement | 
           {t('shop')}
         </Button>
       </div>
-      {state.loading && !state.snapshot ? (
+      {showCaseInventory && (
+        <div className="case-inventory-grid mb-4 grid gap-4">
+          <CaseTiles cases={cases} showCases={showCases} showKeys={showKeys} />
+        </div>
+      )}
+      {showStickers && state.loading && !state.snapshot ? (
         <div className="grid min-h-96 place-items-center" role="status">
           <LoaderCircle className="size-6 animate-spin" aria-label={t('pending')} />
         </div>
-      ) : state.error ? (
+      ) : showStickers && state.error ? (
         <div className="grid min-h-96 content-center justify-items-center gap-4">
           <p role="alert">{t('error')}</p>
           <Button onClick={() => void useInventoryStore.getState().reload()}>{t('retry')}</Button>
@@ -142,8 +174,7 @@ export function InventoryPage({ toolbarTarget }: { toolbarTarget: HTMLElement | 
                 onClick={() => state.selectSticker(item)}
               />
             ))}
-          {(state.filter === 'consumables' ||
-            (['all', 'stickers'].includes(state.filter) && !items.length)) && (
+          {emptyCaseInventory && (!showStickers || !items.length) && (
             <div className="col-span-full grid min-h-80 content-center justify-items-center gap-4 text-neutral-300">
               <Package className="size-9" aria-hidden />
               <p>{t('empty')}</p>
@@ -352,7 +383,12 @@ function InventoryNotice() {
       role={notice.kind === 'error' ? 'alert' : 'status'}
       className="pointer-events-none fixed right-6 top-6 z-50 max-w-sm border border-white/20 bg-neutral-900 px-4 py-3 text-sm shadow-xl"
     >
-      {t(notice.key)} {notice.key === 'funds' && <span className="pointer-events-auto"><TopUpNow /></span>}
+      {t(notice.key)}{' '}
+      {notice.key === 'funds' && (
+        <span className="pointer-events-auto">
+          <TopUpNow />
+        </span>
+      )}
     </div>
   )
 }

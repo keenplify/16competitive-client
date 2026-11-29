@@ -1,3 +1,4 @@
+import { CaseShop } from '../cases/CaseShop'
 import { fundsMessage } from './funds-message'
 import { VirtualGrid } from '../../components/VirtualGrid'
 import { PurchaseSuccess } from '../inventory/PurchaseSuccess'
@@ -776,6 +777,7 @@ export function ShopPage(): JSX.Element {
                   {error}
                 </p>
               )}
+              {selectedCategory === 'all' && selectedSkinType === 'all' && ownerId && <CaseShop key={ownerId} search={searchQuery} />}
               {!hasActiveFilters && collections.length > 0 && (
                 <section aria-label={collectionText('title')} className="mb-6">
                   <h2 className="mb-3 text-lg font-semibold">{collectionText('title')}</h2>
