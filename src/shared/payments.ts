@@ -320,7 +320,7 @@ export const parseManualSnapshot = (value: unknown): ManualSnapshot => {
 export const validateTransferDetails = (senderName: unknown, reference: unknown) => {
   const sender = text(senderName, 120).trim(),
     ref = text(reference, 120).trim()
-  if (!sender || ref.length < 3) throw new Error('INVALID_PAYMENT_DETAILS')
+  if (!sender || ref.length !== 5) throw new Error('INVALID_PAYMENT_DETAILS')
   return { senderName: sender, reference: ref }
 }
 
