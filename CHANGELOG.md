@@ -1,6 +1,6 @@
 # Changelog
 
-## v2026.1129.1
+## v2026.1129.2
 
 - Open FFA to play Molino. Winter FFA has its own tab and remembers its own maps.
 - The 1.6 Competitive community uses sky blue again.

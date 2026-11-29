@@ -1209,14 +1209,11 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
           )
           .map((map) => map.id)
       )
-      const selectionKey = completed.mode === 'ffa' ? ffaPool(completed.mapId) : completed.mode
-      const savedMaps = readMatchmakingPreferences(playerId).mapIdsByMode?.[selectionKey]
+      const savedMaps = readMatchmakingPreferences(playerId).mapIdsByMode?.[completed.mode]
       const previousMaps =
         savedMaps ??
         (state.selectedMode === completed.mode ? state.selectedMapIds : [completed.mapId])
-      const mapIds = previousMaps.filter(
-        (id) => available.has(id) && (completed.mode !== 'ffa' || ffaPool(id) === selectionKey)
-      )
+      const mapIds = previousMaps.filter((id) => available.has(id))
       if (mapIds.length === 0) {
         set({ queueAgainStatus: 'error' })
         return false
