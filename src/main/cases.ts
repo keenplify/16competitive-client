@@ -9,7 +9,11 @@ import {
 import { getSessionToken } from './auth'
 import { matchmakingConnection } from './matchmaking'
 import { resolvePreferredMatchmakingApiUrl } from './matchmaking-regions'
-async function request(path: string, method: string, body?: unknown): Promise<unknown> {
+async function request(
+  path: string,
+  method: string,
+  body?: unknown
+): Promise<{ data: unknown; origin: string }> {
   const token = getSessionToken()
   if (!token) throw Error('UNAUTHORIZED')
   const origin =
@@ -38,12 +42,20 @@ async function request(path: string, method: string, body?: unknown): Promise<un
         ? data.error
         : 'CASE_REQUEST_FAILED'
     )
-  return data
+  return { data, origin }
 }
-export const inventoryCases = async () => parseCases(await request('/cases/inventory', 'GET'))
+export const inventoryCases = async () => {
+  const { data, origin } = await request('/cases/inventory', 'GET')
+  return parseCases(data, origin)
+}
 export const unlockCase = async (id: unknown) =>
-  parseCaseReward(await request('/cases/' + caseId(id) + '/open', 'POST'))
+  parseCaseReward((await request('/cases/' + caseId(id) + '/open', 'POST')).data)
 
-export const shopCases = async () => parseCaseShop(await request('/cases/shop', 'GET'))
+export const shopCases = async () => {
+  const { data, origin } = await request('/cases/shop', 'GET')
+  return parseCaseShop(data, origin)
+}
 export const purchaseCase = async (id: unknown, input: unknown) =>
-  parseCaseBalance(await request('/cases/' + caseId(id) + '/buy', 'POST', parseCasePurchase(input)))
+  parseCaseBalance(
+    (await request('/cases/' + caseId(id) + '/buy', 'POST', parseCasePurchase(input))).data
+  )

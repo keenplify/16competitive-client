@@ -9,6 +9,8 @@ export interface InventoryCase {
   id: string
   name: string
   keyName: string
+  caseIcon?: string
+  keyIcon?: string
   instanceId: string | null
   cases: number
   keys: number
@@ -35,7 +37,13 @@ const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'o
 const count = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
 const label = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 500
-export function parseCases(v: unknown): InventoryCase[] {
+function iconUrl(hash: unknown, origin?: string): string | undefined {
+  if (hash == null) return undefined
+  if (typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash)) throw Error('INVALID_CASE_ICON')
+  const path = '/cases/icons/' + hash
+  return origin ? new URL(path, origin).href : path
+}
+export function parseCases(v: unknown, origin?: string): InventoryCase[] {
   if (!Array.isArray(v)) throw Error('INVALID_CASES')
   return v.map((c: unknown) => {
     if (
@@ -53,6 +61,8 @@ export function parseCases(v: unknown): InventoryCase[] {
       id: caseId(c.id),
       name: c.name,
       keyName: c.keyName,
+      caseIcon: iconUrl(c.caseIcon, origin),
+      keyIcon: iconUrl(c.keyIcon, origin),
       keys: c.keys,
       cases: c.cases,
       instanceId: c.instanceId === null ? null : caseId(c.instanceId),
@@ -85,6 +95,8 @@ export interface CaseListing {
   id: string
   name: string
   keyName: string
+  caseIcon?: string
+  keyIcon?: string
   casePoints: number | null
   keyPoints: number | null
 }
@@ -94,7 +106,7 @@ export interface CasePurchase {
   price: number
 }
 const validPrice = (p: unknown): p is number => count(p) && p > 0 && p <= 2147483647
-export function parseCaseShop(value: unknown): CaseListing[] {
+export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
   if (!Array.isArray(value)) throw Error('INVALID_CASE_SHOP')
   return value.map((v: unknown) => {
     if (
@@ -109,6 +121,8 @@ export function parseCaseShop(value: unknown): CaseListing[] {
       id: caseId(v.id),
       name: v.name,
       keyName: v.keyName,
+      caseIcon: iconUrl(v.caseIcon, origin),
+      keyIcon: iconUrl(v.keyIcon, origin),
       casePoints: v.casePoints,
       keyPoints: v.keyPoints
     }

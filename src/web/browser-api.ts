@@ -1123,9 +1123,9 @@ const api: Window['api'] = {
   },
 
   cases: {
-    shop: async () => parseCaseShop(await authenticatedGet('/cases/shop')),
+    shop: async () => parseCaseShop(await authenticatedGet('/cases/shop'), currentApiOrigin()),
     buy: async (id, input) => parseCaseBalance(await jsonPost('/cases/' + caseId(id) + '/buy', parseCasePurchase(input))),
-    inventory: async () => parseCases(await authenticatedGet('/cases/inventory')),
+    inventory: async () => parseCases(await authenticatedGet('/cases/inventory'), currentApiOrigin()),
     open: async (id: string) =>
       parseCaseReward(await requestJson('/cases/' + caseId(id) + '/open', {
         authenticated: true,

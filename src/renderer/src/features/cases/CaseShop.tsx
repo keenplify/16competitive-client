@@ -4,8 +4,7 @@ import type { CaseKind, CaseListing } from '../../../../shared/cases'
 import { Button } from '../../components/ui/Button'
 import { useAuthStore } from '../auth/auth.store'
 import { useInventoryText } from '../inventory/inventory-i18n'
-import caseImage from './media/case-preview.png'
-import keyImage from './media/case-key.png'
+import { CaseIcon } from './CaseIcon'
 
 export function CaseShop({ search }: { search: string }) {
   const t = useInventoryText()
@@ -79,11 +78,7 @@ export function CaseShop({ search }: { search: string }) {
           key={row.id + kind}
           className="case-shop-card border border-white/15 bg-neutral-900 p-3"
         >
-          <img
-            src={kind === 'CASE' ? caseImage : keyImage}
-            alt=""
-            className="h-24 w-full object-contain"
-          />
+          <CaseIcon kind={kind} item={row} className="h-24 w-full object-contain" />
           <h3 className="my-2 font-semibold">{name}</h3>
           <p>
             {price.toLocaleString()} {t('points')}

@@ -17,9 +17,8 @@ import type { SkinRarity } from '../skins/skin-rarity'
 import { useNavigationStore } from '../navigation/navigation.store'
 import openScene from './media/dust-open.jpg'
 import scene from './media/dust-case.jpg'
-import casePreview from './media/case-preview.png'
+import { CaseIcon } from './CaseIcon'
 import opening from './media/dust-opening.webm'
-import keyImage from './media/case-key.png'
 import './cases.css'
 const spinDuration = 8000
 const winnerIndex = 47
@@ -83,7 +82,7 @@ export function CaseTiles({
           onClick={() => cases.inspect(item)}
           aria-label={t.view + ' · ' + item.name}
         >
-          <img src={casePreview} alt="" />
+          <CaseIcon kind="CASE" item={item} />
           <strong>{item.name}</strong>
           <span>
             {t.view} · ×{item.cases}
@@ -97,7 +96,7 @@ export function CaseTiles({
           aria-label={item.keyName + ' · ' + t.view + ' · ' + item.name}
           onClick={() => cases.inspect(item)}
         >
-          <img className="case-key-art" src={keyImage} alt="" />
+          <CaseIcon kind="KEY" item={item} className="case-key-art" />
           <strong>{item.keyName}</strong>
           <span>
             {t.key} · ×{item.keys}
@@ -310,7 +309,7 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
       </dialog>
       <footer>
         <div className="case-key-label">
-          <img src={keyImage} alt="" />
+          <CaseIcon kind="KEY" item={item} />
           <div>
             <strong>{item.keyName}</strong>
             <small>{!item.instanceId ? t.needCase : item.keys ? '×' + item.keys : t.needKey}</small>
