@@ -5309,3 +5309,15 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Rewards
 
 - Confirmed P-Cash top-ups now display an animated reward popup.
+
+## v2026.1129.3 — 2026-11-29
+
+### Cases
+
+- Added case inventory and case opening.
+- Added case and key purchases in the shop.
+- Reused versioned case and key artwork across the shop and inventory.
+
+### Rewards
+
+- Added VGUI2 reward reveals and rarity display.
