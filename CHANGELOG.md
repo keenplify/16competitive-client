@@ -1,5 +1,10 @@
 # Changelog
 
+## v2026.1129.1
+
+- Open FFA to play Molino. Winter FFA has its own tab and remembers its own maps.
+- The 1.6 Competitive community uses sky blue again.
+
 ## v2026.1125.10
 
 - Partners can turn off optional email collection and promotional email prompts in their community settings.
