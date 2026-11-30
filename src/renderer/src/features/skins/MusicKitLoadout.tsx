@@ -180,7 +180,7 @@ export function MusicKitInventory({
       </div>
       <div className="flex min-h-52 flex-wrap items-start gap-3">
         {kits.map((kit) => {
-          const equipped = musicMvpKitId(state.snapshot!, team) === kit.id
+          const equipped = state.snapshot?.equipped[team] === kit.id
           return (
             <article
               key={kit.id}
@@ -193,8 +193,8 @@ export function MusicKitInventory({
                 type="button"
                 disabled={disabled || state.pending || state.status !== 'ready'}
                 aria-pressed={equipped}
-                title={t('music.chooseMvp', { name: kit.name })}
-                onClick={() => void state.selectMvp(kit.id)}
+                title={t('music.equipTeam', { name: kit.name })}
+                onClick={() => void state.equip(kit.id, team)}
                 className="flex w-full flex-col items-center gap-2 focus-visible:outline-2 focus-visible:outline-sky-300"
               >
                 <MusicKitArtwork kit={kit} className="h-28 w-full" />

@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1201.2
+
+- Click a music kit to equip its full sound set. Change the MVP anthem in the mixer to use another kit for MVP. Its cover appears in your MVP slot.
+
 ## v2026.1201.1
 
 - When a new music kit cue starts, the previous cue stops. This includes MVP anthems and team wipes.
