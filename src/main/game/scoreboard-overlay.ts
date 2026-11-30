@@ -131,7 +131,7 @@ export class ScoreboardOverlaySession {
   private readonly killCardPrediction = new KillCardPrediction()
   private boardVisible = false
   private frameRequestedAt: number | null = null
-  private customScoreboardEnabled = false
+  private customScoreboardEnabled?: boolean
   private lightweightHud = false
   private cardPaintTimer: ReturnType<typeof setTimeout> | null = null
   private killCardsEnabled = false
@@ -553,7 +553,7 @@ export class ScoreboardOverlaySession {
       )
       startupLease = createdSession.lease
       createdSession.killCardsEnabled = false
-      let partnerScoreboardAllowed = true
+      let partnerScoreboardAllowed = Boolean(partnerUi)
       if (partnerUi) {
         const token = getSessionToken()
         if (token) {
@@ -575,11 +575,10 @@ export class ScoreboardOverlaySession {
           }
         }
       }
-      createdSession.customScoreboardEnabled =
-        gameSettings.customScoreboardEnabled === true && partnerScoreboardAllowed
+      createdSession.customScoreboardEnabled = gameSettings.customScoreboardEnabled
       await writeFile(
         join(directory, 'scoreboard.disabled'),
-        createdSession.customScoreboardEnabled ? '0\n' : '1\n',
+        (createdSession.customScoreboardEnabled ?? partnerScoreboardAllowed) ? '0\n' : '1\n',
         { mode: 0o600 }
       )
       createdSession.lightweightHud = gameSettings.lightweightHud
@@ -942,7 +941,7 @@ export class ScoreboardOverlaySession {
         const permitted = boardPolicy !== '0'
         await writeLiveSessionFile(
           join(this.directory, 'scoreboard.disabled'),
-          this.customScoreboardEnabled && permitted ? '0\n' : '1\n'
+          (this.customScoreboardEnabled ?? permitted) ? '0\n' : '1\n'
         )
       }
       // Only an authenticated match member receives 410 for a terminal match.

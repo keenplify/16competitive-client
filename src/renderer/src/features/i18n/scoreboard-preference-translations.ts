@@ -2,97 +2,97 @@ export const scoreboardPreferenceTranslations = {
   en: {
     'settings.scoreboard': 'Custom scoreboard',
     'settings.scoreboardDescription':
-      'Use the custom scoreboard in managed matches. Turn off to use the stock scoreboard. Your community may also disable it.',
+      'Your community sets the default. Turn this on for the custom scoreboard or off for the stock scoreboard.',
     'settings.scoreboardSaving': 'Saving scoreboard preference…',
     'settings.scoreboardNextMatch': 'Saved. Applies to your next game launch.',
     'settings.scoreboardError':
       'Could not save. Check your helper connection, update the helper if needed, and retry.',
-    'partner.scoreboard': 'Allow custom scoreboard',
+    'partner.scoreboard': 'Use custom scoreboard by default',
     'partner.scoreboardHelp':
-      'Allow the custom scoreboard for your community. Players can still turn it off in their own settings.'
+      'Players can choose either scoreboard in Settings.'
   },
   ru: {
     'settings.scoreboard': 'Собственная таблица счёта',
     'settings.scoreboardDescription':
-      'Использовать собственную таблицу в матчах платформы. Отключите для стандартной. Сообщество также может её отключить.',
+      'Сообщество задаёт начальную настройку. Включите для собственной таблицы счёта или выключите для стандартной.',
     'settings.scoreboardSaving': 'Сохраняем настройку таблицы…',
     'settings.scoreboardNextMatch': 'Сохранено. Применится при следующем запуске игры.',
     'settings.scoreboardError':
       'Не удалось сохранить. Проверьте соединение с помощником, обновите его при необходимости и повторите.',
-    'partner.scoreboard': 'Разрешить собственную таблицу счёта',
+    'partner.scoreboard': 'Собственная таблица счёта по умолчанию',
     'partner.scoreboardHelp':
-      'Разрешить таблицу для вашего сообщества. Игроки могут отключить её в личных настройках.'
+      'Игроки могут выбрать любую таблицу в настройках.'
   },
   tl: {
     'settings.scoreboard': 'Custom scoreboard',
     'settings.scoreboardDescription':
-      'Gamitin ang custom scoreboard sa managed matches. I-off para stock scoreboard. Puwede rin itong i-disable ng community.',
+      'Community mo ang nagtatakda ng default. I-on para sa custom scoreboard o i-off para sa stock scoreboard.',
     'settings.scoreboardSaving': 'Sine-save ang scoreboard preference…',
     'settings.scoreboardNextMatch': 'Na-save. Sa susunod na launch ito mag-a-apply.',
     'settings.scoreboardError':
       'Hindi ma-save. Suriin ang helper connection, i-update kung kailangan, at subukan muli.',
-    'partner.scoreboard': 'Payagan ang custom scoreboard',
+    'partner.scoreboard': 'Custom scoreboard bilang default',
     'partner.scoreboardHelp':
-      'Payagan ang custom scoreboard para sa community. Puwede pa ring i-off ng players sa settings nila.'
+      'Puwedeng pumili ang players ng alinmang scoreboard sa Settings.'
   },
   th: {
     'settings.scoreboard': 'ตารางคะแนนแบบกำหนดเอง',
     'settings.scoreboardDescription':
-      'ใช้ตารางคะแนนกำหนดเองในแมตช์ที่จัดการ ปิดเพื่อใช้ตารางเดิม ชุมชนอาจปิดได้ด้วย',
+      'ชุมชนของคุณกำหนดค่าเริ่มต้น เปิดเพื่อใช้ตารางคะแนนแบบกำหนดเอง หรือปิดเพื่อใช้แบบดั้งเดิม',
     'settings.scoreboardSaving': 'กำลังบันทึกการตั้งค่าตารางคะแนน…',
     'settings.scoreboardNextMatch': 'บันทึกแล้ว มีผลเมื่อเปิดเกมครั้งถัดไป',
     'settings.scoreboardError':
       'บันทึกไม่ได้ ตรวจสอบการเชื่อมต่อ helper อัปเดตหากจำเป็นแล้วลองใหม่',
-    'partner.scoreboard': 'อนุญาตตารางคะแนนกำหนดเอง',
+    'partner.scoreboard': 'ใช้ตารางคะแนนแบบกำหนดเองเป็นค่าเริ่มต้น',
     'partner.scoreboardHelp':
-      'อนุญาตให้ชุมชนใช้ตารางคะแนนกำหนดเอง ผู้เล่นยังปิดได้ในการตั้งค่าส่วนตัว'
+      'ผู้เล่นเลือกตารางคะแนนได้ทั้งสองแบบในการตั้งค่า'
   },
   id: {
     'settings.scoreboard': 'Papan skor kustom',
     'settings.scoreboardDescription':
-      'Gunakan papan skor kustom di pertandingan terkelola. Matikan untuk papan bawaan. Komunitas juga dapat menonaktifkannya.',
+      'Komunitas menentukan pengaturan awal. Aktifkan untuk papan skor kustom atau nonaktifkan untuk papan skor bawaan.',
     'settings.scoreboardSaving': 'Menyimpan preferensi papan skor…',
     'settings.scoreboardNextMatch': 'Disimpan. Berlaku saat peluncuran game berikutnya.',
     'settings.scoreboardError':
       'Gagal menyimpan. Periksa koneksi helper, perbarui bila perlu, lalu coba lagi.',
-    'partner.scoreboard': 'Izinkan papan skor kustom',
+    'partner.scoreboard': 'Gunakan papan skor kustom secara default',
     'partner.scoreboardHelp':
-      'Izinkan papan skor kustom untuk komunitas. Pemain tetap dapat mematikannya di pengaturan sendiri.'
+      'Pemain dapat memilih salah satu papan skor di Pengaturan.'
   },
   hi: {
     'settings.scoreboard': 'कस्टम स्कोरबोर्ड',
     'settings.scoreboardDescription':
-      'प्रबंधित मैचों में कस्टम स्कोरबोर्ड उपयोग करें। मूल बोर्ड के लिए बंद करें। समुदाय भी इसे बंद कर सकता है।',
+      'आपका समुदाय डिफ़ॉल्ट तय करता है। कस्टम स्कोरबोर्ड के लिए चालू करें या मूल स्कोरबोर्ड के लिए बंद करें।',
     'settings.scoreboardSaving': 'स्कोरबोर्ड वरीयता सहेज रहे हैं…',
     'settings.scoreboardNextMatch': 'सहेजा गया। अगली बार गेम चलाने पर लागू होगा।',
     'settings.scoreboardError':
       'सहेज नहीं सके। हेल्पर कनेक्शन जाँचें, ज़रूरत हो तो अपडेट करके फिर प्रयास करें।',
-    'partner.scoreboard': 'कस्टम स्कोरबोर्ड की अनुमति दें',
+    'partner.scoreboard': 'डिफ़ॉल्ट रूप से कस्टम स्कोरबोर्ड इस्तेमाल करें',
     'partner.scoreboardHelp':
-      'समुदाय को कस्टम स्कोरबोर्ड दें। खिलाड़ी अपनी सेटिंग में इसे बंद कर सकते हैं।'
+      'खिलाड़ी सेटिंग्स में कोई भी स्कोरबोर्ड चुन सकते हैं।'
   },
   pt: {
     'settings.scoreboard': 'Placar personalizado',
     'settings.scoreboardDescription':
-      'Use o placar personalizado em partidas gerenciadas. Desative para usar o padrão. Sua comunidade também pode desativá-lo.',
+      'Sua comunidade define o padrão. Ative para usar o placar personalizado ou desative para usar o original.',
     'settings.scoreboardSaving': 'Salvando preferência do placar…',
     'settings.scoreboardNextMatch': 'Salvo. Vale na próxima inicialização do jogo.',
     'settings.scoreboardError':
       'Não foi possível salvar. Confira a conexão com o helper, atualize se necessário e tente novamente.',
-    'partner.scoreboard': 'Permitir placar personalizado',
+    'partner.scoreboard': 'Usar o placar personalizado por padrão',
     'partner.scoreboardHelp':
-      'Permita o placar personalizado na comunidade. Jogadores ainda podem desativá-lo nas próprias configurações.'
+      'Os jogadores podem escolher qualquer um dos placares nas configurações.'
   },
   ja: {
     'settings.scoreboard': 'カスタムスコアボード',
     'settings.scoreboardDescription':
-      '管理された試合でカスタムボードを使います。オフにすると標準ボードになります。コミュニティでも無効化できます。',
+      '初期設定はコミュニティが指定します。オンでカスタムスコアボード、オフで標準スコアボードを使用します。',
     'settings.scoreboardSaving': 'スコアボード設定を保存中…',
     'settings.scoreboardNextMatch': '保存しました。次回のゲーム起動から適用されます。',
     'settings.scoreboardError':
       '保存できません。ヘルパーの接続を確認し、必要に応じて更新して再試行してください。',
-    'partner.scoreboard': 'カスタムスコアボードを許可',
+    'partner.scoreboard': 'カスタムスコアボードを初期設定にする',
     'partner.scoreboardHelp':
-      'コミュニティでカスタムボードを許可します。プレイヤー自身の設定でも無効化できます。'
+      'プレイヤーは設定でどちらのスコアボードも選べます。'
   }
 } as const

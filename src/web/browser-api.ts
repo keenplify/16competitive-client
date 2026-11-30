@@ -216,7 +216,6 @@ const browserSettings = (): GameSettings => {
     nextClientIntegrationDisabledReason: null,
     fastSwitchEnabled: true,
     fastSwitchManaged: false,
-    customScoreboardEnabled: false,
     lightweightHud: true,
     killCardsEnabled: false,
     setupCompleted: true,
@@ -261,7 +260,7 @@ function helperGameSettings(settings: NativeHelperSettings): GameSettings {
     nextClientDetected: settings.nextClientDetected,
     fastSwitchEnabled: settings.fastSwitchEnabled,
     fastSwitchManaged: true,
-    customScoreboardEnabled: settings.customScoreboardEnabled === true,
+    customScoreboardEnabled: settings.customScoreboardEnabled,
     lightweightHud: settings.lightweightHud,
     killCardsEnabled: settings.killCardsEnabled
   }

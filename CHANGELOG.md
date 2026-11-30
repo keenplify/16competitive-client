@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1130.3
+
+- CS 1.3 and CS 1.6 use the custom scoreboard by default. Partners can set their community to stock, and players can choose either scoreboard in Settings.
+
 ## v2026.1129.2
 
 - Open FFA to play Molino. Winter FFA has its own tab and remembers its own maps.

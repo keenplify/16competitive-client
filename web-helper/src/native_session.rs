@@ -233,8 +233,8 @@ impl NativeSession {
             if partner_connection.is_none() {
                 owned_write(&directory.join("match-recovery.policy"), b"v1\n")?;
             }
-            if partner_connection.is_some()
-                && crate::partner::custom_scoreboard_allowed(api, token, source_id) == Some(false)
+            if partner_connection.is_none()
+                || crate::partner::custom_scoreboard_allowed(api, token, source_id) == Some(false)
             {
                 owned_write(&directory.join("scoreboard.partner-disabled"), b"1\n")?;
             }
@@ -370,7 +370,7 @@ impl NativeSession {
                     if let Ok(settings) = crate::native_preferences::live_settings() {
                         let _ = owned_write(
                             &feed_path_root.join("scoreboard.disabled"),
-                            if snapshot.custom_scoreboard && settings.custom_scoreboard_enabled {
+                            if settings.custom_scoreboard_enabled.unwrap_or(snapshot.custom_scoreboard) {
                                 b"0\n"
                             } else {
                                 b"1\n"
