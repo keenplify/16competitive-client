@@ -1,5 +1,10 @@
 # Changelog
 
+## v2026.1201.3
+
+- Right-click a music kit to activate it or fill empty audio. You can also open the mixer from the activation message.
+- The December Ranked Challenge now takes three ranked games to qualify.
+
 ## v2026.1201.2
 
 - Click a music kit to equip its full sound set. Change the MVP anthem in the mixer to use another kit for MVP. Its cover appears in your MVP slot.

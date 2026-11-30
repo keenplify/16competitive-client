@@ -1,9 +1,12 @@
+import { toast } from 'react-toastify'
+import { useItemContextMenu } from '../inventory/use-item-context-menu'
 import { MusicKitMixer } from './MusicKitMixer'
 import { musicCueLabel } from './music-cue-label'
 import { useEffect, useId, type JSX } from 'react'
 import { Headphones, LoaderCircle, Play, Settings, Square, X } from 'lucide-react'
 import { twMerge } from 'tailwind-merge'
 import {
+  fillEmptyMusicAudio,
   musicKitEvents,
   musicKitPreviewEvent,
   musicMvpKitId,
@@ -179,60 +182,9 @@ export function MusicKitInventory({
         <p className="text-sm text-neutral-300">{t('music.nextMatch')}</p>
       </div>
       <div className="flex min-h-52 flex-wrap items-start gap-3">
-        {kits.map((kit) => {
-          const equipped = state.snapshot?.equipped[team] === kit.id
-          return (
-            <article
-              key={kit.id}
-              className={twMerge(
-                'music-kit-card flex w-44 flex-col border border-white/15 bg-black/25 p-2',
-                equipped && 'border-sky-300 bg-sky-300/10'
-              )}
-            >
-              <button
-                type="button"
-                disabled={disabled || state.pending || state.status !== 'ready'}
-                aria-pressed={equipped}
-                title={t('music.equipTeam', { name: kit.name })}
-                onClick={() => void state.equip(kit.id, team)}
-                className="flex w-full flex-col items-center gap-2 focus-visible:outline-2 focus-visible:outline-sky-300"
-              >
-                <MusicKitArtwork kit={kit} className="h-28 w-full" />
-                <span className="min-h-10 w-full break-words text-center text-sm font-bold">
-                  {kit.name}
-                </span>
-              </button>
-              <MusicKitCredit kit={kit} className="w-full text-center" />
-              <SelectField
-                label={t('music.event')}
-                aria-label={`${t('music.event')}: ${kit.name}`}
-                value={musicKitPreviewEvent(kit, state.event) ?? ''}
-                disabled={musicKitEvents(kit).length === 0}
-                onChange={(event) => state.setEvent(event.target.value as MusicEvent)}
-                className="mt-2 h-8 w-full min-w-0 text-xs"
-              >
-                {musicKitEvents(kit).map((event) => (
-                  <option key={event} value={event}>
-                    {musicCueLabel(t, event)}
-                  </option>
-                ))}
-              </SelectField>
-              <Button
-                variant="ghost"
-                className="h-8 gap-2 px-1 text-xs"
-                disabled={musicKitEvents(kit).length === 0}
-                onClick={() => void state.preview(kit.id)}
-              >
-                {state.playingId === kit.id ? (
-                  <Square className="size-3" aria-hidden="true" />
-                ) : (
-                  <Play className="size-3" aria-hidden="true" />
-                )}
-                {t(state.playingId === kit.id ? 'music.stop' : 'music.preview')}
-              </Button>
-            </article>
-          )
-        })}
+        {kits.map((kit) => (
+          <MusicKitCard key={kit.id} kit={kit} team={team} disabled={disabled} />
+        ))}
         {!state.snapshot && (
           <p className="py-8 text-sm text-neutral-300">
             {t(state.status === 'error' ? 'music.error' : 'music.loading')}
@@ -250,5 +202,84 @@ export function MusicKitInventory({
         )}
       </div>
     </section>
+  )
+}
+
+function MusicKitCard({
+  kit,
+  team,
+  disabled
+}: {
+  kit: MusicKit
+  team: MusicTeam
+  disabled: boolean
+}): JSX.Element {
+  const { t } = useTranslation()
+  const state = useMusicKitsStore()
+  const equipped = state.snapshot?.equipped[team] === kit.id
+  const unavailable = disabled || state.pending || state.status !== 'ready'
+  const activate = () => void state.equip(kit.id, team)
+  const fill = () => {
+    const { snapshot, pending, saveMix } = useMusicKitsStore.getState()
+    if (!snapshot || pending) return
+    const mix = fillEmptyMusicAudio(snapshot, team, kit)
+    if (mix) void saveMix(mix)
+    else toast.info(t('music.noEmptyAudio'))
+  }
+  const menu = useItemContextMenu(t('music.activate'), activate, unavailable, undefined, [
+    { label: t('music.fillEmptyAudio'), action: fill, disabled: unavailable }
+  ])
+  return (
+    <article
+      onContextMenu={menu.onContextMenu}
+      onKeyDown={menu.onKeyDown}
+      className={twMerge(
+        'music-kit-card flex w-44 flex-col border border-white/15 bg-black/25 p-2',
+        equipped && 'border-sky-300 bg-sky-300/10'
+      )}
+    >
+      {menu.menu}
+      <button
+        type="button"
+        disabled={unavailable}
+        aria-pressed={equipped}
+        title={t('music.equipTeam', { name: kit.name })}
+        onClick={activate}
+        className="flex w-full flex-col items-center gap-2 focus-visible:outline-2 focus-visible:outline-sky-300"
+      >
+        <MusicKitArtwork kit={kit} className="h-28 w-full" />
+        <span className="min-h-10 w-full break-words text-center text-sm font-bold">
+          {kit.name}
+        </span>
+      </button>
+      <MusicKitCredit kit={kit} className="w-full text-center" />
+      <SelectField
+        label={t('music.event')}
+        aria-label={`${t('music.event')}: ${kit.name}`}
+        value={musicKitPreviewEvent(kit, state.event) ?? ''}
+        disabled={musicKitEvents(kit).length === 0}
+        onChange={(event) => state.setEvent(event.target.value as MusicEvent)}
+        className="mt-2 h-8 w-full min-w-0 text-xs"
+      >
+        {musicKitEvents(kit).map((event) => (
+          <option key={event} value={event}>
+            {musicCueLabel(t, event)}
+          </option>
+        ))}
+      </SelectField>
+      <Button
+        variant="ghost"
+        className="h-8 gap-2 px-1 text-xs"
+        disabled={musicKitEvents(kit).length === 0}
+        onClick={() => void state.preview(kit.id)}
+      >
+        {state.playingId === kit.id ? (
+          <Square className="size-3" aria-hidden="true" />
+        ) : (
+          <Play className="size-3" aria-hidden="true" />
+        )}
+        {t(state.playingId === kit.id ? 'music.stop' : 'music.preview')}
+      </Button>
+    </article>
   )
 }
