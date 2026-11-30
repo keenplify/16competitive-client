@@ -313,7 +313,7 @@ test('verified helper remains ready while optional game runtime is unavailable',
 
 test(
   'Linux setup runs the newest numbered download instead of a stale original',
-  { skip: process.platform === 'win32' },
+  { skip: process.platform !== 'linux' },
   async () => {
     let done
     const waiting = new Promise((resolve) => {
@@ -345,7 +345,7 @@ test(
 
 test(
   'Linux ARM64 setup runs the ARM64 download',
-  { skip: process.platform === 'win32' },
+  { skip: process.platform !== 'linux' },
   async () => {
     let done
     const waiting = new Promise((resolve) => {

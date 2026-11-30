@@ -1,3 +1,4 @@
+import { ffaPool, type FfaPool } from './winter-ffa-label'
 import { configuredGames } from '../settings/game-availability'
 import { requestBotMatch } from '../../../../shared/bot-match-request'
 import { gameForMode } from '../../../../shared/game-version'
@@ -64,7 +65,7 @@ const saveReadyWarning = (playerId: string, record: ReadyWarningRecord): void =>
 
 function selectedMapsForMode(
   playerId: string | undefined,
-  mode: MatchmakingMode,
+  mode: MatchmakingMode | 'winter_ffa',
   availableMaps: MatchmakingMap[]
 ): string[] {
   const preferences = readMatchmakingPreferences(playerId)
@@ -162,6 +163,7 @@ interface MatchmakingState {
   modeOrder: MatchmakingMode[]
   maps: MatchmakingMap[]
   mapsStatus: 'idle' | 'loading' | 'ready' | 'error'
+  ffaTab: FfaPool
   selectedMapIds: string[]
   nodes: MatchmakingNode[]
   selectedNodeId: string | null
@@ -213,7 +215,7 @@ interface MatchmakingState {
   loadRegions: () => Promise<void>
   selectNode: (nodeId: string | null) => Promise<void>
   setAllowRegionExpansion: (value: boolean) => Promise<void>
-  selectMode: (mode: MatchmakingMode) => void
+  selectMode: (mode: MatchmakingMode, pool?: FfaPool) => void
   selectMap: (mapId: string) => void
   joinQueue: (options?: { keepCompletedMatch?: boolean }) => Promise<void>
   queueAgain: () => Promise<boolean>
@@ -878,6 +880,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     modeOrder: [],
     maps: [],
     mapsStatus: 'idle',
+    ffaTab: 'winter_ffa',
     selectedMapIds: [],
     nodes: [],
     selectedNodeId: null,
@@ -1007,7 +1010,18 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
               availableModes[0] ??
               get().selectedMode)
             : get().selectedMode
-        const availableMaps = maps.filter((map) => availableModesFor(map).includes(selectedMode))
+        const modeMaps = maps.filter((map) => availableModesFor(map).includes(selectedMode))
+        const preferredPool = readMatchmakingPreferences(playerId).ffaTab ?? 'winter_ffa'
+        const pool =
+          selectedMode === 'ffa' &&
+          modeMaps.length &&
+          !modeMaps.some((map) => ffaPool(map.id) === preferredPool)
+            ? ffaPool(modeMaps[0].id)
+            : preferredPool
+        const availableMaps =
+          selectedMode === 'ffa' && get().queueStatus === 'idle'
+            ? modeMaps.filter((map) => ffaPool(map.id) === pool)
+            : modeMaps
         const availableMapIds = new Set(availableMaps.map((map) => map.id))
         if (selectedMode !== get().selectedMode) {
           saveMatchmakingPreferences(playerId, { lastMode: selectedMode })
@@ -1017,10 +1031,15 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
           customModes,
           modeOrder,
           mapsStatus: 'ready',
+          ffaTab: pool,
           selectedMode,
           selectedMapIds:
             get().queueStatus === 'idle'
-              ? selectedMapsForMode(playerId, selectedMode, availableMaps)
+              ? selectedMapsForMode(
+                  playerId,
+                  selectedMode === 'ffa' ? pool : selectedMode,
+                  availableMaps
+                )
               : get().selectedMapIds.filter((mapId) => availableMapIds.has(mapId))
         })
       } catch (error) {
@@ -1091,14 +1110,23 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
       }
     },
 
-    selectMode: (selectedMode) => {
+    selectMode: (selectedMode, pool = get().ffaTab) => {
       const { maps } = get()
-      const availableMaps = maps.filter((map) => map.supportedModes.includes(selectedMode))
+      const availableMaps = maps.filter(
+        (map) =>
+          map.supportedModes.includes(selectedMode) &&
+          (selectedMode !== 'ffa' || ffaPool(map.id) === pool)
+      )
       const playerId = useAuthStore.getState().session?.player.id
-      saveMatchmakingPreferences(playerId, { lastMode: selectedMode })
+      saveMatchmakingPreferences(playerId, { lastMode: selectedMode, ffaTab: pool })
       set({
         selectedMode,
-        selectedMapIds: selectedMapsForMode(playerId, selectedMode, availableMaps),
+        ffaTab: pool,
+        selectedMapIds: selectedMapsForMode(
+          playerId,
+          selectedMode === 'ffa' ? pool : selectedMode,
+          availableMaps
+        ),
         error: null
       })
     },
@@ -1117,7 +1145,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         ? selectedMapIds.filter((mapId) => mapId !== selectedMapId)
         : [...selectedMapIds, selectedMapId]
       saveMatchmakingPreferences(useAuthStore.getState().session?.player.id, {
-        mode: selectedMode,
+        mode: selectedMode === 'ffa' ? get().ffaTab : selectedMode,
         mapIds: nextMapIds
       })
       set({ selectedMapIds: nextMapIds, error: null })

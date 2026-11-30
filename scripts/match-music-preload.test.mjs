@@ -5,7 +5,11 @@ import { createHash } from 'node:crypto'
 import { mkdtemp, readFile, writeFile, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { matchMusicAssets, preloadMatchMusic } from '../src/main/game/match-music-preload.ts'
+import {
+  macMatchMusicAssets,
+  matchMusicAssets,
+  preloadMatchMusic
+} from '../src/main/game/match-music-preload.ts'
 
 const bytes = Buffer.from('ID3' + 'test audio'.repeat(8))
 const sha256 = createHash('sha256').update(bytes).digest('hex')
@@ -67,4 +71,17 @@ test('early MP3 download uses regional authorization, verifies hashes and reuses
     globalThis.fetch = original
     await rm(dir, { recursive: true, force: true })
   }
+})
+
+test('Mac match catalog merges bundled default WAV and optional kit music with exact hashes', () => {
+  const wav = { ...asset, path: asset.path.replace('.mp3', '.wav') }
+  const required = { path: 'models/v_knife.mdl', sha256: asset.sha256 }
+  assert.deepEqual(macMatchMusicAssets({ assets: [required, wav], musicAssets: [wav, asset] }), [
+    wav,
+    asset
+  ])
+  assert.deepEqual(macMatchMusicAssets({ assets: [wav] }), [wav])
+  const mismatch = { ...wav, sha256: wav.sha256.slice(0, 32) + '0'.repeat(32) }
+  assert.throws(() => macMatchMusicAssets({ assets: [wav], musicAssets: [mismatch] }))
+  assert.throws(() => macMatchMusicAssets({ assets: [{ ...wav, path: wav.path + '/../other' }] }))
 })

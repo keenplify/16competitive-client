@@ -3,6 +3,12 @@ import phApiOrigins from './ph-api-origins.json' with { type: 'json' }
 export const WEB_HELPER_PROTOCOL = 'competitive16-play'
 export const WEB_NATIVE_HELPER_PROTOCOL = 'competitive16-helper'
 
+/** iPad desktop browsing also reports MacIntel. */
+export const isMacWebPlay = (): boolean =>
+  typeof navigator !== 'undefined' &&
+  /^Mac/i.test(navigator.platform) &&
+  !(navigator.maxTouchPoints > 1)
+
 export interface WebHelperLink {
   apiOrigin: string
   matchId: string

@@ -14,7 +14,13 @@ import { ModalDialog } from '../../components/ui/ModalDialog'
 import { useRef, useState, type JSX, type ReactNode } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { twMerge } from 'tailwind-merge'
-import { CUSTOM_GAME_MODES, type CustomGameRoom } from '../../../../shared/custom-games'
+import {
+  BOT_DIFFICULTIES,
+  CUSTOM_GAME_MODES,
+  isBotDifficulty,
+  type BotDifficulty,
+  type CustomGameRoom
+} from '../../../../shared/custom-games'
 import {
   formatLocalMinor,
   formatPCash,
@@ -69,6 +75,7 @@ export function RoomSettingsModal({
   const [name, setName] = useState(room.name)
   const [mode, setMode] = useState<RoomModeChoice>(roomModeChoice(room.mode, room.mapId))
   const [mapId, setMapId] = useState(room.mapId)
+  const [bulkDifficulty, setBulkDifficulty] = useState<BotDifficulty | ''>('')
   const [password, setPassword] = useState('')
   const [legacyMode, setLegacyMode] = useState(room.legacyMode === true)
   const [technicalTimeouts, setTechnicalTimeouts] = useState(room.technicalTimeouts ?? true)
@@ -158,6 +165,9 @@ export function RoomSettingsModal({
                 mode: selectedMode,
                 mapId: selectedMapId,
                 technicalTimeouts,
+                ...(bulkDifficulty && mode !== 'winter_ffa'
+                  ? { botDifficulty: bulkDifficulty }
+                  : {}),
                 friendlyFire,
                 legacyMode: allowsLegacyMode && legacyMode,
                 startingMoney: allowsMoney && customMoney ? Number(startingMoney) : 800,
@@ -223,6 +233,26 @@ export function RoomSettingsModal({
               </select>
             </Field>
           </div>
+          {room.defaultBotDifficulty && mode !== 'winter_ffa' && (
+            <Field label={t('roomLobby.setAllBots')}>
+              <select
+                className={fieldClass}
+                value={bulkDifficulty}
+                disabled={saving || disabled}
+                onChange={(event) => {
+                  const value = event.currentTarget.value
+                  setBulkDifficulty(isBotDifficulty(value) ? value : '')
+                }}
+              >
+                <option value="">{t('roomLobby.keepDifficulties')}</option>
+                {BOT_DIFFICULTIES.map((level) => (
+                  <option key={level} value={level}>
+                    {t(`roomLobby.difficulty.${level}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <div className="flex items-center gap-2">
             <label className="flex items-center gap-2 text-sm text-neutral-200">
               <input

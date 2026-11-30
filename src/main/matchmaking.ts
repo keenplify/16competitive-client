@@ -716,6 +716,7 @@ class MatchmakingConnection {
           } else {
             await launchCounterStrikeForMatch({
               ...message,
+              isCurrent: () => this.warmupMatchId === message.matchId,
               apiUrl,
               onVoicePtt: (active, channel) =>
                 this.notifyLocalVoicePtt(message.matchId, active, channel),
@@ -1221,10 +1222,11 @@ class MatchmakingConnection {
     }
     await launchCounterStrikeForMatch({
       ...connection,
+      isCurrent: () => this.lastConnection?.matchId === connection.matchId,
       forceRestart: true,
       onVoicePtt: (active, channel) =>
         this.notifyLocalVoicePtt(connection.matchId, active, channel),
-      apiUrl: this.activeApiUrl ?? this.hostApiUrl ?? API_BASE_URL,
+      apiUrl: this.hostApiUrl ?? this.activeApiUrl ?? API_BASE_URL,
       onExit: ({ code, signal }) => {
         this.handleGameProcessExit(connection.matchId, code, signal)
       }
@@ -1633,6 +1635,7 @@ class MatchmakingConnection {
             if (oldest) this.cs13Matches.delete(oldest)
           }
         }
+        this.hostApiUrl = parsed.hostApiUrl
         // The backend decides whether Ranked currently permits manual Web Play connections.
         this.manualConnectionMatchId = parsed.matchId
       }
@@ -1675,7 +1678,7 @@ class MatchmakingConnection {
             type: 'authenticate',
             token,
             globalChatLanguage: this.globalChatLanguage,
-            client: 'desktop'
+            client: process.platform === 'darwin' ? 'web' : 'desktop'
           })
         )
         return
@@ -1907,7 +1910,8 @@ class MatchmakingConnection {
               return
             await launchCounterStrikeForMatch({
               ...parsed,
-              apiUrl: this.activeApiUrl ?? this.hostApiUrl ?? API_BASE_URL,
+              isCurrent: () => this.lastConnection?.matchId === parsed.matchId,
+              apiUrl: this.hostApiUrl ?? this.activeApiUrl ?? API_BASE_URL,
               onVoicePtt: (active, channel) =>
                 this.notifyLocalVoicePtt(parsed.matchId, active, channel),
               onExit: ({ code, signal }) => {

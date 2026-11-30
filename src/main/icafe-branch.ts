@@ -1,3 +1,4 @@
+import { beforeProtectedRead } from './launcher-visibility'
 import { app, safeStorage } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
@@ -35,6 +36,7 @@ const readBranchConfig = async (): Promise<BranchConfig | null> => {
   if (!shared) {
     try {
       const encrypted = await readFile(encryptedPath())
+      await beforeProtectedRead()
       if (!safeStorage.isEncryptionAvailable()) return null
       return parseConfig(JSON.parse(safeStorage.decryptString(encrypted)))
     } catch (error) {

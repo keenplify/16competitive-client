@@ -1,3 +1,5 @@
+import { launchMacMatch, ownsMacGame, stopMacGame } from './mac-xash-session'
+import { API_BASE_URL } from '../config'
 import { spawn } from 'node:child_process'
 import { readFile, readdir, readlink } from 'node:fs/promises'
 import { basename, join } from 'node:path'
@@ -23,6 +25,7 @@ interface MatchLaunchInput {
   password: string
   joinToken: string
   apiUrl?: string
+  isCurrent?: () => boolean
   forceRestart?: boolean
   onVoicePtt?: (active: boolean, channel: VoiceTalkChannel) => void
   onExit?: (event: { code: number | null; signal: string | null }) => void
@@ -44,6 +47,7 @@ const delay = (milliseconds: number): Promise<void> =>
 
 /** Rust owns CS 1.6 cleanup; legacy adapters retain their own recovery lifecycle. */
 export const shutdownManagedGame = async (): Promise<void> => {
+  await stopMacGame()
   await stopStandaloneSession()
   await shutdownManagedAdapters()
   await Promise.all([
@@ -165,10 +169,9 @@ export const isSteamRunning = async (): Promise<boolean> => {
 }
 
 export const closeCounterStrikeForMatch = (matchId: string): void => {
-  if (!standaloneSessionStatus(matchId).owned) return
-  void stopStandaloneSession().catch((error: unknown) =>
-    console.error('[GameLaunch] native cleanup failed', error)
-  )
+  if (!isCounterStrikeActiveForMatch(matchId)) return
+  const cleanup = ownsMacGame(matchId) ? stopMacGame() : stopStandaloneSession()
+  void cleanup.catch((error: unknown) => console.error('[GameLaunch] native cleanup failed', error))
 }
 
 export const closeLinuxCounterStrikeProcesses = (gameDirectory: string): Promise<number> =>
@@ -284,9 +287,20 @@ export const launchCounterStrikeForMatch = (input: MatchLaunchInput): Promise<vo
       })
       try {
         const settings = await getGameSettings()
-        if (standaloneSessionStatus(input.matchId).owned && !input.forceRestart) return
+        if (input.isCurrent && !input.isCurrent()) throw new Error('The match is no longer active.')
+        if (isCounterStrikeActiveForMatch(input.matchId) && !input.forceRestart) return
         await shutdownManagedGame()
-        await launchStandaloneSession(input.matchId, input.apiUrl, settings, input.onExit)
+        if (process.platform === 'darwin')
+          await launchMacMatch(
+            settings,
+            input.matchId,
+            input.apiUrl ?? API_BASE_URL,
+            input.onExit,
+            undefined,
+            input.isCurrent,
+            input.onVoicePtt
+          )
+        else await launchStandaloneSession(input.matchId, input.apiUrl, settings, input.onExit)
         matchmakingDiagnostics.record('launch_handoff_completed', {
           type: 'game_process_launch',
           matchId: input.matchId
@@ -312,4 +326,4 @@ export const launchCounterStrikeForMatch = (input: MatchLaunchInput): Promise<vo
 }
 
 export const isCounterStrikeActiveForMatch = (matchId: string): boolean =>
-  standaloneSessionStatus(matchId).owned
+  ownsMacGame(matchId) || standaloneSessionStatus(matchId).owned

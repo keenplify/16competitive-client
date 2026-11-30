@@ -1,5 +1,12 @@
 export const customGameTranslations = {
   en: {
+    'roomLobby.setAllBots': 'Set all bots to',
+    'roomLobby.keepDifficulties': 'Keep current difficulties',
+    'roomLobby.botDifficulty': 'Difficulty for {{name}}',
+    'roomLobby.difficulty.easy': 'Easy',
+    'roomLobby.difficulty.normal': 'Normal',
+    'roomLobby.difficulty.hard': 'Hard',
+    'roomLobby.difficulty.expert': 'Expert',
     'roomLobby.readyHint': 'The server starts once every player accepts.',
     'roomLobby.reset': 'Reset blocked slots',
     'roomLobby.team': 'Team {{n}}',
@@ -29,6 +36,13 @@ export const customGameTranslations = {
       'Could not refresh custom games. Retrying automatically; you can also choose another server.'
   },
   ru: {
+    'roomLobby.setAllBots': 'Сложность для всех ботов',
+    'roomLobby.keepDifficulties': 'Сохранить текущие уровни',
+    'roomLobby.botDifficulty': 'Сложность бота {{name}}',
+    'roomLobby.difficulty.easy': 'Легко',
+    'roomLobby.difficulty.normal': 'Нормально',
+    'roomLobby.difficulty.hard': 'Сложно',
+    'roomLobby.difficulty.expert': 'Эксперт',
     'roomLobby.readyHint': 'Сервер запустится, когда все игроки подтвердят готовность.',
     'roomLobby.reset': 'Открыть все закрытые места',
     'roomLobby.team': 'Команда {{n}}',
@@ -57,6 +71,13 @@ export const customGameTranslations = {
       'Не удалось обновить список своих игр. Повторяем автоматически; можно выбрать другой сервер.'
   },
   tl: {
+    'roomLobby.setAllBots': 'Antas para sa lahat ng bot',
+    'roomLobby.keepDifficulties': 'Panatilihin ang mga kasalukuyang antas',
+    'roomLobby.botDifficulty': 'Antas ng bot na {{name}}',
+    'roomLobby.difficulty.easy': 'Madali',
+    'roomLobby.difficulty.normal': 'Normal',
+    'roomLobby.difficulty.hard': 'Mahirap',
+    'roomLobby.difficulty.expert': 'Eksperto',
     'roomLobby.readyHint': 'Magsisimula ang server kapag tinanggap ito ng lahat ng manlalaro.',
     'roomLobby.reset': 'Buksan ang lahat ng saradong puwesto',
     'roomLobby.team': 'Koponan {{n}}',
@@ -86,6 +107,13 @@ export const customGameTranslations = {
       'Hindi ma-refresh ang custom games. Awtomatikong susubukan ulit; puwede ring pumili ng ibang server.'
   },
   th: {
+    'roomLobby.setAllBots': 'ตั้งระดับบอตทั้งหมด',
+    'roomLobby.keepDifficulties': 'คงระดับปัจจุบัน',
+    'roomLobby.botDifficulty': 'ระดับความยากของ {{name}}',
+    'roomLobby.difficulty.easy': 'ง่าย',
+    'roomLobby.difficulty.normal': 'ปกติ',
+    'roomLobby.difficulty.hard': 'ยาก',
+    'roomLobby.difficulty.expert': 'ผู้เชี่ยวชาญ',
     'roomLobby.readyHint': 'เซิร์ฟเวอร์จะเริ่มเมื่อผู้เล่นทุกคนยืนยัน',
     'roomLobby.reset': 'เปิดช่องที่ปิดทั้งหมด',
     'roomLobby.team': 'ทีม {{n}}',
@@ -115,6 +143,13 @@ export const customGameTranslations = {
       'รีเฟรชเกมกำหนดเองไม่ได้ กำลังลองใหม่โดยอัตโนมัติ คุณสามารถเลือกเซิร์ฟเวอร์อื่นได้'
   },
   id: {
+    'roomLobby.setAllBots': 'Atur kesulitan semua bot',
+    'roomLobby.keepDifficulties': 'Pertahankan tingkat saat ini',
+    'roomLobby.botDifficulty': 'Kesulitan bot {{name}}',
+    'roomLobby.difficulty.easy': 'Mudah',
+    'roomLobby.difficulty.normal': 'Normal',
+    'roomLobby.difficulty.hard': 'Sulit',
+    'roomLobby.difficulty.expert': 'Ahli',
     'roomLobby.readyHint': 'Server dimulai setelah semua pemain menyetujui.',
     'roomLobby.reset': 'Buka semua slot tertutup',
     'roomLobby.team': 'Tim {{n}}',
@@ -144,6 +179,13 @@ export const customGameTranslations = {
       'Tidak dapat memperbarui game kustom. Mencoba lagi secara otomatis; Anda juga dapat memilih server lain.'
   },
   hi: {
+    'roomLobby.setAllBots': 'सभी बॉट की कठिनाई',
+    'roomLobby.keepDifficulties': 'मौजूदा स्तर बनाए रखें',
+    'roomLobby.botDifficulty': '{{name}} की कठिनाई',
+    'roomLobby.difficulty.easy': 'आसान',
+    'roomLobby.difficulty.normal': 'सामान्य',
+    'roomLobby.difficulty.hard': 'कठिन',
+    'roomLobby.difficulty.expert': 'विशेषज्ञ',
     'roomLobby.readyHint': 'सभी खिलाड़ियों की सहमति के बाद सर्वर शुरू होगा।',
     'roomLobby.reset': 'सभी बंद स्थान खोलें',
     'roomLobby.team': 'टीम {{n}}',
@@ -173,6 +215,13 @@ export const customGameTranslations = {
       'कस्टम गेम रीफ़्रेश नहीं हो सके। अपने आप फिर से कोशिश की जा रही है; आप दूसरा सर्वर भी चुन सकते हैं।'
   },
   pt: {
+    'roomLobby.setAllBots': 'Dificuldade de todos os bots',
+    'roomLobby.keepDifficulties': 'Manter dificuldades atuais',
+    'roomLobby.botDifficulty': 'Dificuldade de {{name}}',
+    'roomLobby.difficulty.easy': 'Fácil',
+    'roomLobby.difficulty.normal': 'Normal',
+    'roomLobby.difficulty.hard': 'Difícil',
+    'roomLobby.difficulty.expert': 'Especialista',
     'roomLobby.readyHint': 'O servidor inicia quando todos os jogadores aceitarem.',
     'roomLobby.reset': 'Abrir todas as vagas bloqueadas',
     'roomLobby.team': 'Equipe {{n}}',
@@ -202,6 +251,13 @@ export const customGameTranslations = {
       'Não foi possível atualizar os jogos personalizados. Tentando novamente automaticamente; você também pode escolher outro servidor.'
   },
   ja: {
+    'roomLobby.setAllBots': '全ボットの難易度',
+    'roomLobby.keepDifficulties': '現在の難易度を保持',
+    'roomLobby.botDifficulty': '{{name}} の難易度',
+    'roomLobby.difficulty.easy': 'イージー',
+    'roomLobby.difficulty.normal': 'ノーマル',
+    'roomLobby.difficulty.hard': 'ハード',
+    'roomLobby.difficulty.expert': 'エキスパート',
     'roomLobby.readyHint': '全プレイヤーが承認するとサーバーが起動します。',
     'roomLobby.reset': '閉鎖枠をすべて開放',
     'roomLobby.team': 'チーム {{n}}',

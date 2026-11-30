@@ -12,6 +12,14 @@ const windowsPaths = [
   'vgui2.dll',
   'steam.dll'
 ]
+const macPaths = [
+  'xash3d',
+  'libxash.dylib',
+  'libref_gl.dylib',
+  'filesystem_stdio.dylib',
+  'cstrike/cl_dlls/client_arm64.dylib',
+  'cstrike/cl_dlls/menu_arm64.dylib'
+]
 const linuxPaths = ['cstrike/cl_dlls/client.so', 'hw.so', 'valve/cl_dlls/GameUI.so', 'vgui2.so']
 const legacyWindowsPaths = [
   'cstrike/cl_dlls/client.dll',
@@ -49,7 +57,8 @@ export async function collectCompatibilityFiles(
   let totalBytes = 0
   const windows = game === 'cs13' ? legacyWindowsPaths : windowsPaths
   const linux = game === 'cs13' ? legacyLinuxPaths : linuxPaths
-  for (const path of platform === 'win32' ? windows : platform === 'linux' ? linux : []) {
+  const paths = { win32: windows, linux, darwin: game === 'cs16' ? macPaths : [] }
+  for (const path of paths[platform as keyof typeof paths] ?? []) {
     const candidate = join(base, path)
     try {
       const info = await lstat(candidate)

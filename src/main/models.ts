@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { readFile } from 'node:fs/promises'
 import { dirname, join, resolve, sep } from 'node:path'
-import { getSavedCs16Executable } from './game/game-settings'
+import { getSavedCs16Executable, getSavedMacDataRoot } from './game/game-settings'
 import { readStockStickerSource } from './stock-sticker-source'
 
 const LOBBY_MODEL_PREFIX = 'lobby/'
@@ -67,14 +67,14 @@ export const readCounterStrikeModel = async (relativePath: unknown): Promise<Arr
   }
   const gameRoot = dirname(executable)
   const modelPath = normalizeModelPath(relativePath)
-  const candidates = [
-    resolve(join(gameRoot, '16competitive', 'models'), modelPath),
-    resolve(join(gameRoot, 'cstrike', 'models'), modelPath)
-  ]
   const allowedRoots = [
-    resolve(join(gameRoot, '16competitive', 'models')),
-    resolve(join(gameRoot, 'cstrike', 'models'))
+    join(gameRoot, '16competitive', 'models'),
+    join(gameRoot, 'cstrike', 'models')
   ]
+  const dataRoot = await getSavedMacDataRoot()
+  if (dataRoot)
+    allowedRoots.push(join(dataRoot, 'cstrike', 'models'), join(dataRoot, 'valve', 'models'))
+  const candidates = allowedRoots.map((root) => resolve(root, modelPath))
   if (
     candidates.some((candidate, index) => !candidate.startsWith(`${allowedRoots[index]}${sep}`))
   ) {

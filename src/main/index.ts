@@ -21,6 +21,7 @@ import { STICKER_CHANNELS } from '../shared/stickers'
 import { listStickers, buySticker, removeSticker, applySticker, getStickerImage } from './skins'
 import { listMusicKits, buyMusicKit, equipMusicKit, previewMusicKit, saveMusicMix } from './skins'
 import { listCollections, getCollection, getCollectionQuote, buyCollection } from './skins'
+import { launcherWindowShown } from './launcher-visibility'
 import { initializePartnerAppIdentity, type InstalledAppIdentity } from './partner-app-identity'
 import { DEFAULT_APP_NAME, INSTALLED_APP_ID } from '../shared/partner-app-shortcuts'
 import { QueueTrayController } from './queue-tray'
@@ -195,11 +196,12 @@ import {
   detectNextClientFolder,
   launchNextClientInstaller
 } from './game/nextclient-installer'
-import { startSkinAssetSync } from './game/match-assets'
+import { clearMatchAssetPreload, startMatchAssetPreload, startSkinAssetSync } from './game/match-assets'
 import { repairSkinAssets } from './game/skin-asset-maintenance'
 import { clearCachedSkinPreviews } from './skin-preview-cache'
 import { restoreStaleManagedSkinAudio } from './game/skin-audio-override'
-import { closeCounterStrikeForMatch, shutdownManagedGame } from './game/cs16-launcher'
+import { launchMacMatch, ownsMacGame, updateMacHudSettings } from './game/mac-xash-session'
+import { closeCounterStrikeForMatch, launchOrdinaryCounterStrike, shutdownManagedGame } from './game/cs16-launcher'
 import { disableSteamScoreboardWrapper } from './game/steam-scoreboard-options'
 import { SKIN_CHANNELS } from '../shared/skins'
 import {
@@ -261,6 +263,7 @@ import {
   kickCustomGameMember,
   leaveCustomGame,
   listCustomGames,
+  setCustomGameBotDifficulty,
   moveCustomGameMember,
   moveCustomGameServer,
   setCustomGameTeamCapacity,
@@ -555,6 +558,14 @@ function acceptDemoLink(value: string): void {
 let pendingWebPlayLink: string | null = null
 let webPlayLinkRunning = false
 
+async function prepareMacWebPlay() {
+  const settings = await getGameSettings()
+  if (settings.cs16ExecutablePath) return settings
+  const folder = await chooseCs16Folder()
+  if (!folder) throw new Error('Choose a CS 1.6 installation to finish Mac Web Play setup.')
+  return saveGameSettings(folder)
+}
+
 async function processPendingWebPlayLink(): Promise<void> {
   if (!pendingWebPlayLink || !app.isReady() || !mainWindow || webPlayLinkRunning) return
   const value = pendingWebPlayLink
@@ -566,6 +577,8 @@ async function processPendingWebPlayLink(): Promise<void> {
     const joinLink = parseWebHelperLink(value, development)
     const link = check ?? joinLink
     if (!link) return
+    // A verified Mac setup means the engine and game data are both ready.
+    if (check && process.platform === 'darwin') await prepareMacWebPlay()
     const response = await fetch(`${link.apiOrigin}/auth/web-handoff/consume`, {
       method: 'POST',
       redirect: 'error',
@@ -615,6 +628,23 @@ async function processPendingWebPlayLink(): Promise<void> {
       ].includes(String((details as Record<string, unknown>).mode))
     )
       throw new Error('Invalid match connection')
+    if (process.platform === 'darwin') {
+      if (String((details as Record<string, unknown>).mode).startsWith('cs13_')) throw new Error('Mac Web Play supports CS 1.6.')
+      if (ownsMacGame(joinLink.matchId)) return
+      if (matchmakingConnection.isBusyForPartnerServer()) throw new Error('Finish the desktop game before joining a browser match.')
+      const settings = await prepareMacWebPlay()
+      await launchOrdinaryCounterStrike(async () => {
+        try {
+          await startMatchAssetPreload(joinLink.matchId, joinLink.apiOrigin, undefined, 'cs16', token)
+          await launchMacMatch(settings, joinLink.matchId, joinLink.apiOrigin,
+            () => clearMatchAssetPreload(joinLink.matchId), token)
+        } catch (error) {
+          clearMatchAssetPreload(joinLink.matchId)
+          throw error
+        }
+      })
+      return
+    }
     await acceptWebPlayHandoff(session)
     matchmakingConnection.disconnect()
     matchmakingConnection.switchApiUrl(joinLink.apiOrigin)
@@ -622,6 +652,8 @@ async function processPendingWebPlayLink(): Promise<void> {
     focusMainWindow()
   } catch (error) {
     console.error('[WebPlay] handoff failed', error instanceof Error ? error.message : error)
+    if (process.platform === 'darwin')
+      void dialog.showMessageBox({ type: 'error', message: 'Could not launch the browser match.', detail: error instanceof Error ? error.message : 'Try joining again.' })
   } finally {
     webPlayLinkRunning = false
     if (pendingWebPlayLink) void processPendingWebPlayLink()
@@ -727,6 +759,7 @@ function createWindow(): void {
   installWindowDiagnostics(mainWindow)
   installLauncherDisplayScale(mainWindow, screen)
 
+  mainWindow.once('show', launcherWindowShown)
   mainWindow.on('ready-to-show', () => {
     mainWindow.setBounds(displayBounds)
     if (!updateBanner?.isPresenting()) mainWindow.show()
@@ -816,7 +849,8 @@ app.whenReady().then(async () => {
   })
   // Gate production/remote access before creating the renderer or restoring a session.
   try {
-    await assertHelperForBackend()
+    // Xash3D joins as Web Play and obtains a server-authorized manual ticket.
+    if (process.platform !== 'darwin') await assertHelperForBackend()
   } catch (error) {
     console.error('[AntiCheat] startup helper verification failed', error)
     await recordAntiCheatFailure('app-verification', { error })
@@ -835,7 +869,7 @@ app.whenReady().then(async () => {
     return
   }
   selectedRendererEntry = selectRendererEntry(packagedOutputPath('renderer', 'index.html'))
-  if (REQUIRES_SIGNED_HELPER) {
+  if (REQUIRES_SIGNED_HELPER && process.platform !== 'darwin') {
     let checkingHelper = false
     let shuttingDown = false
     const helperRetry = new HelperVerificationRetry()
@@ -1146,6 +1180,11 @@ app.whenReady().then(async () => {
       setCustomGameTeamCapacity(roomId, team, capacity, host)
   )
   ipcMain.handle(
+    CUSTOM_GAME_CHANNELS.setBotDifficulty,
+    (_, roomId: unknown, playerId: unknown, difficulty: unknown, host: unknown) =>
+      setCustomGameBotDifficulty(roomId, playerId, difficulty, host)
+  )
+  ipcMain.handle(
     CUSTOM_GAME_CHANNELS.moveMember,
     (_, roomId: unknown, playerId: unknown, team: unknown, host: unknown) =>
       moveCustomGameMember(roomId, playerId, team, host)
@@ -1437,7 +1476,7 @@ app.whenReady().then(async () => {
   ipcMain.handle(GAME_SETTINGS_CHANNELS.saveCvars, (_, cvars: unknown) => accountGoldsrcCvars({ cvars }))
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setCrosshair, async (_, profile: unknown) => {
     const settings = await saveCrosshair(profile)
-    await updateCs13Crosshair(settings.crosshair)
+    await Promise.all([updateCs13Crosshair(settings.crosshair), updateMacHudSettings(settings)])
     updateStandaloneSettings(settings)
     return settings
   })
@@ -1453,14 +1492,17 @@ app.whenReady().then(async () => {
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setFastSwitch, (_, enabled: unknown) =>
     saveFastSwitch(enabled)
   )
-  ipcMain.handle(GAME_SETTINGS_CHANNELS.setCustomScoreboard, (_, enabled: unknown) =>
-    saveCustomScoreboard(enabled)
-  )
+  ipcMain.handle(GAME_SETTINGS_CHANNELS.setCustomScoreboard, async (_, enabled: unknown) => {
+    const settings = await saveCustomScoreboard(enabled)
+    await updateMacHudSettings(settings)
+    return settings
+  })
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setLightweightHud, (_, enabled: unknown) =>
     saveLightweightHud(enabled)
   )
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setKillCards, async (_, enabled: unknown) => {
     const settings = await saveKillCards(enabled)
+    await updateMacHudSettings(settings)
     updateStandaloneSettings(settings)
     return settings
   })

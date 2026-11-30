@@ -4,18 +4,13 @@
   flex: 1;
   min-height: 0;
   gap: 12px;
+  overflow: auto;
   --room-seat-height: 41px;
   container-type: inline-size;
   background: #0c131c;
   border: 1px solid #ffffff25;
   color: #eff5fb;
   padding: 12px;
-}
-.room-actions {
-  flex: none;
-  align-self: flex-end;
-  margin-top: auto;
-  width: calc((100% - 12px) / 2.72);
 }
 .room-main-grid,
 .room-bottom-grid {
@@ -24,10 +19,14 @@
   align-items: start;
 }
 .room-main-grid {
+  min-height: 7rem;
+  overflow-y: auto;
+  align-content: start;
+  grid-auto-rows: max-content;
   grid-template-columns: minmax(160px, 0.72fr) repeat(2, minmax(0, 1fr));
 }
 .room-bottom-grid {
-  margin-top: 12px;
+  flex: none;
   align-items: stretch;
   grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
 }
@@ -105,7 +104,7 @@
 .room-chat-dock {
   align-self: stretch;
   min-width: 0;
-  height: clamp(16rem, 30vh, 20rem);
+  height: clamp(10rem, 25vh, 18rem);
 }
 :root[data-launcher-theme='vgui2'] .custom-room-board {
   --vgui-face: #283848;
@@ -250,9 +249,6 @@
   .room-bottom-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .room-actions {
-    width: calc((100% - 12px) / 2);
-  }
 }
 @container (max-width: 540px) {
   :root:not([data-launcher-theme='vgui2']) .room-main-grid,
@@ -263,7 +259,8 @@
   .room-ffa {
     grid-column: auto;
   }
-  .room-actions {
-    width: 100%;
+  .room-main-grid {
+    flex: none;
+    overflow: visible;
   }
 }

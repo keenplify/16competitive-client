@@ -151,9 +151,10 @@ test('manual transfers validate persistent QR images, exact quotes and server-co
     { method: { ...method, currency: 'XXX' } }
   ])
     assert.throws(() => parseManualOrder({ ...manual, ...patch }))
-  assert.deepEqual(validateTransferDetails(' Buyer ', ' REF123 '), {
+  assert.throws(() => validateTransferDetails('Buyer', 'ABCDEF'))
+  assert.deepEqual(validateTransferDetails(' Buyer ', ' REF12 '), {
     senderName: 'Buyer',
-    reference: 'REF123'
+    reference: 'REF12'
   })
   for (const [sender, reference] of [
     ['', 'REF123'],

@@ -1,3 +1,4 @@
+import { isMacWebPlay } from '../../../../shared/web-helper-link'
 import { useEffect, useState, type JSX } from 'react'
 import { ArrowLeft, ArrowUpRight, Copy, LoaderCircle } from 'lucide-react'
 import { twMerge } from 'tailwind-merge'
@@ -128,6 +129,40 @@ export function WebHelperSetup({
     </div>
   )
 
+  if (isMacWebPlay())
+    return (
+      <div className={twMerge('space-y-4', className)}>
+        <p>
+          Install 1.6 Competitive in Applications and open it once. It handles browser matches using
+          Xash3D and your own CS 1.6 files.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          {status !== 'electron' && <WebHelperDownloads />}
+          <Button
+            disabled={status === 'checking'}
+            onClick={() => void useWebHelperPromptStore.getState().checkNative()}
+          >
+            Check Mac launcher
+          </Button>
+          {onContinue && (
+            <Button variant="ghost" onClick={onContinue}>
+              {t('webHelper.notNow')}
+            </Button>
+          )}
+        </div>
+        <p role="status">
+          {status === 'electron'
+            ? 'Mac launcher ready'
+            : status === 'outdated-electron'
+              ? 'Update the Mac launcher and check again.'
+              : status === 'unavailable'
+                ? t('webHelper.unavailable')
+                : status === 'checking'
+                  ? t('webHelper.checking')
+                  : ''}
+        </p>
+      </div>
+    )
   if (instructionsOnly) return setupInstructions
 
   return (

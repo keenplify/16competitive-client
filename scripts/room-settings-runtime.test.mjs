@@ -21,7 +21,7 @@ test(
           contents: `
 import React from 'react';import {createRoot} from 'react-dom/client';
 import {RoomSettingsModal} from './src/renderer/src/features/matchmaking/RoomSettingsModal';
-window.theme='modern';window.room={id:'room',name:'Custom Game',mode:'unrated',mapId:'de_dust2',state:'WAITING',friendlyFire:true};
+window.theme='modern';window.room={id:'room',name:'Custom Game',mode:'unrated',mapId:'de_dust2',state:'WAITING',friendlyFire:true,defaultBotDifficulty:'normal'};
 window.saved=[];const root=createRoot(document.getElementById('root'));
 window.render=()=>root.render(<RoomSettingsModal key={window.room.mode} room={window.room} maps={[]}/>);window.render();
 `
@@ -82,6 +82,10 @@ app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,
   assert.equal(await run('window.saved.at(-1).technicalTimeouts'),true);
   await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Technical timeouts")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
   assert.equal(await run('window.saved.at(-1).technicalTimeouts'),false);
+  assert.equal(await run('Object.hasOwn(window.saved.at(-1), "botDifficulty")'),false);
+  await run('{const levels=[...document.querySelectorAll("select")].find(el=>[...el.options].some(o=>o.value==="expert"));levels.value="hard";levels.dispatchEvent(new Event("change",{bubbles:true}));}');await pause();
+  await run('document.querySelector("button[type=submit]").click()');await pause();
+  assert.equal(await run('window.saved.at(-1).botDifficulty'),'hard');
   await run('[...document.querySelectorAll("button")].find(e=>e.getAttribute("aria-label")?.includes("CS 1.6 custom games only")).focus()');await pause();
   assert.equal(await run('!!document.querySelector("dialog [role=tooltip]")'),true,'tooltip belongs to the native dialog top layer');
   assert.equal(await run('getComputedStyle(document.querySelector("[role=tooltip]")).visibility'), 'visible');

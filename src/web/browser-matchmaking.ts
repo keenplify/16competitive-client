@@ -1,3 +1,4 @@
+import { isMacWebPlay } from '../shared/web-helper-link'
 import { isPartnerHost, setPartnerApiOrigin } from './partner-runtime'
 import { matchNotificationCopy } from '../shared/match-notification-copy'
 import { parseMatchmakingActivity } from '../shared/matchmaking-activity'
@@ -272,7 +273,9 @@ const launchCounterStrike = async (requestedMatchId?: string): Promise<void> => 
     (matchId !== manualConnectionMatchId && matchId !== warmupMatchId)
   )
     throw new Error('This match is no longer available.')
-  const launcher = preferredLocalLauncher()
+  if (isMacWebPlay() && manualConnectionMode?.startsWith('cs13_'))
+    throw new Error('Mac Web Play supports Counter-Strike 1.6.')
+  const launcher = preferredLocalLauncher() ?? (isMacWebPlay() ? 'electron' : null)
   if (launcher) {
     await launchWithLocalLauncher(matchId, launcher)
     return
@@ -290,7 +293,7 @@ const launchCounterStrike = async (requestedMatchId?: string): Promise<void> => 
 }
 
 const autoLaunchWithHelper = (matchId: string): void => {
-  if (preferredLocalLauncher() !== 'rust') return
+  if (!preferredLocalLauncher()) return
   const previous = sessionStorage.getItem(AUTO_LAUNCH_KEY)
   const [previousId, previousAt] = previous?.split(':') ?? []
   if (previousId === matchId && Date.now() - Number(previousAt) <= 6 * 60 * 60_000) return

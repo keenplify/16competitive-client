@@ -1,3 +1,4 @@
+import { beforeProtectedRead } from './launcher-visibility'
 import { linkDownloadPartner } from './partner-attribution'
 import { validateSteamAuthorizationUrl } from '../shared/auth'
 import type {
@@ -100,9 +101,11 @@ const persistToken = async (token: string) => {
 
 /** Main-process-only access for startup branding before renderer session restoration. */
 export const readStoredSessionToken = async (): Promise<string | null> => {
-  if (!safeStorage.isEncryptionAvailable()) return null
   try {
-    return safeStorage.decryptString(await readFile(tokenPath()))
+    const encrypted = await readFile(tokenPath())
+    await beforeProtectedRead()
+    if (!safeStorage.isEncryptionAvailable()) return null
+    return safeStorage.decryptString(encrypted)
   } catch {
     return null
   }
@@ -972,13 +975,8 @@ export const changePassword = async (
 }
 
 export const restoreSession = async (): Promise<AuthSession | null> => {
-  if (!safeStorage.isEncryptionAvailable()) return null
-  let token: string
-  try {
-    token = safeStorage.decryptString(await readFile(tokenPath()))
-  } catch {
-    return null
-  }
+  const token = await readStoredSessionToken()
+  if (!token) return null
   const response = await fetchWithServerClock(`${API_BASE_URL}/auth/session`, {
     headers: { authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(5_000)

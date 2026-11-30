@@ -53,7 +53,7 @@ Windows builds use the installer provided in Releases. Linux builds are
 available as AppImages for x64 and ARM64, including modern ARM Linux devices
 such as Asahi Linux. Compatibility still depends on the selected game
 installation. AppImages support automatic launcher updates; DEB and Snap
-packages do not. macOS is not currently a supported release target.
+packages do not. Apple Silicon Macs can run CS 1.6 through the Xash3D setup described below.
 
 Prefer the browser? Open [Web Play](https://16competitive.papamo.dev/web).
 Administrators control the available browser modes; ranked 5v5 awards MMR there
@@ -210,3 +210,15 @@ subdirectories, symlinks, configs and non-library files, prioritizes `client.dll
 and retains the existing limits of seven files, 16 MiB per file and 64 MiB total.
 The private report storage deduplicates hashes and retains files for 30 days.
 Network/upload failures do not interrupt a running game.
+
+### CS 1.6 on Apple Silicon
+
+In desktop setup, select a Steam library, its Half-Life folder, or the cstrike folder of an existing CS 1.6 installation with sibling valve data. Setup downloads the official arm64 Xash3D FWGS and cs16-client releases, checks their GitHub SHA-256 digests, and stages them under the launcher's application data. The game reads the selected installation through Xash3D's `-rodir`. Writable assets live with the runtime.
+
+Mac partner-server connections use the GoldSrc protocol. Match joins request a player-specific ticket from the regional manual-connection endpoint. Matches requiring the protected native helper remain subject to the server's admission policy. This runtime targets CS 1.6 on Apple Silicon. The launcher retries during the server's ten-second admission grace period. If macOS microphone access is pending or denied, it starts Xash3D with `+voice_enable 0` so a microphone permission request cannot stall the game during sign-on.
+
+On macOS, the same application handles browser CS 1.6 matches through the registered `competitive16-play` URL scheme. Open the installed application once, then use **Check Mac launcher** in the website’s helper setup. The first check offers a detected Steam installation, including external libraries, or lets you choose another folder. Confirming installs and verifies the runtime. A join exchanges the browser’s one-time handoff for a match ticket. The browser session stays separate from desktop login.
+
+Both desktop and browser launches verify the match manifest and reuse cached models, sounds and sprites. The Mac launcher reads stock models for previews from the selected CS 1.6 installation. In-game rendering uses the models the match server precaches. Dynamic sticker substitution, the custom scoreboard and other native HUD features require an Apple Silicon client module.
+
+The optional Apple Silicon cosmetic adapter uses a separate signed helper release. The owner-only Mac build selects the pinned private pair with `MAC_OWNER_COSMETICS=1`. Packaging and match launch verify its exact client and module hashes against the signed registry entry. Public builds use stock Xash3D. The registry does not authorize the Mac pair as a game inspector.

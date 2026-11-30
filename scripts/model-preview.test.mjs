@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import vm from 'node:vm'
 import ts from 'typescript'
 import * as THREE from 'three'
@@ -36,6 +38,33 @@ async function load(path, mocks = {}, globals = {}) {
   await module.evaluate()
   return module.namespace
 }
+
+test('Mac preview uses managed models first, then the selected read-only CS and Valve data', async (t) => {
+  const base = await mkdtemp(join(tmpdir(), '16c-model-rodir-'))
+  t.after(() => rm(base, { force: true, recursive: true }))
+  const managed = join(base, 'runtime')
+  const selected = join(base, 'Steam library')
+  const { readCounterStrikeModel } = await load('../src/main/models.ts', {
+    electron: { app: {} },
+    './game/game-settings': {
+      getSavedCs16Executable: async () => join(managed, 'xash3d'),
+      getSavedMacDataRoot: async () => selected
+    },
+    './stock-sticker-source': { readStockStickerSource: async () => null }
+  })
+  for (const [root, mod] of [
+    [selected, 'valve'],
+    [selected, 'cstrike'],
+    [managed, 'cstrike']
+  ]) {
+    const location = join(root, mod, 'models')
+    await mkdir(location, { recursive: true })
+    const marker = Buffer.from(root + mod)
+    await writeFile(join(location, 'p_test.mdl'), marker)
+    assert.deepEqual(Buffer.from(await readCounterStrikeModel('models/p_test.mdl')), marker)
+  }
+  await assert.rejects(readCounterStrikeModel('../outside.mdl'), /must stay inside/)
+})
 
 const { loadPlayerPreview } = await load(
   '../src/renderer/src/features/party/preview-model-fallback.ts'

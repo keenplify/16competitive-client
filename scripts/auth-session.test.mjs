@@ -11,7 +11,11 @@ const source = ts.transpileModule(
   { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }
 ).outputText
 
-async function harness(email, socialResult, { settingsFailure = false } = {}) {
+async function harness(
+  email,
+  socialResult,
+  { settingsFailure = false, waitForWindow = async () => {}, probe = () => true } = {}
+) {
   const writes = []
   const requests = []
   const partnerLinks = []
@@ -65,6 +69,7 @@ async function harness(email, socialResult, { settingsFailure = false } = {}) {
     }
   })
   const dependencies = {
+    './launcher-visibility': { beforeProtectedRead: waitForWindow },
     './game/game-settings': {
       getGameSettings: async () => {
         settingsReads.push({
@@ -87,7 +92,7 @@ async function harness(email, socialResult, { settingsFailure = false } = {}) {
       app: { getPath: () => '/test-only' },
       shell: { openExternal: async () => {} },
       safeStorage: {
-        isEncryptionAvailable: () => true,
+        isEncryptionAvailable: probe,
         encryptString: (token) => Buffer.from('encrypted:' + token),
         decryptString: () => 'test-only-token'
       }
@@ -210,3 +215,27 @@ for (const email of [undefined, 123, {}, false]) {
     assert.deepEqual(settingsReads, [])
   })
 }
+
+test('cold-start branding and restore wait for the launcher before probing Keychain', async () => {
+  let shown
+  const windowVisible = new Promise((resolve) => {
+    shown = resolve
+  })
+  let probes = 0
+  const { api, requests } = await harness(null, null, {
+    waitForWindow: () => windowVisible,
+    probe: () => {
+      probes++
+      return true
+    }
+  })
+  const branding = api.readStoredSessionToken()
+  const restore = api.restoreSession()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(probes, 0)
+  assert.equal(requests.length, 0)
+  shown()
+  assert.equal(await branding, 'test-only-token')
+  assert.equal((await restore).player.username, 'steam_player')
+  assert.ok(probes > 0)
+})

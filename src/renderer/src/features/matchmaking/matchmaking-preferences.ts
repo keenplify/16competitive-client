@@ -4,12 +4,13 @@ export type PersistedPlayView = 'matchmaking' | 'custom' | 'partner'
 
 interface MatchmakingPreferences {
   lastMode?: MatchmakingMode
+  ffaTab?: 'winter_ffa' | 'ffa'
   playView?: PersistedPlayView
-  mapIdsByMode?: Partial<Record<MatchmakingMode, string[]>>
+  mapIdsByMode?: Partial<Record<MatchmakingMode | 'winter_ffa', string[]>>
   // Remember every offered map so new maps default on only once per mode.
-  seenMapIdsByMode?: Partial<Record<MatchmakingMode, string[]>>
+  seenMapIdsByMode?: Partial<Record<MatchmakingMode | 'winter_ffa', string[]>>
   // Remember offered review maps so a manual deselection survives catalog refreshes.
-  seenReviewMapIdsByMode?: Partial<Record<MatchmakingMode, string[]>>
+  seenReviewMapIdsByMode?: Partial<Record<MatchmakingMode | 'winter_ffa', string[]>>
 }
 
 const storageKey = (playerId: string): string => `matchmaking-preferences:v1:${playerId}`
@@ -20,17 +21,21 @@ export function readMatchmakingPreferences(playerId: string | undefined): Matchm
     const value: unknown = JSON.parse(window.localStorage.getItem(storageKey(playerId)) ?? '{}')
     if (!value || typeof value !== 'object') return {}
     const saved = value as Record<string, unknown>
-    const readMapIds = (value: unknown): Partial<Record<MatchmakingMode, string[]>> => {
-      const result: Partial<Record<MatchmakingMode, string[]>> = {}
+    const readMapIds = (
+      value: unknown
+    ): Partial<Record<MatchmakingMode | 'winter_ffa', string[]>> => {
+      const result: Partial<Record<MatchmakingMode | 'winter_ffa', string[]>> = {}
       if (!value || typeof value !== 'object') return result
       for (const [mode, mapIds] of Object.entries(value)) {
-        if (isMatchmakingMode(mode) && Array.isArray(mapIds)) {
+        if ((mode === 'winter_ffa' || isMatchmakingMode(mode)) && Array.isArray(mapIds)) {
           result[mode] = mapIds.filter((id): id is string => typeof id === 'string')
         }
       }
+      if (result.ffa && !result.winter_ffa) result.winter_ffa = [...result.ffa]
       return result
     }
     return {
+      ffaTab: saved.ffaTab === 'ffa' ? 'ffa' : 'winter_ffa',
       lastMode: isMatchmakingMode(saved.lastMode) ? saved.lastMode : undefined,
       playView:
         saved.playView === 'matchmaking' ||
@@ -51,8 +56,9 @@ export function saveMatchmakingPreferences(
   playerId: string | undefined,
   changes: {
     lastMode?: MatchmakingMode
+    ffaTab?: 'winter_ffa' | 'ffa'
     playView?: PersistedPlayView
-    mode?: MatchmakingMode
+    mode?: MatchmakingMode | 'winter_ffa'
     mapIds?: string[]
     seenReviewMapIds?: string[]
     seenMapIds?: string[]
@@ -62,6 +68,7 @@ export function saveMatchmakingPreferences(
   try {
     const saved = readMatchmakingPreferences(playerId)
     const next: MatchmakingPreferences = {
+      ffaTab: changes.ffaTab ?? saved.ffaTab,
       lastMode: changes.lastMode ?? saved.lastMode,
       playView: changes.playView ?? saved.playView,
       mapIdsByMode: { ...saved.mapIdsByMode },

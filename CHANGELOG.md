@@ -1,5 +1,32 @@
 # Changelog
 
+## v2026.1201.4
+
+- On Windows, 1.6 Competitive now keeps its own NextClient copy. You can launch or update your regular copy without replacing the competitive DLLs.
+
+## v2026.1201.3
+
+- Right-click a music kit to activate it or fill empty audio. You can also open the mixer from the activation message.
+- The December Ranked Challenge now takes three ranked games to qualify.
+
+## v2026.1201.2
+
+- Click a music kit to equip its full sound set. Change the MVP anthem in the mixer to use another kit for MVP. Its cover appears in your MVP slot.
+
+## v2026.1201.1
+
+- When a new music kit cue starts, the previous cue stops. This includes MVP anthems and team wipes.
+- The ranked challenge prize link opens the community Discord.
+
+## v2026.1130.3
+
+- CS 1.3 and CS 1.6 use the custom scoreboard by default. Partners can set their community to stock, and players can choose either scoreboard in Settings.
+
+## v2026.1129.2
+
+- Open FFA to play Molino. Winter FFA has its own tab and remembers its own maps.
+- The 1.6 Competitive community uses sky blue again.
+
 ## v2026.1125.10
 
 - Partners can turn off optional email collection and promotional email prompts in their community settings.
@@ -5304,3 +5331,44 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Rewards
 
 - Confirmed P-Cash top-ups now display an animated reward popup.
+
+## v2026.1129.3 — 2026-11-29
+
+### Cases
+
+- Added case inventory and case opening.
+- Added case and key purchases in the shop.
+- Reused versioned case and key artwork across the shop and inventory.
+
+### Rewards
+
+- Added VGUI2 reward reveals and rarity display.
+
+## v2026.1130.1 — 2026-11-29
+
+### Payments
+
+- Transfer references are now limited to the first five characters.
+
+### Discord
+
+- Discord account linking is confirmed after signing in on the web.
+
+## v2026.1130.2 — 2026-11-30
+
+### Room Settings
+
+- Added a technical timeout setting for rooms.
+
+### Scoreboards
+
+- Scoreboards now default to the stock game style.
+
+## v2026.1201.6 — 2026-12-01
+
+- Custom Game hosts can choose a difficulty for each bot or set the whole room at once. The roster shows bot names and keeps room chat visible in larger lobbies.
+- Apple Silicon players can launch Custom Games using Xash3D with their Steam or Counter-Strike installation. The launcher distinguishes asset checks from downloads and can include game compatibility files in issue reports.
+
+## v2026.1201.7 — 2026-12-01
+
+- The Windows and Linux web helper tray menu now contains only Uninstall and Quit.

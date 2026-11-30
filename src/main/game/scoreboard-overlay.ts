@@ -23,6 +23,7 @@ import { app, BrowserWindow } from 'electron'
 import { getSessionToken, getSessionUsername } from '../auth'
 import { API_BASE_URL, LOCAL_DEVELOPMENT } from '../config'
 import { serializeCrosshairConfig, type CrosshairProfile } from '../../shared/crosshair'
+import type { GameSettings } from '../../shared/game-settings'
 import { getGameSettings } from './game-settings'
 import { WindowsCosmeticInstallation } from './windows-cosmetic-installation'
 import { isNextClientInstallation } from './windows-cosmetic-compatibility'
@@ -102,6 +103,13 @@ type Snapshot = {
   }[]
 } | null
 
+interface MacHudContext {
+  token: () => string | null
+  username: string
+  settings: Awaited<ReturnType<typeof getGameSettings>>
+  modulePath: string
+}
+
 export class ScoreboardOverlaySession {
   private joinRecoveryTask: Promise<void> | null = null
   /** Backend-issued match credential only; the account bearer stays in main. */
@@ -132,6 +140,7 @@ export class ScoreboardOverlaySession {
   private boardVisible = false
   private frameRequestedAt: number | null = null
   private customScoreboardEnabled?: boolean
+  private scoreboardPermitted = false
   private lightweightHud = false
   private cardPaintTimer: ReturnType<typeof setTimeout> | null = null
   private killCardsEnabled = false
@@ -188,7 +197,8 @@ export class ScoreboardOverlaySession {
     cardsWindow: BrowserWindow,
     readSnapshot: (directory: string) => Snapshot,
     private readonly parseSnapshot: (feed: string) => Snapshot,
-    windowsInstallation: WindowsCosmeticInstallation | WindowsNextClientInstallation | null
+    windowsInstallation: WindowsCosmeticInstallation | WindowsNextClientInstallation | null,
+    private readonly mac?: MacHudContext
   ) {
     this.directory = directory
     this.lease = new SessionLease(directory)
@@ -206,8 +216,21 @@ export class ScoreboardOverlaySession {
     if (!this.stopped) await writeCrosshairConfig(this.directory, crosshair)
   }
 
+  async updateMacHud(settings: GameSettings): Promise<void> {
+    if (this.stopped || this.terminalMatch || !this.mac?.token()) return
+    this.mac.settings = settings
+    this.customScoreboardEnabled = settings.customScoreboardEnabled
+    await Promise.all([
+      this.updateCrosshair(settings.crosshair),
+      writeLiveSessionFile(join(this.directory, 'scoreboard.disabled'),
+        this.scoreboardPermitted && settings.customScoreboardEnabled !== false ? '0\n' : '1\n'),
+      writeLiveSessionFile(join(this.directory, 'kill-cards.enabled'), settings.killCardsEnabled ? '1\n' : '0\n'),
+      this.updateKillCards()
+    ])
+  }
+
   async updateKillCards(): Promise<void> {
-    this.killCardsEnabled = false
+    this.killCardsEnabled = this.mac?.settings.killCardsEnabled ?? false
     await this.syncKillCards(this.readSnapshot(this.directory))
   }
 
@@ -223,7 +246,7 @@ export class ScoreboardOverlaySession {
   }
 
   private async syncKillCards(snapshot: Snapshot): Promise<void> {
-    const username = getSessionUsername()
+    const username = this.mac?.username ?? getSessionUsername()
     const authoritative = this.killCardTracker.update(snapshot, username)
     const cards = this.killCardPrediction.updateAuthoritative(
       authoritative,
@@ -328,7 +351,8 @@ export class ScoreboardOverlaySession {
       proton?: SteamProtonRuntime
       authFile?: { name: string; sha256: string }
     },
-    partnerUi?: { serverId: string; connectionId: string; pages: PartnerUiPage[] }
+    partnerUi?: { serverId: string; connectionId: string; pages: PartnerUiPage[] },
+    mac?: MacHudContext
   ): Promise<ScoreboardOverlaySession | null> {
     await cleanupQueue.wait()
     const wine = compatibility?.runtime === 'wine'
@@ -339,7 +363,8 @@ export class ScoreboardOverlaySession {
     // architecture. ARM64 Linux runs the same game/module through translation.
     const supportedHost =
       (process.platform === 'linux' && ['x64', 'arm64'].includes(process.arch)) ||
-      (process.platform === 'win32' && process.arch === 'x64')
+      (process.platform === 'win32' && process.arch === 'x64') ||
+      (process.platform === 'darwin' && process.arch === 'arm64' && mac !== undefined)
     if (!supportedHost) {
       console.warn('[Scoreboard] custom HUD unavailable', {
         matchId,
@@ -371,18 +396,20 @@ export class ScoreboardOverlaySession {
     const native = app.isPackaged
       ? join(process.resourcesPath, 'native')
       : join(app.getAppPath(), `resources/native/linux-${process.arch}`)
-    const modulePath = wine
-      ? app.isPackaged
-        ? join(process.resourcesPath, 'native', 'wine', 'papamo-cosmetic-module-win-x86.dll')
-        : join(
-            app.getAppPath(),
-            'resources',
-            'native',
-            `linux-${process.arch}`,
-            'wine',
-            'papamo-cosmetic-module-win-x86.dll'
-          )
-      : join(native, 'papamo-cosmetic-module-linux-x86.so')
+    const modulePath = mac
+      ? mac.modulePath
+      : wine
+        ? app.isPackaged
+          ? join(process.resourcesPath, 'native', 'wine', 'papamo-cosmetic-module-win-x86.dll')
+          : join(
+              app.getAppPath(),
+              'resources',
+              'native',
+              `linux-${process.arch}`,
+              'wine',
+              'papamo-cosmetic-module-win-x86.dll'
+            )
+        : join(native, 'papamo-cosmetic-module-linux-x86.so')
     if (
       process.platform === 'linux' &&
       !wine &&
@@ -457,7 +484,7 @@ export class ScoreboardOverlaySession {
         mode: 0o600
       })
       if (gameRoot && !partnerUi && (!compatibility || compatibility.gameDirectory === 'cstrike')) {
-        const token = getSessionToken()
+        const token = mac ? mac.token() : getSessionToken()
         if (token)
           await stageMatchStickers({
             matchId,
@@ -465,6 +492,9 @@ export class ScoreboardOverlaySession {
             token,
             gameRoot,
             session: directory,
+            stockRoot: mac?.settings.cs16FolderPath
+              ? join(mac.settings.cs16FolderPath, 'cstrike')
+              : undefined,
             wine
           }).catch((error) => {
             console.warn('[Stickers] match preparation unavailable; using ordinary models', {
@@ -473,7 +503,9 @@ export class ScoreboardOverlaySession {
           })
       }
       await writeFile(join(directory, 'server.endpoint'), `${serverEndpoint}\n`, { mode: 0o600 })
-      await writeFile(join(directory, 'overlay.mode'), 'scoreboard\n', { mode: 0o600 })
+      await writeFile(join(directory, 'overlay.mode'), mac ? 'vgui-scoreboard\n' : 'scoreboard\n', {
+        mode: 0o600
+      })
       await writeFile(join(directory, 'overlay.enabled'), '1\n', { mode: 0o600 })
       if (
         windowsInstallation instanceof WindowsCosmeticInstallation &&
@@ -483,14 +515,14 @@ export class ScoreboardOverlaySession {
       }
       await writeFile(join(directory, 'round-accolade.support'), '1\n', { mode: 0o600 })
       await writeFile(join(directory, 'scoreboard.visible'), '0\n', { mode: 0o600 })
-      const gameSettings = await getGameSettings(true)
+      const gameSettings = mac?.settings ?? (await getGameSettings(true))
       await writeCrosshairConfig(directory, gameSettings.crosshair)
       // Steam starts app 10 from its own process, so the environment on
       // `steam -applaunch` is lost. A Steam Launch Options wrapper runs inside
       // the authenticated launch and reads this per-match session. It also
       // works for normal Steam launches: without an active session it simply
       // executes Valve's original command.
-      if (!wine) {
+      if (!wine && !mac) {
         await writeFile(
           join(app.getPath('userData'), 'scoreboard-steam-wrapper.sh'),
           buildSteamScoreboardWrapper(directory, modulePath),
@@ -549,11 +581,12 @@ export class ScoreboardOverlaySession {
         cardsWindow,
         readSnapshot,
         parseSnapshot,
-        windowsInstallation
+        windowsInstallation,
+        mac
       )
       startupLease = createdSession.lease
-      createdSession.killCardsEnabled = false
-      let partnerScoreboardAllowed = Boolean(partnerUi)
+      createdSession.killCardsEnabled = mac?.settings.killCardsEnabled ?? false
+      let partnerScoreboardAllowed = Boolean(partnerUi) && !mac
       if (partnerUi) {
         const token = getSessionToken()
         if (token) {
@@ -571,14 +604,21 @@ export class ScoreboardOverlaySession {
           if (policyResponse?.ok) {
             const policy: unknown = await policyResponse.json().catch(() => null)
             if (policy && typeof policy === 'object' && 'customScoreboardEnabled' in policy)
-              partnerScoreboardAllowed = policy.customScoreboardEnabled !== false
+              partnerScoreboardAllowed = policy.customScoreboardEnabled === true
           }
         }
       }
+      createdSession.scoreboardPermitted = partnerScoreboardAllowed
       createdSession.customScoreboardEnabled = gameSettings.customScoreboardEnabled
       await writeFile(
         join(directory, 'scoreboard.disabled'),
-        (createdSession.customScoreboardEnabled ?? partnerScoreboardAllowed) ? '0\n' : '1\n',
+        (
+          mac
+            ? partnerScoreboardAllowed && createdSession.customScoreboardEnabled !== false
+            : (createdSession.customScoreboardEnabled ?? partnerScoreboardAllowed)
+        )
+          ? '0\n'
+          : '1\n',
         { mode: 0o600 }
       )
       createdSession.lightweightHud = gameSettings.lightweightHud
@@ -708,7 +748,7 @@ export class ScoreboardOverlaySession {
         beginGamePerformance(
           directory,
           matchId,
-          getSessionUsername() ?? '',
+          mac?.username ?? getSessionUsername() ?? '',
           gameSettings.lightweightHud
         )
       }
@@ -731,7 +771,7 @@ export class ScoreboardOverlaySession {
         createdSession.eventWatcher?.close()
         createdSession.eventWatcher = null
       })
-      window.webContents.send('scoreboard-self', getSessionUsername() ?? '')
+      window.webContents.send('scoreboard-self', mac?.username ?? getSessionUsername() ?? '')
       window.webContents.stopPainting()
       createdSession.timer = setInterval(() => createdSession.scheduleRefresh(), INTERVAL_MS)
       createdSession.timer.unref()
@@ -767,7 +807,11 @@ export class ScoreboardOverlaySession {
           if (createdSession.stopped || createdSession.window.isDestroyed()) return
           console.warn('[Scoreboard] watchdog recovering overlay', { matchId, reason })
           try {
-            await writeFile(join(directory, 'overlay.mode'), 'scoreboard\n', { mode: 0o600 })
+            await writeFile(
+              join(directory, 'overlay.mode'),
+              mac ? 'vgui-scoreboard\n' : 'scoreboard\n',
+              { mode: 0o600 }
+            )
             await writeFile(join(directory, 'overlay.enabled'), '1\n', { mode: 0o600 })
             if (
               windowsInstallation instanceof WindowsCosmeticInstallation &&
@@ -881,7 +925,7 @@ export class ScoreboardOverlaySession {
       if (this.stopped || this.window.isDestroyed()) return
       if (this.lastSnapshot && native)
         this.lastSnapshot = mergeNativeScores(this.lastSnapshot, native)
-      const username = getSessionUsername() ?? ''
+      const username = this.mac?.username ?? getSessionUsername() ?? ''
       const signature = JSON.stringify([username, this.lastSnapshot])
       if (signature !== this.lastPresentation) {
         this.frameRequestedAt ??= Date.now()
@@ -899,7 +943,7 @@ export class ScoreboardOverlaySession {
     if (this.stopped || this.terminalMatch || this.busy) return
     this.busy = true
     try {
-      const token = getSessionToken()
+      const token = this.mac ? this.mac.token() : getSessionToken()
       if (!token) {
         this.lastSnapshot = null
         this.feedAvailable = false
@@ -939,9 +983,16 @@ export class ScoreboardOverlaySession {
         if (boardPolicy !== null && boardPolicy !== '0' && boardPolicy !== '1')
           throw new Error('Invalid custom scoreboard policy')
         const permitted = boardPolicy !== '0'
+        this.scoreboardPermitted = permitted
         await writeLiveSessionFile(
           join(this.directory, 'scoreboard.disabled'),
-          (this.customScoreboardEnabled ?? permitted) ? '0\n' : '1\n'
+          (
+            this.mac
+              ? permitted && this.customScoreboardEnabled !== false
+              : (this.customScoreboardEnabled ?? permitted)
+          )
+            ? '0\n'
+            : '1\n'
         )
       }
       // Only an authenticated match member receives 410 for a terminal match.
@@ -1000,7 +1051,9 @@ export class ScoreboardOverlaySession {
         throw new Error('Scoreboard revision mismatch')
       const snapshot = this.parseSnapshot(feed)
       if (!snapshot) throw new Error('Invalid scoreboard snapshot')
-      const membershipSlots = new Set((response.headers.get('x-scoreboard-members') ?? '').split(','))
+      const membershipSlots = new Set(
+        (response.headers.get('x-scoreboard-members') ?? '').split(',')
+      )
       for (const player of snapshot.players) {
         player.memberVip = !player.bot && membershipSlots.has(String(player.id))
       }
@@ -1044,13 +1097,20 @@ export class ScoreboardOverlaySession {
       }
       this.forceFullFeed = false
       if (this.stopped) return
-      if (getSessionToken() !== token) {
+      if ((this.mac ? this.mac.token() : getSessionToken()) !== token) {
         this.lastSnapshot = null
         this.feedAvailable = false
         this.transportFeed = null
         this.transportRevision = null
         await unlink(this.feedPath).catch(() => undefined)
         throw new Error('Scoreboard session changed')
+      }
+      if (this.mac) {
+        const digest = createHash('sha256').update(feed).digest('hex')
+        await writeLiveSessionFile(
+          join(this.directory, 'scoreboard.policy'),
+          `v1\n${digest}\n${snapshot.showBotTags ? 1 : 0} ${snapshot.straightScoreLine ? 1 : 0}\n`
+        )
       }
       await writeLiveSessionFile(this.feedPath, feed)
       this.transportFeed = feed

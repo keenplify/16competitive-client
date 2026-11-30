@@ -117,77 +117,16 @@ fn lock(path: &Path) -> Result<Option<fs::File>, String> {
     }
 }
 
-fn labels(locale: &str) -> [&'static str; 4] {
+fn labels(locale: &str) -> [&'static str; 2] {
     match locale.split(['-', '_']).next().unwrap_or("en") {
-        "ru" => [
-            "Открыть 1.6 Competitive",
-            "Настройки",
-            "Удалить помощник",
-            "Выйти",
-        ],
-        "tl" | "fil" => [
-            "Buksan ang 1.6 Competitive",
-            "Mga Setting",
-            "I-uninstall ang Helper",
-            "Isara",
-        ],
-        "th" => ["เปิด 1.6 Competitive", "การตั้งค่า", "ถอนการติดตั้งตัวช่วย", "ออก"],
-        "id" => [
-            "Buka 1.6 Competitive",
-            "Pengaturan",
-            "Hapus Helper",
-            "Keluar",
-        ],
-        "hi" => ["1.6 Competitive खोलें", "सेटिंग्स", "हेल्पर अनइंस्टॉल करें", "बंद करें"],
-        "pt" => [
-            "Abrir 1.6 Competitive",
-            "Configurações",
-            "Desinstalar Helper",
-            "Sair",
-        ],
-        "ja" => [
-            "1.6 Competitive を開く",
-            "設定",
-            "ヘルパーをアンインストール",
-            "終了",
-        ],
-        _ => [
-            "Open 1.6 Competitive",
-            "Settings",
-            "Uninstall Helper",
-            "Quit",
-        ],
-    }
-}
-
-fn open(settings: bool) {
-    // Fixed HTTPS destinations only; no protocol payload enters a shell.
-    let partner = crate::branding::current();
-    let partner_url = partner.map(|b| format!("{}/{}", b.origin, if settings { "#settings" } else { "" }));
-    let url = if let Some(ref url) = partner_url {
-        url.as_str()
-    } else if settings {
-        "https://16competitive.papamo.dev/pwa/#settings"
-    } else {
-        "https://16competitive.papamo.dev/pwa/"
-    };
-    let mut command = Command::new(if cfg!(windows) {
-        "explorer.exe"
-    } else {
-        "xdg-open"
-    });
-    command
-        .arg(url)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        command.creation_flags(0x08000000);
-    }
-    if let Err(error) = command.spawn() {
-        diagnostic(&error.to_string());
+        "ru" => ["Удалить", "Выйти"],
+        "tl" | "fil" => ["I-uninstall", "Isara"],
+        "th" => ["ถอนการติดตั้ง", "ออก"],
+        "id" => ["Copot pemasangan", "Keluar"],
+        "hi" => ["अनइंस्टॉल करें", "बंद करें"],
+        "pt" => ["Desinstalar", "Sair"],
+        "ja" => ["アンインストール", "終了"],
+        _ => ["Uninstall", "Quit"],
     }
 }
 
@@ -243,7 +182,7 @@ fn platform_run(presence: &crate::presence::Broker) -> Result<(), String> {
     }
     let (send, receive) = std::sync::mpsc::channel();
     struct Tray {
-        labels: [&'static str; 4],
+        labels: [&'static str; 2],
         branding: Option<crate::branding::Branding>,
         events: std::sync::mpsc::Sender<Event>,
     }
@@ -266,26 +205,11 @@ fn platform_run(presence: &crate::presence::Broker) -> Result<(), String> {
                 data: argb,
             }]
         }
-        fn activate(&mut self, _: i32, _: i32) {
-            open(false);
-        }
         fn menu(&self) -> Vec<ksni::MenuItem<Self>> {
             use ksni::menu::StandardItem;
             vec![
                 StandardItem {
-                    label: self.labels[0].replace("1.6 Competitive", self.branding.as_ref().map(|b|b.name.as_str()).unwrap_or("1.6 Competitive")),
-                    activate: Box::new(|_| open(false)),
-                    ..Default::default()
-                }
-                .into(),
-                StandardItem {
-                    label: self.labels[1].into(),
-                    activate: Box::new(|_| open(true)),
-                    ..Default::default()
-                }
-                .into(),
-                StandardItem {
-                    label: self.labels[2].into(),
+                    label: self.labels[0].into(),
                     activate: Box::new(|tray: &mut Self| {
                         let _ = tray.events.send(Event::Uninstall);
                     }),
@@ -294,7 +218,7 @@ fn platform_run(presence: &crate::presence::Broker) -> Result<(), String> {
                 .into(),
                 // Only this tray process exits. Independent match workers finish cleanup.
                 StandardItem {
-                    label: self.labels[3].into(),
+                    label: self.labels[1].into(),
                     activate: Box::new(|tray: &mut Self| {
                         let _ = tray.events.send(Event::Quit);
                     }),
@@ -358,13 +282,11 @@ fn platform_run(presence: &crate::presence::Broker) -> Result<(), String> {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         DispatchMessageW, PeekMessageW, TranslateMessage, MSG, PM_REMOVE, WM_QUIT,
     };
-    let text = labels(&sys_locale::get_locale().unwrap_or_default());
+    let [uninstall_label, quit_label] = labels(&sys_locale::get_locale().unwrap_or_default());
     let menu = Menu::new();
-    let website = MenuItem::new(text[0], true, None);
-    let settings = MenuItem::new(text[1], true, None);
-    let uninstall = MenuItem::new(text[2], true, None);
-    let quit = MenuItem::new(text[3], true, None);
-    menu.append_items(&[&website, &settings, &uninstall, &quit])
+    let uninstall = MenuItem::new(uninstall_label, true, None);
+    let quit = MenuItem::new(quit_label, true, None);
+    menu.append_items(&[&uninstall, &quit])
         .map_err(|e| e.to_string())?;
     let tray = TrayIconBuilder::new()
         .with_tooltip(TITLE)
@@ -382,7 +304,6 @@ fn platform_run(presence: &crate::presence::Broker) -> Result<(), String> {
                 let rgba = branding.as_ref().map(|b| b.rgba.clone()).unwrap_or_else(icon);
                 tray.set_icon(Some(Icon::from_rgba(rgba,32,32).map_err(|e|e.to_string())?)).map_err(|e|e.to_string())?;
                 tray.set_tooltip(Some(name)).map_err(|e|e.to_string())?;
-                website.set_text(text[0].replace("1.6 Competitive", branding.as_ref().map(|b|b.name.as_str()).unwrap_or("1.6 Competitive")));
                 shown = branding;
             }
             checked = std::time::Instant::now();
@@ -411,12 +332,6 @@ fn platform_run(presence: &crate::presence::Broker) -> Result<(), String> {
             }
             if event.id == quit.id() {
                 return Ok(());
-            }
-            if event.id == settings.id() {
-                open(true);
-            }
-            if event.id == website.id() {
-                open(false);
             }
         }
         std::thread::sleep(Duration::from_millis(40));
@@ -448,6 +363,8 @@ mod tests {
         for locale in ["en", "ru-RU", "tl", "th", "id", "hi", "pt-BR", "ja"] {
             assert!(labels(locale).iter().all(|s| !s.is_empty()));
         }
+        assert_eq!(labels("en-US"), ["Uninstall", "Quit"]);
+        assert_eq!(labels("zz"), labels("en"));
         assert_ne!(labels("ja"), labels("en"));
     }
 }

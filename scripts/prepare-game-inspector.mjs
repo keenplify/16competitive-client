@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { execFileSync } from 'node:child_process'
 import { chmod, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { gzipSync } from 'node:zlib'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -61,11 +62,18 @@ try {
 console.log(`Checking signed helper v${config.version} from ${repo}...`)
 
 async function prepare(platform, arch, checkOnly, destinationOverride) {
-  if (!['win-x64', 'linux-x64', 'linux-arm64'].includes(`${platform}-${arch}`))
+  const mac = platform === 'darwin'
+  const version = mac ? config.privateMacCosmeticsVersion : config.version
+  if (!/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(version))
+    throw new Error('Invalid pinned release version')
+  if (!['win-x64', 'linux-x64', 'linux-arm64', 'darwin-arm64'].includes(`${platform}-${arch}`))
     throw new Error(`No approved helper target for ${platform}-${arch}`)
-  const asset = `game-inspector-${platform}-${arch}${platform === 'win' ? '.exe' : ''}`
-  const cosmeticAsset =
-    platform === 'win'
+  const asset = mac
+    ? 'client_arm64.dylib'
+    : `game-inspector-${platform}-${arch}${platform === 'win' ? '.exe' : ''}`
+  const cosmeticAsset = mac
+    ? 'libpapamo_xash_cosmetics.dylib'
+    : platform === 'win'
       ? 'papamo-cosmetic-module-win-x86.dll'
       : 'papamo-cosmetic-module-linux-x86.so'
   const nextClientAsset = 'papamo-nextclient-client-mini-win-x86.dll'
@@ -74,7 +82,7 @@ async function prepare(platform, arch, checkOnly, destinationOverride) {
     const downloadArgs = [
       'release',
       'download',
-      `v${config.version}`,
+      mac ? `mac-v${version}` : `v${version}`,
       '--repo',
       repo,
       '--pattern',
@@ -112,18 +120,14 @@ async function prepare(platform, arch, checkOnly, destinationOverride) {
       }
     const envelope = JSON.parse(await readFile(join(temporary, `${asset}.manifest.json`), 'utf8'))
     const manifest = verifyHelperRelease(envelope, config.publicKeyPem)
-    if (
-      manifest.version !== config.version ||
-      manifest.platform !== platform ||
-      manifest.arch !== arch
-    )
+    if (manifest.version !== version || manifest.platform !== platform || manifest.arch !== arch)
       throw new Error('Helper release does not match the pinned version and target')
     verifyHelperBinary(await readFile(join(temporary, asset)), manifest)
     verifyCosmeticModule(await readFile(join(temporary, cosmeticAsset)), manifest)
     if (platform === 'win')
       verifyNextClientModule(await readFile(join(temporary, nextClientAsset)), manifest)
     const response = await fetch(
-      new URL(`/helper-releases/${config.version}/${platform}/${arch}`, registry),
+      new URL(`/helper-releases/${version}/${platform}/${arch}`, registry),
       {
         signal: AbortSignal.timeout(10000),
         redirect: 'error',
@@ -137,8 +141,19 @@ async function prepare(platform, arch, checkOnly, destinationOverride) {
       throw new Error('Backend approval differs from the downloaded signed release')
     if (!checkOnly) {
       const destination =
-        destinationOverride ?? join(root, 'resources', 'native', `${platform}-${arch}`)
+        destinationOverride ??
+        join(root, 'resources', 'native', `${mac ? 'mac' : platform}-${arch}`)
       await mkdir(destination, { recursive: true })
+      if (mac) {
+        // Signing the Electron bundle must preserve the separately approved Mach-O bytes.
+        for (const name of [asset, cosmeticAsset])
+          await writeFile(
+            join(destination, name + '.gz'),
+            gzipSync(await readFile(join(temporary, name)))
+          )
+        await writeFile(join(destination, 'manifest.json'), JSON.stringify(envelope) + '\n')
+        return
+      }
       const binary = join(destination, platform === 'win' ? 'game-inspector.exe' : 'game-inspector')
       await installFile(join(temporary, asset), binary)
       await writeFile(join(destination, 'manifest.json'), JSON.stringify(envelope) + '\n')

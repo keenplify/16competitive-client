@@ -478,6 +478,18 @@ const customGames: CustomGamesApi = {
       )
     ).room
   },
+  async setBotDifficulty(roomId, playerId, difficulty, host) {
+    return (
+      await customGameRequest<{ room: CustomGameRoom }>(
+        `/custom-games/${encodeURIComponent(roomId)}/members/${encodeURIComponent(playerId)}/difficulty`,
+        {
+          authenticated: true,
+          baseUrl: host,
+          init: { method: 'PATCH', body: JSON.stringify({ difficulty }) }
+        }
+      )
+    ).room
+  },
   async moveMember(roomId, playerId, team, host) {
     return (
       await customGameRequest<{ room: CustomGameRoom }>(

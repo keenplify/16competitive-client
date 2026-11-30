@@ -22,7 +22,11 @@ function valid(bytes: Uint8Array, expected: string): boolean {
   )
 }
 
-async function load(key: string, apiUrl: string): Promise<Uint8Array> {
+async function load(
+  key: string,
+  apiUrl: string,
+  onTransfer?: (active: boolean) => void
+): Promise<Uint8Array> {
   const expected = key.split('/')[3]
   const root = join(dirname(dirname(sharedModelDirectory())), 'sticker-images')
   await mkdir(root, { recursive: true, mode: 0o700 })
@@ -43,6 +47,7 @@ async function load(key: string, apiUrl: string): Promise<Uint8Array> {
   const reader = response.body.getReader()
   const chunks: Uint8Array[] = []
   let size = 0
+  onTransfer?.(true)
   try {
     while (true) {
       const item = await reader.read()
@@ -52,6 +57,7 @@ async function load(key: string, apiUrl: string): Promise<Uint8Array> {
       chunks.push(item.value)
     }
   } finally {
+    onTransfer?.(false)
     await reader.cancel()
     reader.releaseLock()
   }
@@ -68,11 +74,15 @@ async function load(key: string, apiUrl: string): Promise<Uint8Array> {
 }
 
 /** Shared by early preparation, previews and match delivery. Never grants ownership. */
-export function cachedStickerImage(path: unknown, apiUrl: string): Promise<Uint8Array> {
+export function cachedStickerImage(
+  path: unknown,
+  apiUrl: string,
+  onTransfer?: (active: boolean) => void
+): Promise<Uint8Array> {
   const key = stickerImagePath(path)
   const existing = pending.get(key)
   if (existing) return existing
-  const task = load(key, apiUrl).finally(() => pending.delete(key))
+  const task = load(key, apiUrl, onTransfer).finally(() => pending.delete(key))
   pending.set(key, task)
   return task
 }

@@ -4,7 +4,7 @@ import { lstat, open, rename, rm, writeFile } from 'node:fs/promises'
 const LIMIT = 24 * 1024 * 1024
 type MusicAsset = { path: string; sha256: string }
 
-export function matchMusicAssets(value: unknown): MusicAsset[] {
+export function matchMusicAssets(value: unknown, includeWav = false): MusicAsset[] {
   if (value === undefined) return []
   if (!Array.isArray(value) || value.length > 4096) throw new Error('MUSIC_MANIFEST_INVALID')
   const paths = new Set<string>()
@@ -28,10 +28,34 @@ export function matchMusicAssets(value: unknown): MusicAsset[] {
       paths.add(asset.path)
       return { path: asset.path, sha256: asset.sha256 }
     })
-    .filter((asset) => asset.path.endsWith('.mp3')) // WAV cues use the required-asset pipeline.
+    .filter((asset) => includeWav || asset.path.endsWith('.mp3')) // WAV cues use the required-asset pipeline.
 }
 
-async function verified(path: string, expected: string): Promise<boolean> {
+/** Bundled WAV cues are in the ordinary match manifest. Local kit cues also include MP3s. */
+export function macMatchMusicAssets(manifest: {
+  assets?: unknown
+  musicAssets?: unknown
+}): MusicAsset[] {
+  if (!Array.isArray(manifest.assets)) throw new Error('MUSIC_MANIFEST_INVALID')
+  const bundled = manifest.assets.filter(
+    (asset) =>
+      typeof asset?.path === 'string' && asset.path.startsWith('sound/16competitive/music/')
+  )
+  const tracks = new Map<string, MusicAsset>()
+  for (const asset of [
+    ...matchMusicAssets(bundled, true),
+    ...matchMusicAssets(manifest.musicAssets, true)
+  ]) {
+    const previous = tracks.get(asset.path)
+    if (previous && previous.sha256 !== asset.sha256) throw new Error('MUSIC_MANIFEST_INVALID')
+    tracks.set(asset.path, asset)
+  }
+  // The native allowlist is bounded at 4096 rows, including its silence cue.
+  if (tracks.size > 4095) throw new Error('MUSIC_MANIFEST_INVALID')
+  return [...tracks.values()]
+}
+
+export async function verifiedMatchMusic(path: string, expected: string): Promise<boolean> {
   const metadata = await lstat(path).catch(() => null)
   if (
     !metadata?.isFile() ||
@@ -71,11 +95,11 @@ export async function preloadMatchMusic(
   token: string,
   signal: AbortSignal
 ): Promise<void> {
-  const selected = matchMusicAssets([asset])[0]
+  const selected = matchMusicAssets([asset], true)[0]
   if (!selected) throw new Error('MUSIC_MANIFEST_INVALID')
   signal.throwIfAborted()
   const path = await destination(selected.path)
-  if (await verified(path, selected.sha256)) return
+  if (await verifiedMatchMusic(path, selected.sha256)) return
   const url = new URL(`/matches/${encodeURIComponent(matchId)}/assets/file`, api)
   url.searchParams.set('path', selected.path)
   const response = await fetch(url, {
