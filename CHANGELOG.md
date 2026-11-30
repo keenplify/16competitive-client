@@ -5331,3 +5331,13 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Discord
 
 - Discord account linking is confirmed after signing in on the web.
+
+## v2026.1130.2 — 2026-11-30
+
+### Room Settings
+
+- Added a technical timeout setting for rooms.
+
+### Scoreboards
+
+- Scoreboards now default to the stock game style.
