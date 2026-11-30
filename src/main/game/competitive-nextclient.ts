@@ -1,0 +1,166 @@
+import { createHash } from 'node:crypto'
+import { constants } from 'node:fs'
+import {
+  copyFile,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rename,
+  rm,
+  writeFile
+} from 'node:fs/promises'
+import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
+import catalog from '../../renderer/public/nextclient-compatibility.json' with { type: 'json' }
+
+const approvedOriginals = new Set(Object.values(catalog).flat())
+const gameDirectories = new Set(['cstrike', 'cstrike_hd', 'valve', 'valve_hd', 'platform'])
+const rootFiles =
+  /^(?:cstrike\.exe|crashpad_handler\.exe|steam_appid\.txt|language\.inf|setting_guard\.ini|user_game_config\.ini|[\w-]+\.(?:asi|dll))$/i
+const excluded =
+  /^(?:config\.cfg|userconfig\.cfg|autoexec\.cfg|backup|16competitive|16competitive[_.-].*|papamo[_-].*|.*\.(?:dem|log|tmp|hpk|dmp))$/i
+const mini = join('cstrike', 'cl_dlls', 'client_mini.dll')
+const marker = '.16competitive-nextclient-v1'
+const digest = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex')
+
+function within(parent: string, child: string): boolean {
+  const path = relative(parent, child)
+  return !isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep)
+}
+
+async function ordinaryDirectory(path: string): Promise<void> {
+  const info = await lstat(path)
+  if (!info.isDirectory() || info.isSymbolicLink()) throw new Error('Invalid NextClient directory')
+}
+
+async function available(path: string): Promise<boolean> {
+  return lstat(path).then(
+    () => true,
+    (error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return false
+      throw error
+    }
+  )
+}
+
+async function readSmall(path: string, limit: number): Promise<Buffer> {
+  const info = await lstat(path)
+  if (!info.isFile() || info.isSymbolicLink() || info.size > limit)
+    throw new Error('Invalid NextClient file')
+  return readFile(path)
+}
+
+async function seedMini(source: string): Promise<Buffer> {
+  await ordinaryDirectory(join(source, 'cstrike'))
+  await ordinaryDirectory(join(source, 'cstrike', 'cl_dlls'))
+  const current = await readSmall(join(source, mini), 32 * 1024 * 1024)
+  if (approvedOriginals.has(digest(current))) return current
+  const managed = join(source, '16competitive')
+  if (await available(join(managed, 'nextclient-install.json'))) {
+    await ordinaryDirectory(managed)
+    const journal = JSON.parse(
+      (await readSmall(join(managed, 'nextclient-install.json'), 1024)).toString()
+    )
+    if (
+      digest(current) === journal.customMiniSha256 &&
+      approvedOriginals.has(journal.originalMiniSha256)
+    ) {
+      const original = await readSmall(
+        join(managed, 'nextclient-client-mini.original.dll'),
+        32 * 1024 * 1024
+      )
+      if (digest(original) === journal.originalMiniSha256) return original
+    }
+  }
+  throw new Error('This NextClient build has no approved competitive installation.')
+}
+
+async function copyGame(source: string, target: string, sub = ''): Promise<void> {
+  for (const entry of await readdir(join(source, sub), { withFileTypes: true })) {
+    const name = entry.name.toLowerCase()
+    const path = join(sub, entry.name)
+    if (
+      excluded.test(name) ||
+      path.toLowerCase() === mini ||
+      (!sub && !(entry.isDirectory() ? gameDirectories.has(name) : rootFiles.test(name)))
+    )
+      continue
+    if (entry.isSymbolicLink()) throw new Error('A linked NextClient game file cannot be copied.')
+    if (entry.isDirectory()) {
+      await mkdir(join(target, path))
+      await copyGame(source, target, path)
+    } else if (entry.isFile()) {
+      await copyFile(join(source, path), join(target, path), constants.COPYFILE_EXCL)
+    }
+  }
+}
+
+async function verifyCopy(root: string, id: string): Promise<string> {
+  await ordinaryDirectory(root)
+  if ((await readSmall(join(root, marker), 128)).toString() !== id)
+    throw new Error('Invalid competitive NextClient installation.')
+  await ordinaryDirectory(join(root, 'cstrike'))
+  await ordinaryDirectory(join(root, 'cstrike', 'cl_dlls'))
+  for (const path of [
+    'cstrike.exe',
+    mini,
+    'nitro_api2.dll',
+    'hw.dll',
+    join('cstrike', 'cl_dlls', 'client.dll')
+  ]) {
+    const info = await lstat(join(root, path))
+    if (!info.isFile() || info.isSymbolicLink() || !info.size)
+      throw new Error('Incomplete competitive NextClient installation.')
+  }
+  return join(root, 'cstrike.exe')
+}
+
+const pending = new Map<string, Promise<string>>()
+
+/** One independent Windows installation per selected game folder. Publish only complete copies. */
+export async function competitiveNextClient(executable: string, storage: string): Promise<string> {
+  const source = await realpath(dirname(executable))
+  await mkdir(storage, { recursive: true })
+  await ordinaryDirectory(storage)
+  const parent = await realpath(storage)
+  if (within(parent, source)) {
+    if (
+      dirname(source).toLowerCase() !== parent.toLowerCase() ||
+      !/^[a-f0-9]{64}$/.test(basename(source))
+    )
+      throw new Error('Invalid competitive NextClient folder.')
+    return verifyCopy(source, basename(source))
+  }
+  if (within(source, parent)) throw new Error('NextClient storage overlaps the selected game.')
+  const id = digest(source.toLowerCase())
+  const target = join(parent, id)
+  if (await available(target)) return verifyCopy(target, id)
+  const existing = pending.get(target)
+  if (existing) return existing
+  const task = (async () => {
+    const stock = await seedMini(source)
+    const stage = await mkdtemp(join(parent, '.setup-'))
+    try {
+      await copyGame(source, stage)
+      await writeFile(join(stage, mini), stock, { flag: 'wx' })
+      await writeFile(join(stage, marker), id, { flag: 'wx' })
+      await verifyCopy(stage, id)
+      try {
+        await rename(stage, target)
+      } catch (error) {
+        if (!(await available(target))) throw error
+      }
+      return await verifyCopy(target, id)
+    } finally {
+      await rm(stage, { recursive: true, force: true })
+    }
+  })()
+  pending.set(target, task)
+  try {
+    return await task
+  } finally {
+    pending.delete(target)
+  }
+}

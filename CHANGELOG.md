@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1201.4
+
+- On Windows, 1.6 Competitive now keeps its own NextClient copy. You can launch or update your regular copy without replacing the competitive DLLs.
+
 ## v2026.1201.3
 
 - Right-click a music kit to activate it or fill empty audio. You can also open the mixer from the activation message.

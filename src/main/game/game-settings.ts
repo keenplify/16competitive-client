@@ -8,6 +8,7 @@ import { app, dialog } from 'electron'
 import { chmod, mkdir, open, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { replaceLiveSessionFile } from './live-session-file'
 import { findInstallation } from './installation-search'
+import { competitiveNextClient } from './competitive-nextclient'
 import { basename, dirname, isAbsolute, join, normalize } from 'node:path'
 import type { GameSettings, SetupMode } from '../../shared/game-settings'
 import {
@@ -19,6 +20,7 @@ import {
 import { normalizeVoicePttKey } from './voice-ptt'
 import {
   isNextClientExecutable,
+  isNextClientInstallation,
   WINDOWS_STANDALONE_EXECUTABLE_NAMES
 } from './windows-cosmetic-compatibility'
 import { classifyCs16Distribution } from './cs16-installation'
@@ -185,6 +187,12 @@ const detectStandaloneExecutables = async (): Promise<string[]> => {
   return detected
 }
 
+const competitiveExecutable = async (executable: string): Promise<string> => {
+  if (process.platform !== 'win32' || !(await isNextClientInstallation(dirname(executable))))
+    return executable
+  return competitiveNextClient(executable, join(app.getPath('userData'), 'games', 'nextclient'))
+}
+
 const detectCs16Executable = async (): Promise<string | null> => {
   for (const candidate of steamExecutableCandidates()) {
     if (!isAbsolute(candidate)) continue
@@ -193,7 +201,7 @@ const detectCs16Executable = async (): Promise<string | null> => {
 
   for (const candidate of await detectStandaloneExecutables()) {
     const executable = await validateExecutable(candidate, true).catch(() => null)
-    if (executable) return executable
+    if (executable) return competitiveExecutable(executable)
   }
 
   return null
@@ -329,11 +337,8 @@ const writeStoredSettings = (settings: StoredGameSettings): Promise<void> => {
 
 const validateStoredPath = async (settings: StoredGameSettings): Promise<string | null> => {
   if (!settings.cs16ExecutablePath) return null
-  try {
-    return await validateExecutable(settings.cs16ExecutablePath)
-  } catch {
-    return null
-  }
+  const executable = await validateExecutable(settings.cs16ExecutablePath).catch(() => null)
+  return executable ? competitiveExecutable(executable) : null
 }
 
 const resolveTeamVoicePttKey = async (storedSettings: StoredGameSettings): Promise<string> => {
@@ -556,7 +561,9 @@ export const chooseCs16Folder = async (): Promise<string | null> => {
 }
 
 export const saveGameSettings = async (untrustedPath: unknown): Promise<GameSettings> => {
-  const cs16ExecutablePath = await validateInstallationFolder(untrustedPath)
+  const cs16ExecutablePath = await competitiveExecutable(
+    await validateInstallationFolder(untrustedPath)
+  )
   const storedSettings = await readStoredSettings()
   const keys = await resolveVoicePttKeys(storedSettings)
   await persistResolvedSettings(
