@@ -1,5 +1,10 @@
 # Changelog
 
+## v2026.1201.1
+
+- When a new music kit cue starts, the previous cue stops. This includes MVP anthems and team wipes.
+- The ranked challenge prize link opens the community Discord.
+
 ## v2026.1130.3
 
 - CS 1.3 and CS 1.6 use the custom scoreboard by default. Partners can set their community to stock, and players can choose either scoreboard in Settings.
