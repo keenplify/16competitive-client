@@ -1,3 +1,5 @@
+import { useCommunityLinks } from '../community/links'
+import { useTranslation } from '../i18n/i18n'
 import { useProfileStore } from '../profile/profile.store'
 import { Globe2, Map, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useState, type JSX } from 'react'
@@ -13,6 +15,8 @@ const formatTimestamp = (value: string): string =>
   )
 
 export function LeaderboardPage(): JSX.Element {
+  const { t } = useTranslation()
+  const discord = useCommunityLinks().find((link) => link.label === 'Discord')
   const leaderboard = useLeaderboardStore((state) => state.leaderboard)
   const scope = useLeaderboardStore((state) => state.scope)
   const status = useLeaderboardStore((state) => state.status)
@@ -161,17 +165,18 @@ export function LeaderboardPage(): JSX.Element {
               </div>
             </div>
           </header>
-          <div className="border-b border-white/10 px-5 py-4 text-sm text-neutral-300">
-            <span>Prerequisite: </span>
-            <a
-              className="font-semibold text-sky-300 underline decoration-sky-300/50 underline-offset-4 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-              href="https://discord.gg/uZwKyf2EHp"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Join our Discord
-            </a>
-          </div>
+          {discord && (
+            <div className="border-b border-white/10 px-5 py-4 text-sm text-neutral-300">
+              <a
+                className="font-semibold text-sky-300 underline decoration-sky-300/50 underline-offset-4 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                href={discord.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('leaderboard.discordRequirement')}
+              </a>
+            </div>
+          )}
           <div className="leaderboard-grid leaderboard-grid-featured grid grid-cols-[3.5rem_1fr_auto_auto] gap-4 border-b border-white/10 px-5 py-3 text-xs font-semibold tracking-wider text-neutral-500 uppercase">
             <span>Rank</span>
             <span>Player</span>
