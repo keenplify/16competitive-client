@@ -390,7 +390,7 @@ const buildSettings = async (
   fastSwitchEnabled: storedSettings.fastSwitchEnabled !== false,
   fastSwitchManaged: storedSettings.fastSwitchManaged !== false,
   killCardsEnabled: storedSettings.killCardsEnabled === true,
-  customScoreboardEnabled: storedSettings.customScoreboardEnabled !== false,
+  customScoreboardEnabled: storedSettings.customScoreboardEnabled === true,
   lightweightHud: storedSettings.lightweightHud !== false,
   setupCompleted: storedSettings.setupCompleted === true,
   setupMode: storedSettings.setupMode ?? null,
@@ -429,7 +429,7 @@ const persistResolvedSettings = async (
     fastSwitchEnabled: storedSettings.fastSwitchEnabled !== false,
     fastSwitchManaged: storedSettings.fastSwitchManaged !== false,
     killCardsEnabled: storedSettings.killCardsEnabled === true,
-    customScoreboardEnabled: storedSettings.customScoreboardEnabled !== false,
+    customScoreboardEnabled: storedSettings.customScoreboardEnabled === true,
     lightweightHud: storedSettings.lightweightHud !== false,
     ...(storedSettings.nextClientIntegrationDisabledReason
       ? { nextClientIntegrationDisabledReason: storedSettings.nextClientIntegrationDisabledReason }
@@ -511,7 +511,7 @@ export const completeGameSetup = async (untrustedMode: unknown): Promise<GameSet
           fastSwitchEnabled: true,
           fastSwitchManaged: true,
           killCardsEnabled: false,
-          customScoreboardEnabled: storedSettings.customScoreboardEnabled !== false,
+          customScoreboardEnabled: storedSettings.customScoreboardEnabled === true,
           lightweightHud: storedSettings.lightweightHud !== false
         }
       : {

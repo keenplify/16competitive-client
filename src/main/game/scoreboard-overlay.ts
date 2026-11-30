@@ -131,7 +131,7 @@ export class ScoreboardOverlaySession {
   private readonly killCardPrediction = new KillCardPrediction()
   private boardVisible = false
   private frameRequestedAt: number | null = null
-  private customScoreboardEnabled = true
+  private customScoreboardEnabled = false
   private lightweightHud = false
   private cardPaintTimer: ReturnType<typeof setTimeout> | null = null
   private killCardsEnabled = false
@@ -576,7 +576,7 @@ export class ScoreboardOverlaySession {
         }
       }
       createdSession.customScoreboardEnabled =
-        gameSettings.customScoreboardEnabled !== false && partnerScoreboardAllowed
+        gameSettings.customScoreboardEnabled === true && partnerScoreboardAllowed
       await writeFile(
         join(directory, 'scoreboard.disabled'),
         createdSession.customScoreboardEnabled ? '0\n' : '1\n',

@@ -61,7 +61,7 @@ window.render=()=>root.render(<RoomSettingsModal key={window.room.mode} room={wi
           }
         ]
       })
-      const css = (await readdir('dist-web/assets')).find((n) => /^index-.*\.css$/.test(n))
+      const css = (await readdir('dist-web/assets')).find((n) => /^(?:start-app|index)-.*\.css$/.test(n))
       assert.ok(css)
       await writeFile(
         join(dir, 'index.html'),
@@ -72,12 +72,16 @@ window.render=()=>root.render(<RoomSettingsModal key={window.room.mode} room={wi
         `
 const {app,BrowserWindow}=require('electron'),assert=require('node:assert/strict'),fs=require('node:fs');
 app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,height:900,webPreferences:{contextIsolation:true,sandbox:true,backgroundThrottling:false}});const run=s=>w.webContents.executeJavaScript(s),pause=()=>new Promise(r=>setTimeout(r,200));try{
- await w.loadFile(${JSON.stringify(join(dir, 'index.html'))});w.showInactive();await pause();
+ await w.loadFile(${JSON.stringify(join(dir, 'index.html'))});w.show();w.focus();w.webContents.focus();await pause();
  for(const theme of ['modern','vgui2']){
   await run('window.theme='+JSON.stringify(theme)+';document.documentElement.dataset.launcherTheme='+JSON.stringify(theme)+';window.room.mode="unrated";window.render()');await pause();
   assert.equal(await run('document.querySelector("button[type=submit]").disabled'),false);
+  assert.equal(await run('[...document.querySelectorAll("dialog button")].filter(b=>/^(Close room settings|Close|Cancel)$/i.test(b.getAttribute("aria-label") || b.textContent.trim())).length'),1);
   await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Legacy Mode")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
   assert.equal(await run('window.saved.at(-1).legacyMode'),true);
+  assert.equal(await run('window.saved.at(-1).technicalTimeouts'),true);
+  await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Technical timeouts")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
+  assert.equal(await run('window.saved.at(-1).technicalTimeouts'),false);
   await run('[...document.querySelectorAll("button")].find(e=>e.getAttribute("aria-label")?.includes("CS 1.6 custom games only")).focus()');await pause();
   assert.equal(await run('!!document.querySelector("dialog [role=tooltip]")'),true,'tooltip belongs to the native dialog top layer');
   assert.equal(await run('getComputedStyle(document.querySelector("[role=tooltip]")).visibility'), 'visible');
