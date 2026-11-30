@@ -1129,10 +1129,16 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
       const language = useLanguageStore.getState().language
       const feedback = toast.loading(translate(language, 'activity.playBotsPending'))
       try {
-        const result = await requestBotMatch(window.api.matchmaking)
+        const mode = get().selectedMode
+        const warmupMode = !isWebRuntime() && isCs16RankedMode(mode) ? mode : undefined
+        const result = await requestBotMatch(window.api.matchmaking, { warmupMode })
         set({ error: null })
         toast.update(feedback, {
-          render: translate(language, result === 'queued' ? 'activity.winterBotsQueued' : 'activity.playBotsRequested'),
+          render: translate(language, ({
+            queued: 'activity.winterBotsQueued',
+            warmup: 'warmup.preparing',
+            invited: 'activity.playBotsRequested'
+          } as const)[result]),
           type: 'success',
           isLoading: false,
           autoClose: 3000

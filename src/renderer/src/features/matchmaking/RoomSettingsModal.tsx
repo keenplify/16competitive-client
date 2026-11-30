@@ -71,6 +71,7 @@ export function RoomSettingsModal({
   const [mapId, setMapId] = useState(room.mapId)
   const [password, setPassword] = useState('')
   const [legacyMode, setLegacyMode] = useState(room.legacyMode === true)
+  const [technicalTimeouts, setTechnicalTimeouts] = useState(room.technicalTimeouts ?? true)
   const [friendlyFire, setFriendlyFire] = useState(room.friendlyFire ?? room.mode !== 'arena')
   const [customMoney, setCustomMoney] = useState((room.startingMoney ?? 800) !== 800)
   const [startingMoney, setStartingMoney] = useState(String(room.startingMoney ?? 800))
@@ -156,6 +157,7 @@ export function RoomSettingsModal({
                 name: name.trim(),
                 mode: selectedMode,
                 mapId: selectedMapId,
+                technicalTimeouts,
                 friendlyFire,
                 legacyMode: allowsLegacyMode && legacyMode,
                 startingMoney: allowsMoney && customMoney ? Number(startingMoney) : 800,
@@ -250,6 +252,21 @@ export function RoomSettingsModal({
               {t('customRoom.friendlyFireHint')}
             </p>
           </div>
+          {selectedMode !== 'ffa' && selectedMode !== 'arena' && (
+            <div className="flex items-center gap-2">
+              <label className="flex items-center gap-2 text-sm text-neutral-200">
+                <input
+                  type="checkbox"
+                  className="size-4 shrink-0 rounded-none accent-sky-400"
+                  checked={technicalTimeouts}
+                  disabled={saving || disabled}
+                  onChange={(event) => setTechnicalTimeouts(event.target.checked)}
+                />
+                {t('customRoom.technicalTimeouts')}
+              </label>
+              <HelpTooltip text={t('customRoom.technicalTimeoutHint')} />
+            </div>
+          )}
           {allowsMoney && (
             <div className="grid gap-2">
               <label className="flex items-center gap-2 text-sm text-neutral-200">
@@ -435,9 +452,6 @@ export function RoomSettingsModal({
             {error ? t('customRoom.saveFailed') : ''}
           </p>
           <footer className="flex justify-end gap-3 border-t border-white/10 pt-5">
-            <Button variant="ghost" type="button" disabled={saving} onClick={close}>
-              {t('customRoom.cancel')}
-            </Button>
             <Button
               type="submit"
               className="min-w-40"

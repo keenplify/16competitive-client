@@ -49,7 +49,7 @@ interface GameSettingsState {
   setPlayerPingKey: (key: PlayerPingKey) => Promise<void>
   fastSwitchEnabled: boolean
   fastSwitchManaged: boolean
-  customScoreboardEnabled: boolean
+  customScoreboardEnabled: boolean | undefined
   customScoreboardStatus: 'idle' | 'saving' | 'error'
   setCustomScoreboard: (enabled: boolean) => Promise<void>
   lightweightHud: boolean
@@ -118,7 +118,7 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
   pingSaveFailed: false,
   fastSwitchEnabled: true,
   fastSwitchManaged: true,
-  customScoreboardEnabled: true,
+  customScoreboardEnabled: undefined,
   customScoreboardStatus: 'idle',
   lightweightHud: true,
   lightweightHudStatus: 'idle',
@@ -185,7 +185,7 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
     try {
       const settings = await window.api.gameSettings.setCustomScoreboard(enabled)
       set({
-        customScoreboardEnabled: settings.customScoreboardEnabled !== false,
+        customScoreboardEnabled: settings.customScoreboardEnabled,
         customScoreboardStatus: 'idle'
       })
       toast.update(feedback, {
@@ -285,7 +285,7 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
         playerPingKey: settings.playerPingKey,
         fastSwitchEnabled: settings.fastSwitchEnabled,
         fastSwitchManaged: settings.fastSwitchManaged,
-        customScoreboardEnabled: settings.customScoreboardEnabled !== false,
+        customScoreboardEnabled: settings.customScoreboardEnabled,
         lightweightHud: settings.lightweightHud,
         killCardsEnabled: settings.killCardsEnabled,
         setupCompleted: settings.setupCompleted,
@@ -337,7 +337,7 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
         playerPingKey: settings.playerPingKey,
         fastSwitchEnabled: settings.fastSwitchEnabled,
         fastSwitchManaged: settings.fastSwitchManaged,
-        customScoreboardEnabled: settings.customScoreboardEnabled !== false,
+        customScoreboardEnabled: settings.customScoreboardEnabled,
         lightweightHud: settings.lightweightHud,
         killCardsEnabled: settings.killCardsEnabled,
         setupCompleted: settings.setupCompleted,
@@ -369,7 +369,7 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
         playerPingKey: settings.playerPingKey,
         fastSwitchEnabled: settings.fastSwitchEnabled,
         fastSwitchManaged: settings.fastSwitchManaged,
-        customScoreboardEnabled: settings.customScoreboardEnabled !== false,
+        customScoreboardEnabled: settings.customScoreboardEnabled,
         lightweightHud: settings.lightweightHud,
         killCardsEnabled: settings.killCardsEnabled,
         error: null

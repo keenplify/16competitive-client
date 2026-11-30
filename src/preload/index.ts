@@ -1,3 +1,4 @@
+import { CASE_CHANNELS, type CasesApi } from '../shared/cases'
 import { REWARD_CHANNELS, type RewardInboxApi } from '../shared/reward-inbox'
 import { PCASH_BET_CHANNELS, type PCashBetsApi } from '../shared/pcash-bets'
 import { STICKER_CHANNELS } from '../shared/stickers'
@@ -361,7 +362,7 @@ const skins: SkinsApi = {
   mine: (gameVersion) => ipcRenderer.invoke(SKIN_CHANNELS.mine, gameVersion),
   resaleQuote: (skinId) => ipcRenderer.invoke(SKIN_CHANNELS.resaleQuote, skinId),
   sell: (skinId, quote) => ipcRenderer.invoke(SKIN_CHANNELS.sell, skinId, quote),
-  setCharacter: (team, model) => ipcRenderer.invoke(SKIN_CHANNELS.setCharacter, team, model),
+  setCharacter: (team, model, gameVersion) => ipcRenderer.invoke(SKIN_CHANNELS.setCharacter, team, model, gameVersion),
   getLobbyLoadout: () => ipcRenderer.invoke(SKIN_CHANNELS.getLobbyLoadout),
   unlock: (skinId, currency) => ipcRenderer.invoke(SKIN_CHANNELS.unlock, skinId, currency),
   equip: (skinId, gameVersion) => ipcRenderer.invoke(SKIN_CHANNELS.equip, skinId, gameVersion),
@@ -479,6 +480,12 @@ const api = {
   communityMembership,
   communityDirectory,
   antiCheat,
+  cases: {
+    shop: () => ipcRenderer.invoke(CASE_CHANNELS.shop),
+    buy: (id, input) => ipcRenderer.invoke(CASE_CHANNELS.buy, id, input),
+    inventory: () => ipcRenderer.invoke(CASE_CHANNELS.inventory),
+    open: (id) => ipcRenderer.invoke(CASE_CHANNELS.open, id)
+  } satisfies CasesApi,
   rewards,
   dailyQuests,
   customGames,

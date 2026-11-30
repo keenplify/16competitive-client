@@ -77,12 +77,14 @@ test(
           assert.equal(await run('document.querySelector("#anchor").getBoundingClientRect().y'),y);
           if(state.ratingMultiplier===0.5)assert.match(await run('document.querySelector("p[role=status]").innerText'),/Half MMR/);
         }
-        for(const mode of ['5v5','3v3','ffa'])for(const queueStatus of ['joining','queued','leaving']){
+        for(const mode of ['5v5','3v3'])for(const queueStatus of ['joining','queued','leaving']){
           await run('queueState.setState('+JSON.stringify({selectedMode:mode,queueStatus})+')');await wait();
           assert.equal(await run('Array.from(document.querySelectorAll("button")).some(b=>/play with bots/i.test(b.innerText))'),true);
           assert.equal(await run('(()=>{const b=Array.from(document.querySelectorAll("button")).find(b=>/play with bots/i.test(b.innerText));return b.disabled})()'),queueStatus!=='queued');
         }
         // After a minute of solo searching the button suggests the half-MMR bot start.
+        await run('queueState.setState({selectedMode:"ffa",queueStatus:"queued"})');await wait();
+        assert.equal(await run('Array.from(document.querySelectorAll("button")).some(b=>/play with bots/i.test(b.innerText))'),false);
         await run('queueState.setState('+JSON.stringify({selectedMode:'5v5',queueStatus:'queued',queueStartedAt:Date.now()-61000})+')');await wait();
         assert.equal(await run('Array.from(document.querySelectorAll("button")).some(b=>/half mmr/i.test(b.innerText))'),true);
         await run('queueState.setState('+JSON.stringify({selectedMode:'5v5',queueStatus:'queued',queueStartedAt:Date.now()})+')');await wait();

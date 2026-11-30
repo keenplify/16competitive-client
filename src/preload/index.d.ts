@@ -37,6 +37,7 @@ declare global {
       communityMembership: CommunityMembershipApi
       auth: AuthApi
       antiCheat: AntiCheatApi
+      cases: import('../shared/cases').CasesApi
       rewards: RewardInboxApi
       dailyQuests: DailyQuestsApi
       customGames: CustomGamesApi

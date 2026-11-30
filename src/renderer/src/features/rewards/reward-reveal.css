@@ -1,4 +1,5 @@
 .reward-reveal {
+  --reward-glow: #e5bb68;
   outline: none;
   border-radius: 0;
   width: min(100% - 32px, 1000px);
@@ -21,7 +22,7 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 40%, #a7782624, transparent 65%),
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--reward-glow) 13%, transparent), transparent 65%),
     repeating-linear-gradient(120deg, #ffffff02 0 1px, transparent 1px 48px);
 }
 .reward-heading {
@@ -37,14 +38,14 @@
   font-weight: 700;
   font-style: italic;
   letter-spacing: 0.015em;
-  text-shadow: 0 0 32px #e7b45325;
+  text-shadow: 0 0 32px color-mix(in srgb, var(--reward-glow) 16%, transparent);
 }
 .reward-title-rule {
   width: 70px;
   height: 2px;
   margin: auto;
-  background: #e5bb68;
-  box-shadow: 0 0 20px #e5bb6850;
+  background: var(--reward-glow);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--reward-glow) 30%, transparent);
 }
 .reward-prizes {
   display: flex;
@@ -63,8 +64,8 @@
   padding: 14px 12px 20px;
   text-align: center;
   border: 1px solid #ffffff0b;
-  border-bottom-color: #dcb56b88;
-  background: linear-gradient(180deg, #ffffff00, #dcb56b08);
+  border-bottom-color: var(--reward-glow);
+  background: linear-gradient(180deg, #ffffff00, color-mix(in srgb, var(--reward-glow) 4%, transparent));
   animation: prize-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay) both;
 }
 .reward-prizes[data-single='true'] .reward-prize {
@@ -79,37 +80,6 @@
 }
 .reward-prize[data-revealed='false'] * {
   animation: none;
-}
-.reward-prize[data-rarity='FIELD'] {
-  border-bottom-color: #c4d0df88;
-}
-.reward-prize[data-rarity='FORGE'] {
-  border-bottom-color: #7dd3fc;
-}
-.reward-prize[data-rarity='STRIKE'] {
-  border-bottom-color: #60a5fa;
-}
-.reward-prize[data-rarity='VANGUARD'] {
-  border-bottom-color: #c084fc;
-}
-.reward-prize[data-rarity='NEON'] {
-  border-bottom-color: #f472b6;
-}
-.reward-prize[data-rarity='CRIMSON'] {
-  border-bottom-color: #f87171;
-}
-.reward-prize[data-rarity='RELIC'],
-.reward-prize[data-rarity='VAULT'] {
-  border-bottom-color: #fbbf24;
-  background: linear-gradient(180deg, transparent, #e5aa2414);
-}
-.reward-prize[data-rarity='RELIC'] .reward-halo,
-.reward-prize[data-rarity='VAULT'] .reward-halo {
-  background: radial-gradient(circle, #ffc43c50, #e9a42214 45%, transparent 70%);
-}
-.reward-prize-item {
-  border-bottom-color: #ad97e088;
-  background: linear-gradient(180deg, transparent, #9871de09);
 }
 .reward-art {
   position: relative;
@@ -126,11 +96,8 @@
   width: 170px;
   height: 170px;
   border-radius: 50%;
-  background: radial-gradient(circle, #e6b65935 0%, #dca8400a 45%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--reward-glow) 45%, transparent) 0%, color-mix(in srgb, var(--reward-glow) 12%, transparent) 45%, transparent 70%);
   animation: reward-glow 1.4s ease-out both;
-}
-.reward-prize-item .reward-halo {
-  background: radial-gradient(circle, #a17cec38, transparent 70%);
 }
 .reward-coin {
   width: 100px;
@@ -217,7 +184,7 @@
   top: 65%;
   width: 2px;
   height: 3px;
-  background: #ffe4a1;
+  background: var(--reward-glow);
   opacity: 0;
   animation: reward-spark 1.8s ease-out var(--spark-delay) both;
 }

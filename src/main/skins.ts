@@ -671,14 +671,14 @@ export const cancelManualPayment = async (id: unknown) =>
     await playerRequest(`/payments/manual/${validatePaymentId(id)}/cancel`, { method: 'POST' })
   )
 
-export const setCharacter = async (team: unknown, model: unknown): Promise<void> => {
+export const setCharacter = async (team: unknown, model: unknown, gameVersion?: unknown): Promise<void> => {
   if (
     (team !== 'ct' && team !== 't') ||
     typeof model !== 'string' ||
     !(STOCK_CHARACTERS[team] as readonly string[]).includes(model)
   )
     throw new Error('Invalid character selection')
-  await playerRequest('/skins/character', {
+  await playerRequest(`/skins/character?gameVersion=${parseGameVersion(gameVersion)}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ team, model })

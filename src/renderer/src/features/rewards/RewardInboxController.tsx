@@ -38,7 +38,11 @@ export function RewardInboxController(): JSX.Element | null {
     // Modal focus belongs to one dialog at a time. Also defer when the game has
     // focus: the receipt must be visible to the player, not consumed behind it.
     const check = (): void => {
-      if (document.visibilityState !== 'visible' || !document.hasFocus()) {
+      if (
+        document.visibilityState !== 'visible' ||
+        !document.hasFocus() ||
+        document.querySelector('[data-case-opening]')
+      ) {
         setSurface('blocked')
         return
       }

@@ -61,7 +61,7 @@ test('server refusals while queued, disconnects, cancellation and timeout reject
     assert.equal(h.listeners.size, 0)
   }
   const h = fixture()
-  await assert.rejects(requestBotMatch(h.api, 5), /BOT_MATCH_TIMEOUT/)
+  await assert.rejects(requestBotMatch(h.api, { timeoutMs: 5 }), /BOT_MATCH_TIMEOUT/)
   assert.equal(h.listeners.size, 0)
 })
 

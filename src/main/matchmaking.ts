@@ -1059,10 +1059,7 @@ class MatchmakingConnection {
 
   async playWithBots(): Promise<void> {
     if (isCs16RankedMode(this.desiredMode)) {
-      await this.warmupCleanup
-      if (this.warmupMatchId) throw new Error('Warmup is unavailable')
-      this.warmupSuppressed = false
-      this.warmupSocket = this.socket
+      return this.joinWarmup(this.desiredMode, this.desiredMapIds)
     }
     this.send({ type: 'play_with_bots' })
   }

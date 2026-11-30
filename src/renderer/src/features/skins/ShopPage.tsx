@@ -1,3 +1,4 @@
+import { CaseShop } from '../cases/CaseShop'
 import { fundsMessage } from './funds-message'
 import { VirtualGrid } from '../../components/VirtualGrid'
 import { PurchaseSuccess } from '../inventory/PurchaseSuccess'
@@ -776,6 +777,7 @@ export function ShopPage(): JSX.Element {
                   {error}
                 </p>
               )}
+              {selectedCategory === 'all' && selectedSkinType === 'all' && ownerId && <CaseShop key={ownerId} search={searchQuery} />}
               {!hasActiveFilters && collections.length > 0 && (
                 <section aria-label={collectionText('title')} className="mb-6">
                   <h2 className="mb-3 text-lg font-semibold">{collectionText('title')}</h2>
@@ -931,12 +933,14 @@ export function SkinCardPreview({
 }
 
 type SkinPreviewProps = {
+  action?: JSX.Element
   skin: Skin
   onClose: () => void
   stock?: boolean
   stickerTargetKey?: string
 }
 export function SkinPreview({
+  action,
   skin,
   onClose,
   stock,
@@ -944,6 +948,7 @@ export function SkinPreview({
 }: SkinPreviewProps): JSX.Element {
   return (
     <SkinPreviewContent
+      action={action}
       key={`${skin.id}:${skinPreviewRevision(skin)}`}
       stock={stock}
       stickerTargetKey={stickerTargetKey}
@@ -954,6 +959,7 @@ export function SkinPreview({
 }
 
 function SkinPreviewContent({
+  action,
   skin,
   onClose,
   stock,
@@ -1086,6 +1092,7 @@ function SkinPreviewContent({
           </div>
         )}
       </div>
+      {action && <div className="flex justify-end border-t border-white/15 p-3">{action}</div>}
       {stickerTargetKey && (
         <AttachedStickerLinks
           targetKey={stickerTargetKey}

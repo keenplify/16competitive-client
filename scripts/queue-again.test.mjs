@@ -45,6 +45,25 @@ test('Play with Bots waits for an invitation, ignores repeated clicks, and shows
   assert.equal(h.feedback.at(-1).isLoading, false)
 })
 
+test('ranked bot admission keeps the queue until a separate ranked invitation arrives', async () => {
+  const h = await harness()
+  h.store.setState({ queueStatus: 'queued', queueStartedAt: 123, selectedMode: '3v3', match: null })
+  const pending = h.store.getState().playWithBots()
+  const found = {
+    type: 'match_found', mode: '3v3', mapId: 'de_dust2', teams: { teamA: [], teamB: [] }
+  }
+  h.emit({ ...found, matchId: 'bot-session', whileQueued: true })
+  await pending
+  assert.equal(h.store.getState().queueStatus, 'queued')
+  assert.equal(h.store.getState().queueStartedAt, 123)
+  assert.equal(h.store.getState().match, null)
+  assert.equal(h.feedback.at(-1).type, 'success')
+  assert.equal(h.feedback.at(-1).render, 'warmup.preparing')
+  h.emit({ ...found, matchId: 'human-match' })
+  assert.equal(h.store.getState().queueStatus, 'match_found')
+  assert.equal(h.store.getState().match.matchId, 'human-match')
+})
+
 async function harness({
   party = null,
   fail = false,

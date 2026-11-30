@@ -7,6 +7,8 @@ import { ButtonWithHelp } from '../../components/ui/ButtonWithHelp'
 import { getMatchmakingModeLabel, isCs16RankedMode } from '../../../../shared/matchmaking'
 import { serverClockNow } from '../../../../shared/server-clock'
 import { useMatchmakingStore } from './matchmaking.store'
+import { useQueueWarmupStore } from './queue-warmup.store'
+import { isWebRuntime } from '../../web-runtime'
 import { useTranslation } from '../i18n/i18n'
 import { usePartyStore } from '../party/party.store'
 import { useAuthStore } from '../auth/auth.store'
@@ -28,6 +30,9 @@ export function MatchSearchPanel({
 }: MatchSearchPanelProps): JSX.Element | null {
   const botFillOptIn = useMatchmakingStore((state) => state.botFillOptIn)
   const botMatchPending = useMatchmakingStore((state) => state.botMatchPending)
+  const warmupBusy = useQueueWarmupStore((state) =>
+    Boolean(state.matchId) || state.status === 'starting' || state.status === 'leaving'
+  )
   const playWithBots = useMatchmakingStore((state) => state.playWithBots)
   const queueStatus = useMatchmakingStore((state) => state.queueStatus)
   const queueStartedAt = useMatchmakingStore((state) => state.queueStartedAt)
@@ -50,6 +55,7 @@ export function MatchSearchPanel({
     queueStatus === 'queued' &&
     !botFillOptIn &&
     !botMatchPending &&
+    !warmupBusy &&
     (!party || party.leaderId === playerId)
 
   useEffect(() => {
@@ -73,6 +79,7 @@ export function MatchSearchPanel({
   const selectedMapNames = selectedMapIds.map(
     (mapId) => maps.find((map) => map.id === mapId)?.displayName ?? mapId
   )
+  const botHelp = t(!isWebRuntime() && isCs16RankedMode(selectedMode) ? 'warmup.rankedBotsHelp' : 'activity.playBotsHint')
   const isFillingRemainingSlots = botFillOptIn
   const searchScope = isJoining
     ? 'Joining the matchmaking queue'
@@ -140,7 +147,7 @@ export function MatchSearchPanel({
               'text-[10px]',
               suggestPlayWithBots && 'border-amber-300/60 bg-amber-300/10 text-amber-100'
             )}
-            helpText={t('activity.playBotsHint')}
+            helpText={botHelp}
             disabled={!canPlayWithBots}
             onClick={() => void playWithBots()}
           >
@@ -199,7 +206,7 @@ export function MatchSearchPanel({
               'text-[10px]',
               suggestPlayWithBots && 'border-amber-300/60 bg-amber-300/10 text-amber-100'
             )}
-            helpText={t('activity.playBotsHint')}
+            helpText={botHelp}
             disabled={!canPlayWithBots}
             onClick={() => void playWithBots()}
           >

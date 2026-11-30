@@ -24,8 +24,8 @@ pub struct NativePreferences {
     pub current_display_resolution: Resolution,
     pub fast_switch_enabled: bool,
     pub enhancements_enabled: bool,
-    #[serde(default = "default_scoreboard")]
-    pub custom_scoreboard_enabled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_scoreboard_enabled: Option<bool>,
     pub lightweight_hud: bool,
     pub kill_cards_enabled: bool,
     #[serde(default)]
@@ -36,9 +36,6 @@ pub struct NativePreferences {
     pub voice_ptt_keys: Vec<String>,
     #[serde(default)]
     pub voice: crate::native_voice::Preferences,
-}
-fn default_scoreboard() -> bool {
-    true
 }
 fn default_voice() -> Vec<String> {
     vec!["K".into(), "V".into()]
@@ -111,7 +108,7 @@ impl Default for NativePreferences {
             },
             fast_switch_enabled: true,
             enhancements_enabled: true,
-            custom_scoreboard_enabled: true,
+            custom_scoreboard_enabled: None,
             lightweight_hud: true,
             kill_cards_enabled: false,
             crosshair_config: None,

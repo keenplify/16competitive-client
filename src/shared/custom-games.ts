@@ -79,6 +79,7 @@ export interface CustomGameRoom {
   mapId: string
   startingMoney?: number
   roundTimeMinutes?: number | null
+  technicalTimeouts?: boolean
   friendlyFire?: boolean
   legacyMode?: boolean
   state: CustomGameState
@@ -137,6 +138,7 @@ export const isCustomGameChatMessage = (value: unknown): value is CustomGameChat
 export interface CustomGameSettings {
   startingMoney?: number
   roundTimeMinutes?: number | null
+  technicalTimeouts?: boolean
   friendlyFire?: boolean
   legacyMode?: boolean
   name: string

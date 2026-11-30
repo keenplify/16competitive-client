@@ -1085,6 +1085,13 @@ resuming that feature; do not assume those changes were discarded.
 
 ---
 
+## Public posts
+
+Write community updates and captions in the user's voice. Use short sentences,
+natural contractions, and specific details from players. Never use em dashes in
+public posts. Skip stock phrases. Summarize player feedback in public and keep
+the original messages private.
+
 ## Privacy
 
 Issue reports include recent native HUD-callback FPS when available: average FPS,

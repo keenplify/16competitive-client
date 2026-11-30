@@ -1,3 +1,4 @@
+import { caseId, parseCaseShop, parseCaseBalance, parseCasePurchase, parseCases, parseCaseReward } from '../shared/cases'
 import { allowedHelperApiOrigin } from '../shared/web-helper-link'
 import { parseGoldsrcCvars } from '../shared/goldsrc-cvars'
 import { createWebDiagnosticReports } from './diagnostic-reports'
@@ -215,7 +216,6 @@ const browserSettings = (): GameSettings => {
     nextClientIntegrationDisabledReason: null,
     fastSwitchEnabled: true,
     fastSwitchManaged: false,
-    customScoreboardEnabled: true,
     lightweightHud: true,
     killCardsEnabled: false,
     setupCompleted: true,
@@ -260,7 +260,7 @@ function helperGameSettings(settings: NativeHelperSettings): GameSettings {
     nextClientDetected: settings.nextClientDetected,
     fastSwitchEnabled: settings.fastSwitchEnabled,
     fastSwitchManaged: true,
-    customScoreboardEnabled: settings.customScoreboardEnabled !== false,
+    customScoreboardEnabled: settings.customScoreboardEnabled,
     lightweightHud: settings.lightweightHud,
     killCardsEnabled: settings.killCardsEnabled
   }
@@ -836,8 +836,8 @@ const skins = {
       payout: quote.payout
     })
   },
-  async setCharacter(team, model): Promise<void> {
-    await jsonPost('/skins/character', { team, model })
+  async setCharacter(team, model, gameVersion): Promise<void> {
+    await jsonPost(`/skins/character?gameVersion=${parseGameVersion(gameVersion)}`, { team, model })
   },
   getLobbyLoadout(): Promise<LobbyLoadout> {
     return authenticatedGet('/skins/lobby-loadout')
@@ -1121,6 +1121,16 @@ const api: Window['api'] = {
     }
   },
 
+  cases: {
+    shop: async () => parseCaseShop(await authenticatedGet('/cases/shop'), currentApiOrigin()),
+    buy: async (id, input) => parseCaseBalance(await jsonPost('/cases/' + caseId(id) + '/buy', parseCasePurchase(input))),
+    inventory: async () => parseCases(await authenticatedGet('/cases/inventory'), currentApiOrigin()),
+    open: async (id: string) =>
+      parseCaseReward(await requestJson('/cases/' + caseId(id) + '/open', {
+        authenticated: true,
+        init: { method: 'POST' }
+      }))
+  },
   rewards: {
     pending: async () => parseRewardInbox(await authenticatedGet('/rewards/pending')),
     consume: async (ids: string[]): Promise<void> => {

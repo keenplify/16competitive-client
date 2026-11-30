@@ -18,7 +18,7 @@ import { CharacterPanel } from './CharacterPanel'
 import { useCharacterLoadoutStore } from './character-loadout.store'
 import { useTranslation } from '../i18n/i18n'
 import { Check, Crosshair, LoaderCircle, Eye, EyeOff, Paintbrush, Users } from 'lucide-react'
-import { useEffect, useState, type JSX } from 'react'
+import { useEffect, useRef, useState, type JSX } from 'react'
 import { twMerge } from 'tailwind-merge'
 import type { OwnedSkin, SkinResaleQuote } from '../../../../shared/skins'
 import { Button } from '../../components/ui/Button'
@@ -165,6 +165,8 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
   }
   const characterPending = useCharacterLoadoutStore((state) => state.pending)
   const [category, setCategory] = useState<WeaponCategory>('all')
+  const picker = useRef<HTMLElement>(null)
+  const [selectedStock, setSelectedStock] = useState<string | null>(null)
   const [selectedWeapon, setSelectedWeapon] = useState<string | null>(null)
   const [unequippingTeam, setUnequippingTeam] = useState(false)
   const [lobbyWeaponId, setLobbyWeaponId] = useState<string | null>(null)
@@ -256,6 +258,7 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
   const selectTeam = (nextTeam: Team, clearMusic = false): void => {
     setMusicFilter(clearMusic ? null : musicFilter ? nextTeam : null)
     setTeam(nextTeam)
+    setSelectedStock(null)
     setCategory('all')
     setSelectedWeapon(null)
   }
@@ -464,6 +467,10 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
         Retry inventory
       </Button>
     )
+  const previewCharacter =
+    previewSkin && ['player_ct', 'player_t'].includes(previewSkin.weaponKey)
+      ? skins.find(({ skin }) => skin.id === previewSkin.id)
+      : undefined
   const loadoutActions = (
     <div className="flex items-center gap-2">
       <Button
@@ -528,24 +535,29 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
         <div className="loadout-stage mt-4 grid grid-cols-[minmax(140px,0.8fr)_minmax(0,4.8fr)] items-stretch gap-2 lg:gap-4">
           <div className="order-1 min-w-0 self-start">
             <div className="mb-2">{teamTabs}</div>
-            {game === 'cs16' && (
-              <CharacterPanel
-                key={team}
-                team={team}
-                partyPending={partyPending}
-                partySelected={
-                  partyModel ===
-                  (equippedByWeapon.get(`player_${team}`)
-                    ? `skin:${equippedByWeapon.get(`player_${team}`)!.skin.id}`
-                    : `player/${stockCharacters[team]}/${stockCharacters[team]}.mdl`)
-                }
-                onShowInParty={() => showCharacterInParty(team)}
-                model={stockCharacters[team]}
-                skin={equippedByWeapon.get(`player_${team}`)?.skin}
-                selected
-                disabled={loadoutLocked}
-                onSelect={() => selectTeam(team, true)}
-                footer={
+            <CharacterPanel
+              showPartyAction={game === 'cs16'}
+              key={team}
+              team={team}
+              partyPending={partyPending}
+              partySelected={
+                partyModel ===
+                (equippedByWeapon.get(`player_${team}`)
+                  ? `skin:${equippedByWeapon.get(`player_${team}`)!.skin.id}`
+                  : `player/${stockCharacters[team]}/${stockCharacters[team]}.mdl`)
+              }
+              onShowInParty={() => showCharacterInParty(team)}
+              model={stockCharacters[team]}
+              skin={equippedByWeapon.get(`player_${team}`)?.skin}
+              selected={category === `player_${team}` && !musicFilter}
+              disabled={loadoutLocked}
+              onSelect={() => {
+                selectTeam(team, true)
+                setCategory(`player_${team}`)
+                picker.current?.focus()
+              }}
+              footer={
+                game === 'cs16' && (
                   <MusicKitSlot
                     team={team}
                     className="mt-0"
@@ -555,9 +567,9 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
                       setMusicFilter(team)
                     }}
                   />
-                }
-              />
-            )}
+                )
+              }
+            />
           </div>
           <div className="order-2 min-w-0">
             {' '}
@@ -596,7 +608,12 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
       </section>
 
       {
-        <section className="flex-[1] border-t border-white/10 bg-[#080a0e] p-4">
+        <section
+          ref={picker}
+          tabIndex={-1}
+          aria-label={t('character.select')}
+          className="flex-[1] border-t border-white/10 bg-[#080a0e] p-4"
+        >
           <header className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2" aria-label="Filter inventory by weapon type">
               {WEAPON_CATEGORIES.filter(
@@ -661,35 +678,63 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
                         stockCharacters[modelTeam] === model &&
                         !equippedByWeapon.has(`player_${modelTeam}`)
                       return (
-                        <button
+                        <div
                           key={model}
-                          type="button"
-                          title={`${t(active ? 'profile.equipped' : 'character.select')}: ${model.toUpperCase()}`}
-                          aria-pressed={active}
-                          disabled={loadoutLocked || characterPending || changingId !== null}
-                          onClick={() => {
-                            void useCharacterLoadoutStore
-                              .getState()
-                              .equipStock(modelTeam, model)
-                              .then(() => refresh(false))
-                              .catch(() => toast.error(t('character.error')))
-                          }}
                           className={twMerge(
-                            'w-44 max-w-full flex-none border border-white/15 p-3 text-left',
-                            active && 'border-sky-300 bg-sky-300/10'
+                            'w-44 max-w-full flex-none border border-white/15 p-3',
+                            (selectedStock === model || active) && 'border-sky-300 bg-sky-300/10'
                           )}
                         >
-                          <span className="block h-64">
-                            <SkinModelThumbnail
-                              showAppliedStickers
-                              cacheKey={`stock-character:${model}`}
-                              weaponKey={`player_${modelTeam}`}
-                              modelPath={`player/${model}/${model}.mdl`}
-                              fallback={model.toUpperCase()}
-                            />
-                          </span>
-                          <span className="block text-sm font-bold">{model.toUpperCase()}</span>
-                        </button>
+                          <button
+                            type="button"
+                            title={`${t(active ? 'profile.equipped' : 'character.select')}: ${model.toUpperCase()}`}
+                            aria-pressed={selectedStock === model}
+                            disabled={loadoutLocked || characterPending || changingId !== null}
+                            onClick={() => setSelectedStock(model)}
+                            className="block w-full text-left"
+                          >
+                            <span className="block h-64">
+                              <SkinModelThumbnail
+                                showAppliedStickers
+                                cacheKey={`stock-character:${model}`}
+                                weaponKey={`player_${modelTeam}`}
+                                modelPath={`player/${model}/${model}.mdl`}
+                                fallback={model.toUpperCase()}
+                              />
+                            </span>
+                            <span className="block text-sm font-bold">{model.toUpperCase()}</span>
+                          </button>
+                          <Button
+                            className="mt-2 h-9 w-full"
+                            variant={active ? 'ghost' : 'primary'}
+                            disabled={
+                              active ||
+                              loadoutLocked ||
+                              characterPending ||
+                              changingId !== null ||
+                              unequippingTeam
+                            }
+                            onClick={() => {
+                              setSelectedStock(model)
+                              void toast
+                                .promise(
+                                  useCharacterLoadoutStore
+                                    .getState()
+                                    .equipStock(modelTeam, model, game)
+                                    .then(() => window.api.skins.mine(game))
+                                    .then(setSkins),
+                                  {
+                                    pending: inventoryText('pending'),
+                                    success: inventoryText('done'),
+                                    error: t('character.error')
+                                  }
+                                )
+                                .catch(() => undefined)
+                            }}
+                          >
+                            {inventoryText(active ? 'equipped' : 'equip')}
+                          </Button>
+                        </div>
                       )
                     })}
                   </div>
@@ -706,7 +751,9 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
                     <InventoryCard
                       key={owned.skin.id}
                       owned={owned}
-                      changing={loadoutLocked || unequippingTeam || changingId === owned.skin.id}
+                      changing={
+                        loadoutLocked || unequippingTeam || characterPending || changingId !== null
+                      }
                       selling={selling || quotingId !== null}
                       onEquip={() => setEquipped(owned)}
                       onSell={() => requestSale(owned)}
@@ -747,6 +794,22 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
         <>
           <SkinPreview
             key={previewSkin.id}
+            action={
+              previewCharacter && (
+                <Button
+                  disabled={
+                    !!previewCharacter.equippedAt ||
+                    loadoutLocked ||
+                    changingId !== null ||
+                    characterPending ||
+                    unequippingTeam
+                  }
+                  onClick={() => setEquipped(previewCharacter)}
+                >
+                  {inventoryText(previewCharacter.equippedAt ? 'equipped' : 'equip')}
+                </Button>
+              )
+            }
             skin={previewSkin}
             stock={previewSkin.id.startsWith('stock:')}
             stickerTargetKey={

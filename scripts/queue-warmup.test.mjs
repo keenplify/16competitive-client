@@ -794,7 +794,8 @@ test('Play with Bots launches a ranked MR8 session without consuming the ranked 
     h.connection.warmupSuppressed = true
     await h.connection.playWithBots()
     assert.equal(h.connection.warmupSuppressed, false)
-    assert.ok(h.sent.some((event) => event.type === 'play_with_bots'))
+    assert.deepEqual(h.sent.at(-1), { type: 'join_warmup', mode: '5v5', mapIds: ['de_dust2'] })
+    assert.ok(!h.sent.some((event) => event.type === 'play_with_bots'))
     h.connection.handleWarmup({ ...found, mode: '5v5' }, h.socket)
     h.connection.handleWarmup(connect, h.socket)
     h.finishAssets()

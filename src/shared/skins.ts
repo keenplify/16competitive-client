@@ -217,7 +217,7 @@ export interface SkinsApi {
   mine(gameVersion?: GameVersion): Promise<OwnedSkin[]>
   resaleQuote(skinId: string): Promise<SkinResaleQuote>
   sell(skinId: string, quote: SkinResaleQuote): Promise<SkinResaleResult>
-  setCharacter(team: CharacterTeam, model: string): Promise<void>
+  setCharacter(team: CharacterTeam, model: string, gameVersion?: GameVersion): Promise<void>
   getLobbyLoadout(): Promise<LobbyLoadout>
   unlock(skinId: string, currency: SkinCurrency): Promise<UnlockResult>
   equip(skinId: string, gameVersion?: GameVersion): Promise<void>

@@ -6,6 +6,7 @@ import { MatchDetailsOverlay } from './features/profile/MatchDetailsOverlay'
 import { ProfileOverlay } from './features/profile/ProfileOverlay'
 import { CommunityMembershipController } from './features/partner-branding/CommunityMembershipController'
 import { MatchAssetPreparation } from './features/matchmaking/MatchAssetPreparation'
+import { DiscordLinkPrompt } from './features/auth/DiscordLinkPrompt'
 import { EmailPrompt } from './features/auth/EmailPrompt'
 import { AuthPage } from './features/auth/AuthPage'
 import { IcafeBranchPanel } from './features/auth/IcafeBranchPanel'
@@ -77,6 +78,7 @@ function App({ preserveMusic = false, partnerSignInOnly = false }: {
           />
         </ModalToastLayer>
         <AuthPage partnerSignInOnly={partnerSignInOnly} />
+        <DiscordLinkPrompt />
         <EmailPrompt partnerOnly={partnerSignInOnly} />
         <PCashTopUpModal />
         <ProfileOverlay />

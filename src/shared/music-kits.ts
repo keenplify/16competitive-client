@@ -138,6 +138,26 @@ export interface MusicKitSnapshot {
   mix?: MusicMix
 }
 
+export function fillEmptyMusicAudio(
+  snapshot: MusicKitSnapshot,
+  team: MusicTeam,
+  kit: MusicKit
+): MusicMix | null {
+  const mix = snapshot.mix ?? { muted: false, cues: {} }
+  const cues = { ...mix.cues }
+  const catalog = new Map(snapshot.kits.map((item) => [item.id, item]))
+  let changed = false
+  for (const event of musicKitEvents(kit)) {
+    const override = cues[event]
+    if (override === null) continue
+    const current = override ?? snapshot.equipped[team]
+    if (current && catalog.get(current)?.sounds[event]) continue
+    cues[event] = kit.id
+    changed = true
+  }
+  return changed ? { ...mix, cues } : null
+}
+
 /** The loadout badge represents the MVP anthem, even when other cues are mixed. */
 export function musicMvpKitId(snapshot: MusicKitSnapshot, team: MusicTeam): string | null {
   const override = snapshot.mix?.cues.mvp

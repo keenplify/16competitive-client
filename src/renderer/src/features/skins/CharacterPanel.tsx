@@ -19,6 +19,7 @@ interface CharacterPanelProps {
   onSelect: () => void
   onShowInParty: () => void
   partySelected: boolean
+  showPartyAction: boolean
   partyPending: boolean
   className?: string
   footer?: ReactNode
@@ -36,6 +37,7 @@ function CharacterPanelContent({
   onSelect,
   onShowInParty,
   partySelected,
+  showPartyAction,
   partyPending,
   className,
   footer
@@ -59,7 +61,7 @@ function CharacterPanelContent({
       <div className="relative">
         <button
           type="button"
-          title={t(team === 'ct' ? 'character.filterCt' : 'character.filterT')}
+          title={t('character.select')}
           aria-pressed={selected}
           disabled={disabled}
           onClick={onSelect}
@@ -105,33 +107,36 @@ function CharacterPanelContent({
           </span>
           <span className="px-2 py-3 pr-10 text-sm font-semibold">
             {skin?.name ?? model.toUpperCase()}
+            <span className="block text-xs font-normal underline">{t('character.select')}</span>
           </span>
         </button>
-        <HelpTooltip
-          className="absolute right-2 bottom-2"
-          placement="top"
-          text={t('character.ffaHelp')}
-          renderTrigger={(trigger) => (
-            <button
-              type="button"
-              {...trigger}
-              aria-disabled={disabled || partyPending || partySelected}
-              onClick={() => {
-                if (!disabled && !partyPending && !partySelected) onShowInParty()
-              }}
-              aria-label={t(partySelected ? 'character.partySelected' : 'character.party')}
-              className="flex size-8 items-center justify-center border border-white/20 bg-black/60 text-white hover:bg-white/20 aria-disabled:opacity-60"
-            >
-              {partyPending ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : partySelected ? (
-                <Check className="size-4" />
-              ) : (
-                <Users className="size-4" />
-              )}
-            </button>
-          )}
-        />
+        {showPartyAction && (
+          <HelpTooltip
+            className="absolute right-2 bottom-2"
+            placement="top"
+            text={t('character.ffaHelp')}
+            renderTrigger={(trigger) => (
+              <button
+                type="button"
+                {...trigger}
+                aria-disabled={disabled || partyPending || partySelected}
+                onClick={() => {
+                  if (!disabled && !partyPending && !partySelected) onShowInParty()
+                }}
+                aria-label={t(partySelected ? 'character.partySelected' : 'character.party')}
+                className="flex size-8 items-center justify-center border border-white/20 bg-black/60 text-white hover:bg-white/20 aria-disabled:opacity-60"
+              >
+                {partyPending ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : partySelected ? (
+                  <Check className="size-4" />
+                ) : (
+                  <Users className="size-4" />
+                )}
+              </button>
+            )}
+          />
+        )}
       </div>
       {footer && <div className="px-2 pb-3 pt-1">{footer}</div>}
     </div>

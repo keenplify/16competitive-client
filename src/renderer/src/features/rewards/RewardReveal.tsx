@@ -1,13 +1,14 @@
 import { launcherAudio } from '../audio/audio.manager'
-import { rewardRarity } from './reward-rarity'
+import { rewardRarity, rewardRarityColors } from './reward-rarity'
 import { skinRarityOrder } from '../skins/skin-rarity'
 import { useEffectiveLauncherTheme } from '../settings/use-effective-launcher-theme'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react'
-import { ArrowRight, Check, Gift, LoaderCircle, ShieldCheck } from 'lucide-react'
+import { X, Check, Gift, LoaderCircle, ShieldCheck } from 'lucide-react'
 import { twMerge } from 'tailwind-merge'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { Button } from '../../components/ui/Button'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
+import { bundledWeaponPreview } from '../skins/bundled-weapon-previews'
 import { SkinModelThumbnail } from '../skins/SkinModelThumbnail'
 import { ensureStickerArtwork, useInventoryStore } from '../inventory/inventory.store'
 import { useTranslation } from '../i18n/i18n'
@@ -46,7 +47,8 @@ function PrizeArtwork({ reward }: { reward: RewardReceipt }): JSX.Element {
   }, [reward.type, reward.imagePath])
   if (reward.type === 'POINTS' || reward.type === 'P_CASH')
     return <CurrencyIcon currency={reward.type} className="reward-coin" />
-  if (reward.type === 'SKIN' && reward.weaponKey)
+  if (reward.type === 'SKIN' && reward.weaponKey) {
+    const stock = bundledWeaponPreview(reward.weaponKey)
     return (
       <SkinModelThumbnail
         cacheKey={`reward:${reward.itemId}`}
@@ -55,10 +57,17 @@ function PrizeArtwork({ reward }: { reward: RewardReceipt }): JSX.Element {
         showAppliedStickers={false}
         previewRotation={reward.previewRotation ?? undefined}
         previewHiddenTextures={reward.previewHiddenTextures ?? undefined}
-        fallback={<Gift className="size-20 text-amber-100" />}
+        fallback={
+          stock ? (
+            <img src={stock} alt="" className="h-full w-full object-contain" />
+          ) : (
+            <Gift className="mx-auto size-20 text-amber-100" />
+          )
+        }
         className="h-36 w-full"
       />
     )
+  }
   if (image) return <img className="size-28 object-contain" alt="" src={image} />
   return reward.type === 'SHOWCASE' ? (
     <ShieldCheck className="size-24 text-violet-200" strokeWidth={1} />
@@ -102,7 +111,7 @@ function PrizeCard({
         currency ? 'reward-prize-currency' : 'reward-prize-item',
         className
       )}
-      data-rarity={rewardRarity(reward)}
+      style={{ '--reward-glow': rewardRarityColors[rewardRarity(reward)] } as CSSProperties}
       data-revealed={revealed}
       aria-hidden={!revealed}
     >
@@ -141,15 +150,19 @@ export function RewardReveal({
   active = true,
   busy,
   onContinue,
+  loadoutAction,
+  repeatAction,
   className
 }: {
   receipts: RewardReceipt[]
   active?: boolean
   busy: boolean
   onContinue: () => void
+  loadoutAction?: { label: string; run: () => void }
+  repeatAction?: { label: string; run: () => void }
   className?: string
 }): JSX.Element {
-  const { language } = useTranslation()
+  const { language, t } = useTranslation()
   const text = translations[language]
   const theme = useEffectiveLauncherTheme()
   const prizes = useMemo(
@@ -172,10 +185,16 @@ export function RewardReveal({
     )
     return () => clearTimeout(timer)
   }, [active, exposed, prizes])
+  const currentPrize = prizes[Math.max(0, exposed - 1)]
   const ready = exposed >= prizes.length
   return (
     <ModalDialog
       open={active}
+      style={
+        currentPrize
+          ? ({ '--reward-glow': rewardRarityColors[rewardRarity(currentPrize)] } as CSSProperties)
+          : undefined
+      }
       vguiTitlebar={theme === 'vgui2'}
       label={text.title}
       labelledBy="reward-reveal-title"
@@ -195,6 +214,22 @@ export function RewardReveal({
           />
         ))}
       </div>
+      {theme !== 'vgui2' && (
+        <Button
+          variant="ghost"
+          className="absolute right-2 top-2 z-10 size-9 p-0"
+          aria-label={t('icafe.close')}
+          title={t('icafe.close')}
+          disabled={busy || !ready}
+          onClick={onContinue}
+        >
+          {busy ? (
+            <LoaderCircle className="size-4 animate-spin" aria-label={text.saving} />
+          ) : (
+            <X className="size-4" aria-hidden />
+          )}
+        </Button>
+      )}
       <header className="reward-heading">
         <h2 id="reward-reveal-title">{text.title}</h2>
         <div className="reward-title-rule" />
@@ -213,14 +248,16 @@ export function RewardReveal({
           <Check className="size-3.5" />
           {text.saved}
         </p>
-        <Button className="reward-continue" onClick={onContinue} disabled={busy || !ready}>
-          <span className={busy ? 'invisible' : undefined}>{text.continue}</span>
-          {busy ? (
-            <LoaderCircle className="absolute size-5 animate-spin" aria-label={text.saving} />
-          ) : (
-            <ArrowRight className="size-4" />
-          )}
-        </Button>
+        {loadoutAction && (
+          <Button variant="secondary" onClick={loadoutAction.run} disabled={busy || !ready}>
+            {loadoutAction.label}
+          </Button>
+        )}
+        {repeatAction && (
+          <Button className="reward-continue" onClick={repeatAction.run} disabled={busy || !ready}>
+            {repeatAction.label}
+          </Button>
+        )}
       </footer>
     </ModalDialog>
   )

@@ -58,6 +58,7 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
       Number(value.startingMoney) >= 800 &&
       Number(value.startingMoney) <= 16000)) &&
   (value.roundTimeMinutes === undefined || isRoundTime(value.roundTimeMinutes)) &&
+  (value.technicalTimeouts === undefined || typeof value.technicalTimeouts === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
   (value.legacyMode === undefined || typeof value.legacyMode === 'boolean') &&
   value.maxPlayers === 18 &&
@@ -110,6 +111,8 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   const legacyMode = value.legacyMode
   if (legacyMode !== undefined && typeof legacyMode !== 'boolean')
     throw new Error('Invalid Legacy Mode setting')
+  const technicalTimeouts = value.technicalTimeouts
+  if (technicalTimeouts !== undefined && typeof technicalTimeouts !== 'boolean') throw new Error('Invalid technical timeout setting')
   const friendlyFire = value.friendlyFire
   if (friendlyFire !== undefined && typeof friendlyFire !== 'boolean')
     throw new Error('Invalid friendly fire setting')
@@ -126,6 +129,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
     throw new Error('Invalid round time')
   return {
     ...(roundTimeMinutes === undefined ? {} : { roundTimeMinutes }),
+    ...(technicalTimeouts === undefined ? {} : { technicalTimeouts }),
     ...(friendlyFire === undefined ? {} : { friendlyFire }),
     ...(legacyMode === undefined ? {} : { legacyMode }),
     name,
@@ -146,6 +150,10 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
   if (value.roundTimeMinutes !== undefined) {
     if (!isRoundTime(value.roundTimeMinutes)) throw new Error('Invalid round time')
     update.roundTimeMinutes = value.roundTimeMinutes
+  }
+  if (value.technicalTimeouts !== undefined) {
+    if (typeof value.technicalTimeouts !== 'boolean') throw new Error('Invalid technical timeout setting')
+    update.technicalTimeouts = value.technicalTimeouts
   }
   if (value.friendlyFire !== undefined) {
     if (typeof value.friendlyFire !== 'boolean') throw new Error('Invalid friendly fire setting')

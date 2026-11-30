@@ -89,7 +89,7 @@ pub(crate) fn refresh(directory: &Path, settings: &NativePreferences) -> Result<
     let permitted = !partner_disabled.is_file();
     owned_write(
         &directory.join("scoreboard.disabled"),
-        if settings.custom_scoreboard_enabled && permitted {
+        if settings.custom_scoreboard_enabled.unwrap_or(permitted) {
             b"0\n"
         } else {
             b"1\n"
@@ -195,20 +195,24 @@ mod tests {
             std::env::temp_dir().join(format!("16c-board-pref-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&directory).unwrap();
         let mut settings = NativePreferences::default();
-        settings.custom_scoreboard_enabled = false;
+        settings.custom_scoreboard_enabled = Some(false);
         initialize(&directory, &settings).unwrap();
         assert_eq!(fs::read(directory.join("overlay.enabled")).unwrap(), b"1\n");
         assert_eq!(
             fs::read(directory.join("scoreboard.disabled")).unwrap(),
             b"1\n"
         );
-        settings.custom_scoreboard_enabled = true;
+        settings.custom_scoreboard_enabled = None;
         owned_write(&directory.join("scoreboard.partner-disabled"), b"1\n").unwrap();
         refresh(&directory, &settings).unwrap();
         assert_eq!(
             fs::read(directory.join("scoreboard.disabled")).unwrap(),
             b"1\n"
         );
+        settings.custom_scoreboard_enabled = Some(true);
+        refresh(&directory, &settings).unwrap();
+        assert_eq!(fs::read(directory.join("scoreboard.disabled")).unwrap(), b"0\n");
+        settings.custom_scoreboard_enabled = None;
         fs::remove_file(directory.join("scoreboard.partner-disabled")).unwrap();
         refresh(&directory, &settings).unwrap();
         assert_eq!(

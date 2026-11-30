@@ -6,6 +6,8 @@ const english = {
   'customRoom.legacyMode': 'Legacy Mode',
   'customRoom.legacyModeHint':
     'CS 1.6 custom games only: enables the former Legacy rules, including unrestricted manual bunny hopping, legacy weapon behavior and MR8. Off by default. Real CS 1.3 keeps its native rules.',
+  'customRoom.technicalTimeouts': 'Technical timeouts',
+  'customRoom.technicalTimeoutHint': 'A disconnect or /pause holds the next round for up to 60 seconds. Three per team. Use /unpause to resume.',
   'customRoom.friendlyFire': 'Friendly fire',
   'customRoom.friendlyFireHint': 'Allow teammates to damage each other. Has no effect in FFA.',
   'customRoom.customMoney': 'Custom starting money',
@@ -75,6 +77,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyMode': 'Режим Legacy',
     'customRoom.legacyModeHint':
       'Только для своих игр CS 1.6: прежние правила Legacy, ручной баннихоп без ограничения скорости, поведение оружия Legacy и MR8. По умолчанию выключен. Настоящая CS 1.3 сохраняет родные правила.',
+    'customRoom.technicalTimeouts': 'Технические паузы',
+    'customRoom.technicalTimeoutHint': 'При отключении или по /pause следующий раунд задерживается до 60 секунд. По три паузы на команду. Для продолжения введите /unpause.',
     'customRoom.friendlyFire': 'Огонь по своим',
     'customRoom.friendlyFireHint': 'Разрешить урон союзникам. Не влияет на FFA.',
     'customRoom.customMoney': 'Свои стартовые деньги',
@@ -142,6 +146,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyMode': 'Legacy Mode',
     'customRoom.legacyModeHint':
       'Para lang sa CS 1.6 custom games: dating Legacy rules, manual bunny hopping na walang speed limit, Legacy weapon behavior at MR8. Naka-off bilang default. Native rules pa rin ang tunay na CS 1.3.',
+    'customRoom.technicalTimeouts': 'Mga teknikal na timeout',
+    'customRoom.technicalTimeoutHint': 'Kapag may nadiskonekta o gumamit ng /pause, maghihintay ang susunod na round nang hanggang 60 segundo. Tatlo bawat koponan. Gamitin ang /unpause para magpatuloy.',
     'customRoom.friendlyFire': 'Friendly fire',
     'customRoom.friendlyFireHint': 'Payagang masaktan ang kakampi. Walang epekto sa FFA.',
     'customRoom.customMoney': 'Custom na panimulang pera',
@@ -211,6 +217,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyMode': 'โหมด Legacy',
     'customRoom.legacyModeHint':
       'สำหรับเกมกำหนดเอง CS 1.6 เท่านั้น: ใช้กฎ Legacy เดิม รวมถึงบันนีฮอปแบบกดเองไม่จำกัดความเร็ว พฤติกรรมอาวุธเดิม และ MR8 ปิดเป็นค่าเริ่มต้น CS 1.3 จริงยังใช้กฎดั้งเดิม',
+    'customRoom.technicalTimeouts': 'เวลานอกทางเทคนิค',
+    'customRoom.technicalTimeoutHint': 'เมื่อผู้เล่นหลุดหรือใช้ /pause รอบถัดไปจะรอสูงสุด 60 วินาที ทีมละ 3 ครั้ง ใช้ /unpause เพื่อเล่นต่อ',
     'customRoom.friendlyFire': 'ยิงพวกเดียวกัน',
     'customRoom.friendlyFireHint': 'อนุญาตให้ทำความเสียหายแก่เพื่อนร่วมทีม ไม่มีผลใน FFA',
     'customRoom.customMoney': 'กำหนดเงินเริ่มต้น',
@@ -275,6 +283,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyMode': 'Mode Legacy',
     'customRoom.legacyModeHint':
       'Hanya untuk game kustom CS 1.6: aturan Legacy lama, bunny hop manual tanpa batas kecepatan, perilaku senjata Legacy dan MR8. Nonaktif secara default. CS 1.3 asli tetap memakai aturan bawaannya.',
+    'customRoom.technicalTimeouts': 'Jeda teknis',
+    'customRoom.technicalTimeoutHint': 'Jika pemain terputus atau mengetik /pause, ronde berikutnya ditunda hingga 60 detik. Tiga kali per tim. Ketik /unpause untuk melanjutkan.',
     'customRoom.friendlyFire': 'Tembakan teman',
     'customRoom.friendlyFireHint':
       'Izinkan kerusakan pada rekan satu tim. Tidak berpengaruh di FFA.',
@@ -343,6 +353,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyMode': 'Legacy मोड',
     'customRoom.legacyModeHint':
       'केवल CS 1.6 कस्टम गेम: पुराने Legacy नियम, बिना गति सीमा के मैनुअल बनी हॉप, Legacy हथियार व्यवहार और MR8। डिफ़ॉल्ट रूप से बंद। असली CS 1.3 के मूल नियम नहीं बदलते।',
+    'customRoom.technicalTimeouts': 'तकनीकी टाइमआउट',
+    'customRoom.technicalTimeoutHint': 'खिलाड़ी का कनेक्शन टूटने या /pause लिखने पर अगला राउंड 60 सेकंड तक रुकेगा। हर टीम को तीन मौके मिलेंगे। जारी रखने के लिए /unpause लिखें।',
     'customRoom.friendlyFire': 'साथियों को नुकसान',
     'customRoom.friendlyFireHint':
       'टीम के साथियों को नुकसान पहुँचाने दें। FFA में कोई प्रभाव नहीं।',
@@ -408,6 +420,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyMode': 'Modo Legacy',
     'customRoom.legacyModeHint':
       'Apenas em jogos personalizados de CS 1.6: regras antigas de Legacy, bunny hop manual sem limite de velocidade, comportamento de armas Legacy e MR8. Desativado por padrão. O CS 1.3 real mantém suas regras nativas.',
+    'customRoom.technicalTimeouts': 'Pausas técnicas',
+    'customRoom.technicalTimeoutHint': 'Uma desconexão ou /pause adia a próxima rodada por até 60 segundos. Três pausas por equipe. Use /unpause para continuar.',
     'customRoom.friendlyFire': 'Fogo amigo',
     'customRoom.friendlyFireHint': 'Permitir dano aos companheiros de equipe. Sem efeito no FFA.',
     'customRoom.customMoney': 'Dinheiro inicial personalizado',
@@ -475,6 +489,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyMode': 'Legacyモード',
     'customRoom.legacyModeHint':
       'CS 1.6のカスタムゲーム専用です。速度制限なしの手動バニーホップ、Legacyの武器挙動、MR8など旧Legacyルールを有効にします。初期設定はオフです。本物のCS 1.3のルールは変更しません。',
+    'customRoom.technicalTimeouts': 'テクニカルタイムアウト',
+    'customRoom.technicalTimeoutHint': '切断時または /pause で次のラウンドを最大60秒待機します。各チーム3回まで。/unpause で再開できます。',
     'customRoom.friendlyFire': 'フレンドリーファイア',
     'customRoom.friendlyFireHint': '味方へのダメージを許可します。FFAでは効果がありません。',
     'customRoom.customMoney': '開始資金を指定',

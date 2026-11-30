@@ -1,4 +1,6 @@
 import { accountGoldsrcCvars } from './game/goldsrc-cvars'
+import { CASE_CHANNELS } from '../shared/cases'
+import { shopCases, purchaseCase, inventoryCases, unlockCase } from './cases'
 import { REWARD_CHANNELS } from '../shared/reward-inbox'
 import { pendingRewards, consumeRewards } from './reward-inbox'
 import { updateCs13Crosshair } from './game/cs13-match-launcher'
@@ -1033,6 +1035,10 @@ app.whenReady().then(async () => {
     disconnectMatchmakingIntentionally(true)
     clearSessionToken()
   })
+  ipcMain.handle(CASE_CHANNELS.shop, () => shopCases())
+  ipcMain.handle(CASE_CHANNELS.buy, (_, id: unknown, input: unknown) => purchaseCase(id, input))
+  ipcMain.handle(CASE_CHANNELS.inventory, () => inventoryCases())
+  ipcMain.handle(CASE_CHANNELS.open, (_event, id: unknown) => unlockCase(id))
   ipcMain.handle(REWARD_CHANNELS.pending, () => pendingRewards())
   ipcMain.handle(REWARD_CHANNELS.consume, (_event, ids: unknown) => consumeRewards(ids))
   ipcMain.handle(DAILY_QUEST_CHANNELS.get, () => getDailyQuests())
@@ -1277,8 +1283,8 @@ app.whenReady().then(async () => {
   ipcMain.handle(SKIN_CHANNELS.sell, (_, skinId: unknown, quote: unknown) =>
     sellSkin(skinId, quote)
   )
-  ipcMain.handle(SKIN_CHANNELS.setCharacter, (_, team: unknown, model: unknown) =>
-    setCharacter(team, model)
+  ipcMain.handle(SKIN_CHANNELS.setCharacter, (_, team: unknown, model: unknown, gameVersion: unknown) =>
+    setCharacter(team, model, gameVersion)
   )
   ipcMain.handle(SKIN_CHANNELS.getLobbyLoadout, () => getLobbyLoadout())
   ipcMain.handle(SKIN_CHANNELS.unlock, (_, skinId: unknown, currency: unknown) =>

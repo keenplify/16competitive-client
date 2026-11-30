@@ -1,3 +1,5 @@
+import { createElement } from 'react'
+import { MusicKitActivatedToast } from './MusicKitActivatedToast'
 import { launcherAudio } from '../audio/audio.manager'
 import { musicKitPreviewEvent } from '../../../../shared/music-kits'
 import { usePaymentsStore } from './payments.store'
@@ -225,14 +227,19 @@ export const useMusicKitsStore = create<MusicState>((set, get) => ({
     try {
       await window.api.skins.musicEquip(id, team)
       if (generation === accountGeneration) await get().load()
-      const error = get().error
+      const error = generation === accountGeneration ? get().error : 'music.error'
       toast.update(feedback, {
-        render: t(
-          generation !== accountGeneration
-            ? 'music.error'
-            : (error ?? (id === null ? 'music.deactivated' : 'music.activated'))
-        ),
-        type: generation !== accountGeneration || error ? 'error' : 'success',
+        render: error
+          ? t(error)
+          : id === null
+            ? t('music.deactivated')
+            : createElement(MusicKitActivatedToast, {
+                onOpen: () => {
+                  toast.dismiss(feedback)
+                  if (generation === accountGeneration) get().openMixer(team)
+                }
+              }),
+        type: error ? 'error' : 'success',
         isLoading: false,
         autoClose: 5000
       })
