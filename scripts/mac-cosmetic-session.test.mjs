@@ -11,6 +11,9 @@ import { DEFAULT_CROSSHAIR, serializeCrosshairConfig } from '../src/shared/cross
 import { writeLiveSessionFile } from '../src/main/game/live-session-file.ts'
 import * as verifier from '../src/main/anticheat/helper-release-verifier.ts'
 
+import * as music from '../src/main/game/match-music-preload.ts'
+import { managedAssetDestination } from '../src/main/game/shared-model-directory.ts'
+
 test('only an approved Mac pair and current match member can start a native session', async (t) => {
   const base = await fs.mkdtemp(join(tmpdir(), 'cosmetic-session-'))
   t.after(() => fs.rm(base, { force: true, recursive: true }))
@@ -44,6 +47,13 @@ test('only an approved Mac pair and current match member can start a native sess
       { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
     ).outputText
   ).runInNewContext({ join, serializeCrosshairConfig, writeLiveSessionFile })
+  const cue = Buffer.from('RIFF fixture for a digest-bound WAV')
+  const sha256 = crypto.createHash('sha256').update(cue).digest('hex')
+  const cueAsset = {
+    path: 'sound/16competitive/music/' + sha256.slice(0, 32) + '/audio.wav',
+    sha256
+  }
+  await fs.writeFile(await managedAssetDestination(join(game, 'cstrike'), cueAsset.path), cue)
   const pair = crypto.generateKeyPairSync('ed25519')
   const descriptor = (fileName, bytes) => ({
     fileName,
@@ -103,7 +113,10 @@ test('only an approved Mac pair and current match member can start a native sess
         return Response.json(approved ? envelope : { error: 'revoked' })
       }
       assert.equal(options.headers.authorization, 'Bearer fixture')
-      if (url.pathname.endsWith('/assets')) return Response.json({ musicAssets: [] })
+      if (url.pathname.endsWith('/assets')) {
+        assert.equal(options.headers['X-16C-Local-Music'], 'v1')
+        return Response.json({ assets: [cueAsset], musicAssets: [] })
+      }
       return Response.json(
         member ? { matchId, host, port, playerName: 'Player' } : { state: 'finished' }
       )
@@ -133,8 +146,8 @@ test('only an approved Mac pair and current match member can start a native sess
         }
       }
     },
-    './match-music-preload': { matchMusicAssets: () => [], preloadMatchMusic: () => {} },
-    './shared-model-directory': { managedAssetDestination: () => {} },
+    './match-music-preload': music,
+    './shared-model-directory': { managedAssetDestination },
     './live-session-file': { writeLiveSessionFile: fs.writeFile },
     './voice-ptt': {
       prepareVoicePtt: () => {
@@ -189,6 +202,15 @@ test('only an approved Mac pair and current match member can start a native sess
   assert.deepEqual(await fs.readdir(libs), [])
   await fs.writeFile(join(source, 'client_arm64.dylib.gz'), gzipSync(client))
   const session = await start()
+  const catalog = (await fs.readFile(join(session.directory, 'music-assets.tsv'), 'utf8'))
+    .trimEnd()
+    .split('\n')
+  assert.deepEqual(catalog, [
+    '#16c-music-v1',
+    join(game, 'cstrike'),
+    'sound/16competitive/music/bf3e2006c07d1c47471e4d45e61cb30d/audio.wav\tbf3e2006c07d1c47471e4d45e61cb30d7f8f2d8430e0fde95f8c3e6082029a33',
+    cueAsset.path + '\t' + sha256
+  ])
   assert.deepEqual(await fs.readFile(join(game, 'cstrike', session.clientLibrary)), client)
   assert.equal(
     await fs.readFile(join(directory, 'xash-stock-root'), 'utf8'),

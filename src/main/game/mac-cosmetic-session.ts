@@ -4,7 +4,7 @@ import { lookup } from 'node:dns/promises'
 import { open, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { matchMusicAssets, preloadMatchMusic } from './match-music-preload'
+import { macMatchMusicAssets, preloadMatchMusic, verifiedMatchMusic } from './match-music-preload'
 import { managedAssetDestination } from './shared-model-directory'
 import { writeLiveSessionFile } from './live-session-file'
 import { basename, dirname, join } from 'node:path'
@@ -64,10 +64,13 @@ async function fetchJson(
   url: URL,
   token?: string,
   limit = 8192,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  localMusic = false
 ): Promise<unknown> {
   const response = await fetch(url, {
-    headers: token ? { authorization: 'Bearer ' + token } : undefined,
+    headers: token
+      ? { authorization: 'Bearer ' + token, ...(localMusic ? { 'X-16C-Local-Music': 'v1' } : {}) }
+      : undefined,
     redirect: 'error',
     cache: 'no-store',
     signal: signal
@@ -110,33 +113,42 @@ async function stageMusic(
     new URL('/matches/' + encodeURIComponent(matchId) + '/assets', api),
     token,
     1024 * 1024,
-    signal
-  )) as { musicAssets?: unknown } | null
-  const tracks = matchMusicAssets(manifest?.musicAssets, true)
+    signal,
+    true
+  )) as { assets?: unknown; musicAssets?: unknown }
+  const tracks = macMatchMusicAssets(manifest)
   if (/[\r\n\t]/.test(root) || !tracks.length) return
   const sha256 = createHash('sha256').update(silentWav).digest('hex')
   const silent = 'sound/16competitive/music/' + sha256.slice(0, 32) + '/audio.wav'
   await writeLiveSessionFile(await managedAssetDestination(root, silent), silentWav)
   const lines = ['#16c-music-v1', root, silent + '\t' + sha256]
+  const destination = (path: string): Promise<string> => managedAssetDestination(root, path)
+  const pending: typeof tracks = []
   for (const asset of tracks) {
     signal.throwIfAborted()
-    try {
-      await preloadMatchMusic(
-        asset,
-        (path) => managedAssetDestination(root, path),
-        api,
-        matchId,
-        token,
-        signal
-      )
-    } catch {
-      signal.throwIfAborted()
-      continue
-    }
-    signal.throwIfAborted()
-    lines.push(asset.path + '\t' + asset.sha256)
-    await writeLiveSessionFile(join(session, 'music-assets.tsv'), lines.join('\n') + '\n')
+    if (await verifiedMatchMusic(await destination(asset.path), asset.sha256))
+      lines.push(asset.path + '\t' + asset.sha256)
+    else pending.push(asset)
   }
+  const catalog = join(session, 'music-assets.tsv')
+  if (lines.length > 3) await writeLiveSessionFile(catalog, lines.join('\n') + '\n')
+  // A slow or missing individual cue must not delay the match launch.
+  void (async () => {
+    for (const asset of pending) {
+      signal.throwIfAborted()
+      try {
+        await preloadMatchMusic(asset, destination, api, matchId, token, signal)
+      } catch {
+        signal.throwIfAborted()
+        continue
+      }
+      signal.throwIfAborted()
+      lines.push(asset.path + '\t' + asset.sha256)
+      await writeLiveSessionFile(catalog, lines.join('\n') + '\n')
+    }
+  })().catch(() => {
+    if (!signal.aborted) console.warn('[MacCosmetics] Match music download interrupted.')
+  })
 }
 
 export async function prepareMacCosmetics(
@@ -299,7 +311,7 @@ export async function prepareMacCosmetics(
     ])
     await checkMembership()
     if (!partner)
-      void stageMusic(
+      await stageMusic(
         overlay.directory,
         gameRoot,
         new URL(apiOrigin),
