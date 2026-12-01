@@ -1,3 +1,4 @@
+import { macEngine, macGameDataRoot, macRuntimeReady, prepareMacRuntime } from './mac-xash'
 import { LegacyGameService } from './legacy-game-service'
 import {
   DEFAULT_PLAYER_PING_KEY,
@@ -34,6 +35,7 @@ import {
 } from '../../shared/game-display'
 
 interface StoredGameSettings {
+  macDataRoot?: string
   display?: GameDisplayPreferences
   cs16ExecutablePath?: string
   playerPingKey?: PlayerPingKey
@@ -194,6 +196,7 @@ const competitiveExecutable = async (executable: string): Promise<string> => {
 }
 
 const detectCs16Executable = async (): Promise<string | null> => {
+  if (process.platform === 'darwin') return null
   for (const candidate of steamExecutableCandidates()) {
     if (!isAbsolute(candidate)) continue
     if (await isGoldSrcInstallation(candidate)) return validateExecutable(candidate, true)
@@ -270,6 +273,7 @@ const readStoredSettings = async (): Promise<StoredGameSettings> => {
       // Ignore a damaged local cosmetic profile.
     }
     return {
+      ...(typeof settings.macDataRoot === 'string' ? { macDataRoot: settings.macDataRoot } : {}),
       ...(display ? { display } : {}),
       ...(typeof settings.cs16ExecutablePath === 'string'
         ? { cs16ExecutablePath: settings.cs16ExecutablePath }
@@ -337,6 +341,14 @@ const writeStoredSettings = (settings: StoredGameSettings): Promise<void> => {
 
 const validateStoredPath = async (settings: StoredGameSettings): Promise<string | null> => {
   if (!settings.cs16ExecutablePath) return null
+  if (process.platform === 'darwin') {
+    const executable = macEngine(app.getPath('userData'))
+    return settings.cs16ExecutablePath === executable &&
+      (await macRuntimeReady(executable)) &&
+      (await macGameDataRoot(settings.macDataRoot).catch(() => null))
+      ? executable
+      : null
+  }
   const executable = await validateExecutable(settings.cs16ExecutablePath).catch(() => null)
   return executable ? competitiveExecutable(executable) : null
 }
@@ -379,7 +391,9 @@ const buildSettings = async (
   display: storedSettings.display ?? defaultGameDisplayPreferences(currentGameDisplayResolution()),
   currentDisplayResolution: currentGameDisplayResolution(),
   cs16ExecutablePath,
-  cs16FolderPath: cs16ExecutablePath ? dirname(cs16ExecutablePath) : null,
+  cs16FolderPath: cs16ExecutablePath
+    ? (storedSettings.macDataRoot ?? dirname(cs16ExecutablePath))
+    : null,
   configFilePath: configPath(),
   // Keep voicePttKey as the team binding for compatibility with older renderer code.
   voicePttKey: teamVoicePttKey,
@@ -402,12 +416,14 @@ const buildSettings = async (
   clientType: cs16ExecutablePath
     ? process.platform === 'win32' && (await isNextClientExecutable(cs16ExecutablePath))
       ? 'nextclient'
-      : classifyCs16Distribution(cs16ExecutablePath) === 'steam'
+      : classifyCs16Distribution(storedSettings.macDataRoot ?? cs16ExecutablePath) === 'steam'
         ? 'steam'
         : 'standalone'
     : null,
   platform:
-    process.platform === 'win32' || process.platform === 'linux' ? process.platform : 'other',
+    process.platform === 'win32' || process.platform === 'linux' || process.platform === 'darwin'
+      ? process.platform
+      : 'other',
   nextClientIntegrationDisabledReason: storedSettings.nextClientIntegrationDisabledReason ?? null
 })
 
@@ -419,9 +435,12 @@ const persistResolvedSettings = async (
   storedSettings: StoredGameSettings
 ): Promise<void> => {
   await writeStoredSettings({
+    ...(storedSettings.macDataRoot ? { macDataRoot: storedSettings.macDataRoot } : {}),
     display:
       storedSettings.display ?? defaultGameDisplayPreferences(currentGameDisplayResolution()),
-    ...(cs16ExecutablePath ? { cs16ExecutablePath } : {}),
+    cs16ExecutablePath:
+      cs16ExecutablePath ??
+      (storedSettings.macDataRoot ? storedSettings.cs16ExecutablePath : undefined),
     playerPingKey: resolvedPlayerPingKey(storedSettings.playerPingKey),
     voicePttKey: teamVoicePttKey,
     partyVoicePttKey,
@@ -498,7 +517,10 @@ export const completeGameSetup = async (untrustedMode: unknown): Promise<GameSet
     launch: async () => {}
   }).get()
   if (
-    !(cs16ExecutablePath && (await isGoldSrcInstallation(cs16ExecutablePath))) &&
+    !(
+      cs16ExecutablePath &&
+      (process.platform === 'darwin' || (await isGoldSrcInstallation(cs16ExecutablePath)))
+    ) &&
     !(legacy.ok && legacy.value.installation)
   ) {
     throw new Error('gameSetup.required')
@@ -544,11 +566,33 @@ export const completeGameSetup = async (untrustedMode: unknown): Promise<GameSet
 }
 
 export const chooseCs16Folder = async (): Promise<string | null> => {
+  const detected =
+    process.platform === 'darwin'
+      ? await macGameDataRoot(join(app.getPath('home'), 'Library/Application Support/Steam')).catch(
+          () => null
+        )
+      : null
+  if (detected) {
+    const choice = await dialog.showMessageBox({
+      type: 'question',
+      message: 'Use this Counter-Strike 1.6 installation?',
+      detail: detected,
+      buttons: ['Use this folder', 'Choose another folder', 'Cancel'],
+      defaultId: 0,
+      cancelId: 2
+    })
+    if (choice.response === 0) return detected
+    if (choice.response !== 1) return null
+  }
   const result = await dialog.showOpenDialog({
-    title: 'Choose Counter-Strike 1.6 installation folder',
+    title:
+      process.platform === 'darwin'
+        ? 'Choose your Steam library or Counter-Strike 1.6 folder'
+        : 'Choose Counter-Strike 1.6 installation folder',
     properties: ['openDirectory']
   })
   if (result.canceled || !result.filePaths[0]) return null
+  if (process.platform === 'darwin') return macGameDataRoot(result.filePaths[0])
   const executablePath = await findInstallation(result.filePaths[0], (candidate) =>
     validateInstallationFolder(candidate, false).catch(() => null)
   )
@@ -561,10 +605,13 @@ export const chooseCs16Folder = async (): Promise<string | null> => {
 }
 
 export const saveGameSettings = async (untrustedPath: unknown): Promise<GameSettings> => {
-  const cs16ExecutablePath = await competitiveExecutable(
-    await validateInstallationFolder(untrustedPath)
-  )
+  const macDataRoot =
+    process.platform === 'darwin' ? await macGameDataRoot(untrustedPath) : undefined
+  const cs16ExecutablePath = macDataRoot
+    ? await prepareMacRuntime(app.getPath('userData'))
+    : await competitiveExecutable(await validateInstallationFolder(untrustedPath))
   const storedSettings = await readStoredSettings()
+  if (macDataRoot) storedSettings.macDataRoot = macDataRoot
   const keys = await resolveVoicePttKeys(storedSettings)
   await persistResolvedSettings(
     cs16ExecutablePath,
@@ -643,6 +690,13 @@ export const saveCrosshair = async (untrustedProfile: unknown): Promise<GameSett
     }
   }
   return await buildSettings(cs16ExecutablePath, keys.team, keys.party, crosshair, storedSettings)
+}
+
+// Xash mounts the selected game data read-only beside its managed writable directory.
+export const getSavedMacDataRoot = async (): Promise<string | null> => {
+  if (process.platform !== 'darwin') return null
+  const settings = await readStoredSettings()
+  return macGameDataRoot(settings.macDataRoot).catch(() => null)
 }
 
 export const getSavedCs16Executable = async (): Promise<string | null> => {

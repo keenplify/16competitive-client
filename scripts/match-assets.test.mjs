@@ -24,7 +24,8 @@ async function harness(
   failures = [],
   stickerAssets = [],
   matchArtwork = [],
-  musicPreload
+  musicPreload,
+  expectedToken = 'fixture-token'
 ) {
   const directory = await fs.mkdtemp(path.join(tmpdir(), '16c-smoke-loader-'))
   const root = path.join(directory, 'cstrike')
@@ -48,7 +49,7 @@ async function harness(
       error: () => undefined
     },
     fetch: async (url, options) => {
-      assert.equal(options.headers.authorization, 'Bearer fixture-token')
+      assert.equal(options.headers.authorization, 'Bearer ' + expectedToken)
       const target = new URL(url)
       requests.push(target)
       const failure = failures.shift()
@@ -153,6 +154,23 @@ test(
   }
 )
 
+test('Mac browser handoff preloads the match with its own account token', async () => {
+  const h = await harness([], sprite, [], [], [], undefined, 'browser-match-token')
+  try {
+    await h.api.startMatchAssetPreload(
+      matchId,
+      'https://backend.example.test',
+      undefined,
+      'cs16',
+      'browser-match-token'
+    )
+    assert.ok(h.requests.some((url) => url.pathname.endsWith('/assets')))
+  } finally {
+    h.api.clearMatchAssetPreload(matchId)
+    await h.cleanup()
+  }
+})
+
 test('Match Found preload downloads targeted sticker artwork before reporting readiness', async () => {
   const artwork = `media/16competitive/stickers/${'a'.repeat(64)}/image.png`
   const h = await harness([], sprite, [], [], [artwork])
@@ -210,8 +228,12 @@ test('Music Kit WAVs preload before launch, verify the full manifest hash and re
     await preload()
     assert.deepEqual(await fs.readFile(path.join(h.root, asset.path)), bytes)
     assert.equal(h.progress.at(-1).status, 'ready')
+    assert.ok(h.progress.some((p) => p.status === 'downloading'))
+    h.progress.length = 0
     h.api.clearMatchAssetPreload(matchId)
     await preload()
+    assert.ok(h.progress.some((p) => p.status === 'checking'))
+    assert.ok(h.progress.every((p) => p.status !== 'downloading'))
     assert.equal(h.requests.filter((url) => url.pathname.endsWith('/file')).length, 1)
     await fs.writeFile(path.join(h.root, asset.path), Buffer.alloc(bytes.length))
     h.api.clearMatchAssetPreload(matchId)

@@ -8,7 +8,7 @@ import {
 
 test('OS scaling preserves the original logical layout and physical element sizes', () => {
   for (const scale of [1, 1.25, 1.5, 1.75, 2, 2.5, 3]) {
-    const zoom = launcherZoomFactor(scale)
+    const zoom = launcherZoomFactor(scale, 'win32')
     for (const [width, height] of [
       [1920, 1080],
       [1366, 768],
@@ -19,7 +19,7 @@ test('OS scaling preserves the original logical layout and physical element size
       assert.ok(Math.abs(400 * zoom * scale - 400) < 0.001)
     }
   }
-  for (const scale of [NaN, Infinity, 0, -1]) assert.equal(launcherZoomFactor(scale), 1)
+  for (const scale of [NaN, Infinity, 0, -1]) assert.equal(launcherZoomFactor(scale, 'win32'), 1)
 })
 
 test('follows monitor/DPI changes and reloads without leaking screen listeners', () => {
@@ -49,7 +49,7 @@ test('follows monitor/DPI changes and reloads without leaking screen listeners',
     return { scaleFactor: scale }
   }
 
-  installLauncherDisplayScale(window, displays)
+  installLauncherDisplayScale(window, displays, 'linux')
   assert.equal(zoom, 2 / 3)
   window.emit('resize')
   assert.equal(calls.length, 1)
@@ -73,4 +73,8 @@ test('follows monitor/DPI changes and reloads without leaking screen listeners',
   assert.equal(contents.listenerCount('did-finish-load'), 0)
   assert.equal(window.listenerCount('resize'), 0)
   assert.equal(window.listenerCount('move'), 0)
+})
+
+test('macOS keeps a CSS pixel at one layout point on Retina and standard displays', () => {
+  for (const scale of [1, 2, 3]) assert.equal(launcherZoomFactor(scale, 'darwin'), 1)
 })

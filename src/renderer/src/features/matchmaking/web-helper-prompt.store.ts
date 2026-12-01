@@ -184,7 +184,7 @@ export const useWebHelperPromptStore = create<WebHelperPromptState>((set, get) =
         let status: HelperStatus
         try {
           const result = await window.api.matchmaking.checkLocalLauncher?.('rust')
-          status = result === 'rust' || result === 'outdated-rust' ? result : 'unavailable'
+          status = result ?? 'unavailable'
         } catch {
           status = 'unavailable'
         }
@@ -200,6 +200,8 @@ export const useWebHelperPromptStore = create<WebHelperPromptState>((set, get) =
                 if (current === generation) set({ status, competitiveReady: false })
               }
             }
+          } else if (status === 'electron') {
+            set({ status, awaitingInstall: false, setupOpen: false, onboardingOpen: false, competitiveReady: false })
           } else set({ status, competitiveReady: false })
         }
         return current === generation ? status : 'idle'

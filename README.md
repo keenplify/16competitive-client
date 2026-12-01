@@ -210,3 +210,13 @@ subdirectories, symlinks, configs and non-library files, prioritizes `client.dll
 and retains the existing limits of seven files, 16 MiB per file and 64 MiB total.
 The private report storage deduplicates hashes and retains files for 30 days.
 Network/upload failures do not interrupt a running game.
+
+### CS 1.6 on Apple Silicon
+
+In desktop setup, select a Steam library, its Half-Life folder, or the cstrike folder of an existing CS 1.6 installation with sibling valve data. Setup downloads the official arm64 Xash3D FWGS and cs16-client releases, checks their GitHub SHA-256 digests, and stages them under the launcher's application data. The game reads the selected installation through Xash3D's `-rodir`. Writable assets live with the runtime.
+
+Mac partner-server connections use the GoldSrc protocol. Match joins request a player-specific ticket from the regional manual-connection endpoint. Matches requiring the protected native helper remain subject to the server's admission policy. This runtime targets CS 1.6 on Apple Silicon.
+
+On macOS, the same application handles browser CS 1.6 matches through the registered `competitive16-play` URL scheme. Open the installed application once, then use **Check Mac launcher** in the website’s helper setup. The first check offers a detected Steam installation, including external libraries, or lets you choose another folder. Confirming installs and verifies the runtime. A join exchanges the browser’s one-time handoff for a match ticket. The browser session stays separate from desktop login.
+
+Both desktop and browser launches verify the match manifest and reuse cached models, sounds and sprites. The Mac launcher reads stock models for previews from the selected CS 1.6 installation. In-game rendering uses the models the match server precaches. Dynamic sticker substitution, the custom scoreboard and other native HUD features require an Apple Silicon client module.

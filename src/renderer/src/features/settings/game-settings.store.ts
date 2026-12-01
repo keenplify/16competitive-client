@@ -59,7 +59,7 @@ interface GameSettingsState {
   setupCompleted: boolean
   setupMode: SetupMode | null
   clientType: ClientType | null
-  platform: 'win32' | 'linux' | 'other'
+  platform: 'win32' | 'linux' | 'darwin' | 'other'
   nextClientInstallStatus: NextClientInstallStatus
   nextClientInstallProgress: NextClientInstallProgress | null
   nextClientInstallError: string | null

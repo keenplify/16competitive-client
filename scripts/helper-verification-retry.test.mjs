@@ -48,6 +48,7 @@ async function launcherGuard() {
       }
     },
     REQUIRES_SIGNED_HELPER: true,
+    process: { platform: 'win32' },
     HelperApprovalConnectionError: ConnectionError,
     assertHelperForBackend: async () => {
       checks++
@@ -87,7 +88,7 @@ async function launcherGuard() {
   await policy.evaluate()
   context.HelperVerificationRetry = policy.namespace.HelperVerificationRetry
   const index = await readFile(new URL('../src/main/index.ts', import.meta.url), 'utf8')
-  const start = index.indexOf('  if (REQUIRES_SIGNED_HELPER) {', index.indexOf('app.whenReady()'))
+  const start = index.indexOf("  if (REQUIRES_SIGNED_HELPER && process.platform !== 'darwin') {", index.indexOf('app.whenReady()'))
   const end = index.indexOf('  const reportRetry', start)
   assert.ok(start > 0 && end > start)
   new vm.Script(transpile(index.slice(start, end))).runInContext(context)

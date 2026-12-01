@@ -23,7 +23,7 @@ export const matchAssetTranslations = {
     'assets.sync.checking': 'Checking cached files…',
     'match.assets.storageDenied':
       'Cannot write required game files. On Windows, click Reconnect in the installed launcher to request administrator approval, or choose a writable installation in Settings. On Linux, check folder permissions and that the drive is mounted read-write.',
-    'match.assets.checking': 'Checking required skins…',
+    'match.assets.checking': 'Checking assets…',
     'match.assets.downloading': 'Downloading required skins · {{completed}} / {{total}}',
     'match.assets.fastdl': 'Counter-Strike will download missing skins in game',
     'match.launch.processing': 'Preparing Counter-Strike…',

@@ -3,6 +3,8 @@ const { statSync } = require('node:fs')
 const { join } = require('node:path')
 
 module.exports = async function verifyPackagedNative(context) {
+  // Apple Silicon uses the verified Xash runtime and backend-authorized game tickets.
+  if (context.electronPlatformName === 'darwin') return
   const platform = context.electronPlatformName
   const nativeDirectory = join(context.appOutDir, 'resources', 'native')
   const required = [platform === 'win32' ? 'game-inspector.exe' : 'game-inspector', 'manifest.json']

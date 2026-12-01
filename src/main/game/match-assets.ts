@@ -170,7 +170,8 @@ const fetchAssetBytes = async (
   asset: MatchAsset,
   token: string,
   expectedHash: string,
-  signal: AbortSignal
+  signal: AbortSignal,
+  onTransfer: (active: boolean) => void
 ): Promise<Buffer> => {
   const url = new URL(`/matches/${encodeURIComponent(matchId)}/assets/file`, apiUrl)
   url.searchParams.set('path', asset.path)
@@ -217,7 +218,8 @@ const fetchAssetBytes = async (
         throw new NonRetryableAssetError(`Match asset has an unsupported size: ${asset.path}`)
       }
 
-      const bytes = Buffer.from(await response.arrayBuffer())
+      onTransfer(true)
+      const bytes = Buffer.from(await response.arrayBuffer().finally(() => onTransfer(false)))
       console.info('[MatchAssets] asset body received', {
         matchId,
         path: asset.path,
@@ -274,7 +276,8 @@ const downloadAsset = async (
   asset: MatchAsset,
   token: string,
   storage: AssetStorage,
-  signal: AbortSignal
+  signal: AbortSignal,
+  onTransfer: (active: boolean) => void
 ): Promise<void> => {
   const destination = await destinationFor(storage, asset.path)
   const expectedHash = expectedHashFor(asset)
@@ -284,7 +287,15 @@ const downloadAsset = async (
   }
 
   console.info('[MatchAssets] downloading asset', { matchId, path: asset.path, destination })
-  const bytes = await fetchAssetBytes(apiUrl, matchId, asset, token, expectedHash, signal)
+  const bytes = await fetchAssetBytes(
+    apiUrl,
+    matchId,
+    asset,
+    token,
+    expectedHash,
+    signal,
+    onTransfer
+  )
   await mkdir(dirname(destination), { recursive: true, mode: 0o700 })
   const temporary = `${destination}.${randomUUID()}.partial`
   try {
@@ -665,10 +676,10 @@ const preload = async (
   hostApiUrl: string,
   onProgress: ((progress: MatchAssetPreloadProgress) => void) | undefined,
   signal: AbortSignal,
-  game: 'cs16' | 'cs13'
+  game: 'cs16' | 'cs13',
+  token = getSessionToken()
 ): Promise<void> => {
   if (!/^[a-z0-9-]{36}$/i.test(matchId)) throw new Error('Invalid match ID for asset download.')
-  const token = getSessionToken()
   if (!token) throw new Error('Sign in again before downloading match assets.')
   const apiUrl = new URL(hostApiUrl)
   if (!['https:', 'http:'].includes(apiUrl.protocol) || apiUrl.username || apiUrl.password) {
@@ -727,6 +738,19 @@ const preload = async (
   console.info('[MatchAssets] preparing match assets', { matchId, count: uniqueAssets.size })
   let completedFiles = 0
   let totalFiles = uniqueAssets.size
+  let activeTransfers = 0
+  const reportProgress = (): void => {
+    if (!signal.aborted)
+      onProgress?.({
+        status: activeTransfers > 0 ? 'downloading' : 'checking',
+        completedFiles,
+        totalFiles
+      })
+  }
+  const onTransfer = (active: boolean): void => {
+    activeTransfers += active ? 1 : -1
+    reportProgress()
+  }
   // Optional MP3s start at Match Found but must not delay required readiness.
   if (music.length) {
     const musicController = new AbortController()
@@ -780,11 +804,11 @@ const preload = async (
     completedFiles,
     totalFiles
   })
-  onProgress?.({ status: 'downloading', completedFiles, totalFiles })
+  reportProgress()
   await Promise.all([
     runWithConcurrency(
       [...uniqueAssets.values()].map((asset) => async () => {
-        await downloadAsset(apiUrl, matchId, asset, token, storage, signal)
+        await downloadAsset(apiUrl, matchId, asset, token, storage, signal, onTransfer)
         completedFiles += 1
         console.info('[MatchAssets] match asset progress', {
           matchId,
@@ -792,28 +816,28 @@ const preload = async (
           completedFiles,
           totalFiles
         })
-        onProgress?.({ status: 'downloading', completedFiles, totalFiles })
+        reportProgress()
       })
     ),
     artworkTask.then(async (artwork) => {
       signal.throwIfAborted()
       totalFiles += artwork.length
-      onProgress?.({ status: 'downloading', completedFiles, totalFiles })
+      reportProgress()
       await runWithConcurrency(
         artwork.map((path) => async () => {
           signal.throwIfAborted()
           try {
-            await cachedStickerImage(path, apiUrl.origin)
+            await cachedStickerImage(path, apiUrl.origin, onTransfer)
           } catch {
             console.warn('[MatchAssets] early sticker download unavailable', { matchId })
             totalFiles -= 1
             signal.throwIfAborted()
-            onProgress?.({ status: 'downloading', completedFiles, totalFiles })
+            reportProgress()
             return
           }
           signal.throwIfAborted()
           completedFiles += 1
-          onProgress?.({ status: 'downloading', completedFiles, totalFiles })
+          reportProgress()
         })
       )
     })
@@ -826,14 +850,15 @@ export const startMatchAssetPreload = (
   matchId: string,
   hostApiUrl: string,
   onProgress?: (progress: MatchAssetPreloadProgress) => void,
-  game: 'cs16' | 'cs13' = 'cs16'
+  game: 'cs16' | 'cs13' = 'cs16',
+  sessionToken?: string
 ): Promise<void> => {
   const current = preloads.get(matchId)
   if (current) return current
   fastDlEligibleMatches.delete(matchId)
   mapPreloadMatches.delete(matchId)
   const controller = new AbortController()
-  const task = preload(matchId, hostApiUrl, onProgress, controller.signal, game)
+  const task = preload(matchId, hostApiUrl, onProgress, controller.signal, game, sessionToken)
   preloads.set(matchId, task)
   preloadControllers.set(matchId, controller)
   void task.then(

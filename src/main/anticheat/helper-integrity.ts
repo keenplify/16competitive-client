@@ -27,6 +27,8 @@ export async function verifyPackagedHelper(
   apiUrl?: string,
   wine = false
 ): Promise<void> {
+  // The Mac release is a game client and cosmetic library, never an inspector.
+  if (process.platform === 'darwin') throw new Error('Mac does not have a game inspector')
   if (wine && process.platform !== 'linux') throw new Error('Wine helper requires Linux')
   const envelope: unknown = JSON.parse(
     await readFile(join(dirname(binary), 'manifest.json'), 'utf8')

@@ -3,7 +3,7 @@ import { createHash, createPublicKey, verify } from 'node:crypto'
 export interface HelperManifest {
   schemaVersion: 1
   version: string
-  platform: 'win' | 'linux'
+  platform: 'win' | 'linux' | 'darwin'
   arch: 'x64' | 'arm64'
   fileName: string
   sha256: string
@@ -13,7 +13,7 @@ export interface HelperManifest {
 }
 
 export interface CosmeticModuleManifest {
-  fileName: 'papamo-cosmetic-module-linux-x86.so' | 'papamo-cosmetic-module-win-x86.dll'
+  fileName: 'papamo-cosmetic-module-linux-x86.so' | 'papamo-cosmetic-module-win-x86.dll' | 'libpapamo_xash_cosmetics.dylib'
   sha256: string
   sizeBytes: number
 }
@@ -59,11 +59,12 @@ export function verifyHelperRelease(value: unknown, publicKeyPem: string): Helpe
     manifest.schemaVersion !== 1 ||
     typeof manifest.version !== 'string' ||
     !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(manifest.version) ||
-    !['win', 'linux'].includes(manifest.platform ?? '') ||
+    !['win', 'linux', 'darwin'].includes(manifest.platform ?? '') ||
     !['x64', 'arm64'].includes(manifest.arch ?? '') ||
     (manifest.platform === 'win' && manifest.arch !== 'x64') ||
+    (manifest.platform === 'darwin' && manifest.arch !== 'arm64') ||
     manifest.fileName !==
-      `game-inspector-${manifest.platform}-${manifest.arch}${manifest.platform === 'win' ? '.exe' : ''}` ||
+      (manifest.platform === 'darwin' ? 'client_arm64.dylib' : `game-inspector-${manifest.platform}-${manifest.arch}${manifest.platform === 'win' ? '.exe' : ''}`) ||
     typeof manifest.sha256 !== 'string' ||
     !/^[a-f0-9]{64}$/.test(manifest.sha256) ||
     typeof manifest.sizeBytes !== 'number' ||
@@ -74,6 +75,7 @@ export function verifyHelperRelease(value: unknown, publicKeyPem: string): Helpe
     cosmetic.fileName !==
       (manifest.platform === 'win'
         ? 'papamo-cosmetic-module-win-x86.dll'
+        : manifest.platform === 'darwin' ? 'libpapamo_xash_cosmetics.dylib'
         : 'papamo-cosmetic-module-linux-x86.so') ||
     !/^[a-f0-9]{64}$/.test(cosmetic.sha256) ||
     !Number.isSafeInteger(cosmetic.sizeBytes) ||

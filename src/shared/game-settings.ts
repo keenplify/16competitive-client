@@ -53,7 +53,7 @@ export interface GameSettings {
   setupCompleted: boolean
   setupMode: SetupMode | null
   clientType: ClientType | null
-  platform: 'win32' | 'linux' | 'other'
+  platform: 'win32' | 'linux' | 'darwin' | 'other'
 }
 
 export interface NextClientInstallProgress {

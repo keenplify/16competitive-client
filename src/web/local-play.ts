@@ -17,6 +17,7 @@ import type { DiscordPartyJoinResult } from '../shared/party'
 import type { SkinAssetSyncProgress, NextClientInstallProgress } from '../shared/game-settings'
 import { currentApiOrigin, requestJson, getWebSessionToken } from './browser-session'
 import {
+  isMacWebPlay,
   WEB_HELPER_PROTOCOL,
   WEB_NATIVE_HELPER_PROTOCOL,
   parseWebHelperCheckLink,
@@ -549,6 +550,7 @@ export function cachedLocalLauncherStatus(): LocalLauncherCheck {
 
 export function preferredLocalLauncher(): LocalLauncher | null {
   const status = cachedLocalLauncherStatus()
+  if (isMacWebPlay()) return status === 'electron' ? status : null
   return status === 'rust' ? status : null
 }
 
@@ -614,7 +616,7 @@ async function probe(
     import.meta.env.DEV,
     protocol
   )
-  const deadline = Date.now() + (target === 'rust' ? 90_000 : 12_000)
+  const deadline = Date.now() + (target === 'rust' || isMacWebPlay() ? 115_000 : 12_000)
   while (Date.now() < deadline) {
     await sleep(500)
     try {
@@ -652,6 +654,7 @@ export async function checkLocalLauncher(
 ): Promise<LocalLauncherCheck> {
   // Probe only the requested protocol; do not chain desktop and native checks.
   // Browsers may require consent before opening the registered application.
+  if (isMacWebPlay()) target = 'electron'
   const protocol = target === 'electron' ? WEB_HELPER_PROTOCOL : WEB_NATIVE_HELPER_PROTOCOL
   const result = await probe(protocol, target)
   if (result === 'ready') {

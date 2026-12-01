@@ -8,6 +8,7 @@ import {
   mkdir,
   open,
   readFile,
+  realpath,
   rm,
   stat,
   symlink,
@@ -152,7 +153,7 @@ test('mode renames and future modes cannot disable the entire map catalog', () =
 })
 
 async function fixture(run) {
-  const root = await mkdtemp(join(tmpdir(), '16c-cs13-'))
+  const root = await mkdtemp(join(await realpath(tmpdir()), '16c-cs13-'))
   const folder = join(root, 'Counter Strike 1.3')
   await mkdir(join(folder, 'cstrike', 'cl_dlls'), { recursive: true })
   await writeFile(join(folder, 'cstrike', 'liblist.gam'), 'game "Counter-Strike"\nversion "1.3"\n')
@@ -553,7 +554,7 @@ test('separate profile survives restart; launch revalidates changed version meta
     const launches = []
     const deps = {
       settingsPath,
-      platform: process.platform,
+      platform: process.platform === 'darwin' ? 'linux' : process.platform,
       chooseFolder: async () => folder,
       isBusy: () => false,
       launch: async (plan) => {
@@ -584,7 +585,7 @@ test('busy sessions, cancellation, failed spawn and corrupt settings fail safely
     let selection = folder
     const service = new LegacyGameService({
       settingsPath,
-      platform: process.platform,
+      platform: process.platform === 'darwin' ? 'linux' : process.platform,
       isBusy: () => busy,
       chooseFolder: async () => selection,
       launch: async () => {
@@ -610,7 +611,7 @@ test('serializes selection and launch operations', () =>
     let finishSelection
     const service = new LegacyGameService({
       settingsPath: join(root, 'cs13-installation.json'),
-      platform: process.platform,
+      platform: process.platform === 'darwin' ? 'linux' : process.platform,
       isBusy: () => false,
       chooseFolder: () =>
         new Promise((resolve) => {

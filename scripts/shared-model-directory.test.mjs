@@ -22,7 +22,7 @@ import {
 } from '../src/main/game/shared-model-directory.ts'
 
 test('both game versions share models, preserve migration originals and reuse the same target', async () => {
-  const root = await mkdtemp(join(tmpdir(), '16c-shared-models-'))
+  const root = await mkdtemp(join(await realpath(tmpdir()), '16c-shared-models-'))
   try {
     const a = join(root, 'cstrike'),
       b = join(root, 'cstrk13'),

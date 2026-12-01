@@ -23,6 +23,7 @@ files:
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
   - '!native/**'
   - '!web-helper/**'
+  - '!dist-web/**'
   - '!output/**'
   - '!docs/**'
   - '!scripts/**'

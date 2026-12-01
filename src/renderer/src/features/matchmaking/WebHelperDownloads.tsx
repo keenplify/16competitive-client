@@ -1,3 +1,4 @@
+import { isMacWebPlay } from '../../../../shared/web-helper-link'
 import type { JSX } from 'react'
 import { ButtonLink } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
@@ -10,6 +11,15 @@ export function WebHelperDownloads({
   onDownload?: (arch: 'x64' | 'arm64' | null) => void
 }): JSX.Element {
   const { t } = useTranslation()
+  if (isMacWebPlay())
+    return (
+      <ButtonLink
+        variant="primary"
+        href={helperRelease + '16competitive-client-' + __SIXTEEN_COMPETITIVE_VERSION__ + '.dmg'}
+      >
+        Download for Apple Silicon
+      </ButtonLink>
+    )
   return (
     <>
       {(navigator.platform.toLowerCase().includes('win')

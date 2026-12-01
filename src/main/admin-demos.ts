@@ -1,10 +1,11 @@
+import { macGameDataRoot, macLaunchArgs } from './game/mac-xash'
 import { spawn } from 'node:child_process'
 import { open, realpath, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { getSessionToken } from './auth'
 import { API_BASE_URL } from './config'
-import { getSavedCs16Executable } from './game/game-settings'
+import { getGameSettings, getSavedCs16Executable } from './game/game-settings'
 import { resolveCs16LaunchTarget } from './game/cs16-installation'
 import { resolvePreferredMatchmakingApiUrl, getMatchmakingNodes } from './matchmaking-regions'
 import { matchmakingConnection } from './matchmaking'
@@ -101,7 +102,9 @@ async function watchDemo(id: unknown, kind: 'admin' | 'match'): Promise<void> {
               ? 'MATCH_DEMO_BUSY'
               : 'Leave matchmaking and finish your match before watching a demo.'
             : kind === 'match'
-              ? permission.status === 404 ? 'MATCH_DEMO_UNAVAILABLE' : 'MATCH_DEMO_ACCESS_FAILED'
+              ? permission.status === 404
+                ? 'MATCH_DEMO_UNAVAILABLE'
+                : 'MATCH_DEMO_ACCESS_FAILED'
               : 'Demo playback permission could not be verified.'
         )
     }
@@ -134,7 +137,16 @@ async function watchDemo(id: unknown, kind: 'admin' | 'match'): Promise<void> {
           : 'Choose your Counter-Strike installation in Settings first.'
       )
     const executable = await realpath(configured)
-    const target = await resolveCs16LaunchTarget(executable)
+    const target =
+      process.platform === 'darwin'
+        ? {
+            executable,
+            gameExecutable: executable,
+            argumentPrefix: macLaunchArgs(
+              await macGameDataRoot((await getGameSettings()).cs16FolderPath)
+            )
+          }
+        : await resolveCs16LaunchTarget(executable)
     const gameDirectory = await realpath(join(dirname(target.gameExecutable), 'cstrike'))
     const name = `16c_review_${id.replaceAll('-', '')}_${randomUUID().slice(0, 8)}`
     const destination = join(gameDirectory, `${name}.dem`)

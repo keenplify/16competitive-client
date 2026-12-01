@@ -94,6 +94,7 @@ export function SettingsPage(): JSX.Element {
   const [activeSection, setActiveSection] = useState<SettingsSection>('general')
   const [changelogOpen, setChangelogOpen] = useState(false)
 
+  const platform = useGameSettingsStore((state) => state.platform)
   const folderPath = useGameSettingsStore((state) => state.folderPath)
   const savedPath = useGameSettingsStore((state) => state.savedPath)
   const configFilePath = useGameSettingsStore((state) => state.configFilePath)
@@ -619,8 +620,9 @@ export function SettingsPage(): JSX.Element {
                 <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                   <h3 className="text-lg font-semibold">Counter-Strike 1.6</h3>
                   <p className="mt-2 text-sm text-neutral-400">
-                    Choose the game folder or its cstrike subfolder. The launcher will find the
-                    executable and save your selection automatically.
+                    {platform === 'darwin'
+                      ? 'Choose your Steam library or cstrike folder. The launcher installs Xash3D and reads the game files from your selection.'
+                      : 'Choose the game folder or its cstrike subfolder. The launcher will find the executable and save your selection automatically.'}
                   </p>
 
                   {status !== 'loading' && !folderPath && (
@@ -654,7 +656,11 @@ export function SettingsPage(): JSX.Element {
                       disabled={status !== 'idle'}
                       onClick={() => void choose()}
                     >
-                      {status === 'choosing' ? 'Opening…' : 'Browse'}
+                      {platform === 'darwin' && status === 'saving'
+                        ? 'Preparing Xash3D…'
+                        : status === 'choosing'
+                          ? 'Opening…'
+                          : 'Browse'}
                     </Button>
                     {error && folderPath && folderPath !== savedPath && (
                       <Button disabled={status !== 'idle'} onClick={() => void save()}>

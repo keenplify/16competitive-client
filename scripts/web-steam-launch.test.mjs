@@ -13,7 +13,7 @@ const connection = {
 }
 const matchId = '426aaf31-e665-4cee-8bd5-56475ea5db38'
 
-async function harness(requestJson = async () => connection, hosted = false, helper = false) {
+async function harness(requestJson = async () => connection, hosted = false, helper = false, platform = 'Linux') {
   let token = 'test-session'
   const sessionListeners = new Set()
   const sockets = []
@@ -57,7 +57,7 @@ async function harness(requestJson = async () => connection, hosted = false, hel
       clearInterval: () => {}
     },
     WebSocket: FakeSocket,
-    navigator: { language: 'en' },
+    navigator: { language: 'en', platform },
     document: {
       querySelector: (selector) =>
         hosted && selector.includes('16c-api-origin')
@@ -115,9 +115,9 @@ async function harness(requestJson = async () => connection, hosted = false, hel
           names,
           function () {
             for (const key of names) this.setExport(key, () => undefined)
-            this.setExport('preferredLocalLauncher', () => 'rust')
-            this.setExport('launchWithLocalLauncher', async (id) => {
-              launches.push(id)
+            this.setExport('preferredLocalLauncher', () => helper === true ? 'rust' : null)
+            this.setExport('launchWithLocalLauncher', async (id, target) => {
+              launches.push(helper === true ? id : { id, target })
             })
           },
           { context }
@@ -405,4 +405,11 @@ test('account switch during manual connection fetch cannot open Steam', async ()
   finish(connection)
   await assert.rejects(launching, /SESSION_CHANGED/)
   assert.equal(h.location.href, '')
+})
+
+test('Mac browser join uses the Electron protocol even before a helper check', async () => {
+  const h = await harness(async () => connection, false, 'unchecked', 'MacIntel')
+  assert.deepEqual(h.launches, [])
+  await h.api.browserMatchmakingApi.reconnectGame(matchId)
+  assert.deepEqual(h.launches, [{ id: matchId, target: 'electron' }])
 })

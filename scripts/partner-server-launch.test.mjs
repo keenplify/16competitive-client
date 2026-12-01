@@ -67,34 +67,46 @@ test('failed managed restoration prevents an ordinary replacement launch', async
   assert.equal(launched, false)
 })
 
-test('both launcher visibility preferences use the same native match handoff', async () => {
+test('both launcher visibility preferences use the platform match handoff', async () => {
   const source = ts.transpile(declaration('launchCounterStrikeForMatch'), {
     target: ts.ScriptTarget.ES2022
   })
-  for (const lightweightHud of [true, false]) {
-    const calls = []
-    const deps = {
-      launchQueue: Promise.resolve(),
-      forcedLaunchInFlight: null,
-      matchmakingDiagnostics: { record: () => {} },
-      getGameSettings: async () => ({ lightweightHud }),
-      standaloneSessionStatus: () => ({ owned: false }),
-      shutdownManagedGame: async () => {
-        calls.push('cleanup')
-      },
-      launchStandaloneSession: async (id, api, settings, onExit) => {
-        calls.push({ id, api, settings, onExit })
+  for (const platform of ['linux', 'win32', 'darwin']) {
+    for (const lightweightHud of [true, false]) {
+      const calls = []
+      const deps = {
+        launchQueue: Promise.resolve(),
+        forcedLaunchInFlight: null,
+        matchmakingDiagnostics: { record: () => {} },
+        getGameSettings: async () => ({ lightweightHud }),
+        process: { platform },
+        isCounterStrikeActiveForMatch: () => false,
+        launchMacMatch: async (settings, id, api, onExit) => {
+          calls.push({ platform: 'darwin', id, api, settings, onExit })
+        },
+        shutdownManagedGame: async () => {
+          calls.push('cleanup')
+        },
+        launchStandaloneSession: async (id, api, settings, onExit) => {
+          calls.push({ platform: 'native', id, api, settings, onExit })
+        }
       }
+      const launch = new Function(
+        ...Object.keys(deps),
+        `${source};return launchCounterStrikeForMatch`
+      )(...Object.values(deps))
+      const onExit = () => {}
+      await launch({ matchId: 'match', apiUrl: 'https://example.test', onExit })
+      assert.deepEqual(calls, [
+        'cleanup',
+        {
+          platform: platform === 'darwin' ? 'darwin' : 'native',
+          id: 'match',
+          api: 'https://example.test',
+          settings: { lightweightHud },
+          onExit
+        }
+      ])
     }
-    const launch = new Function(
-      ...Object.keys(deps),
-      `${source};return launchCounterStrikeForMatch`
-    )(...Object.values(deps))
-    const onExit = () => {}
-    await launch({ matchId: 'match', apiUrl: 'https://example.test', onExit })
-    assert.deepEqual(calls, [
-      'cleanup',
-      { id: 'match', api: 'https://example.test', settings: { lightweightHud }, onExit }
-    ])
   }
 })

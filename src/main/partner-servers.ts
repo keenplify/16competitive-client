@@ -1,3 +1,4 @@
+import { launchMacGame } from './game/mac-xash-session'
 import { loadGoldsrcLaunchArgs } from './game/goldsrc-cvars'
 import { launchStandalonePartner } from './game/standalone-session'
 import { resolveServiceApiUrl } from './matchmaking-regions'
@@ -271,6 +272,19 @@ export async function connectPartnerServer(
       return
     }
     const settings = await getGameSettings(true)
+    if (process.platform === 'darwin') {
+      const { ticket } = await requestPartnerLaunchTicket(id, token)
+      await launchOrdinaryCounterStrike(async () => {
+        if (getSessionToken() !== token || matchmakingConnection.isBusyForPartnerServer())
+          throw new Error('MATCH_BUSY')
+        await launchMacGame(settings, id, [
+          ...partnerLaunchArguments(address, server.port, ticket),
+          'gs'
+        ])
+      })
+      if (group) await markPartnerGroupLaunched(group.id)
+      return
+    }
     await shutdownManagedGame()
     await launchStandalonePartner(
       { serverId: id, groupId: group?.id, communityId },

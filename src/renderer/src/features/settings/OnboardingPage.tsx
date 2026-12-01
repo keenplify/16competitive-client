@@ -123,7 +123,10 @@ export function OnboardingPage(): JSX.Element {
   }
   const descriptions = {
     games: t('gameSetup.description'),
-    installation: t('gameSetup.installation16'),
+    installation:
+      platform === 'darwin'
+        ? 'Choose your Steam library or cstrike folder. The launcher will install Xash3D and use your existing game files.'
+        : t('gameSetup.installation16'),
     legacy: t('gameSetup.installation13'),
     appearance: t('theme.description'),
     preferences:
@@ -262,7 +265,11 @@ export function OnboardingPage(): JSX.Element {
                   ) : (
                     <FolderOpen className="size-4" aria-hidden="true" />
                   )}
-                  {savedPath ? 'Choose a different installation' : 'Choose installation folder'}
+                  {platform === 'darwin' && status === 'saving'
+                    ? 'Preparing Xash3D…'
+                    : savedPath
+                      ? 'Choose a different installation'
+                      : 'Choose installation folder'}
                 </Button>
 
                 <div className="grid gap-3 sm:grid-cols-2">
