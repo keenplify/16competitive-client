@@ -75,7 +75,8 @@ import { isAuthReturnLink } from '../shared/auth-link'
 import { serverClockNow } from '../shared/server-clock'
 import { registerDemoProtocol } from './demo-protocol'
 import { registerWebPlayProtocol } from './web-play-protocol'
-import { parseWebHelperCheckLink, parseWebHelperLink } from '../shared/web-helper-link'
+import { launchDiscordGame } from './game/live-game-launch'
+import { parseLiveGameLink, parseWebHelperCheckLink, parseWebHelperLink } from '../shared/web-helper-link'
 import { ADMIN_DEMO_CHANNELS } from '../shared/admin-demos'
 import { listAdminDemos, watchAdminDemo, watchMatchDemo } from './admin-demos'
 import { app, dialog, shell, BrowserWindow, ipcMain, screen, type WebContents } from 'electron'
@@ -573,6 +574,12 @@ async function processPendingWebPlayLink(): Promise<void> {
   webPlayLinkRunning = true
   try {
     const development = !app.isPackaged
+    const live = parseLiveGameLink(value, development)
+    if (live) {
+      focusMainWindow()
+      await launchDiscordGame(live, () => matchmakingConnection.isBusyForPartnerServer())
+      return
+    }
     const check = parseWebHelperCheckLink(value, development)
     const joinLink = parseWebHelperLink(value, development)
     const link = check ?? joinLink
@@ -652,7 +659,7 @@ async function processPendingWebPlayLink(): Promise<void> {
     focusMainWindow()
   } catch (error) {
     console.error('[WebPlay] handoff failed', error instanceof Error ? error.message : error)
-    if (process.platform === 'darwin')
+    if (process.platform === 'darwin' || parseLiveGameLink(value, !app.isPackaged))
       void dialog.showMessageBox({ type: 'error', message: 'Could not launch the browser match.', detail: error instanceof Error ? error.message : 'Try joining again.' })
   } finally {
     webPlayLinkRunning = false
@@ -662,6 +669,7 @@ async function processPendingWebPlayLink(): Promise<void> {
 
 function acceptWebPlayLink(value: string): boolean {
   if (
+    !parseLiveGameLink(value, !app.isPackaged) &&
     !parseWebHelperCheckLink(value, !app.isPackaged) &&
     !parseWebHelperLink(value, !app.isPackaged)
   )

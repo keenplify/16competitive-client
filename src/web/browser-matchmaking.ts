@@ -83,8 +83,9 @@ const alertReadyCheck = (
   if (readyNotificationKey === key && (!document.hidden || readyNotification)) return
   readyNotification?.close()
   readyNotificationKey = key
-  const copy = matchNotificationCopy(currentLanguage())
-  document.title = `${copy.title} — ${document.querySelector<HTMLMetaElement>('meta[name="16c-brand-only"]')?.content ?? '1.6 Competitive'}`
+  const appName = document.querySelector<HTMLMetaElement>('meta[name="16c-brand-only"]')?.content ?? '1.6 Competitive'
+  const copy = matchNotificationCopy(currentLanguage(), appName)
+  document.title = `${copy.title} — ${appName}`
   if (!document.hidden || !('Notification' in window) || Notification.permission !== 'granted')
     return
   try {

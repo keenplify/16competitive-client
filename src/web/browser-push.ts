@@ -1,4 +1,4 @@
-import { partnerAssetPath, partnerBasePath } from './partner-runtime'
+import { partnerWorkerPath, partnerBasePath } from './partner-runtime'
 import { requestJson } from './browser-session'
 
 export interface BrowserPushStatus {
@@ -14,7 +14,7 @@ const supported = (): boolean =>
   'Notification' in window
 
 async function registration(): Promise<ServiceWorkerRegistration> {
-  await navigator.serviceWorker.register(partnerAssetPath('sw.js'))
+  await navigator.serviceWorker.register(partnerWorkerPath())
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     return await Promise.race([

@@ -869,7 +869,7 @@ class MatchmakingConnection {
     if (process.platform === 'linux') return
     if (!Notification.isSupported()) return
     try {
-      const copy = matchNotificationCopy(this.globalChatLanguage)
+      const copy = matchNotificationCopy(this.globalChatLanguage, app.getName())
       const notice = new Notification({ title: copy.title, body: copy.body, timeoutType: 'never' })
       this.readyNotice?.close()
       this.readyNotice = notice

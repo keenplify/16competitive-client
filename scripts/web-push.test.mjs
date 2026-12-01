@@ -4,13 +4,14 @@ import { test } from 'node:test'
 import vm from 'node:vm'
 import { readFile } from 'node:fs/promises'
 
-async function worker(base = '/pwa/', cacheKeys = []) {
+async function worker(base = '/pwa/', cacheKeys = [], notificationBrand) {
   const listeners = new Map(),
     notices = [],
     opened = [],
     deleted = []
   let pages = []
   const self = {
+    notificationBrand,
     location: { origin: 'https://region.example' },
     addEventListener: (event, callback) => listeners.set(event, callback),
     registration: {
@@ -63,6 +64,12 @@ test('a push wakes the worker without an open tab and shows one tagged match not
   assert.equal(h.notices[0].options.tag, `match-ready-${matchId}`)
   assert.equal(h.notices[0].options.requireInteraction, true)
   assert.equal(h.notices[0].options.data.token, undefined)
+})
+
+test('partner push uses the installed community name without an open tab', async () => {
+  const h = await worker('/', [], 'olaguer.geyming')
+  await h.dispatch('push', { data: { json: () => ({ ...payload(), body: 'Return to 1.6 Competitive and accept.' }) } })
+  assert.equal(h.notices[0].options.body, 'Return to olaguer.geyming and accept.')
 })
 
 test('expired, malformed and invalid-id pushes never prompt acceptance', async () => {

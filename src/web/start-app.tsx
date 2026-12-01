@@ -1,4 +1,4 @@
-import { partnerAssetPath } from './partner-runtime'
+import { partnerWorkerPath } from './partner-runtime'
 import './partner-login-capture'
 import { WebApp } from './WebApp'
 import './browser-api'
@@ -10,7 +10,7 @@ import { createRoot } from 'react-dom/client'
 import { installDiagnosticLogCapture } from '../renderer/src/diagnostic-logs'
 
 if ('serviceWorker' in navigator) {
-  void navigator.serviceWorker.register(partnerAssetPath('sw.js')).catch(() => undefined)
+  void navigator.serviceWorker.register(partnerWorkerPath()).catch(() => undefined)
 }
 
 const mobileOrTablet =

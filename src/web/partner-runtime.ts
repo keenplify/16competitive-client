@@ -8,6 +8,11 @@ export const partnerBasePath = (): string => {
 export const partnerAssetPath = (file: string): string => `${partnerBasePath()}${file}`
 export const hostedPartnerId = (): string | null => meta('16c-partner-id')
 export const isPartnerHost = (): boolean => Boolean(meta('16c-api-origin'))
+export const partnerWorkerPath = (): string => {
+  const path = partnerAssetPath('sw.js')
+  const partnerId = hostedPartnerId()
+  return partnerId && !isPartnerHost() ? path + '?partnerId=' + encodeURIComponent(partnerId) : path
+}
 const endpointKey = '16competitive.web.partner-api-origin'
 export const partnerApiOrigin = (): string => {
   const configured = meta('16c-api-origin')

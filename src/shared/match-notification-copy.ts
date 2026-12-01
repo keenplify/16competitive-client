@@ -6,62 +6,63 @@ const copy = {
     quit: 'Quit',
     queueing: 'Queueing',
     title: 'Match found',
-    body: 'Return to 1.6 Competitive and accept before the timer ends.'
+    body: 'Return to {app} and accept before the timer ends.'
   },
   ru: {
     open: 'Открыть приложение',
     quit: 'Выйти',
     queueing: 'Поиск матча',
     title: 'Матч найден',
-    body: 'Вернитесь в 1.6 Competitive и подтвердите готовность до окончания таймера.'
+    body: 'Вернитесь в {app} и подтвердите готовность до окончания таймера.'
   },
   tl: {
     open: 'Buksan ang app',
     quit: 'Quit',
     queueing: 'Nakapila',
     title: 'May nahanap na match',
-    body: 'Bumalik sa 1.6 Competitive at tanggapin bago matapos ang oras.'
+    body: 'Bumalik sa {app} at tanggapin bago matapos ang oras.'
   },
   th: {
     open: 'เปิดแอป',
     quit: 'ออก',
     queueing: 'กำลังค้นหาแมตช์',
     title: 'พบแมตช์แล้ว',
-    body: 'กลับไปที่ 1.6 Competitive และยืนยันก่อนหมดเวลา'
+    body: 'กลับไปที่ {app} และยืนยันก่อนหมดเวลา'
   },
   id: {
     open: 'Buka aplikasi',
     quit: 'Keluar',
     queueing: 'Dalam antrean',
     title: 'Pertandingan ditemukan',
-    body: 'Kembali ke 1.6 Competitive dan terima sebelum waktu habis.'
+    body: 'Kembali ke {app} dan terima sebelum waktu habis.'
   },
   hi: {
     open: 'ऐप खोलें',
     quit: 'बंद करें',
     queueing: 'कतार में',
     title: 'मैच मिल गया',
-    body: '1.6 Competitive पर लौटें और समय खत्म होने से पहले स्वीकार करें।'
+    body: '{app} पर लौटें और समय खत्म होने से पहले स्वीकार करें।'
   },
   pt: {
     open: 'Abrir aplicativo',
     quit: 'Sair',
     queueing: 'Na fila',
     title: 'Partida encontrada',
-    body: 'Volte ao 1.6 Competitive e aceite antes de o tempo acabar.'
+    body: 'Volte ao {app} e aceite antes de o tempo acabar.'
   },
   ja: {
     open: 'アプリを開く',
     quit: '終了',
     queueing: 'マッチ検索中',
     title: 'マッチが見つかりました',
-    body: '1.6 Competitive に戻り、制限時間内に承認してください。'
+    body: '{app} に戻り、制限時間内に承認してください。'
   }
 } as const
 
-export function matchNotificationCopy(language: string) {
+export function matchNotificationCopy(language: string, appName = '1.6 Competitive') {
   const code = language.toLowerCase().split('-')[0]
-  return copy[code as keyof typeof copy] ?? copy.en
+  const entry = copy[code as keyof typeof copy] ?? copy.en
+  return { ...entry, body: entry.body.replace('{app}', () => appName) }
 }
 
 const queueModeLabels = {

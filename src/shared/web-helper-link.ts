@@ -106,6 +106,20 @@ export function webHelperCheckUrl(
   return url.toString()
 }
 
+export function parseLiveGameLink(value: string, development = false) {
+  try {
+    const url = new URL(value)
+    const [, id, action, ...extra] = url.pathname.split('/')
+    if (url.protocol !== WEB_HELPER_PROTOCOL + ':' || url.host !== 'live' || url.username ||
+        url.password || url.hash || extra.length || !id || !MATCH_ID.test(id) ||
+        (action !== 'join' && action !== 'spectate') || url.searchParams.size !== 1) return null
+    const apiOrigin = allowedHelperApiOrigin(url.searchParams.get('api') ?? '', development)
+    return apiOrigin ? { id, action, apiOrigin } : null
+  } catch {
+    return null
+  }
+}
+
 export function parseWebHelperLink(value: string, development = false): WebHelperLink | null {
   try {
     const url = new URL(value)

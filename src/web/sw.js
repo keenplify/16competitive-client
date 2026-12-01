@@ -66,7 +66,7 @@ self.addEventListener('push', (event) => {
       )
         return
       await self.registration.showNotification(data.title.slice(0, 128), {
-        body: data.body.slice(0, 512),
+        body: data.body.replaceAll('1.6 Competitive', () => self.notificationBrand ?? '1.6 Competitive').slice(0, 512),
         tag: `match-ready-${data.matchId}`,
         requireInteraction: true,
         data: { deadline: data.deadline },

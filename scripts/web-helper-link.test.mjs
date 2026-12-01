@@ -1,3 +1,4 @@
+import { matchNotificationCopy } from '../src/shared/match-notification-copy.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { webHelperTranslations } from '../src/renderer/src/features/i18n/web-helper-translations.ts'
@@ -6,6 +7,7 @@ import {
   allowedHelperWebOrigin,
   parseWebHelperCheckLink,
   parseWebHelperLink,
+  parseLiveGameLink,
   webHelperCheckUrl,
   webHelperLaunchUrl
 } from '../src/shared/web-helper-link.ts'
@@ -20,6 +22,23 @@ test('helper version labels use the app interpolation syntax in every language',
       assert.ok(copy[key].includes('{{version}}'), `${language}: ${key}`)
       assert.equal(copy[key].split('{{version}}').join('2026.1028.8').includes('{version}'), false)
     }
+  }
+})
+
+test('live game links resolve an action and game ID only on a platform API', () => {
+  const link = 'competitive16-play://live/' + matchId + '/spectate?api=' + apiOrigin
+  assert.deepEqual(parseLiveGameLink(link), { id: matchId, action: 'spectate', apiOrigin })
+  for (const invalid of [link + '&port=27015', link.replace('spectate', 'roster'), link + '.invalid']) {
+    assert.equal(parseLiveGameLink(invalid), null)
+  }
+})
+
+test('every ready-check language uses the configured partner name literally', () => {
+  for (const language of ['en','ru','tl','th','id','hi','pt','ja','tl-PH']) {
+    const plain = matchNotificationCopy(language)
+    const partner = matchNotificationCopy(language, 'OlagueR.GeyminG')
+    assert.equal(partner.body, plain.body.replace('1.6 Competitive', 'OlagueR.GeyminG'))
+    assert.ok(partner.body.includes('OlagueR.GeyminG'))
   }
 })
 
