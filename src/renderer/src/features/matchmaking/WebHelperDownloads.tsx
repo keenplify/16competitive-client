@@ -5,7 +5,7 @@ import { useTranslation } from '../i18n/i18n'
 
 const releases = 'https://github.com/keenplify/16competitive-client/releases'
 const helperRelease = `${releases}/latest/download/`
-const macRelease = `${releases}/download/mac-v2026.1201.4/16competitive-client-2026.1201.4.dmg`
+const macRelease = `${releases}/download/mac-v2026.1201.5/16competitive-client-2026.1201.5.dmg`
 
 export function WebHelperDownloads({
   onDownload

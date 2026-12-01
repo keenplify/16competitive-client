@@ -5363,3 +5363,8 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Scoreboards
 
 - Scoreboards now default to the stock game style.
+
+## v2026.1201.5 — 2026-12-01
+
+- Custom Game hosts can choose a difficulty for each bot or set the whole room at once. The roster shows bot names and keeps room chat visible in larger lobbies.
+- Apple Silicon players can launch Custom Games using Xash3D with their Steam or Counter-Strike installation. The launcher distinguishes asset checks from downloads and can include game compatibility files in issue reports.
