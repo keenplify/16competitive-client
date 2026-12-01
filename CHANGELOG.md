@@ -5395,3 +5395,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Improved queue and warmup flows.
 - Updated custom room and bot difficulty handling.
+
+## v2026.1202.2 — 2026-12-01
+
+### Party Chat
+
+- Discord chat authors no longer show player friend actions.
