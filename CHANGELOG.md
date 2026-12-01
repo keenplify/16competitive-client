@@ -5372,3 +5372,20 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ## v2026.1201.7 — 2026-12-01
 
 - The Windows and Linux web helper tray menu now contains only Uninstall and Quit.
+
+## v2026.1201.8 — 2026-12-01
+
+### Ranked Play
+
+- Added ranked challenge artwork.
+- Added map leaderboard artwork for ranked, arena, competitive, and FFA modes.
+
+### Skins
+
+- Updated character loadout and skin shop screens.
+- Added support for new skin presentation updates.
+
+### Matchmaking
+
+- Improved queue and warmup flows.
+- Updated custom room and bot difficulty handling.
