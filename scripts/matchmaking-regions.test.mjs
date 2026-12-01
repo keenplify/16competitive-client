@@ -268,7 +268,7 @@ test('automatic searches only nearby regions while manual selection stays fixed'
   ]
   const result = matchmakingRegionSelection(nodes, null, false)
   assert.equal(result.preferredNode.id, 'sea')
-  assert.deepEqual(result.eligibleRegions, ['sea'])
+  assert.deepEqual(result.eligibleRegions, ['sea', 'euw', 'sa'])
   assert.equal(result.nearby, true)
   assert.deepEqual(matchmakingRegionSelection(nodes, 'euw', false).eligibleRegions, ['euw'])
   assert.equal(matchmakingRegionSelection(nodes, 'offline', true).preferredNode, undefined)

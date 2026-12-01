@@ -786,6 +786,7 @@ class MatchmakingConnection {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
   private pingTimer: ReturnType<typeof setInterval> | null = null
   private pongTimer: ReturnType<typeof setTimeout> | null = null
+  private nextQueueLatencyProbeAt = 0
   private desiredMode: MatchmakingMode | null = null
   private readonly ffaMatchIds = new Set<string>()
   private readonly cs13Matches = new Set<string>()
@@ -2073,6 +2074,14 @@ class MatchmakingConnection {
         this.handleSocketDisconnect(socket)
         socket.close()
         return
+      }
+      // In-game /queue can start a ranked search while the region picker is closed.
+      if (isCs16RankedMode(this.desiredMode) && this.desiredAllowRegionExpansion &&
+          Date.now() >= this.nextQueueLatencyProbeAt) {
+        this.nextQueueLatencyProbeAt = Date.now() + 60_000
+        void getMatchmakingNodes(true).catch((error: unknown) =>
+          console.warn('[Matchmaking] could not refresh queued regional pings', error)
+        )
       }
       this.pongTimer = setTimeout(() => {
         if (this.socket !== socket || !this.authenticated) return
