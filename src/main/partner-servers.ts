@@ -1,6 +1,7 @@
 import { prepareMacCosmetics } from './game/mac-cosmetic-session'
 import { cachePartnerUi } from './game/partner-html-renderer'
 import { launchMacGame } from './game/mac-xash-session'
+import { usesWindowsXash, windowsXashSettings } from './game/windows-xash'
 import { loadGoldsrcLaunchArgs } from './game/goldsrc-cvars'
 import { launchStandalonePartner } from './game/standalone-session'
 import { resolveServiceApiUrl } from './matchmaking-regions'
@@ -273,8 +274,9 @@ export async function connectPartnerServer(
       if (group) await markPartnerGroupLaunched(group.id)
       return
     }
-    const settings = await getGameSettings(true)
-    if (process.platform === 'darwin') {
+    const saved = await getGameSettings(true)
+    const settings = usesWindowsXash() ? await windowsXashSettings(saved) : saved
+    if (process.platform === 'darwin' || usesWindowsXash()) {
       const { ticket, connectionId } = await requestPartnerLaunchTicket(id, token)
       await launchOrdinaryCounterStrike(async () => {
         const assertCurrent = (): void => {
@@ -308,8 +310,12 @@ export async function connectPartnerServer(
                     }
                   }
                 )
-              })().catch(() => undefined)
+              })().catch((error: unknown) => {
+                if (usesWindowsXash()) throw error
+                return undefined
+              })
             : undefined
+        if (usesWindowsXash() && !cosmetics) throw new Error('NATIVE_HELPER_REQUIRED')
         try {
           await launchMacGame(
             settings,

@@ -168,11 +168,14 @@ export async function prepareMacCosmetics(
     presence: () => Promise<boolean>
   }
 ): Promise<MacCosmeticSession | undefined> {
-  const version = release.privateMacCosmeticsVersion
+  const windows = process.platform === 'win32' && process.env.SIXTEEN_WINDOWS_XASH === '1'
+  const version = windows ? '0.1.111' : release.privateMacCosmeticsVersion
   if (!version || !settings.nextClientIntegrationEnabled || !settings.cs16ExecutablePath) return
-  const source = app.isPackaged
-    ? join(process.resourcesPath, 'native')
-    : join(app.getAppPath(), 'resources/native/mac-arm64')
+  const source = windows
+    ? join(dirname(settings.cs16ExecutablePath), '..', 'approved-sdk', version)
+    : app.isPackaged
+      ? join(process.resourcesPath, 'native')
+      : join(app.getAppPath(), 'resources/native/mac-arm64')
   const manifestFile = join(source, 'manifest.json')
   const manifestBytes = await readRegular(manifestFile, 8192).catch(
     (error: NodeJS.ErrnoException) => {
@@ -186,14 +189,17 @@ export async function prepareMacCosmetics(
   const manifest = verifyHelperRelease(envelope, release.publicKeyPem)
   if (
     manifest.version !== version ||
-    manifest.platform !== 'darwin' ||
-    manifest.arch !== 'arm64' ||
+    manifest.platform !== (windows ? 'win' : 'darwin') ||
+    manifest.arch !== (windows ? 'x64' : 'arm64') ||
     !manifest.cosmeticModule
   )
     throw new Error('Unexpected Mac cosmetic release')
   const checkRelease = async (): Promise<void> => {
     const approved = (await fetchJson(
-      new URL('/helper-releases/' + version + '/darwin/arm64', release.registryUrl)
+      new URL(
+        '/helper-releases/' + version + '/' + manifest.platform + '/' + manifest.arch,
+        release.registryUrl
+      )
     )) as SignedHelperRelease | null
     if (approved?.manifest !== envelope.manifest || approved.signature !== envelope.signature)
       throw new Error('Mac cosmetic release is not approved')
@@ -219,17 +225,39 @@ export async function prepareMacCosmetics(
     assertCurrent()
     return member.playerName
   }
+  const clientFile = windows ? manifest.xashSdk?.['client_amd64.dll'] : manifest
+  const moduleFile = windows
+    ? manifest.xashSdk?.['papamo_cosmetic_module.dll']
+    : manifest.cosmeticModule
+  if (!clientFile || !moduleFile) throw new Error('Missing signed Xash SDK pair')
   const [client, module, username, address] = await Promise.all([
-    readLibrary(source, manifest),
-    readLibrary(source, manifest.cosmeticModule),
+    windows
+      ? readRegular(join(source, clientFile.fileName), clientFile.sizeBytes)
+      : readLibrary(source, clientFile),
+    windows
+      ? readRegular(join(source, moduleFile.fileName), moduleFile.sizeBytes)
+      : readLibrary(source, moduleFile),
     checkMembership(),
     isIPv4(host)
       ? Promise.resolve(host)
       : lookup(host, { family: 4 }).then((entry) => entry.address),
     checkRelease()
   ])
-  verifyHelperBinary(client, manifest)
-  verifyCosmeticModule(module, manifest)
+  if (windows) {
+    for (const [bytes, descriptor] of [
+      [client, clientFile],
+      [module, moduleFile]
+    ] as const) {
+      if (
+        bytes.length !== descriptor.sizeBytes ||
+        createHash('sha256').update(bytes).digest('hex') !== descriptor.sha256
+      )
+        throw new Error('Windows Xash SDK integrity check failed')
+    }
+  } else {
+    verifyHelperBinary(client, manifest)
+    verifyCosmeticModule(module, manifest)
+  }
   const gameRoot = dirname(settings.cs16ExecutablePath)
   const libs = join(gameRoot, 'cstrike/cl_dlls')
   if ((await realpath(libs)) !== libs) throw new Error('Invalid Mac client library directory')
@@ -254,8 +282,8 @@ export async function prepareMacCosmetics(
   }
   try {
     await Promise.all([
-      writeFile(join(stage, manifest.fileName), client, { mode: 0o500, flag: 'wx' }),
-      writeFile(join(stage, manifest.cosmeticModule.fileName), module, { mode: 0o500, flag: 'wx' })
+      writeFile(join(stage, clientFile.fileName), client, { mode: 0o500, flag: 'wx' }),
+      writeFile(join(stage, moduleFile.fileName), module, { mode: 0o500, flag: 'wx' })
     ])
     overlay = await ScoreboardOverlaySession.start(
       matchId,
@@ -283,7 +311,7 @@ export async function prepareMacCosmetics(
         },
         username,
         settings,
-        modulePath: join(stage, manifest.cosmeticModule.fileName)
+        modulePath: join(stage, moduleFile.fileName)
       }
     )
     if (!overlay) throw new Error('Could not prepare Mac match HUD')
@@ -355,7 +383,7 @@ export async function prepareMacCosmetics(
     timer = setTimeout(() => void recheck(), 5000)
     return {
       directory: overlay.directory,
-      clientLibrary: 'cl_dlls/' + basename(stage) + '/' + manifest.fileName,
+      clientLibrary: 'cl_dlls/' + basename(stage) + '/' + clientFile.fileName,
       updateHud: async (next) => {
         if (!stopped) await overlay?.updateMacHud(next)
       },

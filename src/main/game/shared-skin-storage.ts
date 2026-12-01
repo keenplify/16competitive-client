@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { usesWindowsXash, windowsXashRoot } from './windows-xash'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { getSavedCs16Executable } from './game-settings'
 import { ensureLauncherContentDirectory } from './game-directory'
@@ -46,6 +47,8 @@ export async function prepareSkinStorage(game: 'cs16' | 'cs13' = 'cs16'): Promis
           ? 'legacy.error.invalidInstallation'
           : 'legacy.error.installationRequired'
       )
+  } else if (usesWindowsXash()) {
+    contentRoot = join(windowsXashRoot(), 'cstrike')
   } else {
     const executable = (await getSavedCs16Executable()) ?? process.env.CS16_CLIENT_EXECUTABLE_PATH
     contentRoot =

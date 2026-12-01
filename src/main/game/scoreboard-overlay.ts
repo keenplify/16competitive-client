@@ -356,7 +356,7 @@ export class ScoreboardOverlaySession {
   ): Promise<ScoreboardOverlaySession | null> {
     await cleanupQueue.wait()
     const wine = compatibility?.runtime === 'wine'
-    const windowsProxy = process.platform === 'win32' || wine
+    const windowsProxy = (process.platform === 'win32' && !mac) || wine
     if (!serverEndpoint || !/^\d{1,3}(?:\.\d{1,3}){3}:\d{1,5}$/.test(serverEndpoint))
       throw new Error('Native HUD requires the assigned IPv4 server endpoint')
     // The module follows GoldSrc's x86 architecture, not the launcher's host

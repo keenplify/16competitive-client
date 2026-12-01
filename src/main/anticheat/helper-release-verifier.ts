@@ -10,6 +10,10 @@ export interface HelperManifest {
   sizeBytes: number
   cosmeticModule?: CosmeticModuleManifest
   nextClientModule?: NextClientModuleManifest
+  xashSdk?: Record<
+    'client_amd64.dll' | 'papamo_cosmetic_module.dll',
+    { fileName: string; sizeBytes: number; sha256: string }
+  >
 }
 
 export interface CosmeticModuleManifest {
@@ -57,6 +61,25 @@ export function verifyHelperRelease(value: unknown, publicKeyPem: string): Helpe
   const manifest = JSON.parse(envelope.manifest) as Partial<HelperManifest> | null
   const cosmetic = manifest?.cosmeticModule
   const nextClient = manifest?.nextClientModule
+  if (manifest?.xashSdk !== undefined) {
+    const pair = manifest.xashSdk
+    if (
+      manifest.platform !== 'win' ||
+      !pair ||
+      Object.keys(pair).length !== 2 ||
+      !(['client_amd64.dll', 'papamo_cosmetic_module.dll'] as const).every((name) => {
+        const file = pair[name]
+        return (
+          file?.fileName === name &&
+          Number.isSafeInteger(file.sizeBytes) &&
+          file.sizeBytes > 0 &&
+          file.sizeBytes <= 32 * 1024 * 1024 &&
+          /^[a-f0-9]{64}$/.test(file.sha256)
+        )
+      })
+    )
+      throw new Error('Invalid Windows Xash SDK pair')
+  }
   if (
     !manifest ||
     manifest.schemaVersion !== 1 ||

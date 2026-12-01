@@ -12,7 +12,12 @@ import { manualConnectionCommand, parseManualConnectionDetails } from '../../sha
 import type { GameSettings } from '../../shared/game-settings'
 import { macGameDataRoot, macLaunchArgs } from './mac-xash'
 
-let active: { id: string; child: ChildProcess; closed: Promise<void>; cosmetics?: MacCosmeticSession } | null = null
+let active: {
+  id: string
+  child: ChildProcess
+  closed: Promise<void>
+  cosmetics?: MacCosmeticSession
+} | null = null
 
 export async function updateMacHudSettings(settings: GameSettings): Promise<void> {
   await active?.cosmetics?.updateHud(settings)
@@ -46,12 +51,20 @@ export async function launchMacGame(
   // Xash opens SDL microphone capture on the game thread during server sign-on.
   // Keep that thread responsive while macOS microphone access is undecided or denied.
   const voiceArgs =
-    systemPreferences.getMediaAccessStatus('microphone') === 'granted' ? [] : ['+voice_enable', '0']
+    process.platform !== 'darwin' ||
+    systemPreferences.getMediaAccessStatus('microphone') === 'granted'
+      ? []
+      : ['+voice_enable', '0']
   assertCurrent?.()
   const env = { ...process.env }
   delete env.PAPAMO_SKIN_PROBE_SESSION
   if (cosmetics) env.PAPAMO_SKIN_PROBE_SESSION = cosmetics.directory
   const clientArgs = cosmetics ? ['-clientlib', cosmetics.clientLibrary] : []
+  if (process.platform === 'win32' && cosmetics) {
+    const stage = dirname(join(dirname(executable), 'cstrike', cosmetics.clientLibrary))
+    env.Path = stage + ';' + (env.Path ?? env.PATH ?? '')
+    delete env.PATH
+  }
   const child = spawn(executable, [...macLaunchArgs(data), ...clientArgs, ...voiceArgs, ...args], {
     env,
     cwd: dirname(executable),
@@ -117,10 +130,12 @@ export async function launchMacMatch(
       token,
       assertCurrent,
       onVoicePtt
-    ).catch(() => {
+    ).catch((error: unknown) => {
+      if (process.platform === 'win32') throw error
       console.warn('[MacCosmetics] Managed enhancements unavailable; starting stock CS 1.6.')
       return undefined
     })
+    if (process.platform === 'win32' && !cosmetics) throw new Error('NATIVE_HELPER_REQUIRED')
     await launchMacGame(
       settings,
       matchId,

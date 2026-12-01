@@ -1,3 +1,4 @@
+import { usesWindowsXash, windowsXashSettings } from './windows-xash'
 import { launchMacMatch, ownsMacGame, stopMacGame } from './mac-xash-session'
 import { API_BASE_URL } from '../config'
 import { spawn } from 'node:child_process'
@@ -290,9 +291,9 @@ export const launchCounterStrikeForMatch = (input: MatchLaunchInput): Promise<vo
         if (input.isCurrent && !input.isCurrent()) throw new Error('The match is no longer active.')
         if (isCounterStrikeActiveForMatch(input.matchId) && !input.forceRestart) return
         await shutdownManagedGame()
-        if (process.platform === 'darwin')
+        if (process.platform === 'darwin' || usesWindowsXash())
           await launchMacMatch(
-            settings,
+            usesWindowsXash() ? await windowsXashSettings(settings) : settings,
             input.matchId,
             input.apiUrl ?? API_BASE_URL,
             input.onExit,

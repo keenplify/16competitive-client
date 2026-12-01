@@ -1678,7 +1678,7 @@ class MatchmakingConnection {
             type: 'authenticate',
             token,
             globalChatLanguage: this.globalChatLanguage,
-            client: process.platform === 'darwin' ? 'web' : 'desktop'
+            client: process.platform === 'darwin' || (process.platform === 'win32' && process.env.SIXTEEN_WINDOWS_XASH === '1') ? 'web' : 'desktop'
           })
         )
         return

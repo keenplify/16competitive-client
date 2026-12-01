@@ -71,7 +71,9 @@ test('both launcher visibility preferences use the platform match handoff', asyn
   const source = ts.transpile(declaration('launchCounterStrikeForMatch'), {
     target: ts.ScriptTarget.ES2022
   })
-  for (const platform of ['linux', 'win32', 'darwin']) {
+  for (const variant of ['linux', 'win32', 'darwin', 'windows-xash']) {
+    const xash = variant === 'windows-xash'
+    const platform = xash ? 'win32' : variant
     for (const lightweightHud of [true, false]) {
       const calls = []
       const deps = {
@@ -79,6 +81,8 @@ test('both launcher visibility preferences use the platform match handoff', asyn
         forcedLaunchInFlight: null,
         matchmakingDiagnostics: { record: () => {} },
         getGameSettings: async () => ({ lightweightHud }),
+        usesWindowsXash: () => xash,
+        windowsXashSettings: async (settings) => settings,
         process: { platform },
         isCounterStrikeActiveForMatch: () => false,
         launchMacMatch: async (settings, id, api, onExit) => {
@@ -100,7 +104,7 @@ test('both launcher visibility preferences use the platform match handoff', asyn
       assert.deepEqual(calls, [
         'cleanup',
         {
-          platform: platform === 'darwin' ? 'darwin' : 'native',
+          platform: platform === 'darwin' || xash ? 'darwin' : 'native',
           id: 'match',
           api: 'https://example.test',
           settings: { lightweightHud },
