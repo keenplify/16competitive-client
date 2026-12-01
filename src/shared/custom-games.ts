@@ -144,6 +144,7 @@ export const isCustomGameChatMessage = (value: unknown): value is CustomGameChat
 }
 
 export interface CustomGameSettings {
+  botDifficulty?: BotDifficulty
   startingMoney?: number
   roundTimeMinutes?: number | null
   technicalTimeouts?: boolean

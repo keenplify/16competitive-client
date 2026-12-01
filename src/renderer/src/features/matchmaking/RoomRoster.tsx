@@ -131,7 +131,7 @@ export function RoomRoster({
                 className="size-7 shrink-0"
               />
               <span className="truncate font-semibold">
-                {member.isBot ? 'BOT' : member.username}
+                {member.isBot && !member.username.startsWith('BOT ') ? `BOT ${member.username}` : member.username}
               </span>
               {member.id === host && (
                 <span title={t('roomLobby.host')}>

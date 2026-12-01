@@ -108,6 +108,8 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   if (!isCustomGameMode(mode)) throw new Error('Invalid custom game mode')
   if (typeof mapId !== 'string' || !MAP_PATTERN.test(mapId)) throw new Error('Invalid map')
   const password = validatePassword(value.password) as string | undefined
+  const botDifficulty = value.botDifficulty
+  if (botDifficulty !== undefined && !isBotDifficulty(botDifficulty)) throw new Error('Invalid bot difficulty')
   const legacyMode = value.legacyMode
   if (legacyMode !== undefined && typeof legacyMode !== 'boolean')
     throw new Error('Invalid Legacy Mode setting')
@@ -132,6 +134,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
     ...(technicalTimeouts === undefined ? {} : { technicalTimeouts }),
     ...(friendlyFire === undefined ? {} : { friendlyFire }),
     ...(legacyMode === undefined ? {} : { legacyMode }),
+    ...(botDifficulty === undefined ? {} : { botDifficulty }),
     name,
     mode,
     mapId,
@@ -154,6 +157,10 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
   if (value.technicalTimeouts !== undefined) {
     if (typeof value.technicalTimeouts !== 'boolean') throw new Error('Invalid technical timeout setting')
     update.technicalTimeouts = value.technicalTimeouts
+  }
+  if (value.botDifficulty !== undefined) {
+    if (!isBotDifficulty(value.botDifficulty)) throw new Error('Invalid bot difficulty')
+    update.botDifficulty = value.botDifficulty
   }
   if (value.friendlyFire !== undefined) {
     if (typeof value.friendlyFire !== 'boolean') throw new Error('Invalid friendly fire setting')

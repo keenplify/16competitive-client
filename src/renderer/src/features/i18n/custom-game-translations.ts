@@ -1,5 +1,7 @@
 export const customGameTranslations = {
   en: {
+    'roomLobby.setAllBots': 'Set all bots to',
+    'roomLobby.keepDifficulties': 'Keep current difficulties',
     'roomLobby.botDifficulty': 'Difficulty for {{name}}',
     'roomLobby.difficulty.easy': 'Easy',
     'roomLobby.difficulty.normal': 'Normal',
@@ -34,6 +36,8 @@ export const customGameTranslations = {
       'Could not refresh custom games. Retrying automatically; you can also choose another server.'
   },
   ru: {
+    'roomLobby.setAllBots': 'Сложность для всех ботов',
+    'roomLobby.keepDifficulties': 'Сохранить текущие уровни',
     'roomLobby.botDifficulty': 'Сложность бота {{name}}',
     'roomLobby.difficulty.easy': 'Легко',
     'roomLobby.difficulty.normal': 'Нормально',
@@ -67,6 +71,8 @@ export const customGameTranslations = {
       'Не удалось обновить список своих игр. Повторяем автоматически; можно выбрать другой сервер.'
   },
   tl: {
+    'roomLobby.setAllBots': 'Antas para sa lahat ng bot',
+    'roomLobby.keepDifficulties': 'Panatilihin ang mga kasalukuyang antas',
     'roomLobby.botDifficulty': 'Antas ng bot na {{name}}',
     'roomLobby.difficulty.easy': 'Madali',
     'roomLobby.difficulty.normal': 'Normal',
@@ -101,6 +107,8 @@ export const customGameTranslations = {
       'Hindi ma-refresh ang custom games. Awtomatikong susubukan ulit; puwede ring pumili ng ibang server.'
   },
   th: {
+    'roomLobby.setAllBots': 'ตั้งระดับบอตทั้งหมด',
+    'roomLobby.keepDifficulties': 'คงระดับปัจจุบัน',
     'roomLobby.botDifficulty': 'ระดับความยากของ {{name}}',
     'roomLobby.difficulty.easy': 'ง่าย',
     'roomLobby.difficulty.normal': 'ปกติ',
@@ -135,6 +143,8 @@ export const customGameTranslations = {
       'รีเฟรชเกมกำหนดเองไม่ได้ กำลังลองใหม่โดยอัตโนมัติ คุณสามารถเลือกเซิร์ฟเวอร์อื่นได้'
   },
   id: {
+    'roomLobby.setAllBots': 'Atur kesulitan semua bot',
+    'roomLobby.keepDifficulties': 'Pertahankan tingkat saat ini',
     'roomLobby.botDifficulty': 'Kesulitan bot {{name}}',
     'roomLobby.difficulty.easy': 'Mudah',
     'roomLobby.difficulty.normal': 'Normal',
@@ -169,6 +179,8 @@ export const customGameTranslations = {
       'Tidak dapat memperbarui game kustom. Mencoba lagi secara otomatis; Anda juga dapat memilih server lain.'
   },
   hi: {
+    'roomLobby.setAllBots': 'सभी बॉट की कठिनाई',
+    'roomLobby.keepDifficulties': 'मौजूदा स्तर बनाए रखें',
     'roomLobby.botDifficulty': '{{name}} की कठिनाई',
     'roomLobby.difficulty.easy': 'आसान',
     'roomLobby.difficulty.normal': 'सामान्य',
@@ -203,6 +215,8 @@ export const customGameTranslations = {
       'कस्टम गेम रीफ़्रेश नहीं हो सके। अपने आप फिर से कोशिश की जा रही है; आप दूसरा सर्वर भी चुन सकते हैं।'
   },
   pt: {
+    'roomLobby.setAllBots': 'Dificuldade de todos os bots',
+    'roomLobby.keepDifficulties': 'Manter dificuldades atuais',
     'roomLobby.botDifficulty': 'Dificuldade de {{name}}',
     'roomLobby.difficulty.easy': 'Fácil',
     'roomLobby.difficulty.normal': 'Normal',
@@ -237,6 +251,8 @@ export const customGameTranslations = {
       'Não foi possível atualizar os jogos personalizados. Tentando novamente automaticamente; você também pode escolher outro servidor.'
   },
   ja: {
+    'roomLobby.setAllBots': '全ボットの難易度',
+    'roomLobby.keepDifficulties': '現在の難易度を保持',
     'roomLobby.botDifficulty': '{{name}} の難易度',
     'roomLobby.difficulty.easy': 'イージー',
     'roomLobby.difficulty.normal': 'ノーマル',
