@@ -18,6 +18,7 @@ import {
   type MouseEvent
 } from 'react'
 import { twMerge } from 'tailwind-merge'
+import { CommunitySocialIcon } from '../../components/ui/CommunitySocialIcon'
 import { Button } from '../../components/ui/Button'
 import { useDismissibleMenu } from '../../components/ui/use-dismissible-menu'
 import { useAuthStore } from '../auth/auth.store'
@@ -897,7 +898,12 @@ export function PartyChat(): JSX.Element {
                   >
                     <span className="text-violet-300">[{globalChatLanguage.toUpperCase()}] </span>
                     {entry.sender.id.startsWith('discord:') ? (
-                      <span className="text-white">{entry.sender.username}</span>
+                      <>
+                        <span role="img" aria-label="Discord" title="Discord" className="inline-flex items-center align-middle text-indigo-300">
+                          [<CommunitySocialIcon label="Discord" className="mx-px size-3" />]
+                        </span>{' '}
+                        <span className="text-white">{entry.sender.username.replace(/ \(Discord\)$/, '')}</span>
+                      </>
                     ) : (
                       <span
                         className={twMerge(
