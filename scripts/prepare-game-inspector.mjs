@@ -63,7 +63,7 @@ console.log(`Checking signed helper v${config.version} from ${repo}...`)
 
 async function prepare(platform, arch, checkOnly, destinationOverride) {
   const mac = platform === 'darwin'
-  const version = mac ? config.macCosmeticsVersion : config.version
+  const version = mac ? config.privateMacCosmeticsVersion : config.version
   if (!/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(version))
     throw new Error('Invalid pinned release version')
   if (!['win-x64', 'linux-x64', 'linux-arm64', 'darwin-arm64'].includes(`${platform}-${arch}`))

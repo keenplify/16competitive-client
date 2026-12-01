@@ -6,7 +6,9 @@ module.exports = async function beforePack(context) {
   const arch = { 0: 'ia32', 1: 'x64', 2: 'armv7l', 3: 'arm64', 4: 'universal' }[context.arch]
   const platform = { win32: 'win', linux: 'linux', darwin: 'mac' }[context.electronPlatformName]
   if (platform === 'mac') {
-    const { macCosmeticsVersion } = require('../helper-release.json')
+    const macCosmeticsVersion =
+      process.env.MAC_OWNER_COSMETICS === '1' &&
+      require('../helper-release.json').privateMacCosmeticsVersion
     const { existsSync, readdirSync } = require('node:fs')
     const directory = join(__dirname, '..', 'resources/native/mac-arm64')
     const allowed = ['manifest.json', 'client_arm64.dylib.gz', 'libpapamo_xash_cosmetics.dylib.gz']
@@ -16,6 +18,8 @@ module.exports = async function beforePack(context) {
     )
       throw new Error('Unexpected Mac cosmetic files in package staging')
     if (!macCosmeticsVersion) return
+    if (!Array.isArray(context.targets) || context.targets.some((target) => target.name !== 'dir'))
+      throw new Error('The private Mac cosmetic build is available as a local app directory only')
     execFileSync(
       process.execPath,
       ['--experimental-strip-types', join(__dirname, 'prepare-game-inspector.mjs'), 'darwin', arch],

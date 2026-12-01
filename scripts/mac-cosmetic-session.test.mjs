@@ -26,7 +26,7 @@ test('only an approved Mac pair and current match member can start a native sess
   const client = Buffer.from('client-fixture'),
     mod = Buffer.from('cosmetic-fixture')
   const config = {
-    macCosmeticsVersion: '1.0.0',
+    privateMacCosmeticsVersion: '1.0.0',
     version: '1.0.0',
     registryUrl: 'https://registry.test',
     publicKeyPem: pair.publicKey.export({ format: 'pem', type: 'spki' })
