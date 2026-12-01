@@ -52,7 +52,8 @@ test('Mac admission stops immediately on a protected match and stops retrying ca
   const { requestMacMatchConnection } = await import('../src/main/game/mac-match-connection.ts')
   let current = true
   const request = t.mock.method(globalThis, 'fetch', async () => Response.json({}, { status: 403 }))
-  function launch() { // eslint-disable-line @typescript-eslint/explicit-function-return-type -- JavaScript fixture
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type -- JavaScript fixture
+  function launch() {
     return requestMacMatchConnection('https://host.example', 'fixture', 'test', () => {
       if (!current) throw new Error('cancelled')
     })
