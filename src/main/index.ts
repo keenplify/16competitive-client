@@ -263,6 +263,7 @@ import {
   kickCustomGameMember,
   leaveCustomGame,
   listCustomGames,
+  setCustomGameBotDifficulty,
   moveCustomGameMember,
   moveCustomGameServer,
   setCustomGameTeamCapacity,
@@ -1177,6 +1178,11 @@ app.whenReady().then(async () => {
     CUSTOM_GAME_CHANNELS.setTeamCapacity,
     (_, roomId: unknown, team: unknown, capacity: unknown, host: unknown) =>
       setCustomGameTeamCapacity(roomId, team, capacity, host)
+  )
+  ipcMain.handle(
+    CUSTOM_GAME_CHANNELS.setBotDifficulty,
+    (_, roomId: unknown, playerId: unknown, difficulty: unknown, host: unknown) =>
+      setCustomGameBotDifficulty(roomId, playerId, difficulty, host)
   )
   ipcMain.handle(
     CUSTOM_GAME_CHANNELS.moveMember,

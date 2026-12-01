@@ -6,6 +6,7 @@ import { saveMatchmakingPreferences } from './matchmaking-preferences'
 import { useAuthStore } from '../auth/auth.store'
 import type {
   CustomGameRoom,
+  BotDifficulty,
   CustomGameChatMessage,
   CustomGameSettings,
   CustomGameSettingsUpdate
@@ -58,6 +59,7 @@ interface CustomGamesState {
   setTeamCapacity: (team: 1 | 2, capacity: number) => Promise<void>
   moveMember: (playerId: string, team: 0 | 1 | 2) => Promise<void>
   moveServer: (targetNodeId: string) => Promise<boolean>
+  setBotDifficulty: (playerId: string, difficulty: BotDifficulty) => Promise<void>
   kick: (playerId: string) => Promise<void>
   reset: () => void
 }
@@ -428,6 +430,18 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     } finally {
       set({ movingServer: false })
     }
+  },
+  setBotDifficulty: async (playerId, difficulty) => {
+    const room = get().currentRoom
+    if (!room) return
+    set({ error: null })
+    const updated = await window.api.customGames.setBotDifficulty(
+      room.id,
+      playerId,
+      difficulty,
+      room.hostApiUrl
+    )
+    if (get().currentRoom?.id === room.id) set({ currentRoom: updated })
   },
   kick: async (playerId) => {
     const room = get().currentRoom

@@ -9,6 +9,7 @@ export const CUSTOM_GAME_CHANNELS = {
   addBot: 'custom-games:add-bot',
   setTeamCapacity: 'custom-games:set-team-capacity',
   moveServer: 'custom-games:move-server',
+  setBotDifficulty: 'custom-games:set-bot-difficulty',
   moveMember: 'custom-games:move-member',
   kick: 'custom-games:kick',
   chatHistory: 'custom-games:chat-history',
@@ -59,7 +60,13 @@ export const isCustomGameMode = (value: unknown): value is CustomGameMode =>
   CUSTOM_GAME_MODES.some((mode) => mode === value)
 export type CustomGameState = 'WAITING' | 'READY_CHECK' | 'LIVE' | 'FINISHED'
 
+export const BOT_DIFFICULTIES = ['easy', 'normal', 'hard', 'expert'] as const
+export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number]
+export const isBotDifficulty = (value: unknown): value is BotDifficulty =>
+  BOT_DIFFICULTIES.some((difficulty) => difficulty === value)
+
 export interface CustomGameMember {
+  botDifficulty?: BotDifficulty
   id: string
   username: string
   mmr: number
@@ -72,6 +79,7 @@ export interface CustomGameMember {
 }
 
 export interface CustomGameRoom {
+  defaultBotDifficulty?: BotDifficulty
   id: string
   ownerId: string
   name: string
@@ -173,6 +181,12 @@ export interface CustomGamesApi {
     roomId: string,
     team: 1 | 2,
     capacity: number,
+    hostApiUrl?: string
+  ): Promise<CustomGameRoom>
+  setBotDifficulty(
+    roomId: string,
+    playerId: string,
+    difficulty: BotDifficulty,
     hostApiUrl?: string
   ): Promise<CustomGameRoom>
   moveMember(

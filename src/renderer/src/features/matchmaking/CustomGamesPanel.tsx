@@ -14,6 +14,8 @@ import {
 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import {
+  BOT_DIFFICULTIES,
+  isBotDifficulty,
   CUSTOM_GAME_MODE_LABELS,
   type CustomGameMember,
   type CustomGameRoom
@@ -187,6 +189,7 @@ export function CustomGamesPanel({
   const vipLocked = vip?.customGamesVipOnly === true && !vip.active
   const leaveRoom = useCustomGamesStore((state) => state.leaveRoom)
   const startRoom = useCustomGamesStore((state) => state.startRoom)
+  const setBotDifficulty = useCustomGamesStore((state) => state.setBotDifficulty)
   const addBot = useCustomGamesStore((state) => state.addBot)
   const addingBot = useCustomGamesStore((state) => state.addingBot)
   const setTeamCapacity = useCustomGamesStore((state) => state.setTeamCapacity)
@@ -433,7 +436,34 @@ export function CustomGamesPanel({
                     }
                     onMenu={showMemberMenu}
                     markers={(member) => (
-                      <MemberBetMarkers member={member} currentPlayerId={currentPlayerId} />
+                      <>
+                        {member.isBot &&
+                          member.botDifficulty &&
+                          (owner && room.state === 'WAITING' ? (
+                            <select
+                              aria-label={t('roomLobby.botDifficulty', { name: member.username })}
+                              className="ml-auto rounded border border-white/20 bg-neutral-900 px-2 py-1 text-xs text-neutral-100"
+                              disabled={busy}
+                              value={member.botDifficulty}
+                              onChange={(event) => {
+                                const difficulty = event.currentTarget.value
+                                if (isBotDifficulty(difficulty))
+                                  void runAction(() => setBotDifficulty(member.id, difficulty))
+                              }}
+                            >
+                              {BOT_DIFFICULTIES.map((level) => (
+                                <option key={level} value={level}>
+                                  {t(`roomLobby.difficulty.${level}`)}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <span className="ml-auto text-xs">
+                              {t(`roomLobby.difficulty.${member.botDifficulty}`)}
+                            </span>
+                          ))}
+                        <MemberBetMarkers member={member} currentPlayerId={currentPlayerId} />
+                      </>
                     )}
                   />
                 </div>

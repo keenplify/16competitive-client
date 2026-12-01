@@ -236,6 +236,8 @@ const customGames: CustomGamesApi = {
   addBot: (roomId, host) => ipcRenderer.invoke(CUSTOM_GAME_CHANNELS.addBot, roomId, host),
   setTeamCapacity: (roomId, team, capacity, host) =>
     ipcRenderer.invoke(CUSTOM_GAME_CHANNELS.setTeamCapacity, roomId, team, capacity, host),
+  setBotDifficulty: (roomId, playerId, difficulty, host) =>
+    ipcRenderer.invoke(CUSTOM_GAME_CHANNELS.setBotDifficulty, roomId, playerId, difficulty, host),
   moveMember: (roomId, playerId, team, host) =>
     ipcRenderer.invoke(CUSTOM_GAME_CHANNELS.moveMember, roomId, playerId, team, host),
   moveServer: (roomId, targetNodeId, host) =>

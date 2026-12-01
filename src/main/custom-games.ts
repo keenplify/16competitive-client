@@ -11,7 +11,7 @@ import type {
   CustomGameSettings,
   CustomGameSettingsUpdate
 } from '../shared/custom-games'
-import { isCustomGameChatMessage, isCustomGameMode } from '../shared/custom-games'
+import { isBotDifficulty, isCustomGameChatMessage, isCustomGameMode } from '../shared/custom-games'
 import { parseCustomGameBetting } from '../shared/custom-game-bets'
 import type { CustomGameListResponse } from '../shared/custom-game-list'
 
@@ -381,6 +381,24 @@ export const setCustomGameTeamCapacity = (
     {
       method: 'PATCH',
       body: JSON.stringify({ team, capacity })
+    },
+    host
+  ) as Promise<CustomGameRoom>
+}
+export const setCustomGameBotDifficulty = async (
+  roomId: unknown,
+  playerId: unknown,
+  difficulty: unknown,
+  host?: unknown
+): Promise<CustomGameRoom> => {
+  if (typeof playerId !== 'string' || !UUID_PATTERN.test(playerId) || !isBotDifficulty(difficulty))
+    throw new Error('Invalid bot difficulty update')
+  return roomAction(
+    roomId,
+    `/members/${playerId}/difficulty`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ difficulty })
     },
     host
   ) as Promise<CustomGameRoom>
