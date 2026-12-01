@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.1202.1
+
+- Join public games or spectate competitive games from Discord.
+- Match alerts use your community name on partner installs.
+- Nearby competitive queues now consider servers under 300 ms.
+
 ## v2026.1201.4
 
 - On Windows, 1.6 Competitive now keeps its own NextClient copy. You can launch or update your regular copy without replacing the competitive DLLs.
