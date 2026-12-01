@@ -12,7 +12,11 @@ import { manualConnectionCommand, parseManualConnectionDetails } from '../../sha
 import type { GameSettings } from '../../shared/game-settings'
 import { macGameDataRoot, macLaunchArgs } from './mac-xash'
 
-let active: { id: string; child: ChildProcess; closed: Promise<void> } | null = null
+let active: { id: string; child: ChildProcess; closed: Promise<void>; cosmetics?: MacCosmeticSession } | null = null
+
+export async function updateMacHudSettings(settings: GameSettings): Promise<void> {
+  await active?.cosmetics?.updateHud(settings)
+}
 
 export const ownsMacGame = (id: unknown): boolean => active !== null && active.id === id
 
@@ -67,7 +71,7 @@ export async function launchMacGame(
     child.once('spawn', resolve)
     child.once('error', reject)
   })
-  active = { id, child, closed }
+  active = { id, child, closed, cosmetics }
 }
 
 export async function launchMacMatch(

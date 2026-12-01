@@ -200,7 +200,7 @@ import { clearMatchAssetPreload, startMatchAssetPreload, startSkinAssetSync } fr
 import { repairSkinAssets } from './game/skin-asset-maintenance'
 import { clearCachedSkinPreviews } from './skin-preview-cache'
 import { restoreStaleManagedSkinAudio } from './game/skin-audio-override'
-import { launchMacMatch, ownsMacGame } from './game/mac-xash-session'
+import { launchMacMatch, ownsMacGame, updateMacHudSettings } from './game/mac-xash-session'
 import { closeCounterStrikeForMatch, launchOrdinaryCounterStrike, shutdownManagedGame } from './game/cs16-launcher'
 import { disableSteamScoreboardWrapper } from './game/steam-scoreboard-options'
 import { SKIN_CHANNELS } from '../shared/skins'
@@ -1470,7 +1470,7 @@ app.whenReady().then(async () => {
   ipcMain.handle(GAME_SETTINGS_CHANNELS.saveCvars, (_, cvars: unknown) => accountGoldsrcCvars({ cvars }))
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setCrosshair, async (_, profile: unknown) => {
     const settings = await saveCrosshair(profile)
-    await updateCs13Crosshair(settings.crosshair)
+    await Promise.all([updateCs13Crosshair(settings.crosshair), updateMacHudSettings(settings)])
     updateStandaloneSettings(settings)
     return settings
   })
@@ -1486,14 +1486,17 @@ app.whenReady().then(async () => {
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setFastSwitch, (_, enabled: unknown) =>
     saveFastSwitch(enabled)
   )
-  ipcMain.handle(GAME_SETTINGS_CHANNELS.setCustomScoreboard, (_, enabled: unknown) =>
-    saveCustomScoreboard(enabled)
-  )
+  ipcMain.handle(GAME_SETTINGS_CHANNELS.setCustomScoreboard, async (_, enabled: unknown) => {
+    const settings = await saveCustomScoreboard(enabled)
+    await updateMacHudSettings(settings)
+    return settings
+  })
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setLightweightHud, (_, enabled: unknown) =>
     saveLightweightHud(enabled)
   )
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setKillCards, async (_, enabled: unknown) => {
     const settings = await saveKillCards(enabled)
+    await updateMacHudSettings(settings)
     updateStandaloneSettings(settings)
     return settings
   })

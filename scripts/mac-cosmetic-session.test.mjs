@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os'
 import { gzipSync } from 'node:zlib'
 import vm from 'node:vm'
 import ts from 'typescript'
+import { DEFAULT_CROSSHAIR, serializeCrosshairConfig } from '../src/shared/crosshair.ts'
+import { writeLiveSessionFile } from '../src/main/game/live-session-file.ts'
 import * as verifier from '../src/main/anticheat/helper-release-verifier.ts'
 
 test('only an approved Mac pair and current match member can start a native session', async (t) => {
@@ -17,6 +19,31 @@ test('only an approved Mac pair and current match member can start a native sess
   const libs = join(game, 'cstrike/cl_dlls')
   const directory = join(game, 'session')
   await Promise.all([source, libs, directory].map((p) => fs.mkdir(p, { recursive: true })))
+  // Exercise the same HUD update and serializer the signed module polls on disk.
+  const overlaySource = await fs.readFile('src/main/game/scoreboard-overlay.ts', 'utf8')
+  const ast = ts.createSourceFile('overlay.ts', overlaySource, ts.ScriptTarget.Latest, true)
+  const overlay = ast.statements.find(
+    (node) => ts.isClassDeclaration(node) && node.name.text === 'ScoreboardOverlaySession'
+  )
+  const methods = overlay.members.filter(
+    (node) =>
+      ts.isMethodDeclaration(node) &&
+      ['updateMacHud', 'updateCrosshair'].includes(node.name.getText(ast))
+  )
+  const writer = ast.statements.find(
+    (node) =>
+      ts.isVariableStatement(node) &&
+      node.declarationList.declarations[0].name.getText(ast) === 'writeCrosshairConfig'
+  )
+  const hud = new vm.Script(
+    ts.transpileModule(
+      writer.getText(ast) +
+        ';\n(class { ' +
+        methods.map((node) => node.getText(ast)).join('\n') +
+        ' })',
+      { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
+    ).outputText
+  ).runInNewContext({ join, serializeCrosshairConfig, writeLiveSessionFile })
   const pair = crypto.generateKeyPairSync('ed25519')
   const descriptor = (fileName, bytes) => ({
     fileName,
@@ -95,12 +122,14 @@ test('only an approved Mac pair and current match member can start a native sess
           assert.equal(args[4], host + ':' + port)
           assert.equal(args.at(-1).token(), 'fixture')
           started++
-          return {
+          return Object.assign(new hud(), {
             directory,
+            mac: args.at(-1),
+            updateKillCards: async () => {},
             stop: () => {
               stopped++
             }
-          }
+          })
         }
       }
     },
@@ -165,10 +194,23 @@ test('only an approved Mac pair and current match member can start a native sess
     await fs.readFile(join(directory, 'xash-stock-root'), 'utf8'),
     join(game, 'cstrike') + '\n'
   )
+  const settings = {
+    crosshair: { ...DEFAULT_CROSSHAIR, shareCode: undefined, color: '#123456' },
+    customScoreboardEnabled: true,
+    killCardsEnabled: true
+  }
+  const beforeEdit = structuredClone(settings.crosshair)
+  await session.updateHud(settings)
+  const profile = join(directory, 'crosshair.conf')
+  assert.equal(await fs.readFile(profile, 'utf8'), serializeCrosshairConfig(beforeEdit))
+  assert.deepEqual(settings.crosshair, beforeEdit)
+  assert.equal(await fs.readFile(join(directory, 'scoreboard.disabled'), 'utf8'), '1\n')
   member = false
   nextCheck()
   await new Promise((resolve) => setImmediate(resolve))
   assert.equal(stopped, 1)
+  await session.updateHud({ ...settings, crosshair: DEFAULT_CROSSHAIR })
+  assert.equal(await fs.readFile(profile, 'utf8'), serializeCrosshairConfig(beforeEdit))
   await session.stop()
   assert.deepEqual(await fs.readdir(libs), [])
   let present = false

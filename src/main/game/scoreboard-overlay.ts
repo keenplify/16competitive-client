@@ -23,6 +23,7 @@ import { app, BrowserWindow } from 'electron'
 import { getSessionToken, getSessionUsername } from '../auth'
 import { API_BASE_URL, LOCAL_DEVELOPMENT } from '../config'
 import { serializeCrosshairConfig, type CrosshairProfile } from '../../shared/crosshair'
+import type { GameSettings } from '../../shared/game-settings'
 import { getGameSettings } from './game-settings'
 import { WindowsCosmeticInstallation } from './windows-cosmetic-installation'
 import { isNextClientInstallation } from './windows-cosmetic-compatibility'
@@ -139,6 +140,7 @@ export class ScoreboardOverlaySession {
   private boardVisible = false
   private frameRequestedAt: number | null = null
   private customScoreboardEnabled?: boolean
+  private scoreboardPermitted = false
   private lightweightHud = false
   private cardPaintTimer: ReturnType<typeof setTimeout> | null = null
   private killCardsEnabled = false
@@ -212,6 +214,19 @@ export class ScoreboardOverlaySession {
 
   async updateCrosshair(crosshair: CrosshairProfile): Promise<void> {
     if (!this.stopped) await writeCrosshairConfig(this.directory, crosshair)
+  }
+
+  async updateMacHud(settings: GameSettings): Promise<void> {
+    if (this.stopped || this.terminalMatch || !this.mac?.token()) return
+    this.mac.settings = settings
+    this.customScoreboardEnabled = settings.customScoreboardEnabled
+    await Promise.all([
+      this.updateCrosshair(settings.crosshair),
+      writeLiveSessionFile(join(this.directory, 'scoreboard.disabled'),
+        this.scoreboardPermitted && settings.customScoreboardEnabled !== false ? '0\n' : '1\n'),
+      writeLiveSessionFile(join(this.directory, 'kill-cards.enabled'), settings.killCardsEnabled ? '1\n' : '0\n'),
+      this.updateKillCards()
+    ])
   }
 
   async updateKillCards(): Promise<void> {
@@ -593,6 +608,7 @@ export class ScoreboardOverlaySession {
           }
         }
       }
+      createdSession.scoreboardPermitted = partnerScoreboardAllowed
       createdSession.customScoreboardEnabled = gameSettings.customScoreboardEnabled
       await writeFile(
         join(directory, 'scoreboard.disabled'),
@@ -967,6 +983,7 @@ export class ScoreboardOverlaySession {
         if (boardPolicy !== null && boardPolicy !== '0' && boardPolicy !== '1')
           throw new Error('Invalid custom scoreboard policy')
         const permitted = boardPolicy !== '0'
+        this.scoreboardPermitted = permitted
         await writeLiveSessionFile(
           join(this.directory, 'scoreboard.disabled'),
           (

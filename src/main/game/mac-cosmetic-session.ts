@@ -25,6 +25,7 @@ import { goldSrcKeyCode, prepareVoicePtt, type VoiceTalkChannel } from './voice-
 export interface MacCosmeticSession {
   directory: string
   clientLibrary: string
+  updateHud(settings: GameSettings): Promise<void>
   stop(): Promise<void>
 }
 
@@ -155,7 +156,7 @@ export async function prepareMacCosmetics(
     presence: () => Promise<boolean>
   }
 ): Promise<MacCosmeticSession | undefined> {
-  const version = (release as typeof release & { macCosmeticsVersion?: string }).macCosmeticsVersion
+  const version = release.privateMacCosmeticsVersion
   if (!version || !settings.nextClientIntegrationEnabled || !settings.cs16ExecutablePath) return
   const source = app.isPackaged
     ? join(process.resourcesPath, 'native')
@@ -343,6 +344,9 @@ export async function prepareMacCosmetics(
     return {
       directory: overlay.directory,
       clientLibrary: 'cl_dlls/' + basename(stage) + '/' + manifest.fileName,
+      updateHud: async (next) => {
+        if (!stopped) await overlay?.updateMacHud(next)
+      },
       stop
     }
   } catch (error) {
