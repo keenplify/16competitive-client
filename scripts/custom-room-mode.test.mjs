@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import vm from 'node:vm'
 import ts from 'typescript'
+import * as customGames from '../src/shared/custom-games.ts'
 import * as currency from '../src/shared/community-currency.ts'
 
 import * as roomModeHelpers from '../src/renderer/src/features/matchmaking/winter-ffa-label.ts'
@@ -84,7 +85,7 @@ async function formHarness(
               : specifier.includes('matchmaking.store')
                 ? { useMatchmakingStore: matchmaking }
                 : specifier.includes('shared/custom-games')
-                  ? { CUSTOM_GAME_MODES: modes, isCustomGameMode: (value) => modes.includes(value) }
+                  ? { ...customGames, CUSTOM_GAME_MODES: modes, isCustomGameMode: (value) => modes.includes(value) }
                   : specifier.includes('i18n')
                     ? { useTranslation: () => ({ t: (key) => key }) }
                     : specifier.includes('community/links')
