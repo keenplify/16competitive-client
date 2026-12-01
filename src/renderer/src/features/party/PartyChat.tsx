@@ -389,7 +389,7 @@ export function PartyChat(): JSX.Element {
   }
 
   const showPlayerMenu = (event: MouseEvent<HTMLSpanElement>, player: ChatSender): void => {
-    if (player.id === playerId) return
+    if (player.id === playerId || player.id.startsWith('discord:')) return
     event.preventDefault()
     setPlayerMenu({ player, x: event.clientX, y: event.clientY })
   }
@@ -896,17 +896,21 @@ export function PartyChat(): JSX.Element {
                     language={language}
                   >
                     <span className="text-violet-300">[{globalChatLanguage.toUpperCase()}] </span>
-                    <span
-                      className={twMerge(
-                        entry.sender.id === playerId
-                          ? 'text-amber-300'
-                          : 'cursor-context-menu text-white transition hover:text-sky-300 hover:underline'
-                      )}
-                      title={entry.sender.id === playerId ? undefined : 'Right-click to add friend'}
-                      onContextMenu={(event) => showPlayerMenu(event, entry.sender)}
-                    >
-                      {entry.sender.username}
-                    </span>
+                    {entry.sender.id.startsWith('discord:') ? (
+                      <span className="text-white">{entry.sender.username}</span>
+                    ) : (
+                      <span
+                        className={twMerge(
+                          entry.sender.id === playerId
+                            ? 'text-amber-300'
+                            : 'cursor-context-menu text-white transition hover:text-sky-300 hover:underline'
+                        )}
+                        title={entry.sender.id === playerId ? undefined : translate(language, 'profile.addFriend')}
+                        onContextMenu={(event) => showPlayerMenu(event, entry.sender)}
+                      >
+                        {entry.sender.username}
+                      </span>
+                    )}
                     <span className="text-neutral-400">: </span>
                     <span className="text-neutral-100">{entry.message}</span>
                   </ChatMessageRow>
