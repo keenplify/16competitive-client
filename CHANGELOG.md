@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1202.3
+
+- Discord messages show the Discord icon next to the sender's name in language chat.
+
 ## v2026.1202.1
 
 - Join public games or spectate competitive games from Discord.
