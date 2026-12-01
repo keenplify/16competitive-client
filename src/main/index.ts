@@ -21,6 +21,7 @@ import { STICKER_CHANNELS } from '../shared/stickers'
 import { listStickers, buySticker, removeSticker, applySticker, getStickerImage } from './skins'
 import { listMusicKits, buyMusicKit, equipMusicKit, previewMusicKit, saveMusicMix } from './skins'
 import { listCollections, getCollection, getCollectionQuote, buyCollection } from './skins'
+import { launcherWindowShown } from './launcher-visibility'
 import { initializePartnerAppIdentity, type InstalledAppIdentity } from './partner-app-identity'
 import { DEFAULT_APP_NAME, INSTALLED_APP_ID } from '../shared/partner-app-shortcuts'
 import { QueueTrayController } from './queue-tray'
@@ -757,6 +758,7 @@ function createWindow(): void {
   installWindowDiagnostics(mainWindow)
   installLauncherDisplayScale(mainWindow, screen)
 
+  mainWindow.once('show', launcherWindowShown)
   mainWindow.on('ready-to-show', () => {
     mainWindow.setBounds(displayBounds)
     if (!updateBanner?.isPresenting()) mainWindow.show()

@@ -41,17 +41,22 @@ test('manual admission retries the owning server through its ten-second grace pe
       ? Response.json({ error: 'MATCH_NOT_AVAILABLE' }, { status: 404 })
       : Response.json(fixture)
   })
-  assert.deepEqual(await requestMacMatchConnection('https://host.example', 'fixture', 'test', () => {}), fixture)
+  assert.deepEqual(
+    await requestMacMatchConnection('https://host.example', 'fixture', 'test', () => {}),
+    fixture
+  )
   assert.ok(attempts > 1 && attempts <= 8)
 })
 
-test('Mac admission stops immediately on a protected match and stops retrying cancelled matches', async t => {
+test('Mac admission stops immediately on a protected match and stops retrying cancelled matches', async (t) => {
   const { requestMacMatchConnection } = await import('../src/main/game/mac-match-connection.ts')
   let current = true
   const request = t.mock.method(globalThis, 'fetch', async () => Response.json({}, { status: 403 }))
-  const launch = () => requestMacMatchConnection('https://host.example', 'fixture', 'test', () => {
-    if (!current) throw new Error('cancelled')
-  })
+  function launch() { // eslint-disable-line @typescript-eslint/explicit-function-return-type -- JavaScript fixture
+    return requestMacMatchConnection('https://host.example', 'fixture', 'test', () => {
+      if (!current) throw new Error('cancelled')
+    })
+  }
   await assert.rejects(launch(), /protected/)
   assert.equal(request.mock.callCount(), 1)
   request.mock.mockImplementation(async () => {

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { systemPreferences } from 'electron'
+import { fastSwitchCommands } from './fast-switch'
 import { requestMacMatchConnection } from './mac-match-connection'
 import { getSessionToken } from '../auth'
 import { manualConnectionCommand } from '../../shared/matchmaking'
@@ -80,7 +81,11 @@ export async function launchMacMatch(
   assertCurrent()
   // The backend validates admission. Use a private cfg so legacy token separators
   // survive command-line parsing. Xash requires "gs" for GoldSrc protocol 48.
-  const command = manualConnectionCommand(connection) + ' gs\n'
+  const command = [
+    ...fastSwitchCommands(settings),
+    manualConnectionCommand(connection) + ' gs',
+    ''
+  ].join('\n')
   const name = '16c_join_' + randomUUID() + '.cfg'
   const file = join(dirname(settings.cs16ExecutablePath), 'cstrike', name)
   await writeFile(file, command, { flag: 'wx', mode: 0o600 })
