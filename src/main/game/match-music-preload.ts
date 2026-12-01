@@ -4,7 +4,7 @@ import { lstat, open, rename, rm, writeFile } from 'node:fs/promises'
 const LIMIT = 24 * 1024 * 1024
 type MusicAsset = { path: string; sha256: string }
 
-export function matchMusicAssets(value: unknown): MusicAsset[] {
+export function matchMusicAssets(value: unknown, includeWav = false): MusicAsset[] {
   if (value === undefined) return []
   if (!Array.isArray(value) || value.length > 4096) throw new Error('MUSIC_MANIFEST_INVALID')
   const paths = new Set<string>()
@@ -28,7 +28,7 @@ export function matchMusicAssets(value: unknown): MusicAsset[] {
       paths.add(asset.path)
       return { path: asset.path, sha256: asset.sha256 }
     })
-    .filter((asset) => asset.path.endsWith('.mp3')) // WAV cues use the required-asset pipeline.
+    .filter((asset) => includeWav || asset.path.endsWith('.mp3')) // WAV cues use the required-asset pipeline.
 }
 
 async function verified(path: string, expected: string): Promise<boolean> {
@@ -71,7 +71,7 @@ export async function preloadMatchMusic(
   token: string,
   signal: AbortSignal
 ): Promise<void> {
-  const selected = matchMusicAssets([asset])[0]
+  const selected = matchMusicAssets([asset], true)[0]
   if (!selected) throw new Error('MUSIC_MANIFEST_INVALID')
   signal.throwIfAborted()
   const path = await destination(selected.path)

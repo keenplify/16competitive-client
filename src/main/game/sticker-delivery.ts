@@ -113,6 +113,7 @@ export async function stageMatchStickers(options: {
   apiUrl: string
   token: string
   gameRoot: string
+  stockRoot?: string
   session: string
   wine?: boolean
 }): Promise<void> {
@@ -153,8 +154,11 @@ export async function stageMatchStickers(options: {
   for (const recipe of recipes) {
     if (Date.now() >= deadline) break
     try {
-      const sourcePath = await realpath(join(root, recipe.sourcePath))
-      const sourceRelative = relative(root, sourcePath)
+      const sourceRoot = options.stockRoot && !recipe.sourcePath.startsWith('models/16competitive/')
+        ? await realpath(options.stockRoot)
+        : root
+      const sourcePath = await realpath(join(sourceRoot, recipe.sourcePath))
+      const sourceRelative = relative(sourceRoot, sourcePath)
       const managedPrefix = 'models/16competitive/'
       const outsideRoot = sourceRelative.startsWith('..') || isAbsolute(sourceRelative)
       const sharedSource =

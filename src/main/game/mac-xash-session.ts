@@ -5,8 +5,10 @@ import { dirname, join } from 'node:path'
 import { systemPreferences } from 'electron'
 import { fastSwitchCommands } from './fast-switch'
 import { requestMacMatchConnection } from './mac-match-connection'
+import { prepareMacCosmetics, type MacCosmeticSession } from './mac-cosmetic-session'
+import type { VoiceTalkChannel } from './voice-ptt'
 import { getSessionToken } from '../auth'
-import { manualConnectionCommand } from '../../shared/matchmaking'
+import { manualConnectionCommand, parseManualConnectionDetails } from '../../shared/matchmaking'
 import type { GameSettings } from '../../shared/game-settings'
 import { macGameDataRoot, macLaunchArgs } from './mac-xash'
 
@@ -31,7 +33,8 @@ export async function launchMacGame(
   id: string,
   args: string[],
   onExit?: (event: { code: number | null; signal: string | null }) => void,
-  assertCurrent?: () => void
+  assertCurrent?: () => void,
+  cosmetics?: MacCosmeticSession
 ): Promise<void> {
   const executable = settings.cs16ExecutablePath
   if (!executable) throw new Error('Select your CS 1.6 installation in Settings.')
@@ -41,7 +44,12 @@ export async function launchMacGame(
   const voiceArgs =
     systemPreferences.getMediaAccessStatus('microphone') === 'granted' ? [] : ['+voice_enable', '0']
   assertCurrent?.()
-  const child = spawn(executable, [...macLaunchArgs(data), ...voiceArgs, ...args], {
+  const env = { ...process.env }
+  delete env.PAPAMO_SKIN_PROBE_SESSION
+  if (cosmetics) env.PAPAMO_SKIN_PROBE_SESSION = cosmetics.directory
+  const clientArgs = cosmetics ? ['-clientlib', cosmetics.clientLibrary] : []
+  const child = spawn(executable, [...macLaunchArgs(data), ...clientArgs, ...voiceArgs, ...args], {
+    env,
     cwd: dirname(executable),
     shell: false,
     stdio: 'ignore'
@@ -68,7 +76,8 @@ export async function launchMacMatch(
   apiUrl: string,
   onExit?: (event: { code: number | null; signal: string | null }) => void,
   browserToken?: string,
-  isCurrent?: () => boolean
+  isCurrent?: () => boolean,
+  onVoicePtt?: (active: boolean, channel: VoiceTalkChannel) => void
 ): Promise<void> {
   const token = browserToken ?? getSessionToken()
   if (!token || !settings.cs16ExecutablePath)
@@ -81,16 +90,33 @@ export async function launchMacMatch(
   assertCurrent()
   // The backend validates admission. Use a private cfg so legacy token separators
   // survive command-line parsing. Xash requires "gs" for GoldSrc protocol 48.
+  const details = parseManualConnectionDetails(connection)
   const command = [
     ...fastSwitchCommands(settings),
-    manualConnectionCommand(connection) + ' gs',
+    manualConnectionCommand(details) + ' gs',
     ''
   ].join('\n')
   const name = '16c_join_' + randomUUID() + '.cfg'
   const file = join(dirname(settings.cs16ExecutablePath), 'cstrike', name)
   await writeFile(file, command, { flag: 'wx', mode: 0o600 })
-  const cleanup = (): Promise<void> => rm(file, { force: true })
+  let cosmetics: MacCosmeticSession | undefined
+  const cleanup = async (): Promise<void> => {
+    await Promise.all([rm(file, { force: true }), cosmetics?.stop()])
+  }
   try {
+    cosmetics = await prepareMacCosmetics(
+      settings,
+      matchId,
+      apiUrl,
+      details.host,
+      details.port,
+      token,
+      assertCurrent,
+      onVoicePtt
+    ).catch(() => {
+      console.warn('[MacCosmetics] Managed enhancements unavailable; starting stock CS 1.6.')
+      return undefined
+    })
     await launchMacGame(
       settings,
       matchId,
@@ -99,7 +125,8 @@ export async function launchMacMatch(
         void cleanup().catch(() => console.warn('Could not remove expired Xash3D connection file.'))
         onExit?.(event)
       },
-      assertCurrent
+      assertCurrent,
+      cosmetics
     )
   } catch (error) {
     await cleanup()

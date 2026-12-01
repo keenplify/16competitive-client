@@ -287,6 +287,7 @@ export const launchCounterStrikeForMatch = (input: MatchLaunchInput): Promise<vo
       })
       try {
         const settings = await getGameSettings()
+        if (input.isCurrent && !input.isCurrent()) throw new Error('The match is no longer active.')
         if (isCounterStrikeActiveForMatch(input.matchId) && !input.forceRestart) return
         await shutdownManagedGame()
         if (process.platform === 'darwin')
@@ -296,7 +297,8 @@ export const launchCounterStrikeForMatch = (input: MatchLaunchInput): Promise<vo
             input.apiUrl ?? API_BASE_URL,
             input.onExit,
             undefined,
-            input.isCurrent
+            input.isCurrent,
+            input.onVoicePtt
           )
         else await launchStandaloneSession(input.matchId, input.apiUrl, settings, input.onExit)
         matchmakingDiagnostics.record('launch_handoff_completed', {

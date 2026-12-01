@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as fs from 'node:fs/promises'
+import * as crypto from 'node:crypto'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { gzipSync } from 'node:zlib'
+import vm from 'node:vm'
+import ts from 'typescript'
+import * as verifier from '../src/main/anticheat/helper-release-verifier.ts'
+
+test('only an approved Mac pair and current match member can start a native session', async (t) => {
+  const base = await fs.mkdtemp(join(tmpdir(), 'cosmetic-session-'))
+  t.after(() => fs.rm(base, { force: true, recursive: true }))
+  const game = await fs.realpath(base)
+  const source = join(game, 'resources/native/mac-arm64')
+  const libs = join(game, 'cstrike/cl_dlls')
+  const directory = join(game, 'session')
+  await Promise.all([source, libs, directory].map((p) => fs.mkdir(p, { recursive: true })))
+  const pair = crypto.generateKeyPairSync('ed25519')
+  const descriptor = (fileName, bytes) => ({
+    fileName,
+    sizeBytes: bytes.length,
+    sha256: crypto.createHash('sha256').update(bytes).digest('hex')
+  })
+  const client = Buffer.from('client-fixture'),
+    mod = Buffer.from('cosmetic-fixture')
+  const config = {
+    macCosmeticsVersion: '1.0.0',
+    version: '1.0.0',
+    registryUrl: 'https://registry.test',
+    publicKeyPem: pair.publicKey.export({ format: 'pem', type: 'spki' })
+  }
+  const manifest = JSON.stringify({
+    schemaVersion: 1,
+    version: config.version,
+    platform: 'darwin',
+    arch: 'arm64',
+    ...descriptor('client_arm64.dylib', client),
+    cosmeticModule: descriptor('libpapamo_xash_cosmetics.dylib', mod)
+  })
+  const envelope = {
+    manifest,
+    signature: crypto.sign(null, Buffer.from(manifest), pair.privateKey).toString('base64')
+  }
+  for (const [file, bytes] of [
+    ['manifest.json', JSON.stringify(envelope)],
+    ['client_arm64.dylib.gz', gzipSync(client)],
+    ['libpapamo_xash_cosmetics.dylib.gz', gzipSync(mod)]
+  ])
+    await fs.writeFile(join(source, file), bytes)
+  const matchId = '12345678-1234-4123-8123-123456789abc'
+  const host = '127.0.0.1',
+    port = 27015
+  let approved = false,
+    member = true,
+    stopped = 0,
+    nextCheck,
+    started = 0
+  const context = vm.createContext({
+    Buffer,
+    URL,
+    AbortSignal,
+    AbortController,
+    console,
+    process,
+    setTimeout: (fn) => {
+      nextCheck = fn
+      return 1
+    },
+    clearTimeout: () => {},
+    fetch: async (url, options) => {
+      assert.equal(options.redirect, 'error')
+      if (url.hostname === 'registry.test') {
+        assert.equal(options.headers, undefined)
+        return Response.json(approved ? envelope : { error: 'revoked' })
+      }
+      assert.equal(options.headers.authorization, 'Bearer fixture')
+      if (url.pathname.endsWith('/assets')) return Response.json({ musicAssets: [] })
+      return Response.json(
+        member ? { matchId, host, port, playerName: 'Player' } : { state: 'finished' }
+      )
+    }
+  })
+  const mocks = {
+    electron: { app: { isPackaged: false, getAppPath: () => game } },
+    '../../../helper-release.json': { default: config },
+    '../anticheat/helper-release-verifier': verifier,
+    '../../shared/web-helper-link': {
+      allowedHelperApiOrigin: (origin) => origin === 'https://region.test'
+    },
+    './scoreboard-overlay': {
+      ScoreboardOverlaySession: {
+        start: async (...args) => {
+          assert.equal(args[4], host + ':' + port)
+          assert.equal(args.at(-1).token(), 'fixture')
+          started++
+          return {
+            directory,
+            stop: () => {
+              stopped++
+            }
+          }
+        }
+      }
+    },
+    './match-music-preload': { matchMusicAssets: () => [], preloadMatchMusic: () => {} },
+    './shared-model-directory': { managedAssetDestination: () => {} },
+    './live-session-file': { writeLiveSessionFile: fs.writeFile },
+    './voice-ptt': {
+      prepareVoicePtt: () => {
+        throw new Error('unexpected native voice')
+      },
+      goldSrcKeyCode: (key) => key.charCodeAt(0)
+    }
+  }
+  const code = ts.transpileModule(
+    await fs.readFile('src/main/game/mac-cosmetic-session.ts', 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }
+  ).outputText
+  const module = new vm.SourceTextModule(code, { context })
+  await module.link(async (name) => {
+    const values = mocks[name] ?? (await import(name))
+    return new vm.SyntheticModule(
+      Object.keys(values),
+      function () {
+        for (const [key, val] of Object.entries(values)) this.setExport(key, val)
+      },
+      { context }
+    )
+  })
+  await module.evaluate()
+  const start = (partner) =>
+    module.namespace.prepareMacCosmetics(
+      {
+        cs16ExecutablePath: join(game, 'xash3d'),
+        cs16FolderPath: game,
+        nextClientIntegrationEnabled: true,
+        voicePttKeys: ['K', 'B'],
+        playerPingKey: 'M',
+        killCardsEnabled: true
+      },
+      matchId,
+      'https://region.test',
+      host,
+      port,
+      'fixture',
+      () => {},
+      undefined,
+      partner
+    )
+  await assert.rejects(start(), /not approved/)
+  approved = true
+  member = false
+  await assert.rejects(start(), /no longer authorized/)
+  member = true
+  await fs.writeFile(join(source, 'client_arm64.dylib.gz'), gzipSync(Buffer.alloc(client.length)))
+  await assert.rejects(start(), /hash or size/)
+  assert.equal(started, 0)
+  assert.deepEqual(await fs.readdir(libs), [])
+  await fs.writeFile(join(source, 'client_arm64.dylib.gz'), gzipSync(client))
+  const session = await start()
+  assert.deepEqual(await fs.readFile(join(game, 'cstrike', session.clientLibrary)), client)
+  assert.equal(
+    await fs.readFile(join(directory, 'xash-stock-root'), 'utf8'),
+    join(game, 'cstrike') + '\n'
+  )
+  member = false
+  nextCheck()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(stopped, 1)
+  await session.stop()
+  assert.deepEqual(await fs.readdir(libs), [])
+  let present = false
+  const partner = await start({
+    username: 'Player',
+    serverId: 's',
+    connectionId: 'c',
+    pages: async () => [],
+    presence: async () => present
+  })
+  const flag = join(directory, 'papamovgui2-server.enabled')
+  await assert.rejects(fs.stat(flag), { code: 'ENOENT' })
+  nextCheck()
+  await new Promise((resolve) => setImmediate(resolve))
+  await assert.rejects(fs.stat(flag), { code: 'ENOENT' })
+  present = true
+  nextCheck()
+  for (let i = 0; i < 25; i++) {
+    if (await fs.stat(flag).catch(() => null)) break
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+  assert.equal(await fs.readFile(flag, 'utf8'), '1\n')
+  const before = stopped
+  present = false
+  nextCheck()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(stopped, before + 1)
+  await partner.stop()
+  assert.deepEqual(await fs.readdir(libs), [])
+})

@@ -1,3 +1,5 @@
+import { prepareMacCosmetics } from './game/mac-cosmetic-session'
+import { cachePartnerUi } from './game/partner-html-renderer'
 import { launchMacGame } from './game/mac-xash-session'
 import { loadGoldsrcLaunchArgs } from './game/goldsrc-cvars'
 import { launchStandalonePartner } from './game/standalone-session'
@@ -13,7 +15,7 @@ import { app } from 'electron'
 import { LegacyGameService } from './game/legacy-game-service'
 import { cs13Adapter } from './game/adapters/cs13'
 import { getPartnerBranding } from './partner-branding'
-import { getSessionPlayerId, getSessionToken } from './auth'
+import { getSessionPlayerId, getSessionToken, getSessionUsername } from './auth'
 import { getGameSettings } from './game/game-settings'
 import { launchOrdinaryCounterStrike, shutdownManagedGame } from './game/cs16-launcher'
 import { matchmakingConnection } from './matchmaking'
@@ -273,14 +275,56 @@ export async function connectPartnerServer(
     }
     const settings = await getGameSettings(true)
     if (process.platform === 'darwin') {
-      const { ticket } = await requestPartnerLaunchTicket(id, token)
+      const { ticket, connectionId } = await requestPartnerLaunchTicket(id, token)
       await launchOrdinaryCounterStrike(async () => {
-        if (getSessionToken() !== token || matchmakingConnection.isBusyForPartnerServer())
-          throw new Error('MATCH_BUSY')
-        await launchMacGame(settings, id, [
-          ...partnerLaunchArguments(address, server.port, ticket),
-          'gs'
-        ])
+        const assertCurrent = (): void => {
+          if (getSessionToken() !== token || matchmakingConnection.isBusyForPartnerServer())
+            throw new Error('MATCH_BUSY')
+        }
+        assertCurrent()
+        const username = getSessionUsername()
+        const cosmetics =
+          ticket && connectionId && username && settings.nextClientIntegrationEnabled
+            ? await (async () => {
+                const api = new URL(API_BASE_URL)
+                return prepareMacCosmetics(
+                  settings,
+                  'partner-' + id,
+                  api.origin,
+                  address,
+                  server.port,
+                  token,
+                  assertCurrent,
+                  undefined,
+                  {
+                    serverId: id,
+                    connectionId,
+                    username,
+                    pages: () =>
+                      cachePartnerUi(api, id, join(app.getPath('userData'), 'partner-ui-cache')),
+                    presence: async () => {
+                      const presence = await currentPartnerPresence()
+                      return presence?.server.id === id && presence.connectionId === connectionId
+                    }
+                  }
+                )
+              })().catch(() => undefined)
+            : undefined
+        try {
+          await launchMacGame(
+            settings,
+            id,
+            [...partnerLaunchArguments(address, server.port, ticket), 'gs'],
+            () => {
+              void cosmetics?.stop().catch(() => undefined)
+            },
+            assertCurrent,
+            cosmetics
+          )
+        } catch (error) {
+          await cosmetics?.stop()
+          throw error
+        }
       })
       if (group) await markPartnerGroupLaunched(group.id)
       return
