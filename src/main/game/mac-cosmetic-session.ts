@@ -169,7 +169,7 @@ export async function prepareMacCosmetics(
   }
 ): Promise<MacCosmeticSession | undefined> {
   const windows = process.platform === 'win32' && process.env.SIXTEEN_WINDOWS_XASH === '1'
-  const version = windows ? '0.1.111' : release.privateMacCosmeticsVersion
+  const version = windows ? '0.1.112' : release.privateMacCosmeticsVersion
   if (!version || !settings.nextClientIntegrationEnabled || !settings.cs16ExecutablePath) return
   const source = windows
     ? join(dirname(settings.cs16ExecutablePath), '..', 'approved-sdk', version)

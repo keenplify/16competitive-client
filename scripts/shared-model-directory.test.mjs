@@ -101,6 +101,7 @@ for (const game of ['cs13', 'cs16']) {
     ).outputText
     const dependencies = {
       electron: { app: { getPath: () => '/user-data' } },
+      './windows-xash': { usesWindowsXash: () => false, windowsXashRoot: assert.fail },
       'node:path': path,
       './game-settings': {
         getSavedCs16Executable: async () => {

@@ -20,7 +20,7 @@ for (const windows of [false, true])
     const base = await fs.mkdtemp(join(tmpdir(), 'cosmetic-session-'))
     t.after(() => fs.rm(base, { force: true, recursive: true }))
     const game = join(await fs.realpath(base), 'runtime')
-    const version = windows ? '0.1.111' : '1.0.0'
+    const version = windows ? '0.1.112' : '1.0.0'
     const clientName = windows ? 'client_amd64.dll' : 'client_arm64.dylib.gz'
     const moduleName = windows ? 'papamo_cosmetic_module.dll' : 'libpapamo_xash_cosmetics.dylib.gz'
     const archive = windows ? (bytes) => bytes : gzipSync
