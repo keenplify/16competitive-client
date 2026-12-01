@@ -187,6 +187,22 @@ test('Match Found preload downloads targeted sticker artwork before reporting re
   }
 })
 
+test('a replayed match reuses both an in-flight and a completed asset preload', async () => {
+  const h = await harness([], sprite, [], [], [])
+  try {
+    const start = () => h.api.startMatchAssetPreload(matchId, 'https://backend.example.test')
+    const first = start()
+    assert.equal(start(), first)
+    await first
+    const requests = h.requests.length
+    await start()
+    assert.equal(h.requests.length, requests)
+  } finally {
+    h.api.clearMatchAssetPreload(matchId)
+    await h.cleanup()
+  }
+})
+
 test('Music Kit manifests accept only their versioned audio WAV paths', () => {
   const hash = '47688106b8edd1ba59da8eeb9d5379a8'
   assert.equal(versionedGameAssetHash(`sound/16competitive/music/${hash}/audio.wav`), hash)

@@ -11,12 +11,13 @@ export function ConnectionBanner(): React.JSX.Element | null {
 
   useEffect(() => {
     const handleOffline = (): void => setIsOnline(false)
+    const handleFocus = (): void => {
+      const status = useMatchmakingStore.getState().connectionStatus
+      if (hasSession && (status === 'disconnected' || status === 'reconnecting')) void connect()
+    }
     const handleOnline = (): void => {
       setIsOnline(true)
-      if (hasSession) void connect()
-    }
-    const handleFocus = (): void => {
-      if (hasSession) void connect()
+      handleFocus()
     }
 
     window.addEventListener('offline', handleOffline)

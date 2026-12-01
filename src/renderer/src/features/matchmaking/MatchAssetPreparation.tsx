@@ -82,7 +82,9 @@ export function MatchAssetPreparation(): JSX.Element {
       ariaLabel: label
     }
     if (toastId.current !== null) {
-      toast.update(toastId.current, { ...options, render: label, delay: 0 })
+      // A numeric delay (even zero) queues an update that can run after
+      // dismissal when a background window's timers resume.
+      toast.update(toastId.current, { ...options, render: label, delay: undefined })
     } else {
       toastId.current = toast(label, options)
     }

@@ -22,8 +22,9 @@ test(
           contents: `
         import React from 'react'; import {createRoot} from 'react-dom/client';
         import {MatchAssetPreparation} from './src/renderer/src/features/matchmaking/MatchAssetPreparation';
+        import {ConnectionBanner} from './src/renderer/src/features/matchmaking/ConnectionBanner';
         import 'react-toastify/dist/ReactToastify.css'; import './src/renderer/src/assets/toast.css';
-        createRoot(document.getElementById('root')).render(<MatchAssetPreparation/>);
+        createRoot(document.getElementById('root')).render(<><ConnectionBanner/><MatchAssetPreparation/></>);
       `
         },
         bundle: true,
@@ -38,17 +39,20 @@ test(
           {
             name: 'fixture',
             setup(b) {
-              b.onResolve({ filter: /^\.\/matchmaking.store$|^\.\.\/i18n\/i18n$/ }, (args) => ({
+              b.onResolve({ filter: /^\.\/matchmaking.store$|^\.\.\/(i18n\/i18n|auth\/auth.store)$/ }, (args) => ({
                 path: args.path,
                 namespace: 'fixture'
               }))
               b.onLoad({ filter: /.*/, namespace: 'fixture' }, (args) => ({
                 resolveDir: process.cwd(),
                 loader: 'js',
-                contents: args.path.includes('matchmaking.store')
+                contents: args.path.includes('auth.store')
+                  ? 'export const useAuthStore=selector=>selector({session:{player:{id:"fixture"}}})'
+                  : args.path.includes('matchmaking.store')
                   ? `
             import {create} from 'zustand';
-            export const useMatchmakingStore=create(()=>({assetPreparation:{status:'idle',completedFiles:0,totalFiles:0},launchPreparation:null}));
+            window.connectCalls=0;
+            export const useMatchmakingStore=create(()=>({connectionStatus:'ready',connect:async()=>{window.connectCalls++},assetPreparation:{status:'idle',completedFiles:0,totalFiles:0},launchPreparation:null}));
             window.progressStore=useMatchmakingStore;
           `
                   : `
@@ -79,6 +83,11 @@ test(
           await w.loadURL(${JSON.stringify(pathToFileURL(join(dir, 'index.html')).href)});
           const run=code=>w.webContents.executeJavaScript(code); const pause=()=>new Promise(r=>setTimeout(r,400));await pause();
           await run('document.querySelector("dialog").showModal()');
+          for(const status of ['ready','authenticating','handoff','connecting','disconnected','reconnecting']){
+            const calls=await run('progressStore.setState({connectionStatus:'+JSON.stringify(status)+'});window.connectCalls=0;window.dispatchEvent(new Event("focus"));window.connectCalls');
+            assert.equal(calls,['disconnected','reconnecting'].includes(status)?1:0,status);
+          }
+          await run('progressStore.setState({connectionStatus:"ready"})');
           const initial=await run('document.querySelector("#content").getBoundingClientRect().y');
           for(const phase of ['checking','downloading','sticker_bake','starting','ready']){
             await run('progressStore.setState({launchPreparation:{phase:'+JSON.stringify(phase)+',completed:1,total:3}})'); await pause();
