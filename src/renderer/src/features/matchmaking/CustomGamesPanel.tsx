@@ -221,26 +221,13 @@ export function CustomGamesPanel({
   const runAction = async (action: () => Promise<void>) => {
     if (busy) return
     setActionPending(true)
-    const id = toast.loading(t('roomLobby.updating'))
     try {
       await action()
       const error = useCustomGamesStore.getState().error
-      toast.update(id, {
-        render:
-          error === t('customRoom.betInsufficient')
-            ? fundsMessage(error)
-            : (error ?? t('roomLobby.updated')),
-        type: error ? 'error' : 'success',
-        isLoading: false,
-        autoClose: 3500
-      })
+      if (error)
+        toast.error(error === t('customRoom.betInsufficient') ? fundsMessage(error) : error)
     } catch (error) {
-      toast.update(id, {
-        render: error instanceof Error ? error.message : t('customGames.errorTitle'),
-        type: 'error',
-        isLoading: false,
-        autoClose: 4000
-      })
+      toast.error(error instanceof Error ? error.message : t('customGames.errorTitle'))
     } finally {
       setActionPending(false)
     }
