@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1202.4
+
+- Alt-tabbing back to a ready check keeps your download progress in place.
+
 ## v2026.1202.3
 
 - Discord messages show the Discord icon next to the sender's name in language chat.
