@@ -6,10 +6,10 @@ module.exports = async function beforePack(context) {
   const arch = { 0: 'ia32', 1: 'x64', 2: 'armv7l', 3: 'arm64', 4: 'universal' }[context.arch]
   const platform = { win32: 'win', linux: 'linux', darwin: 'mac' }[context.electronPlatformName]
   if (platform === 'mac') {
+    const { existsSync, readdirSync, readFileSync } = await import('node:fs')
     const macCosmeticsVersion =
       process.env.MAC_OWNER_COSMETICS === '1' &&
-      require('../helper-release.json').privateMacCosmeticsVersion
-    const { existsSync, readdirSync } = require('node:fs')
+      JSON.parse(readFileSync(join(__dirname, '..', 'helper-release.json'), 'utf8')).privateMacCosmeticsVersion
     const directory = join(__dirname, '..', 'resources/native/mac-arm64')
     const allowed = ['manifest.json', 'client_arm64.dylib.gz', 'libpapamo_xash_cosmetics.dylib.gz']
     if (

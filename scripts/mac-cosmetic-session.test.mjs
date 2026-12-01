@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/explicit-function-return-type -- JavaScript runtime fixture. */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as fs from 'node:fs/promises'
@@ -55,6 +56,7 @@ test('only an approved Mac pair and current match member can start a native sess
   }
   await fs.writeFile(await managedAssetDestination(join(game, 'cstrike'), cueAsset.path), cue)
   const pair = crypto.generateKeyPairSync('ed25519')
+  /** @returns {{fileName: string, sizeBytes: number, sha256: string}} */
   const descriptor = (fileName, bytes) => ({
     fileName,
     sizeBytes: bytes.length,
@@ -172,6 +174,7 @@ test('only an approved Mac pair and current match member can start a native sess
     )
   })
   await module.evaluate()
+  /** @returns {Promise<object | null>} */
   const start = (partner) =>
     module.namespace.prepareMacCosmetics(
       {
