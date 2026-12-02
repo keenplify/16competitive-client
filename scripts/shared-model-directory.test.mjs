@@ -110,6 +110,9 @@ for (const game of ['cs13', 'cs16']) {
         }
       },
       './game-directory': { ensureLauncherContentDirectory: async () => '/cs16/cstrike' },
+      './cs13-match-installation': {
+        prepareCs13MatchInstallation: async () => ({ gameDirectory: '/cs13/cstrk13' })
+      },
       './legacy-game-service': {
         LegacyGameService: class {
           // JavaScript VM fixture; return type is inferred.
@@ -140,9 +143,12 @@ for (const game of ['cs13', 'cs16']) {
       )
     })
     await module.evaluate()
-    const storage = await module.namespace.prepareSkinStorage(game)
-    assert.equal(storage.contentRoot, `/${game}/cstrike`)
-    assert.deepEqual(roots, [`/${game}/cstrike`])
+    const storage = await module.namespace.prepareSkinStorage(game, true)
+    const matchRoot = game === 'cs13' ? '/cs13/cstrk13' : '/cs16/cstrike'
+    assert.equal(storage.contentRoot, matchRoot)
+    assert.deepEqual(roots, game === 'cs13' ? ['/cs13/cstrike', matchRoot] : [matchRoot])
+    const cue = 'sound/16competitive/cue/6ae5908f317cb1c818b92316/action.wav'
+    assert.equal(await storage.destination(cue), path.join(matchRoot, cue))
     assert.equal(
       await storage.destination('models/16competitive/knife/v.mdl'),
       path.join('/user-data', 'game-assets', 'models', '16competitive', 'knife', 'v.mdl')

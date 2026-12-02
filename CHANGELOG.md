@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1203.6
+
+- CS 1.3 now prepares match sounds and map resources in the active game folder before connecting.
+
 ## v2026.1203.5
 
 - CS 1.3 setup shows download progress and the percentage downloaded.

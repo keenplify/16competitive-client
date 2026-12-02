@@ -126,6 +126,42 @@ sprite.writeInt32LE(2, 57)
 sprite.writeInt32LE(2, 61)
 const sha256 = crypto.createHash('sha256').update(sprite).digest('hex')
 
+test('CS 1.3 installs the server cue and missing map resources before reporting ready', async () => {
+  const wave = Buffer.alloc(44)
+  wave.write('RIFF')
+  wave.write('WAVE', 8)
+  const hash = crypto.createHash('sha256').update(wave).digest('hex')
+  const cue = `sound/16competitive/cue/${hash.slice(0, 24)}/action.wav`
+  const ambient = 'sound/glacier/wind.wav'
+  const h = await harness(
+    [
+      { path: cue, sha256: hash },
+      { path: ambient, sha256: hash, mapResource: true }
+    ],
+    wave
+  )
+  const start = () =>
+    h.api.startMatchAssetPreload(
+      matchId,
+      'https://backend.example.test',
+      (p) => h.progress.push(p),
+      'cs13'
+    )
+  try {
+    await start()
+    assert.equal(h.progress.at(-1).status, 'ready')
+    assert.equal(h.api.canUseMatchFastDlFallback(matchId), false)
+    for (const file of [cue, ambient])
+      assert.deepEqual(await fs.readFile(path.join(h.root, file)), wave)
+    h.api.clearMatchAssetPreload(matchId)
+    await fs.writeFile(path.join(h.root, ambient), 'player copy')
+    await assert.rejects(start(), /Existing map resource differs/)
+    assert.equal(await fs.readFile(path.join(h.root, ambient), 'utf8'), 'player copy')
+  } finally {
+    await h.cleanup()
+  }
+})
+
 test(
   'optional music begins at Match Found without delaying readiness and remains cancellable afterward',
   { timeout: 5000 },

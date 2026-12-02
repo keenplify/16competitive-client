@@ -4,6 +4,8 @@ import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { getSavedCs16Executable } from './game-settings'
 import { ensureLauncherContentDirectory } from './game-directory'
 import { LegacyGameService } from './legacy-game-service'
+import { prepareCs13MatchInstallation } from './cs13-match-installation'
+import type { LegacyInstallation } from '../../shared/legacy-game'
 import { ensureSharedModelDirectory, managedAssetDestination } from './shared-model-directory'
 
 let pending: Promise<void> = Promise.resolve()
@@ -25,12 +27,16 @@ export function sharedModelDirectory(): string {
   )
 }
 
-export async function prepareSkinStorage(game: 'cs16' | 'cs13' = 'cs16'): Promise<{
+export async function prepareSkinStorage(
+  game: 'cs16' | 'cs13' = 'cs16',
+  forMatch = false
+): Promise<{
   contentRoot: string
   destination: (path: string) => Promise<string>
 }> {
   const shared = sharedModelDirectory()
   let contentRoot: string | null | undefined
+  let legacy: LegacyInstallation | null = null
   if (game === 'cs13') {
     const profile = await new LegacyGameService({
       settingsPath: join(app.getPath('userData'), 'cs13-installation.json'),
@@ -40,7 +46,8 @@ export async function prepareSkinStorage(game: 'cs16' | 'cs13' = 'cs16'): Promis
       launch: async () => {}
     }).get()
     if (!profile.ok) throw new Error('legacy.error.settingsFailed')
-    contentRoot = profile.value.installation?.gameDirectory
+    legacy = profile.value.installation ?? null
+    contentRoot = legacy?.gameDirectory
     if (!contentRoot)
       throw new Error(
         profile.value.folderPath
@@ -63,18 +70,24 @@ export async function prepareSkinStorage(game: 'cs16' | 'cs13' = 'cs16'): Promis
       throw new Error('Choose your Counter-Strike folder in Settings before joining a match.')
   }
   // Catalog sync and match preparation may overlap; migrations must serialize.
+  let matchRoot = contentRoot
   const task = pending
     .catch(() => undefined)
     .then(async () => {
       await ensureSharedModelDirectory(contentRoot, shared)
+      if (forMatch && legacy && legacy.modDirectory !== 'cstrk13') {
+        const matchInstall = await prepareCs13MatchInstallation(legacy, process.platform)
+        matchRoot = matchInstall.gameDirectory
+        await ensureSharedModelDirectory(matchRoot, shared)
+      }
     })
   pending = task
   await task
   return {
-    contentRoot,
+    contentRoot: matchRoot,
     destination: (path) =>
       path.startsWith('models/16competitive/')
         ? managedAssetDestination(shared, path.slice('models/16competitive/'.length))
-        : managedAssetDestination(contentRoot, path)
+        : managedAssetDestination(matchRoot, path)
   }
 }

@@ -3,7 +3,7 @@ import { matchStickerArtwork } from './match-sticker-preload'
 import { matchMusicAssets, preloadMatchMusic } from './match-music-preload'
 import { stickerImagePath } from '../../shared/stickers'
 import { createHash, randomUUID } from 'node:crypto'
-import { mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
+import { link, mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { getSessionToken } from '../auth'
 import { prepareSkinStorage } from './shared-skin-storage'
@@ -33,6 +33,7 @@ const CATALOG_ASSET_PATH =
 interface MatchAsset {
   path: string
   sha256?: string
+  mapResource?: true
 }
 
 interface MatchAssetsResponse {
@@ -71,8 +72,28 @@ const retryDelay = (baseDelay: number, maxDelay: number, attempt: number): numbe
 const isRetryableHttpStatus = (status: number): boolean =>
   status === 404 || status === 408 || status === 425 || status === 429 || status >= 500
 
-const isValidGoldSrcAsset = (path: string, bytes: Buffer): boolean => {
-  if (bytes.length < 16 || bytes.length > maxAssetSize(path)) return false
+const isMapResource = (path: string): boolean =>
+  path.length <= 256 &&
+  !path.includes('..') &&
+  !path.includes('/16competitive/') &&
+  path
+    .split('/')
+    .every(
+      (part) =>
+        /^[a-z0-9_-][a-z0-9_.-]*$/i.test(part) &&
+        !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part) &&
+        !part.endsWith('.')
+    ) &&
+  /^(?:maps\/.+\.(?:txt|res)|models\/.+\.mdl|sound\/.+\.(?:wav|mp3)|sprites\/.+\.(?:spr|txt)|gfx\/.+\.(?:tga|bmp)|overviews\/.+\.(?:txt|bmp|tga)|resource\/.+\.(?:txt|res|bmp|tga)|events\/.+\.sc|media\/.+\.(?:wav|mp3|png|jpg|webp|gif|mp4|webm)|[^/]+\.wad)$/.test(
+    path
+  )
+
+const isValidGoldSrcAsset = (path: string, bytes: Buffer, mapResource = false): boolean => {
+  if (
+    bytes.length < (mapResource ? 1 : 16) ||
+    bytes.length > (mapResource ? MAX_MAP_SIZE : maxAssetSize(path))
+  )
+    return false
   if (MAP_BSP_PATH.test(path)) return bytes.readInt32LE(0) === 30
   if (path.endsWith('.mdl')) return bytes.subarray(0, 4).toString() === 'IDST'
   if (path.endsWith('.spr')) return bytes.subarray(0, 4).toString() === 'IDSP'
@@ -83,7 +104,9 @@ const isValidGoldSrcAsset = (path: string, bytes: Buffer): boolean => {
       bytes.subarray(8, 12).toString() === 'WAVE'
     )
   }
-  return false
+  if (mapResource && path.endsWith('.wad')) return /^WAD[23]$/.test(bytes.toString('ascii', 0, 4))
+  if (mapResource && path.endsWith('.bmp')) return bytes.toString('ascii', 0, 2) === 'BM'
+  return mapResource && isMapResource(path)
 }
 
 const isMatchAsset = (value: unknown): value is MatchAsset => {
@@ -91,6 +114,8 @@ const isMatchAsset = (value: unknown): value is MatchAsset => {
   const asset = value as Record<string, unknown>
   return (
     typeof asset.path === 'string' &&
+    (asset.mapResource === undefined ||
+      (asset.mapResource === true && isMapResource(asset.path))) &&
     (asset.sha256 === undefined || (typeof asset.sha256 === 'string' && SHA256.test(asset.sha256)))
   )
 }
@@ -103,11 +128,13 @@ const isMatchAssetsResponse = (value: unknown): value is MatchAssetsResponse => 
 
 type AssetStorage = Awaited<ReturnType<typeof prepareSkinStorage>>
 
-const destinationFor = async (storage: AssetStorage, assetPath: string): Promise<string> => {
+const destinationFor = async (storage: AssetStorage, asset: MatchAsset): Promise<string> => {
+  const assetPath = asset.path
   if (
     !versionedGameAssetHash(assetPath) &&
     !MAP_BSP_PATH.test(assetPath) &&
-    !isBundledPingAssetPath(assetPath)
+    !isBundledPingAssetPath(assetPath) &&
+    !asset.mapResource
   )
     throw new Error(`Match manifest contains an unsafe asset path: ${assetPath}`)
   return storage.destination(assetPath)
@@ -120,7 +147,7 @@ const catalogDestinationFor = async (storage: AssetStorage, assetPath: string): 
 }
 
 const expectedHashFor = (asset: MatchAsset): string => {
-  if (isBundledPingAssetPath(asset.path)) {
+  if (asset.mapResource || isBundledPingAssetPath(asset.path)) {
     if (!asset.sha256) throw new NonRetryableAssetError('Match asset manifest is invalid.')
     return asset.sha256
   }
@@ -139,10 +166,15 @@ const expectedHashFor = (asset: MatchAsset): string => {
 const hasExpectedHash = async (
   destination: string,
   expectedHash: string,
-  assetPath: string
+  assetPath: string,
+  mapResource = false
 ): Promise<boolean> => {
   const metadata = await stat(destination).catch(() => null)
-  if (!metadata?.isFile() || metadata.size < 16 || metadata.size > maxAssetSize(assetPath)) {
+  if (
+    !metadata?.isFile() ||
+    metadata.size < (mapResource ? 1 : 16) ||
+    metadata.size > (mapResource ? MAX_MAP_SIZE : maxAssetSize(assetPath))
+  ) {
     console.debug('[MatchAssets] cache miss', {
       destination,
       reason: metadata ? 'invalid-size-or-type' : 'missing'
@@ -213,20 +245,44 @@ const fetchAssetBytes = async (
       const contentLength = lengthHeader === null ? NaN : Number(lengthHeader)
       if (
         Number.isFinite(contentLength) &&
-        (contentLength < 16 || contentLength > maxAssetSize(asset.path))
+        (contentLength < (asset.mapResource ? 1 : 16) ||
+          contentLength > (asset.mapResource ? MAX_MAP_SIZE : maxAssetSize(asset.path)))
       ) {
         throw new NonRetryableAssetError(`Match asset has an unsupported size: ${asset.path}`)
       }
 
       onTransfer(true)
-      const bytes = Buffer.from(await response.arrayBuffer().finally(() => onTransfer(false)))
+      const reader = response.body?.getReader()
+      if (!reader) {
+        onTransfer(false)
+        throw new Error(`Match asset response was empty: ${asset.path}`)
+      }
+      const chunks: Uint8Array[] = []
+      let size = 0
+      const limit = asset.mapResource ? MAX_MAP_SIZE : maxAssetSize(asset.path)
+      try {
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) break
+          size += value.byteLength
+          if (size > limit) {
+            await reader.cancel()
+            throw new NonRetryableAssetError(`Match asset exceeds the size limit: ${asset.path}`)
+          }
+          chunks.push(value)
+        }
+      } finally {
+        reader.releaseLock()
+        onTransfer(false)
+      }
+      const bytes = Buffer.concat(chunks, size)
       console.info('[MatchAssets] asset body received', {
         matchId,
         path: asset.path,
         attempt,
         bytes: bytes.length
       })
-      if (!isValidGoldSrcAsset(asset.path, bytes)) {
+      if (!isValidGoldSrcAsset(asset.path, bytes, asset.mapResource)) {
         throw new Error(`Match asset is not a valid GoldSrc asset: ${asset.path}`)
       }
       const actualHash = createHash('sha256').update(bytes).digest('hex')
@@ -279,9 +335,9 @@ const downloadAsset = async (
   signal: AbortSignal,
   onTransfer: (active: boolean) => void
 ): Promise<void> => {
-  const destination = await destinationFor(storage, asset.path)
+  const destination = await destinationFor(storage, asset)
   const expectedHash = expectedHashFor(asset)
-  if (await hasExpectedHash(destination, expectedHash, asset.path)) {
+  if (await hasExpectedHash(destination, expectedHash, asset.path, asset.mapResource)) {
     console.info('[MatchAssets] using cached asset', { matchId, path: asset.path })
     return
   }
@@ -300,7 +356,15 @@ const downloadAsset = async (
   const temporary = `${destination}.${randomUUID()}.partial`
   try {
     await writeFile(temporary, bytes, { mode: 0o600 })
-    await rename(temporary, destination)
+    if (asset.mapResource) {
+      await link(temporary, destination).catch(async (error: NodeJS.ErrnoException) => {
+        if (
+          error.code !== 'EEXIST' ||
+          !(await hasExpectedHash(destination, expectedHash, asset.path, true))
+        )
+          throw error
+      })
+    } else await rename(temporary, destination)
     console.info('[MatchAssets] asset installed', {
       matchId,
       path: asset.path,
@@ -622,7 +686,7 @@ const loadManifest = async (
       const response = await fetch(manifestUrl, {
         headers: {
           authorization: `Bearer ${token}`,
-          ...(localMusic ? { 'X-16C-Local-Music': 'v1' } : {})
+          ...(localMusic ? { 'X-16C-Local-Music': 'v1' } : { 'X-16C-Map-Resources': 'v1' })
         },
         redirect: 'error',
         signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)])
@@ -685,7 +749,7 @@ const preload = async (
   if (!['https:', 'http:'].includes(apiUrl.protocol) || apiUrl.username || apiUrl.password) {
     throw new Error('Match asset server URL is invalid.')
   }
-  const storage = await prepareSkinStorage(game)
+  const storage = await prepareSkinStorage(game, true)
   const manifestUrl = new URL(`/matches/${encodeURIComponent(matchId)}/assets`, apiUrl)
   console.info('[MatchAssets] match preload started', { matchId, assetRoot: storage.contentRoot })
   onProgress?.({ status: 'checking', completedFiles: 0, totalFiles: 0 })
@@ -710,7 +774,9 @@ const preload = async (
 
   const uniqueAssets = new Map<string, MatchAsset>()
   for (const asset of payload.assets) {
-    await destinationFor(storage, asset.path)
+    if (asset.mapResource && game !== 'cs13')
+      throw new NonRetryableAssetError('Unexpected map resource.')
+    await destinationFor(storage, asset)
     expectedHashFor(asset)
     if (uniqueAssets.has(asset.path))
       throw new Error(`Match manifest has a duplicate asset: ${asset.path}`)
@@ -722,11 +788,13 @@ const preload = async (
   // GoldSrc only requests missing resources. Remove any invalid launcher-managed
   // copy before allowing an in-game download fallback.
   for (const asset of uniqueAssets.values()) {
-    const destination = await destinationFor(storage, asset.path)
+    const destination = await destinationFor(storage, asset)
     if (
       (await stat(destination).catch(() => null)) &&
-      !(await hasExpectedHash(destination, expectedHashFor(asset), asset.path))
+      !(await hasExpectedHash(destination, expectedHashFor(asset), asset.path, asset.mapResource))
     ) {
+      if (asset.mapResource)
+        throw new Error(`Existing map resource differs from the match version: ${asset.path}`)
       await unlink(destination)
       console.warn('[MatchAssets] removed invalid managed asset before FastDL fallback', {
         matchId,
@@ -734,7 +802,7 @@ const preload = async (
       })
     }
   }
-  fastDlEligibleMatches.add(matchId)
+  if (game === 'cs16') fastDlEligibleMatches.add(matchId)
   console.info('[MatchAssets] preparing match assets', { matchId, count: uniqueAssets.size })
   let completedFiles = 0
   let totalFiles = uniqueAssets.size
