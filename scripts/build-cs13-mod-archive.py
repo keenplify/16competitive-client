@@ -29,5 +29,8 @@ with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as result:
         entry = zipfile.ZipInfo(prefix + source.name)
         entry.create_system = 3
         entry.external_attr = 0o100755 << 16
-        result.writestr(entry, source.read_bytes())
+        data = source.read_bytes()
+        if source.suffix == ".cmd":
+            data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        result.writestr(entry, data)
     result.write(sources / "Read me.txt", prefix + "Read me.txt")
