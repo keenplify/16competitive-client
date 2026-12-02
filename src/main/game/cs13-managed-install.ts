@@ -13,7 +13,9 @@ import {
   rm,
   writeFile
 } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, parse } from 'node:path'
+import { homedir } from 'node:os'
+import type { NextClientInstallProgress } from '../../shared/game-settings'
 import { cs13Adapter, LegacyInstallationError } from './adapters/cs13'
 import {
   WON13_AGC_ENGINE_SHA256,
@@ -102,13 +104,48 @@ async function verifyInstalled(root: string, platform: NodeJS.Platform): Promise
   await ensureCs13HudWad(root)
 }
 
+/** Check known installation locations without traversing unrelated personal folders. */
+export async function findWonSource(storage: string, platform: NodeJS.Platform): Promise<string> {
+  const entries = await readdir(storage, { withFileTypes: true })
+  const candidates: string[] = []
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !/^[a-f0-9]{64}$/.test(entry.name)) continue
+    const folder = join(storage, entry.name)
+    const receipt = join(folder, marker)
+    const info = await lstat(receipt).catch(() => null)
+    if (info?.isFile() && info.size === 64 && (await readFile(receipt, 'utf8')) === entry.name)
+      candidates.push(folder)
+  }
+  const drive = platform === 'win32'
+    ? parse(process.env.SystemRoot || homedir()).root
+    : join(process.env.WINEPREFIX || join(homedir(), '.wine'), 'drive_c')
+  const programs = platform === 'win32'
+    ? [process.env['ProgramFiles(x86)'], process.env.ProgramFiles]
+    : [join(drive, 'Program Files (x86)'), join(drive, 'Program Files')]
+  candidates.push(join(drive, 'Sierra', 'Half-Life'), join(drive, 'Sierra', 'HalfLife'))
+  for (const parent of new Set(programs)) {
+    if (!parent) continue
+    candidates.push(join(parent, 'Sierra', 'Half-Life'), join(parent, 'Half-Life'))
+    const folders = await readdir(parent, { withFileTypes: true }).catch(() => [])
+    for (const folder of folders) {
+      if (folder.isDirectory() && /^AGCV[\d.]+$/i.test(folder.name))
+        candidates.push(join(parent, folder.name, 'aggames', 'counterstrike'))
+    }
+  }
+  for (const candidate of candidates) {
+    if (await supportedWonBase(candidate)) return candidate
+  }
+  throw new LegacyInstallationError('wonRequired')
+}
+
 /** A verified mod download survives cancelling the base picker. Publish only a complete game. */
 export async function installCs13(
   storage: string,
   previous: string | null,
   chooseBase: () => Promise<string | null>,
   platform: NodeJS.Platform,
-  resolvePreferredOrigin?: () => Promise<string>
+  resolvePreferredOrigin?: () => Promise<string>,
+  progress: (value: NextClientInstallProgress) => void = () => {}
 ): Promise<string | null> {
   if (platform !== 'win32' && platform !== 'linux')
     throw new LegacyInstallationError('unsupportedPlatform')
@@ -126,7 +163,8 @@ export async function installCs13(
     if ((await hashFile(archive, distribution.sizeBytes)) !== sha256) {
       const temp = join(stage, 'game.zip')
       try {
-        await downloadGameArchive(temp, distribution, () => {}, signal, resolvePreferredOrigin)
+        await downloadGameArchive(temp, distribution, progress, signal, resolvePreferredOrigin)
+        progress({ phase: 'downloading', downloadedBytes: distribution.sizeBytes, totalBytes: distribution.sizeBytes })
         // Publish the completed ZIP without replacing another process's cache.
         // A stale or unrecognized cache file can stay in place; this run has
         // already verified the private download.
@@ -149,6 +187,7 @@ export async function installCs13(
       if (!(await supportedWonBase(base))) throw new LegacyInstallationError('wonRequired')
     }
     const game = join(stage, 'game')
+    progress({ phase: 'extracting', downloadedBytes: distribution.sizeBytes, totalBytes: distribution.sizeBytes })
     await mkdir(game)
     await extractGameArchive(archive, game, distribution.unpackedBytes, signal, validateModEntry)
     if ((await hashFile(join(game, 'cstrk13', 'cached.wad'), 129636)) !== stockCs13WadHash)

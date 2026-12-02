@@ -9,7 +9,7 @@ import { isCs13InstallOffered } from '../partner-branding'
 import { cs13Adapter, LegacyInstallationError } from './adapters/cs13'
 import { launchOrdinaryCounterStrike } from './cs16-launcher'
 import { LegacyGameService } from './legacy-game-service'
-import { installCs13 } from './cs13-managed-install'
+import { findWonSource, installCs13 } from './cs13-managed-install'
 
 export function registerLegacyGameIpc(): void {
   const service = new LegacyGameService({
@@ -65,15 +65,26 @@ export function registerLegacyGameIpc(): void {
   })
   ipcMain.handle(LEGACY_GAME_CHANNELS.get, () => service.get())
   ipcMain.handle(LEGACY_GAME_CHANNELS.choose, () => service.choose())
-  ipcMain.handle(LEGACY_GAME_CHANNELS.install, () => service.choose(async () => {
+  ipcMain.handle(LEGACY_GAME_CHANNELS.install, (event, chooseWonSource: unknown = false, chooseDestination: unknown = false) => service.choose(async () => {
     if (!(await isCs13InstallOffered())) throw new LegacyInstallationError('installUnavailable')
+    if (typeof chooseWonSource !== 'boolean' || typeof chooseDestination !== 'boolean')
+      throw new LegacyInstallationError('invalidInstallation')
     const profile = await service.get()
+    let storage = join(app.getPath('userData'), 'games', 'cs13')
     try {
-      return await installCs13(join(app.getPath('userData'), 'games', 'cs13'),
+      if (chooseDestination) {
+        const pick = await dialog.showOpenDialog({ title: 'Counter-Strike 1.3', properties: ['openDirectory'] })
+        if (pick.canceled || !pick.filePaths[0]) return null
+        storage = join(pick.filePaths[0], '16competitive', 'games', 'cs13')
+      }
+      return await installCs13(storage,
         profile.ok ? profile.value.folderPath : null, async () => {
+          if (!chooseWonSource) return findWonSource(storage, process.platform)
           const pick = await dialog.showOpenDialog({ title: 'Half-Life (WON)', properties: ['openDirectory'] })
           return pick.canceled ? null : pick.filePaths[0] ?? null
-        }, process.platform, resolveServiceApiUrl)
+        }, process.platform, resolveServiceApiUrl, (value) => {
+          if (!event.sender.isDestroyed()) event.sender.send(LEGACY_GAME_CHANNELS.progress, value)
+        })
     } catch (error) {
       if (error instanceof LegacyInstallationError) throw error
       console.warn('[CS13] Managed game installation failed', { code: (error as NodeJS.ErrnoException).code })

@@ -21,6 +21,7 @@ export function LegacyGameSettings({
   const { t } = useTranslation()
   const profile = useLegacyGameStore((state) => state.profile)
   const status = useLegacyGameStore((state) => state.status)
+  const progress = useLegacyGameStore((state) => state.progress)
   const error = useLegacyGameStore((state) => state.error)
   const launched = useLegacyGameStore((state) => state.launched)
   const platform = useGameSettingsStore((state) => state.platform)
@@ -36,12 +37,41 @@ export function LegacyGameSettings({
   const busy = status !== 'idle'
   const usesWine = profile.installation?.runtime === 'wine'
   const [changingFolder, setChangingFolder] = useState(false)
+  const [chooseDestination, setChooseDestination] = useState(false)
+  const locationOption = canInstall && (
+    <label className="flex items-center gap-2 text-sm">
+      <input type="checkbox" checked={chooseDestination} disabled={busy}
+        onChange={(event) => setChooseDestination(event.currentTarget.checked)} />
+      {t('legacy.customDestination')}
+    </label>
+  )
+  const percent = progress?.phase === 'downloading' && progress.totalBytes
+    ? Math.floor(100 * progress.downloadedBytes / progress.totalBytes)
+    : undefined
+  const installFeedback = status === 'installing' ? (
+    <div>
+      <div className="flex justify-between gap-2">
+        <span>{t(percent !== undefined ? 'legacy.downloadGame' : progress?.phase === 'extracting' ? 'nextInstall.extracting' : 'legacy.installing')}</span>
+        {percent !== undefined && <span className="tabular-nums">{percent}%</span>}
+      </div>
+      <progress className="block h-2 w-full accent-sky-400" aria-label={t('legacy.installing')} value={percent} max={100} />
+    </div>
+  ) : error ? (
+    <div>
+      <p className="text-red-400">{t(`legacy.error.${error}`)}</p>
+      {canInstall && error === 'wonRequired' && (
+        <Button variant="secondary" disabled={busy} onClick={() => void choose('chooseWonSource', chooseDestination)}>
+          {t('legacy.chooseWonSource')}
+        </Button>
+      )}
+    </div>
+  ) : null
   if (embedded) {
     const selected = profile.installation
     const showChoices = !selected || changingFolder
     const select = async (action: 'choose' | 'install') => {
       const previous = useLegacyGameStore.getState().profile
-      await choose(action)
+      await choose(action, chooseDestination)
       if (previous !== useLegacyGameStore.getState().profile) setChangingFolder(false)
     }
     return (
@@ -78,6 +108,7 @@ export function LegacyGameSettings({
             {canInstall && (
               <p className="text-xs leading-5 text-neutral-400">{t('legacy.installHelp')}</p>
             )}
+            {locationOption}
           </>
         ) : (
           <Button
@@ -90,12 +121,8 @@ export function LegacyGameSettings({
             {t('legacy.change')}
           </Button>
         )}
-        <div aria-live="polite" role="status" className="min-h-5 text-sm">
-          {error ? (
-            <p className="text-red-400">{t(`legacy.error.${error}`)}</p>
-          ) : status === 'installing' ? (
-            <p>{t('legacy.installing')}</p>
-          ) : null}
+        <div className="h-24 overflow-auto text-sm">
+          {installFeedback}
         </div>
       </section>
     )
@@ -133,7 +160,7 @@ export function LegacyGameSettings({
       </div>
       <div className={twMerge('mt-3 grid gap-3', showLaunch && 'sm:grid-cols-2')}>
         {canInstall && (
-          <Button variant="secondary" disabled={busy} onClick={() => void choose('install')}>
+          <Button variant="secondary" disabled={busy} onClick={() => void choose('install', chooseDestination)}>
             {status === 'installing' ? (
               <LoaderCircle className="mr-2 size-4 shrink-0 animate-spin" aria-hidden="true" />
             ) : (
@@ -165,14 +192,13 @@ export function LegacyGameSettings({
           </Button>
         )}
       </div>
-      <div className="mt-3 h-20 overflow-auto text-sm leading-5" role="status" aria-live="polite">
-        {error ? (
-          <p className="text-red-400">{t(`legacy.error.${error}`)}</p>
-        ) : launched ? (
+      {canInstall && <div className="mt-3">{locationOption}</div>}
+      <div className="mt-3 h-24 overflow-auto text-sm leading-5" role="status" aria-live="polite">
+        {installFeedback ?? (launched ? (
           <p className="text-emerald-300">{t('legacy.launched')}</p>
         ) : usesWine ? (
           <p className="text-neutral-400">{t('legacy.wineRuntime')}</p>
-        ) : null}
+        ) : null)}
       </div>
     </section>
   )

@@ -88,6 +88,30 @@ test('desktop install IPC checks the offer before touching files or opening a pi
   assert.deepEqual(await handlers.get('choose')(), { ok: true, value: null })
   assert.equal(pickers, 1)
   assert.equal(policies, 1)
+  deps['../partner-branding'].isCs13InstallOffered = async () => true
+  deps['./legacy-game-service'].LegacyGameService = class {
+    choose = (fn) => fn()
+    get = async () => ({ ok: true, value: { folderPath: null } })
+  }
+  const progress = { phase: 'downloading', downloadedBytes: 50, totalBytes: 100 }
+  let delivered
+  const event = { sender: { isDestroyed: () => false, send: (_, value) => { delivered = value } } }
+  Object.assign(deps['./cs13-managed-install'], {
+    findWonSource: async () => '/detected-base',
+    installCs13: async (storage, previous, source, platform, region, report) => {
+      assert.equal(storage, join('/unneeded', 'games', 'cs13'))
+      report(progress)
+      return source()
+    }
+  })
+  ipc.registerLegacyGameIpc()
+  assert.equal(await handlers.get('install')(event), '/detected-base')
+  assert.equal(pickers, 1)
+  assert.deepEqual(delivered, progress)
+  assert.equal(await handlers.get('install')(event, true), null)
+  assert.equal(pickers, 2)
+  assert.equal(await handlers.get('install')(event, false, true), null)
+  assert.equal(pickers, 3)
 })
 
 test('repairs the previous package only when folder and receipt identify the same known distribution', async () => {

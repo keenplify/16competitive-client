@@ -1,6 +1,7 @@
 import { toast } from 'react-toastify'
 import { translate, useLanguageStore } from '../i18n/i18n'
 import { create } from 'zustand'
+import type { NextClientInstallProgress } from '../../../../shared/game-settings'
 import type { LegacyGameError, LegacyGameProfile } from '../../../../shared/legacy-game'
 
 interface LegacyGameState {
@@ -8,8 +9,9 @@ interface LegacyGameState {
   status: 'loading' | 'idle' | 'choosing' | 'installing' | 'launching'
   error: LegacyGameError | null
   launched: boolean
+  progress: NextClientInstallProgress | null
   load: () => Promise<void>
-  choose: (action?: 'choose' | 'install') => Promise<void>
+  choose: (action?: 'choose' | 'install' | 'chooseWonSource', chooseDestination?: boolean) => Promise<void>
   launch: () => Promise<void>
 }
 
@@ -18,6 +20,7 @@ export const useLegacyGameStore = create<LegacyGameState>((set, get) => ({
   status: 'loading',
   error: null,
   launched: false,
+  progress: null,
   load: async () => {
     if (['choosing', 'launching', 'installing'].includes(get().status)) return
     set({ status: 'loading', error: null, launched: false })
@@ -36,16 +39,23 @@ export const useLegacyGameStore = create<LegacyGameState>((set, get) => ({
       set({ status: 'idle' })
     }
   },
-  choose: async (action = 'choose') => {
+  choose: async (action = 'choose', chooseDestination = false) => {
     if (get().status !== 'idle') return
     const language = useLanguageStore.getState().language
-    const id = toast.loading(translate(language, action === 'install' ? 'legacy.installing' : 'legacy.choosing'))
-    set({ status: action === 'install' ? 'installing' : 'choosing', error: null, launched: false })
+    const installing = action !== 'choose'
+    const id = toast.loading(translate(language, installing ? 'legacy.installing' : 'legacy.choosing'))
+    const previousError = get().error
+    set({ status: installing ? 'installing' : 'choosing', progress: null, error: null, launched: false })
+    let unsubscribe: (() => void) | undefined
     try {
-      const result = action === 'install' ? await window.api.legacyGame.install?.() : await window.api.legacyGame.choose()
+      if (installing) unsubscribe = window.api.legacyGame.onInstallProgress?.((progress) => set({ progress }))
+      const result = installing
+        ? await window.api.legacyGame.install?.(action === 'chooseWonSource', chooseDestination)
+        : await window.api.legacyGame.choose()
       if (!result) throw new Error('CS13_INSTALL_UNAVAILABLE')
       if (result.ok) {
         if (result.value) set({ profile: result.value })
+        else set({ error: previousError })
         toast.update(id, {
           render: translate(language, result.value ? 'gameSetup.done' : 'gameSetup.cancelled'),
           type: result.value ? 'success' : 'info',
@@ -70,7 +80,8 @@ export const useLegacyGameStore = create<LegacyGameState>((set, get) => ({
         autoClose: 5000
       })
     } finally {
-      set({ status: 'idle' })
+      unsubscribe?.()
+      set({ progress: null, status: 'idle' })
     }
   },
   launch: async () => {

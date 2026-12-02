@@ -463,7 +463,14 @@ const communityChat: CommunityChatApi = {
 const legacyGame: LegacyGameApi = {
   get: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.get),
   choose: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.choose),
-  install: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.install),
+  install: (chooseWonSource = false, chooseDestination = false) =>
+    ipcRenderer.invoke(LEGACY_GAME_CHANNELS.install, chooseWonSource, chooseDestination),
+  onInstallProgress: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, progress: NextClientInstallProgress): void =>
+      listener(progress)
+    ipcRenderer.on(LEGACY_GAME_CHANNELS.progress, handler)
+    return () => ipcRenderer.removeListener(LEGACY_GAME_CHANNELS.progress, handler)
+  },
   launch: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.launch),
   openDownload: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.openDownload)
 }

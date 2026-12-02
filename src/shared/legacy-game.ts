@@ -1,7 +1,10 @@
+import type { NextClientInstallProgress } from './game-settings'
+
 export const LEGACY_GAME_CHANNELS = {
   get: 'legacy-game:get',
   choose: 'legacy-game:choose',
   install: 'legacy-game:install',
+  progress: 'legacy-game:install-progress',
   launch: 'legacy-game:launch',
   openDownload: 'legacy-game:open-download'
 } as const
@@ -45,7 +48,8 @@ export interface LegacyGameApi {
   get(): Promise<LegacyGameResult<LegacyGameProfile>>
   /** Select, validate and persist a folder. Cancel returns null. */
   choose(): Promise<LegacyGameResult<LegacyGameProfile | null>>
-  install?(): Promise<LegacyGameResult<LegacyGameProfile | null>>
+  install?(chooseWonSource?: boolean, chooseDestination?: boolean): Promise<LegacyGameResult<LegacyGameProfile | null>>
+  onInstallProgress?(listener: (value: NextClientInstallProgress) => void): () => void
   /** Opens the ordinary game menu; never connects to a matchmaking server. */
   launch(): Promise<LegacyGameResult<null>>
   openDownload(): Promise<LegacyGameResult<null>>
