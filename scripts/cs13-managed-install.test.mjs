@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { Readable } from 'node:stream'
-import { test } from 'node:test'
+import { mock, test } from 'node:test'
 import { build } from 'esbuild'
 import { create } from 'zustand'
 import ts from 'typescript'
@@ -90,8 +90,8 @@ test('desktop install IPC checks the offer before touching files or opening a pi
   assert.equal(policies, 1)
   deps['../partner-branding'].isCs13InstallOffered = async () => true
   deps['./legacy-game-service'].LegacyGameService = class {
-    choose = (fn) => fn()
-    get = async () => ({ ok: true, value: { folderPath: null } })
+    choose = mock.fn((fn) => fn())
+    get = mock.fn(async () => ({ ok: true, value: { folderPath: null } }))
   }
   const progress = { phase: 'downloading', downloadedBytes: 50, totalBytes: 100 }
   let delivered
