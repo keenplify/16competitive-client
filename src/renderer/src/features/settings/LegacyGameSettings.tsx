@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { useTranslation } from '../i18n/i18n'
 import { useLegacyGameStore } from './legacy-game.store'
+import { useCs13SetupKey } from './use-cs13-setup-key'
 import { useGameSettingsStore } from './game-settings.store'
 
 export function LegacyGameSettings({
@@ -23,8 +24,9 @@ export function LegacyGameSettings({
   const error = useLegacyGameStore((state) => state.error)
   const launched = useLegacyGameStore((state) => state.launched)
   const platform = useGameSettingsStore((state) => state.platform)
+  const setupKey = useCs13SetupKey()
   const canInstall =
-    !!window.api.legacyGame.install && (platform === 'win32' || platform === 'linux')
+    !!setupKey && !!window.api.legacyGame.install && (platform === 'win32' || platform === 'linux')
   const load = useLegacyGameStore((state) => state.load)
   const choose = useLegacyGameStore((state) => state.choose)
   const launch = useLegacyGameStore((state) => state.launch)
@@ -53,7 +55,7 @@ export function LegacyGameSettings({
         )}
         {showChoices ? (
           <>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className={twMerge('grid gap-3', canInstall && 'sm:grid-cols-2')}>
               {canInstall && (
                 <Button variant="secondary" disabled={busy} onClick={() => void select('install')}>
                   {status === 'installing' ? (
