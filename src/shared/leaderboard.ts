@@ -52,6 +52,9 @@ export interface LeaderboardApi {
 
 export interface MatchStanding {
   title: string
+  description: string | null
+  rewardText: string | null
+  endsAt: string | null
   entries: { playerId: string; username: string; rank: number; previousRank: number | null }[]
 }
 
@@ -95,5 +98,11 @@ export function parseMatchStanding(value: unknown): MatchStanding | null {
       previousRank: row.previousRank
     }
   })
-  return { title: data.title, entries }
+  return {
+    title: data.title,
+    entries,
+    description: 'description' in data && typeof data.description === 'string' ? data.description : null,
+    rewardText: 'rewardText' in data && typeof data.rewardText === 'string' ? data.rewardText : null,
+    endsAt: 'endsAt' in data && typeof data.endsAt === 'string' && Number.isFinite(Date.parse(data.endsAt)) ? data.endsAt : null
+  }
 }

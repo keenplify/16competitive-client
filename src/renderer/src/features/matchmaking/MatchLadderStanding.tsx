@@ -3,8 +3,10 @@ import { Trophy } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import type { MatchStanding } from '../../../../shared/leaderboard'
 import './match-ladder-standing.css'
+import { useTranslation } from '../i18n/i18n'
 
 export function MatchLadderStanding({ standing, playerId }: { standing: MatchStanding; playerId: string }) {
+  const { t, language } = useTranslation()
   const own = standing.entries.find((row) => row.playerId === playerId)
   if (!own) return null
   const delta = own.previousRank === null ? 0 : own.previousRank - own.rank
@@ -38,6 +40,19 @@ export function MatchLadderStanding({ standing, playerId }: { standing: MatchSta
         <h2 className="truncate text-sm font-semibold">{standing.title}</h2>
         {own.rank <= 10 && counter}
       </header>
+      {(standing.endsAt || standing.description) && (
+        <div className="space-y-1 border-b border-white/10 px-3 py-2 text-sm">
+          {standing.endsAt && (
+            <time className="font-semibold text-amber-200" dateTime={standing.endsAt}>
+              {t('mission.ends', { time: new Intl.DateTimeFormat(language, {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+              }).format(new Date(standing.endsAt)) })}
+            </time>
+          )}
+          {standing.description && <p className="text-neutral-300">{standing.description}</p>}
+        </div>
+      )}
       <div className="relative isolate overflow-hidden">
         <ol>
           {leaders.map((row) => {
@@ -108,6 +123,9 @@ export function MatchLadderStanding({ standing, playerId }: { standing: MatchSta
           )}
           <span className="ml-auto">{counter || <span>#{own.rank}</span>}</span>
         </div>
+      )}
+      {standing.rewardText && (
+        <p className="border-t border-white/10 px-3 py-2 text-sm text-amber-200">{standing.rewardText}</p>
       )}
     </section>
   )
