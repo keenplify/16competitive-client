@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.1202.6
+
+- Download CS 1.3 or choose an existing installation during setup.
+- Fixed a missing HUD file that stopped managed CS 1.3 games from starting.
+- Turning off Close launcher while playing now keeps the launcher open during matches.
+
 ## v2026.1202.4
 
 - Alt-tabbing back to a ready check keeps your download progress in place.
