@@ -1,4 +1,5 @@
 // Standalone Apple Silicon Web Play entry point. Browser handoffs are single-use.
+import { join } from 'node:path'
 import { app, dialog, Menu, nativeImage, Tray } from 'electron'
 import {
   parseWebHelperCheckLink,
@@ -77,8 +78,9 @@ else {
   // Stay registered while Safari is open or the game is running.
   app.on('window-all-closed', () => undefined)
   void app.whenReady().then(() => {
-    tray = new Tray(nativeImage.createEmpty())
-    tray.setTitle('1.6')
+    const logo = nativeImage.createFromPath(join(process.resourcesPath, 'trayTemplate.png'))
+    logo.setTemplateImage(true)
+    tray = new Tray(logo)
     tray.setToolTip('1.6 Competitive Web Helper')
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: '1.6 Competitive Web Helper', enabled: false },

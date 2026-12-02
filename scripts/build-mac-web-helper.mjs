@@ -45,6 +45,7 @@ try {
       productName: '1.6 Competitive Web Helper',
       electronVersion: electron.version,
       directories: { output },
+      extraResources: [{ from: resolve('resources/mac-web-helper'), to: '.', filter: ['trayTemplate*.png'] }],
       npmRebuild: false,
       files: ['main.cjs', 'package.json'],
       mac: {

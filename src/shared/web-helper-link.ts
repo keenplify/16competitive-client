@@ -4,7 +4,7 @@ export const WEB_HELPER_PROTOCOL = 'competitive16-play'
 export const WEB_NATIVE_HELPER_PROTOCOL = 'competitive16-helper'
 
 // Apple Silicon releases have their own release cadence.
-export const MAC_STANDALONE_HELPER_VERSION = '2026.1202.2'
+export const MAC_STANDALONE_HELPER_VERSION = '2026.1202.3'
 export const MAC_WEB_PLAY_VERSION = '2026.1201.6'
 
 /** iPad desktop browsing also reports MacIntel. */
