@@ -1,5 +1,10 @@
 # Changelog
 
+## v2026.1203.4
+
+- CS 1.3 setup shows download progress and the percentage downloaded.
+- The launcher looks for compatible Half-Life (WON) files and installs CS 1.3 in its games folder. Select **Choose a different install location** if you want to put it somewhere else.
+
 ## v2026.1203.3
 
 - After ranked matches, see your final MMR, rating change, challenge rank movement, event deadline, and prizes between match progress and the final score.
