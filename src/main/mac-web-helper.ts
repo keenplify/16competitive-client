@@ -1,5 +1,5 @@
 // Standalone Apple Silicon Web Play entry point. Browser handoffs are single-use.
-import { app, dialog } from 'electron'
+import { app, dialog, Menu, nativeImage, Tray } from 'electron'
 import {
   parseWebHelperCheckLink,
   parseWebHelperLink,
@@ -7,6 +7,7 @@ import {
 } from '../shared/web-helper-link'
 import { prepareMacWebPlay, joinMacWebMatch, webPlayMatchMode } from './game/mac-web-play'
 
+let tray: Tray
 let pending = Promise.resolve()
 let playing: string | null = null
 let receivedLink = false
@@ -67,6 +68,7 @@ function queue(action: () => Promise<void>): void {
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
+  app.setActivationPolicy('accessory')
   app.on('open-url', (event, value) => {
     event.preventDefault()
     receivedLink = true
@@ -75,12 +77,17 @@ else {
   // Stay registered while Safari is open or the game is running.
   app.on('window-all-closed', () => undefined)
   void app.whenReady().then(() => {
+    tray = new Tray(nativeImage.createEmpty())
+    tray.setTitle('1.6')
+    tray.setToolTip('1.6 Competitive Web Helper')
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: '1.6 Competitive Web Helper', enabled: false },
+      { type: 'separator' },
+      { label: 'Quit Web Helper', role: 'quit' }
+    ]))
     if (!receivedLink)
       queue(async () => {
         await prepareMacWebPlay(true)
-        void dialog.showMessageBox({
-          message: 'Mac Web Helper is ready. Return to your browser and choose Check Web Helper.'
-        })
       })
   })
 }

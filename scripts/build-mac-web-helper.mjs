@@ -48,6 +48,7 @@ try {
       npmRebuild: false,
       files: ['main.cjs', 'package.json'],
       mac: {
+        extendInfo: { LSUIElement: true },
         identity: process.env.CSC_NAME || '-',
         icon: resolve('build/icon.png'),
         category: 'public.app-category.utilities'
