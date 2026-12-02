@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1203.1
+
+- After ranked matches, see your challenge rank move between match progress and the final score.
+
 ## v2026.1202.6
 
 - Download CS 1.3 or choose an existing installation during setup.
