@@ -65,9 +65,7 @@ test('desktop install IPC checks the offer before touching files or opening a pi
     },
     './legacy-game-service': {
       LegacyGameService: class extends mod.exports.LegacyGameService {
-        get() {
-          return assert.fail('Declined install read the game profile')
-        }
+        get = assert.fail.bind(assert, 'Declined install read the game profile')
       }
     },
     './adapters/cs13': mod.exports,
