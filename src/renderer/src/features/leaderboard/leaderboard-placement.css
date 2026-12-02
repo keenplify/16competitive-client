@@ -1,0 +1,4 @@
+:root { --podium-gold: #ffd166; --podium-silver: #cbd5e1; --podium-bronze: #e99b68; }
+.leaderboard-placement[data-rank='1'] { color: var(--podium-gold); }
+.leaderboard-placement[data-rank='2'] { color: var(--podium-silver); }
+.leaderboard-placement[data-rank='3'] { color: var(--podium-bronze); }

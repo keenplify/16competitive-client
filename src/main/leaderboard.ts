@@ -1,5 +1,9 @@
 import { API_BASE_URL } from './config'
 import { getSessionToken } from './auth'
+import { parseMatchStanding } from '../shared/leaderboard'
+import { matchmakingConnection } from './matchmaking'
+import { resolvePreferredMatchmakingApiUrl } from './matchmaking-regions'
+
 import type {
   FeaturedRankedLadder,
   LeaderboardEntry,
@@ -7,6 +11,21 @@ import type {
   TopMmrLeaderboard
 } from '../shared/leaderboard'
 
+export async function getMatchStanding(matchId: unknown) {
+  if (typeof matchId !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(matchId)) {
+    throw new Error('Invalid match ID')
+  }
+  const token = getSessionToken()
+  if (!token) return null
+  const origin =
+    matchmakingConnection.getActiveApiUrl() ?? (await resolvePreferredMatchmakingApiUrl())
+  const response = await fetch(`${origin}/leaderboard/featured-ladder/matches/${matchId}`, {
+    headers: { authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(10_000)
+  })
+  if (!response.ok) throw new Error(`Standings request failed (${response.status})`)
+  return parseMatchStanding(await response.json())
+}
 const isTimestamp = (value: unknown): value is string =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value))
 

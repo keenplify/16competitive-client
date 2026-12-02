@@ -1,3 +1,4 @@
+import './leaderboard-placement.css'
 import { useCommunityLinks } from '../community/links'
 import { useTranslation } from '../i18n/i18n'
 import { useProfileStore } from '../profile/profile.store'
@@ -193,7 +194,7 @@ export function LeaderboardPage(): JSX.Element {
                 key={entry.playerId}
                 className="leaderboard-grid leaderboard-grid-featured leaderboard-row grid grid-cols-[3.5rem_1fr_auto_auto] items-center gap-4 border-b border-white/5 px-5 py-4 last:border-b-0"
               >
-                <span className="leaderboard-rank flex size-8 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-amber-300">
+                <span data-rank={entry.rank} className="leaderboard-placement leaderboard-rank flex size-8 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-neutral-300">
                   {entry.rank <= 3 ? (
                     <Trophy className="size-4" aria-label={`Rank ${entry.rank}`} />
                   ) : (
@@ -250,7 +251,7 @@ export function LeaderboardPage(): JSX.Element {
                 key={entry.playerId}
                 className="leaderboard-grid leaderboard-row grid grid-cols-[3.5rem_1fr_auto] items-center gap-4 border-b border-white/5 px-5 py-4 last:border-b-0"
               >
-                <span className="leaderboard-rank flex size-8 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-amber-300">
+                <span data-rank={entry.rank} className="leaderboard-placement leaderboard-rank flex size-8 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-neutral-300">
                   {entry.rank <= 3 ? (
                     <Trophy className="size-4" aria-label={`Rank ${entry.rank}`} />
                   ) : (

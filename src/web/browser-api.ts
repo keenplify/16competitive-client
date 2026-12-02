@@ -88,6 +88,7 @@ import {
 } from './local-play'
 import type { NativeHelperSettings, NativeHelperSettingsRequest } from '../shared/native-helper-settings'
 import type { DailyQuestSnapshot } from '../shared/daily-quests'
+import { parseMatchStanding } from '../shared/leaderboard'
 import type { FriendChatMessage, FriendSearchResult, FriendsSnapshot } from '../shared/friends'
 import type { GameSettings, SkinAssetSyncProgress } from '../shared/game-settings'
 import { DEFAULT_CROSSHAIR, parseNativeCrosshairConfig } from '../shared/crosshair'
@@ -1307,6 +1308,10 @@ const api: Window['api'] = {
   },
 
   leaderboard: {
+    async getMatchStanding(id) {
+      const data = await requestJson<unknown>(`/leaderboard/featured-ladder/matches/${encodeURIComponent(id)}`, { authenticated: true })
+      return parseMatchStanding(data)
+    },
     async getTopMmr(continentOf?: string): Promise<TopMmrLeaderboard> {
       const query = continentOf ? `?continentOf=${encodeURIComponent(continentOf)}` : ''
       const leaderboard = await requestJson<Omit<TopMmrLeaderboard, 'currentPlayer'>>(

@@ -400,6 +400,7 @@ const updater: UpdaterApi = {
 }
 
 const leaderboard: LeaderboardApi = {
+  getMatchStanding: (id) => ipcRenderer.invoke(LEADERBOARD_CHANNELS.getMatchStanding, id),
   getTopMmr: (continentOf) => ipcRenderer.invoke(LEADERBOARD_CHANNELS.getTopMmr, continentOf),
   getFeaturedLadder: () => ipcRenderer.invoke(LEADERBOARD_CHANNELS.getFeaturedLadder)
 }

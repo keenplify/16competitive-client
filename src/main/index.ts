@@ -251,7 +251,7 @@ import {
   rollbackRendererStartup,
   selectRendererEntry
 } from './renderer-updates'
-import { getFeaturedRankedLadder, getTopMmrLeaderboard } from './leaderboard'
+import { getFeaturedRankedLadder, getMatchStanding, getTopMmrLeaderboard } from './leaderboard'
 import { LEADERBOARD_CHANNELS } from '../shared/leaderboard'
 import { NEWS_CHANNELS } from '../shared/news'
 import { getLobbyNewsPosts, getNewsPosts, getNewsVisibility } from './news'
@@ -1519,6 +1519,7 @@ app.whenReady().then(async () => {
     return getTopMmrLeaderboard(continentOf)
   })
   ipcMain.handle(LEADERBOARD_CHANNELS.getFeaturedLadder, () => getFeaturedRankedLadder())
+  ipcMain.handle(LEADERBOARD_CHANNELS.getMatchStanding, (_, id: unknown) => getMatchStanding(id))
   ipcMain.handle(NEWS_CHANNELS.getPreview, () => getLobbyNewsPosts())
   ipcMain.handle(NEWS_CHANNELS.getAll, () => getNewsPosts())
   ipcMain.handle(NEWS_CHANNELS.getVisibility, () => getNewsVisibility())

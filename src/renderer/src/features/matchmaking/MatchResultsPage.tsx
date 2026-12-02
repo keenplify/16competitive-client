@@ -20,6 +20,8 @@ import { usePartyStore } from '../party/party.store'
 import { MatchSurveyPrompt } from './MatchSurveyPrompt'
 import { QueueAgainPrompt } from './QueueAgainPrompt'
 import { PlayWindowMatchResult } from './PlayWindowMatchResult'
+import type { MatchStanding } from '../../../../shared/leaderboard'
+import { MatchLadderStanding } from './MatchLadderStanding'
 import { useMatchmakingStore, type CompletedMatch } from './matchmaking.store'
 
 export function MatchResultsPage({ match }: { match: CompletedMatch }): React.JSX.Element {
@@ -77,19 +79,36 @@ export function MatchResultsPage({ match }: { match: CompletedMatch }): React.JS
   } | null>(null)
   const contextMenuRef = useRef<HTMLDivElement>(null)
   useDismissibleMenu(Boolean(contextMenu), contextMenuRef, () => setContextMenu(null))
-  const [resultsStep, setResultsStep] = useState<'missions' | 'summary'>(() =>
-    rewards || questSnapshot || match.profileXp ? 'missions' : 'summary'
+  const hasRewards = Boolean(rewards || questSnapshot || match.profileXp)
+  const fetchStanding = ratedMatch && currentPlayerId ? window.api.leaderboard?.getMatchStanding : undefined
+  const [standing, setStanding] = useState<MatchStanding | null | undefined>(undefined)
+  const [requestedStep, setResultsStep] = useState<'missions' | 'standings' | 'summary'>(() =>
+    hasRewards ? 'missions' : fetchStanding ? 'standings' : 'summary'
   )
-
   useEffect(() => {
-    if (resultsStep !== 'missions') return
-    let remainingMs = 8000
+    if (!fetchStanding || !currentPlayerId) return
+    let active = true
+    void fetchStanding(match.matchId).then(result => {
+      if (active) setStanding(result?.entries.some(row => row.playerId === currentPlayerId) ? result : null)
+    }).catch((error: unknown) => {
+      console.warn('[Leaderboard] Match standing unavailable', error)
+      if (active) setStanding(null)
+    })
+    return () => { active = false }
+  }, [fetchStanding, match.matchId, currentPlayerId])
+
+  const resultsStep = requestedStep === 'standings' && (!fetchStanding || standing === null) ? 'summary' : requestedStep
+  const nextStage = resultsStep === 'missions' && fetchStanding ? 'standings' : 'summary'
+  const stageDuration = resultsStep === 'missions' ? 8000 : standing ? 5000 : 10000
+  useEffect(() => {
+    if (resultsStep === 'summary') return
+    let remainingMs = stageDuration
     let startedAt = 0
     let timeout: number | undefined
 
     const advance = (): void => {
       window.clearTimeout(timeout)
-      setResultsStep('summary')
+      setResultsStep(nextStage)
     }
     const resume = (): void => {
       if (document.hidden || !document.hasFocus() || timeout) return
@@ -117,7 +136,7 @@ export function MatchResultsPage({ match }: { match: CompletedMatch }): React.JS
       window.removeEventListener('blur', onFocusChange)
       document.removeEventListener('visibilitychange', onFocusChange)
     }
-  }, [resultsStep])
+  }, [resultsStep, stageDuration, nextStage])
 
   const showPlayerMenu = (event: MouseEvent<HTMLElement>, playerId: string): void => {
     event.preventDefault()
@@ -174,7 +193,7 @@ export function MatchResultsPage({ match }: { match: CompletedMatch }): React.JS
               </div>
               <Button
                 className="group shrink-0 border border-sky-300/30 bg-sky-400/10 text-sky-100 hover:bg-sky-400/20"
-                onClick={() => setResultsStep('summary')}
+                onClick={() => setResultsStep(fetchStanding && standing !== null ? 'standings' : 'summary')}
               >
                 Next{' '}
                 <ArrowRight className="ml-2 size-4 transition-transform group-hover:translate-x-0.5" />
@@ -193,13 +212,25 @@ export function MatchResultsPage({ match }: { match: CompletedMatch }): React.JS
               />
             )}
             <OperationMatchProgress />
-            <p className="mt-5 text-center text-xs font-medium tracking-wide text-white/35">
-              MATCH SUMMARY OPENS AUTOMATICALLY IN 8 SECONDS
-            </p>
+
           </div>
         </div>
       )}
 
+      {resultsStep === 'standings' && (
+        <div className="relative z-10 flex min-h-[calc(100vh-10rem)] items-center justify-center">
+          <div className="w-full max-w-md">
+            {standing && currentPlayerId ? (
+              <MatchLadderStanding standing={standing} playerId={currentPlayerId} />
+            ) : (
+              <div role="status" className="text-3xl font-bold tabular-nums">{score[0]} — {score[1]}</div>
+            )}
+            <Button onClick={() => setResultsStep('summary')}>
+              {t('legacy.continue')} <ArrowRight aria-hidden="true" className="ml-2 size-4" />
+            </Button>
+          </div>
+        </div>
+      )}
       {resultsStep === 'summary' && match.mode === 'ffa' && (
         <div className="relative z-10 mx-auto w-full max-w-5xl text-left">
           <header className="border-b border-white/10 pb-6">

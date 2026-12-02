@@ -1,0 +1,175 @@
+@property --standing-number {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 1;
+}
+
+.match-standing-counter {
+  --standing-number: var(--rank-end);
+  counter-reset: standing var(--standing-number);
+  min-width: 4ch;
+  text-align: right;
+}
+
+.match-standing-counter::after {
+  content: '#' counter(standing);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .match-standing-counter {
+    animation: match-standing-count var(--travel-time) both;
+  }
+
+  .match-standing-row[data-motion='move'] {
+    animation: match-standing-move var(--travel-time) both;
+  }
+
+  .match-standing-row[data-current='true'][data-motion='move'] {
+    animation:
+      match-standing-move var(--travel-time) both,
+      match-standing-color var(--travel-time) both;
+  }
+
+  .match-standing-row[data-motion='enter'] {
+    animation: match-standing-enter 440ms ease-out;
+  }
+}
+
+@keyframes match-standing-count {
+  0%,
+  16% {
+    --standing-number: var(--rank-start);
+    animation-timing-function: cubic-bezier(0.48, 0.03, 0.24, 1);
+  }
+  83%,
+  100% {
+    --standing-number: var(--rank-end);
+  }
+}
+
+@keyframes match-standing-move {
+  0%,
+  8% {
+    transform: translateY(var(--rank-offset));
+  }
+  20% {
+    transform: translateY(calc(var(--rank-offset) + var(--rank-pull)));
+    animation-timing-function: cubic-bezier(0.48, 0.04, 0.22, 1);
+  }
+  78% {
+    transform: translateY(var(--rank-settle));
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes match-standing-enter {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.match-standing-exit {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .match-standing-exit {
+    display: flex;
+    animation: match-standing-exit var(--travel-time) both;
+  }
+}
+@keyframes match-standing-exit {
+  0%,
+  20% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.48, 0.04, 0.22, 1);
+  }
+  78%,
+  100% {
+    transform: translateY(var(--exit-distance));
+  }
+}
+
+[data-standing-rank='1'] { --standing-accent: var(--podium-gold); }
+[data-standing-rank='2'] { --standing-accent: var(--podium-silver); }
+[data-standing-rank='3'] { --standing-accent: var(--podium-bronze); }
+
+[data-standing-rank] .match-standing-counter { color: var(--standing-accent, inherit); }
+[data-standing-rank] .match-standing-row[data-current] {
+  color: var(--standing-accent, var(--color-sky-200));
+  background-color: var(--rank-fill);
+}
+:root[data-launcher-theme='vgui2'] [data-standing-rank] {
+  background: var(--vgui-inset);
+  border-color: var(--vgui-dark);
+  box-shadow: 0 2px 0 #00000060;
+}
+:root[data-launcher-theme='vgui2'] [data-standing-rank] > header {
+  background: var(--vgui-face);
+  border-color: var(--vgui-dark);
+}
+[data-previous-rank='1'] { --old-accent: var(--podium-gold); }
+[data-previous-rank='2'] { --old-accent: var(--podium-silver); }
+[data-previous-rank='3'] { --old-accent: var(--podium-bronze); }
+[data-standing-rank] {
+  --rank-fill: color-mix(in srgb, var(--standing-accent, var(--color-sky-300)) 28%, var(--vgui-selected, #101820));
+  --old-rank-fill: color-mix(in srgb, var(--old-accent, var(--color-sky-300)) 28%, var(--vgui-selected, #101820));
+}
+.match-standing-personal { background-color: var(--rank-fill); }
+@media (prefers-reduced-motion: no-preference) {
+  .match-standing-personal[data-rank-change] { animation: match-standing-color var(--travel-time) both; }
+}
+@keyframes match-standing-color {
+  0%, 20% { background-color: var(--old-rank-fill); animation-timing-function: ease-in-out; }
+  82%, 100% { background-color: var(--rank-fill); }
+}
+
+/* Keep the face inside the row so its depth also reads at the clipped list edges. */
+.match-standing-row[data-current],
+.match-standing-personal {
+  position: relative;
+  background-image: linear-gradient(to bottom, transparent 42%, #00000024);
+  box-shadow: inset 0 -3px #0000006b, 0 2px 3px #00000070;
+}
+
+:root[data-launcher-theme='vgui2'] :is(.match-standing-row[data-current], .match-standing-personal) {
+  background-image: none;
+  box-shadow: inset 0 -3px var(--vgui-dark), 0 2px 0 #00000080;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .match-standing-row[data-current][data-motion='move']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: 0 6px 7px -2px #000000a8;
+    animation: match-standing-lift var(--travel-time) both;
+  }
+}
+
+@keyframes match-standing-lift {
+  0%, 100% { opacity: 0; }
+  30%, 65% { opacity: 1; }
+}
+
+/* A solid team-blue face keeps the personal standing visible on dark scoreboards. */
+:root:not([data-launcher-theme='vgui2']) [data-standing-rank] {
+  --personal-blue: #285c7d;
+}
+:root:not([data-launcher-theme='vgui2']) [data-standing-rank]:not(:is([data-standing-rank='1'], [data-standing-rank='2'], [data-standing-rank='3'])) {
+  --rank-fill: var(--personal-blue);
+}
+:root:not([data-launcher-theme='vgui2']) [data-standing-rank]:not(:is([data-previous-rank='1'], [data-previous-rank='2'], [data-previous-rank='3'])) {
+  --old-rank-fill: var(--personal-blue);
+}
+:root:not([data-launcher-theme='vgui2']) [data-standing-rank]:not(:is([data-standing-rank='1'], [data-standing-rank='2'], [data-standing-rank='3']))
+  :is(.match-standing-row[data-current], .match-standing-personal) {
+  background-image: none;
+  box-shadow: 0 3px 7px -3px #0008;
+}
