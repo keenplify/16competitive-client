@@ -1,8 +1,8 @@
 # Changelog
 
-## v2026.1203.1
+## v2026.1203.2
 
-- After ranked matches, see your challenge rank move between match progress and the final score.
+- After ranked matches, see your final MMR, rating change, and challenge rank movement between match progress and the final score.
 
 ## v2026.1202.6
 
