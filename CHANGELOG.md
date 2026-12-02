@@ -5429,7 +5429,7 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Scoping in CS 1.3 now shows one crosshair when the custom crosshair is active.
 - Mac Web Play remembers your crosshair, talk keys, and scoreboard preference. The Apple Silicon helper now runs from the menu bar.
 
-## v2026.1202.7 (2026-12-02)
+## v2026.1202.8 (2026-12-02)
 
 ### CS 1.3 setup
 
