@@ -111,3 +111,17 @@ test('standalone Mac joins use their own protocol and enforce the same admission
   assert.equal(parseWebHelperLink(url + '&command=quit', false, protocol), null)
   assert.equal(parseWebHelperLink(url.replace('papamo.dev', 'invalid.test'), false, protocol), null)
 })
+
+test('standalone Mac joins carry distinct, validated push-to-talk keys', () => {
+  const link = { apiOrigin, matchId, handoff, voicePttKeys: ['MOUSE4', 'F2'] }
+  const protocol = 'competitive16-helper'
+  const url = webHelperLaunchUrl(link, false, protocol)
+  assert.deepEqual(parseWebHelperLink(url, false, protocol), link)
+  assert.equal(parseWebHelperLink(url + '&ptt=K,V', false, protocol), null)
+  for (const ptt of ['K,k', 'K,V,X', 'K,quit', 'K,']) {
+    const invalid = new URL(url)
+    invalid.searchParams.set('ptt', ptt)
+    assert.equal(parseWebHelperLink(invalid.href, false, protocol), null)
+  }
+  assert.throws(() => webHelperLaunchUrl(link))
+})

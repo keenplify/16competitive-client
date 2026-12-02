@@ -64,6 +64,16 @@ export async function uploadCrosshair(profile: CrosshairProfile): Promise<boolea
   return saved
 }
 
+export async function fetchAccountCrosshair(apiOrigin: string, token: string): Promise<unknown> {
+  const response = await fetch(new URL('/auth/crosshair', apiOrigin), {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(5000),
+    redirect: 'error'
+  })
+  if (!response.ok) return undefined
+  return readProfileResponse(response)
+}
+
 export async function restoreCrosshair(
   stored: StoredProfile,
   force = false
@@ -88,13 +98,7 @@ export async function restoreCrosshair(
       if (saved) loadedToken = token
       return { ...stored, crosshairSyncPending: !saved }
     }
-    const response = await fetch(new URL('/auth/crosshair', API_BASE_URL), {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(5000),
-      redirect: 'error'
-    })
-    if (!response.ok) return stored
-    const body = await readProfileResponse(response)
+    const body = await fetchAccountCrosshair(API_BASE_URL, token)
     if (!body || typeof body !== 'object' || !('profile' in body) || getSessionToken() !== token)
       return stored
     const profile =

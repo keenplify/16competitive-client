@@ -1,3 +1,4 @@
+import { getPttKeys } from './browser-ptt-keys'
 import type { CompatibilityPreview } from '../shared/diagnostic-logs'
 import { usePartnerGamePreferenceStore } from '../renderer/src/features/settings/partner-game-preference.store'
 import type {
@@ -537,7 +538,7 @@ const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => window.setTimeout(resolve, ms))
 
 const MAC_HANDLER_KEY = '16competitive.web.mac-handler'
-function usesStandaloneMacHelper(): boolean {
+export function usesStandaloneMacHelper(): boolean {
   return isMacWebPlay() && localStorage.getItem(MAC_HANDLER_KEY) === 'standalone'
 }
 
@@ -734,7 +735,7 @@ export async function launchWithLocalLauncher(
     throw new Error('SESSION_CHANGED')
   const protocol = launcher === 'rust' || usesStandaloneMacHelper() ? WEB_NATIVE_HELPER_PROTOCOL : WEB_HELPER_PROTOCOL
   window.location.href = webHelperLaunchUrl(
-    { apiOrigin, matchId, handoff },
+    { apiOrigin, matchId, handoff, ...(usesStandaloneMacHelper() ? { voicePttKeys: getPttKeys() } : {}) },
     import.meta.env.DEV,
     protocol
   )

@@ -1,3 +1,5 @@
+import { fetchAccountCrosshair } from './game/crosshair-sync'
+import { DEFAULT_CROSSHAIR, parseNativeCrosshairConfig } from '../shared/crosshair'
 // Standalone Apple Silicon Web Play entry point. Browser handoffs are single-use.
 import { join } from 'node:path'
 import { app, dialog, Menu, nativeImage, Tray } from 'electron'
@@ -41,10 +43,28 @@ async function handle(value: string): Promise<void> {
     throw new Error('Invalid Web Play session.')
   if ((await webPlayMatchMode(join, session.token)).startsWith('cs13_'))
     throw new Error('Mac Web Play supports CS 1.6.')
+  // Browser handoffs have their own authenticated session and device key preferences.
+  const matchSettings = { ...settings, crosshair: DEFAULT_CROSSHAIR }
+  if (join.voicePttKeys) {
+    matchSettings.voicePttKeys = join.voicePttKeys
+    matchSettings.voicePttKey = join.voicePttKeys[0]
+  }
+  try {
+    const saved = await fetchAccountCrosshair(link.apiOrigin, session.token)
+    if (
+      saved &&
+      typeof saved === 'object' &&
+      'profile' in saved &&
+      typeof saved.profile === 'string'
+    )
+      matchSettings.crosshair = parseNativeCrosshairConfig(saved.profile)
+  } catch {
+    console.warn('[Crosshair] Account settings unavailable for this match.')
+  }
   playing = join.matchId
   try {
     await joinMacWebMatch(
-      settings,
+      matchSettings,
       join,
       session.token,
       () => {

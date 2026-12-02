@@ -1,5 +1,7 @@
+import { getPttKeys, PTT_KEYS_KEY } from './browser-ptt-keys'
+import { parseVoicePttKeys } from '../shared/voice-ptt-keys'
 import { caseId, parseCaseShop, parseCaseBalance, parseCasePurchase, parseCases, parseCaseReward } from '../shared/cases'
-import { allowedHelperApiOrigin } from '../shared/web-helper-link'
+import { allowedHelperApiOrigin, isMacWebPlay } from '../shared/web-helper-link'
 import { parseGoldsrcCvars } from '../shared/goldsrc-cvars'
 import { createWebDiagnosticReports } from './diagnostic-reports'
 import { parseRewardInbox, validRewardIds } from '../shared/reward-inbox'
@@ -66,6 +68,8 @@ import {
 import { getBrowserPartnerId } from './partner-attribution'
 import { DEFAULT_PLAYER_PING_KEY } from '../shared/player-ping'
 import {
+  usesStandaloneMacHelper,
+  preferredLocalLauncher,
   onNativeDiscordJoin,
   nativeHelperSettings,
   readNativeModel,
@@ -159,7 +163,7 @@ import {
 const runtimeWindow = window as Window & { __SIXTEEN_COMPETITIVE_WEB__?: boolean }
 runtimeWindow.__SIXTEEN_COMPETITIVE_WEB__ = true
 
-const PTT_KEYS_KEY = '16competitive.web.ptt-keys'
+
 const thumbnailCache = new Map<string, ArrayBuffer>()
 
 const bundledModels: Record<string, string> = {
@@ -183,22 +187,6 @@ const rememberPreviewPaths = (items: Skin[]): void => {
   }
 }
 
-const getPttKeys = (): [string, string] => {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(PTT_KEYS_KEY) ?? 'null') as unknown
-    if (
-      Array.isArray(parsed) &&
-      parsed.length === 2 &&
-      parsed.every((value) => typeof value === 'string' && value.length > 0)
-    ) {
-      return [parsed[0], parsed[1]]
-    }
-  } catch {
-    // Fall back to launcher defaults.
-  }
-  return ['K', 'V']
-}
-
 const browserSettings = (): GameSettings => {
   const [team, party] = getPttKeys()
   return {
@@ -212,7 +200,7 @@ const browserSettings = (): GameSettings => {
     playerPingKey: DEFAULT_PLAYER_PING_KEY,
     crosshair: DEFAULT_CROSSHAIR,
     nextClientDetected: false,
-    nextClientIntegrationEnabled: false,
+    nextClientIntegrationEnabled: usesStandaloneMacHelper() && preferredLocalLauncher() === 'electron',
     nextClientIntegrationDisabledReason: null,
     fastSwitchEnabled: true,
     fastSwitchManaged: false,
@@ -1196,8 +1184,8 @@ const api: Window['api'] = {
       let local: NativeHelperSettings | null = null
       let settings: GameSettings
       try {
-        local = await nativeHelperSettings({ action: 'get' })
-        settings = helperGameSettings(local)
+        local = isMacWebPlay() ? null : await nativeHelperSettings({ action: 'get' })
+        settings = local ? helperGameSettings(local) : browserSettings()
       } catch {
         // A stopped/blocked helper must not erase the folder just selected in
         // this account's session. Readiness still gates competitive actions.
@@ -1251,6 +1239,10 @@ const api: Window['api'] = {
       if (next[0].toLowerCase() === next[1].toLowerCase()) {
         throw new Error('Team and Party talk need different push-to-talk keys.')
       }
+      if (isMacWebPlay()) {
+        localStorage.setItem(PTT_KEYS_KEY, JSON.stringify(parseVoicePttKeys(next)))
+        return browserSettings()
+      }
       const settings = await saveHelperPreferences({ voicePttKeys: next })
       localStorage.setItem(PTT_KEYS_KEY, JSON.stringify(next))
       return settings
@@ -1265,7 +1257,7 @@ const api: Window['api'] = {
             authenticated: true,
             init: { method: 'PUT', body: JSON.stringify({ profile: config }) }
           }),
-        (config) => saveHelperPreferences({ crosshairConfig: config }),
+        (config) => isMacWebPlay() ? Promise.resolve(browserSettings()) : saveHelperPreferences({ crosshairConfig: config }),
         browserSettings
       )
     },

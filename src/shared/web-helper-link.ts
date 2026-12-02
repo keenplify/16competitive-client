@@ -1,10 +1,11 @@
 import partnerWebOrigins from './partner-web-origins.json' with { type: 'json' }
 import phApiOrigins from './ph-api-origins.json' with { type: 'json' }
+import { parseVoicePttKeys } from './voice-ptt-keys.ts'
 export const WEB_HELPER_PROTOCOL = 'competitive16-play'
 export const WEB_NATIVE_HELPER_PROTOCOL = 'competitive16-helper'
 
 // Apple Silicon releases have their own release cadence.
-export const MAC_STANDALONE_HELPER_VERSION = '2026.1202.4'
+export const MAC_STANDALONE_HELPER_VERSION = '2026.1202.5'
 export const MAC_WEB_PLAY_VERSION = '2026.1201.6'
 
 /** iPad desktop browsing also reports MacIntel. */
@@ -14,6 +15,7 @@ export const isMacWebPlay = (): boolean =>
   !(navigator.maxTouchPoints > 1)
 
 export interface WebHelperLink {
+  voicePttKeys?: [string, string]
   apiOrigin: string
   matchId: string
   handoff: string
@@ -77,6 +79,10 @@ export function webHelperLaunchUrl(
   const url = new URL(`${protocol}://join/${input.matchId}`)
   url.searchParams.set('api', origin)
   url.searchParams.set('handoff', input.handoff)
+  if (input.voicePttKeys) {
+    if (protocol !== WEB_NATIVE_HELPER_PROTOCOL) throw new Error('Invalid helper preferences')
+    url.searchParams.set('ptt', parseVoicePttKeys(input.voicePttKeys).join(','))
+  }
   return url.toString()
 }
 
@@ -135,16 +141,19 @@ export function parseWebHelperLink(value: string, development = false, protocol 
       url.password ||
       url.port ||
       url.hash ||
-      [...url.searchParams.keys()].some((key) => key !== 'api' && key !== 'handoff') ||
+      [...url.searchParams.keys()].some((key) => key !== 'api' && key !== 'handoff' && !(key === 'ptt' && protocol === WEB_NATIVE_HELPER_PROTOCOL)) ||
       url.searchParams.getAll('api').length !== 1 ||
       url.searchParams.getAll('handoff').length !== 1
     )
       return null
+    const ptt = url.searchParams.getAll('ptt')
+    if (ptt.length > 1) return null
+    const prefs = ptt.length ? { voicePttKeys: parseVoicePttKeys(ptt[0].split(',')) } : {}
     const matchId = url.pathname.slice(1)
     const apiOrigin = allowedHelperApiOrigin(url.searchParams.get('api') ?? '', development)
     const handoff = url.searchParams.get('handoff') ?? ''
     return apiOrigin && MATCH_ID.test(matchId) && HANDOFF.test(handoff)
-      ? { apiOrigin, matchId, handoff }
+      ? { apiOrigin, matchId, handoff, ...prefs }
       : null
   } catch {
     return null

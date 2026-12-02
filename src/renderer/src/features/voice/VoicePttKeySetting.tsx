@@ -68,10 +68,10 @@ const readableError = (error: unknown): string =>
     ? error.message.replace(/^Error invoking remote method '.+?': Error: /, '')
     : 'Could not save the push-to-talk key.'
 
-export function VoicePttKeySetting(): JSX.Element {
+export function VoicePttKeySetting({ macWeb = false }: { macWeb?: boolean } = {}): JSX.Element {
   const enhancementsEnabled = useGameSettingsStore((state) => state.nextClientIntegrationEnabled)
   const nativeHelperReady = useWebHelperPromptStore((state) => state.nativeReady)
-  const automaticKeysAvailable = enhancementsEnabled || (isWebRuntime() && nativeHelperReady)
+  const automaticKeysAvailable = macWeb || enhancementsEnabled || (isWebRuntime() && nativeHelperReady)
   const isFfaMatch = useMatchmakingStore((state) => state.match?.mode === 'ffa')
   const matchChannelLabel = isFfaMatch ? 'All' : 'Team'
   const { t } = useTranslation()
@@ -92,7 +92,7 @@ export function VoicePttKeySetting(): JSX.Element {
         if (cancelled) return
         setTeamPttKey(settings.voicePttKeys[0] ?? settings.voicePttKey)
         setPartyPttKey(settings.voicePttKeys[1] ?? 'V')
-        setHasGame((await configuredGames(settings)).length > 0)
+        if (!macWeb) setHasGame((await configuredGames(settings)).length > 0)
       })
       .catch((loadError: unknown) => {
         if (!cancelled) setError(readableError(loadError))
@@ -100,7 +100,7 @@ export function VoicePttKeySetting(): JSX.Element {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [macWeb])
 
   useEffect(() => {
     if (!capturing || !automaticKeysAvailable) return
@@ -134,7 +134,7 @@ export function VoicePttKeySetting(): JSX.Element {
           const nextPartyKey = settings.voicePttKeys[1] ?? 'V'
           setTeamPttKey(nextTeamKey)
           setPartyPttKey(nextPartyKey)
-          setHasGame((await configuredGames(settings)).length > 0)
+          if (!macWeb) setHasGame((await configuredGames(settings)).length > 0)
           window.dispatchEvent(
             new CustomEvent(VOICE_PTT_KEY_CHANGED_EVENT, {
               detail: {
@@ -188,7 +188,7 @@ export function VoicePttKeySetting(): JSX.Element {
       window.removeEventListener('keydown', keyDown, true)
       window.removeEventListener('mousedown', mouseDown, true)
     }
-  }, [capturing, automaticKeysAvailable, matchChannelLabel, nativeHelperReady, t])
+  }, [capturing, automaticKeysAvailable, matchChannelLabel, nativeHelperReady, macWeb, t])
 
   /* eslint-disable react-hooks/set-state-in-effect -- Turning off enhancements must end an active key capture. */
   useEffect(() => {
@@ -296,7 +296,7 @@ export function VoicePttKeySetting(): JSX.Element {
         {error && <p className="text-red-400">{error}</p>}
         {!notice && !error && (
           <p className="text-neutral-500">
-            {hasGame
+            {macWeb ? 'Keys saved in this browser apply when you launch your next match with the Mac Web Helper.' : hasGame
               ? 'Your Counter-Strike bindings stay unchanged.'
               : 'Choose your Counter-Strike folder to launch matches.'}
           </p>

@@ -1,3 +1,4 @@
+import { isMacWebPlay } from '../../../../shared/web-helper-link'
 import { SettingsSearch } from './SettingsSearch'
 import { CustomScoreboardSetting } from './CustomScoreboardSetting'
 import { approvedPartnerReturnUrl } from '../../../../shared/partner-return'
@@ -79,6 +80,7 @@ export function SettingsPage(): JSX.Element {
   const communityLinks = useCommunityLinks()
   const desktopAppUrl = useDesktopAppUrl()
   const { language, t } = useTranslation()
+  const helperStatus = useWebHelperPromptStore((state) => state.status)
   const nativeHelperReady = useWebHelperPromptStore((state) => state.nativeReady)
   const searchContentRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLElement>(null)
@@ -132,6 +134,7 @@ export function SettingsPage(): JSX.Element {
   const logout = useAuthStore((state) => state.logout)
   const currentVersion = useUpdaterStore((state) => state.currentVersion)
   const webRuntime = isWebRuntime()
+  const macWeb = webRuntime && isMacWebPlay()
   const canChangeCredentials = !!session && !session.partnerLogin
   const partnerLogin = webRuntime ? session?.partnerLogin : undefined
   const partnerReturnLabel =
@@ -139,9 +142,10 @@ export function SettingsPage(): JSX.Element {
       ? t('partnerLogin.returnToPartner', { partner: partnerLogin.partnerName })
       : null
   useEffect(() => {
-    if (webRuntime && nativeHelperReady) void useGameSettingsStore.getState().load()
-  }, [webRuntime, nativeHelperReady])
-  const showInGameAppearance = !webRuntime || nativeHelperReady || desktopAppUrl !== null
+    if (webRuntime && (nativeHelperReady || (macWeb && helperStatus === 'electron')))
+      void useGameSettingsStore.getState().load()
+  }, [webRuntime, nativeHelperReady, macWeb, helperStatus])
+  const showInGameAppearance = !webRuntime || macWeb || nativeHelperReady || desktopAppUrl !== null
 
   const [newUsername, setNewUsername] = useState('')
   const [availability, setAvailability] = useState<'idle' | 'checking' | 'available' | 'taken'>(
@@ -601,8 +605,7 @@ export function SettingsPage(): JSX.Element {
                     <div>
                       <h3 className="text-lg font-semibold">Counter-Strike 1.6 on Steam</h3>
                       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
-                        Browser matches launch the Steam copy of Counter-Strike directly. You do not
-                        need to choose a local game folder or install launcher-managed files.
+                        {macWeb ? 'The Mac Web Helper launches CS 1.6 using the game files from your Steam library.' : 'Browser matches launch the Steam copy of Counter-Strike directly. You do not need to choose a local game folder or install launcher-managed files.'}
                       </p>
                       <Button
                         variant="secondary"
@@ -613,7 +616,7 @@ export function SettingsPage(): JSX.Element {
                         Open Counter-Strike on Steam
                       </Button>
                     </div>
-                    <WebNextClientDownload embedded />
+                    {!macWeb && <WebNextClientDownload embedded />}
                   </div>
                 </>
               ) : (
@@ -773,7 +776,7 @@ export function SettingsPage(): JSX.Element {
                   <h2 className="mt-2 text-2xl font-semibold">HUD and crosshair</h2>
                 </div>
                 {nextClientDetected ? (
-                  <CrosshairSettings />
+                  <CrosshairSettings macWeb={macWeb} />
                 ) : !CUSTOM_HUD_ENABLED ? (
                   <div className="border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                     <p className="text-sm leading-relaxed text-neutral-300">
@@ -782,7 +785,7 @@ export function SettingsPage(): JSX.Element {
                       crosshair remains active.
                     </p>
                   </div>
-                ) : webRuntime && !nativeHelperReady ? (
+                ) : webRuntime && !nativeHelperReady && !macWeb ? (
                   <div className="border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                     <p className="text-sm leading-relaxed text-neutral-300">
                       Custom crosshairs are available in the desktop launcher. Download it to edit
@@ -801,7 +804,7 @@ export function SettingsPage(): JSX.Element {
                     )}
                   </div>
                 ) : (
-                  <CrosshairSettings />
+                  <CrosshairSettings macWeb={macWeb} />
                 )}
               </section>
             )}
@@ -875,7 +878,7 @@ export function SettingsPage(): JSX.Element {
               </section>
 
               {(!webRuntime || nativeHelperReady) && <PlayerPingSetting />}
-              {showInGameAppearance && <VoicePttKeySetting />}
+              {showInGameAppearance && <VoicePttKeySetting macWeb={macWeb} />}
             </section>
 
             <section

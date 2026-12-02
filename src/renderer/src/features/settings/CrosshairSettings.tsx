@@ -24,20 +24,22 @@ const cs2Styles = [
   'Static quadrant'
 ]
 
-export function CrosshairSettings(): JSX.Element {
+export function CrosshairSettings({ macWeb = false }: { macWeb?: boolean } = {}): JSX.Element {
   const saved = useGameSettingsStore((state) => state.crosshair)
   const inGameEnhancementsEnabled = useGameSettingsStore(
     (state) => state.nextClientIntegrationEnabled
   )
-  return <CrosshairEditor saved={saved} enabled={inGameEnhancementsEnabled} />
+  return <CrosshairEditor saved={saved} enabled={inGameEnhancementsEnabled || macWeb} macWeb={macWeb} />
 }
 
 function CrosshairEditor({
   saved,
-  enabled
+  enabled,
+  macWeb
 }: {
   saved: CrosshairProfile
   enabled: boolean
+  macWeb: boolean
 }): JSX.Element {
   const saveProfile = useGameSettingsStore((state) => state.setCrosshair)
   const [profile, setProfile] = useState<CrosshairProfile>(() => upgradeCrosshairToCs2(saved))
@@ -143,7 +145,7 @@ function CrosshairEditor({
       <h3 className="text-lg font-semibold">Crosshair</h3>
       <p className="mt-1 text-sm text-neutral-400">
         Paste a CS2 or CSGO code or tune the controls. Changes save automatically for 1.6
-        Competitive matches.
+        Competitive matches. {macWeb && 'The Mac Web Helper applies your saved crosshair when you launch a match.'}
       </p>
       {!enabled && (
         <p className="mt-3 text-sm text-amber-300" role="status">
