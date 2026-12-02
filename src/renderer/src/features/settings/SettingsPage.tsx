@@ -1,3 +1,4 @@
+import { Cs13ModSetup, useCs13SetupKey } from '../settings/Cs13ModSetup'
 import { isMacWebPlay } from '../../../../shared/web-helper-link'
 import { SettingsSearch } from './SettingsSearch'
 import { CustomScoreboardSetting } from './CustomScoreboardSetting'
@@ -133,6 +134,7 @@ export function SettingsPage(): JSX.Element {
   const refreshSession = useAuthStore((state) => state.refreshSession)
   const logout = useAuthStore((state) => state.logout)
   const currentVersion = useUpdaterStore((state) => state.currentVersion)
+  const cs13Key = useCs13SetupKey()
   const webRuntime = isWebRuntime()
   const macWeb = webRuntime && isMacWebPlay()
   const canChangeCredentials = !!session && !session.partnerLogin
@@ -600,6 +602,9 @@ export function SettingsPage(): JSX.Element {
                     </p>
                     <WebHelperSetup className="mt-5" />
                   </div>
+                  {cs13Key && <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
+                    <h3 className="mb-3 text-lg font-semibold">CS 1.3 mod files</h3><Cs13ModSetup />
+                  </div>}
                   {nativeHelperReady && <NativeHelperSettingsPanel />}
                   <div className="mt-5 space-y-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                     <div>

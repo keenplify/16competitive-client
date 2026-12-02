@@ -1,3 +1,4 @@
+import { Cs13ModSetup, useCs13SetupKey } from '../settings/Cs13ModSetup'
 import { useDesktopAppUrl } from '../community/links'
 import { hasPartnerPageContext } from '../partner-branding/partner-identity'
 import { LauncherWindow } from '../../components/ui/LauncherWindow'
@@ -64,6 +65,8 @@ export function AuthPage({ partnerSignInOnly = false }: { partnerSignInOnly?: bo
   const gameSettingsLoaded = useGameSettingsStore((state) => state.loaded)
   const setupCompleted = useGameSettingsStore((state) => state.setupCompleted)
   const setupCompletionPhase = useOnboardingStore((state) => state.completionPhase)
+  const [dismissedCs13, setDismissedCs13] = useState('')
+  const helperStatus = useWebHelperPromptStore(state => state.status)
   const helperAccountId = useWebHelperPromptStore((state) => state.accountId)
   const brandingResolved = usePartnerBrandingStore(state => state.resolved)
   const disableEmailCollection = usePartnerBrandingStore(s => !!(s.branding?.disableEmailCollection || s.joinedBranding?.disableEmailCollection))
@@ -86,6 +89,7 @@ export function AuthPage({ partnerSignInOnly = false }: { partnerSignInOnly?: bo
   const isLogin = mode === 'login'
   const [resetOpen, setResetOpen] = useState(false)
   const isSubmitting = status === 'submitting'
+  const cs13Key = useCs13SetupKey()
   const webRuntime = isWebRuntime()
   const showOnboarding =
     !setupCompleted ||
@@ -182,6 +186,13 @@ export function AuthPage({ partnerSignInOnly = false }: { partnerSignInOnly?: bo
     )
     if (webRuntime && !hideNativeHelperSetup && (helperAccountId !== session.player.id || helperOnboardingOpen)) {
       return <WebHelperOnboardingPage />
+    }
+    if (webRuntime && !hideNativeHelperSetup && cs13Key && helperAccountId === session.player.id &&
+        (helperStatus === 'rust' || helperStatus === 'electron') &&
+        dismissedCs13 !== cs13Key && localStorage.getItem(cs13Key) !== 'done') {
+      return <SetupCard title="Install CS 1.3 mod files?" eyebrow="Optional game setup" description="Counter-Strike 1.3" logo={<PartnerLogo className="size-full" />}>
+        <Cs13ModSetup finish={() => { setDismissedCs13(cs13Key); localStorage.setItem(cs13Key, 'done') }} />
+      </SetupCard>
     }
     if (!gameSettingsLoaded) {
       return (

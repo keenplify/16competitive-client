@@ -1,0 +1,10 @@
+Extract the entire ZIP first.
+
+Windows: Open Install-Windows.cmd.
+Linux: Run sh Install-Linux.sh from the extracted folder.
+macOS: Open Install-macOS.command.
+
+Select the Xash3D data folder containing valve. Existing cstrk13 folders are preserved. To install manually, copy cstrk13 beside valve.
+
+Source: csv13full.exe, Counter-Strike 1.3 mod for Half-Life, SHA-256 0b3b4684c19cf76f6d689db2660a6ae24607272ef96b64df999b68dc870261bc.
+Supply your own Half-Life base data. This archive installs mod files only. A compatible game engine and client module are required to play. Native Mac gameplay is still in development.

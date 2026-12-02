@@ -25,6 +25,7 @@ export interface PartnerBranding {
   customScoreboardEnabled?: boolean
   priorityPaymentMethod?: string | null
   disableEmailCollection?: boolean
+  offerCs13Installer?: boolean
   hideNativeHelperSetup?: boolean
   desktopAppEnabled?: boolean
   appName?: string | null
@@ -260,6 +261,7 @@ export const parsePartnerBranding = (
       customScoreboardEnabled: value.customScoreboardEnabled !== false,
       ...(typeof value.priorityPaymentMethod === 'string' ? { priorityPaymentMethod: value.priorityPaymentMethod } : {}),
       disableEmailCollection: value.disableEmailCollection === true,
+      offerCs13Installer: value.offerCs13Installer === true,
       hideNativeHelperSetup: value.hideNativeHelperSetup === true,
       ...(value.hideCommunityChat !== undefined
         ? { hideCommunityChat: value.hideCommunityChat as boolean }
