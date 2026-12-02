@@ -31,6 +31,7 @@ export type LegacyGameError =
   | 'settingsFailed'
   | 'downloadFailed'
   | 'installFailed'
+  | 'installUnavailable'
   | 'wonRequired'
 
 export type LegacyGameResult<T> = { ok: true; value: T } | { ok: false; error: LegacyGameError }

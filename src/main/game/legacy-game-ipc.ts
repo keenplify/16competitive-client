@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { CS13_DOWNLOAD_URL, LEGACY_GAME_CHANNELS } from '../../shared/legacy-game'
 import { matchmakingConnection } from '../matchmaking'
 import { resolveServiceApiUrl } from '../matchmaking-regions'
+import { isCs13InstallOffered } from '../partner-branding'
 import { cs13Adapter, LegacyInstallationError } from './adapters/cs13'
 import { launchOrdinaryCounterStrike } from './cs16-launcher'
 import { LegacyGameService } from './legacy-game-service'
@@ -65,6 +66,7 @@ export function registerLegacyGameIpc(): void {
   ipcMain.handle(LEGACY_GAME_CHANNELS.get, () => service.get())
   ipcMain.handle(LEGACY_GAME_CHANNELS.choose, () => service.choose())
   ipcMain.handle(LEGACY_GAME_CHANNELS.install, () => service.choose(async () => {
+    if (!(await isCs13InstallOffered())) throw new LegacyInstallationError('installUnavailable')
     const profile = await service.get()
     try {
       return await installCs13(join(app.getPath('userData'), 'games', 'cs13'),

@@ -9,7 +9,13 @@ const source = ts.transpileModule(
   await readFile(new URL('../src/main/partner-branding.ts', import.meta.url), 'utf8'),
   { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }
 ).outputText
-async function harness({ token = null, branch = null, download = null, onFetch } = {}) {
+async function harness({
+  token = null,
+  branch = null,
+  download = null,
+  onFetch,
+  branding = null
+} = {}) {
   const requests = [],
     lookups = []
   const state = { token }
@@ -19,7 +25,7 @@ async function harness({ token = null, branch = null, download = null, onFetch }
     fetch: async (url, options) => {
       requests.push({ path: url.pathname, headers: options.headers })
       onFetch?.(state)
-      return Response.json({ branding: null })
+      return Response.json({ branding })
     }
   })
   const deps = {
@@ -27,6 +33,7 @@ async function harness({ token = null, branch = null, download = null, onFetch }
     './auth': { getSessionToken: () => state.token },
     './config': { API_BASE_URL: 'https://api.example.test' },
     './icafe-branch': {
+      getIcafeBranchInfo: async () => ({ hasConfig: branch !== null }),
       getVerifiedBranchPartnerId: async () => {
         lookups.push('branch')
         return branch
@@ -54,6 +61,44 @@ async function harness({ token = null, branch = null, download = null, onFetch }
   await module.evaluate()
   return { api: module.namespace, requests, lookups }
 }
+
+test('managed CS 1.3 installation requires a resolved current policy', async () => {
+  for (const [options, expected] of [
+    [{}, false],
+    [{ token: 'active' }, true],
+    [{ token: 'active', branding: { offerCs13Installer: true } }, true],
+    [{ token: 'active', branding: { offerCs13Installer: false } }, false],
+    [{ token: 'active', branding: {} }, false],
+    [{ token: 'active', download: 'unresolved' }, false],
+    [{ token: 'active', branch: 'unresolved' }, false],
+    [
+      {
+        token: 'active',
+        onFetch: () => {
+          throw Error('offline')
+        }
+      },
+      false
+    ],
+    [
+      {
+        token: 'active',
+        branding: { offerCs13Installer: true },
+        onFetch: (state) => {
+          state.token = 'changed'
+        }
+      },
+      false
+    ]
+  ]) {
+    const h = await harness(options)
+    assert.equal(await h.api.isCs13InstallOffered(), expected)
+    assert.deepEqual(
+      h.requests.map((r) => r.path),
+      options.token ? ['/partners/branding/me'] : []
+    )
+  }
+})
 test('guest branding prefers the verified local branch over the installer referral', async () => {
   const h = await harness({ branch: 'branch-partner', download: 'download-partner' })
   await h.api.getPartnerBranding()

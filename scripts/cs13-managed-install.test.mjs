@@ -15,7 +15,7 @@ import { buffer } from 'node:stream/consumers'
 const compiled = await build({
   stdin: {
     contents:
-      "export * from './src/main/game/cs13-managed-install'; export * from './src/main/game/legacy-game-service'; export * from './src/main/game/cs13-hud-wad'",
+      "export * from './src/main/game/cs13-managed-install'; export * from './src/main/game/legacy-game-service'; export * from './src/main/game/cs13-hud-wad'; export {LegacyInstallationError} from './src/main/game/adapters/cs13'",
     resolveDir: process.cwd()
   },
   bundle: true,
@@ -34,6 +34,63 @@ const distribution = JSON.parse(
   await readFile(new URL('../resources/cs13-setup/distribution.json', import.meta.url), 'utf8')
 )
 const archiveId = distribution.sha256
+
+test('desktop install IPC checks the offer before touching files or opening a picker; choosing an existing folder stays local', async () => {
+  const source = ts.transpileModule(
+    await readFile(new URL('../src/main/game/legacy-game-ipc.ts', import.meta.url), 'utf8'),
+    {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+    }
+  ).outputText
+  let policies = 0,
+    pickers = 0
+  const handlers = new Map()
+  const channels = {
+    install: 'install',
+    choose: 'choose',
+    get: 'get',
+    launch: 'launch',
+    openDownload: 'openDownload'
+  }
+  const deps = {
+    electron: {
+      app: { getPath: () => '/unneeded' },
+      ipcMain: { handle: (key, fn) => handlers.set(key, fn) },
+      dialog: {
+        showOpenDialog: async () => {
+          pickers++
+          return { canceled: true }
+        }
+      }
+    },
+    './legacy-game-service': {
+      LegacyGameService: class extends mod.exports.LegacyGameService {
+        get() {
+          return assert.fail('Declined install read the game profile')
+        }
+      }
+    },
+    './adapters/cs13': mod.exports,
+    '../partner-branding': {
+      isCs13InstallOffered: async () => {
+        policies++
+        return false
+      }
+    },
+    '../matchmaking': { matchmakingConnection: { isBusyForDemo: () => false } },
+    '../../shared/legacy-game': { LEGACY_GAME_CHANNELS: channels },
+    './cs13-managed-install': { installCs13: assert.fail },
+    'node:path': { join }
+  }
+  const ipc = {}
+  new Function('require', 'exports', source)((id) => deps[id] ?? {}, ipc)
+  ipc.registerLegacyGameIpc()
+  assert.deepEqual(await handlers.get('install')(), { ok: false, error: 'installUnavailable' })
+  assert.equal(pickers, 0)
+  assert.deepEqual(await handlers.get('choose')(), { ok: true, value: null })
+  assert.equal(pickers, 1)
+  assert.equal(policies, 1)
+})
 
 test('repairs the previous package only when folder and receipt identify the same known distribution', async () => {
   const dataRoot = await mkdtemp(join(tmpdir(), 'cs13-old-package-'))
