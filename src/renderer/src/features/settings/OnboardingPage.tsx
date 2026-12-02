@@ -1,3 +1,4 @@
+import { InstallationSummary } from './InstallationSummary'
 import { useLauncherThemeStore } from './launcher-theme.store'
 import { LauncherThemeSetting } from './LauncherThemeSetting'
 import { LegacyGameSettings } from './LegacyGameSettings'
@@ -229,31 +230,12 @@ export function OnboardingPage(): JSX.Element {
           <div key={step} className="setup-step-enter min-h-80">
             {step === 'installation' && (
               <div className="space-y-4">
-                <div className="border border-white/10 bg-white/3 p-4">
-                  <div className="flex items-start gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center bg-sky-400/10 text-sky-300">
-                      <Gamepad2 className="size-5" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-white">
-                        {clientType ? clientLabel[clientType] : 'No installation selected'}
-                      </p>
-                      {savedPath && clientType === 'nextclient' && (
-                        <p className="mt-1 text-xs text-neutral-400">{t('nextInstall.managed')}</p>
-                      )}
-                      <p className="mt-1 break-all text-xs leading-5 text-neutral-400">
-                        {savedPath ??
-                          'Steam CS 1.6 is recommended. Select the folder containing your game.'}
-                      </p>
-                    </div>
-                    {savedPath && (
-                      <CheckCircle2
-                        className="size-5 shrink-0 text-emerald-300"
-                        aria-label="Installation found"
-                      />
-                    )}
-                  </div>
-                </div>
+                <InstallationSummary
+                  title={clientType ? clientLabel[clientType] : 'No installation selected'}
+                  detail={savedPath && clientType === 'nextclient' ? t('nextInstall.managed') : undefined}
+                  path={savedPath ?? 'Steam CS 1.6 is recommended. Select the folder containing your game.'}
+                  selected={!!savedPath}
+                />
 
                 <Button
                   variant="secondary"

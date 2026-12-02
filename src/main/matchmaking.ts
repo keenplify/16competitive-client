@@ -1,4 +1,4 @@
-import { isStandaloneHandoffCommitted } from './game/standalone-session'
+import { isStandaloneHandoffCommitted, isStandaloneLauncherRetained } from './game/standalone-session'
 import { isChatAnnouncement } from '../shared/friends'
 import { matchNotificationCopy } from '../shared/match-notification-copy'
 import { Notification } from 'electron'
@@ -1458,6 +1458,12 @@ class MatchmakingConnection {
     }
     this.matchAttentionWindow = null
     this.restoreMatchWindowTopmost = false
+
+    if (isStandaloneLauncherRetained()) {
+      window.flashFrame(false)
+      window.blur()
+      return
+    }
 
     // On Linux, minimizing a fullscreen Wayland launcher is insufficient when
     // GoldSrc/Proton activates its X11 window: the compositor can raise the

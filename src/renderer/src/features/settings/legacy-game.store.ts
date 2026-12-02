@@ -39,7 +39,7 @@ export const useLegacyGameStore = create<LegacyGameState>((set, get) => ({
   choose: async (action = 'choose') => {
     if (get().status !== 'idle') return
     const language = useLanguageStore.getState().language
-    const id = toast.loading(translate(language, 'gameSetup.pending'))
+    const id = toast.loading(translate(language, action === 'install' ? 'legacy.installing' : 'legacy.choosing'))
     set({ status: action === 'install' ? 'installing' : 'choosing', error: null, launched: false })
     try {
       const result = action === 'install' ? await window.api.legacyGame.install?.() : await window.api.legacyGame.choose()

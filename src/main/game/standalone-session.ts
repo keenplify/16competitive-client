@@ -92,6 +92,10 @@ export async function withGameStorageApproval<T>(operation: () => Promise<T>): P
     }
   }
 }
+export function isStandaloneLauncherRetained(): boolean {
+  return active !== null && !handoffCommitted
+}
+
 export function isStandaloneHandoffCommitted(): boolean {
   return handoffCommitted
 }
@@ -318,7 +322,7 @@ async function launchStandaloneTargetInner(
   args.push('--return-from-game')
   // Competitive HUD now lives in VGUI2. An old offscreen-HUD preference
   // must not keep Electron alive for a platform match.
-  const keepLauncherOpen = 'partner' in target && settings.lightweightHud === false
+  const keepLauncherOpen = settings.lightweightHud === false
   const request = {
     protocol: 1,
     apiOrigin: api,

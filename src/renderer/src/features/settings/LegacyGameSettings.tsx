@@ -1,6 +1,7 @@
 import { Download, FolderOpen, LoaderCircle, Play } from 'lucide-react'
-import { useEffect, type JSX } from 'react'
+import { useEffect, useState, type JSX } from 'react'
 import { twMerge } from 'tailwind-merge'
+import { InstallationSummary } from './InstallationSummary'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { useTranslation } from '../i18n/i18n'
@@ -22,7 +23,8 @@ export function LegacyGameSettings({
   const error = useLegacyGameStore((state) => state.error)
   const launched = useLegacyGameStore((state) => state.launched)
   const platform = useGameSettingsStore((state) => state.platform)
-  const canInstall = !!window.api.legacyGame.install && (platform === 'win32' || platform === 'linux')
+  const canInstall =
+    !!window.api.legacyGame.install && (platform === 'win32' || platform === 'linux')
   const load = useLegacyGameStore((state) => state.load)
   const choose = useLegacyGameStore((state) => state.choose)
   const launch = useLegacyGameStore((state) => state.launch)
@@ -31,6 +33,71 @@ export function LegacyGameSettings({
   }, [load])
   const busy = status !== 'idle'
   const usesWine = profile.installation?.runtime === 'wine'
+  const [changingFolder, setChangingFolder] = useState(false)
+  if (embedded) {
+    const selected = profile.installation
+    const showChoices = !selected || changingFolder
+    const select = async (action: 'choose' | 'install') => {
+      const previous = useLegacyGameStore.getState().profile
+      await choose(action)
+      if (previous !== useLegacyGameStore.getState().profile) setChangingFolder(false)
+    }
+    return (
+      <section
+        aria-label={t('legacy.title')}
+        aria-busy={busy}
+        className={twMerge('space-y-4', className)}
+      >
+        {selected && (
+          <InstallationSummary title={t('legacy.title')} path={selected.folderPath} selected />
+        )}
+        {showChoices ? (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {canInstall && (
+                <Button variant="secondary" disabled={busy} onClick={() => void select('install')}>
+                  {status === 'installing' ? (
+                    <LoaderCircle className="mr-2 size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <Download className="mr-2 size-4" aria-hidden />
+                  )}
+                  {t('legacy.downloadGame')}
+                </Button>
+              )}
+              <Button variant="secondary" disabled={busy} onClick={() => void select('choose')}>
+                {status === 'choosing' ? (
+                  <LoaderCircle className="mr-2 size-4 animate-spin" aria-hidden />
+                ) : (
+                  <FolderOpen className="mr-2 size-4" aria-hidden />
+                )}
+                {t('legacy.choose')}
+              </Button>
+            </div>
+            {canInstall && (
+              <p className="text-xs leading-5 text-neutral-400">{t('legacy.installHelp')}</p>
+            )}
+          </>
+        ) : (
+          <Button
+            className="w-full gap-2"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setChangingFolder(true)}
+          >
+            <FolderOpen className="size-4" aria-hidden />
+            {t('legacy.change')}
+          </Button>
+        )}
+        <div aria-live="polite" role="status" className="min-h-5 text-sm">
+          {error ? (
+            <p className="text-red-400">{t(`legacy.error.${error}`)}</p>
+          ) : status === 'installing' ? (
+            <p>{t('legacy.installing')}</p>
+          ) : null}
+        </div>
+      </section>
+    )
+  }
   return (
     <section
       aria-labelledby={embedded ? undefined : 'legacy-game-title'}
@@ -65,8 +132,11 @@ export function LegacyGameSettings({
       <div className={twMerge('mt-3 grid gap-3', showLaunch && 'sm:grid-cols-2')}>
         {canInstall && (
           <Button variant="secondary" disabled={busy} onClick={() => void choose('install')}>
-            {status === 'installing' ? <LoaderCircle className="mr-2 size-4 shrink-0 animate-spin" aria-hidden="true" />
-              : <Download className="mr-2 size-4 shrink-0" aria-hidden="true" />}
+            {status === 'installing' ? (
+              <LoaderCircle className="mr-2 size-4 shrink-0 animate-spin" aria-hidden="true" />
+            ) : (
+              <Download className="mr-2 size-4 shrink-0" aria-hidden="true" />
+            )}
             {t('legacy.install')}
           </Button>
         )}

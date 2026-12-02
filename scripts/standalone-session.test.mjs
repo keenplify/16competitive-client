@@ -113,7 +113,7 @@ rl.on('line', line=>{
     })
     await launchStandaloneSession('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', undefined, {
       ...settings,
-      lightweightHud: false
+      lightweightHud: true
     })
     assert.equal(quits, 1, 'quit must follow acknowledgement, not process spawn')
     assert.ok(
@@ -260,19 +260,28 @@ rl.on('line',line=>{const value=JSON.parse(line);
       { mode: 0o755 }
     )
     const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
-    await launchStandalonePartner({ serverId: id }, 'https://16competitive.papamo.dev', {
-      ...settings,
-      lightweightHud: false
-    })
-    assert.equal(quits, 0)
-    assert.equal(standaloneSessionStatus(id).owned, true)
-    assert.equal(standaloneSessionStatus('another-match').owned, false)
-    await new Promise((resolve) => setTimeout(resolve, 100))
-    assert.deepEqual(JSON.parse(await readFile(marker, 'utf8')), { keep: true, reopen: null })
-    assert.equal(standaloneSessionStatus(id).connected, true)
-    await stopStandaloneSession()
-    assert.equal(standaloneSessionStatus(id).owned, false)
-    assert.equal(quits, 0)
+    for (const target of ['partner', 'cs16', 'cs13']) {
+      const prefs = { ...settings, lightweightHud: false }
+      if (target === 'partner')
+        await launchStandalonePartner({ serverId: id }, 'https://16competitive.papamo.dev', prefs)
+      else
+        await launchStandaloneSession(
+          id,
+          undefined,
+          prefs,
+          undefined,
+          target === 'cs13' ? { folderPath: root, modDirectory: 'cstrk13' } : undefined
+        )
+      assert.equal(quits, 0)
+      assert.equal(standaloneSessionStatus(id).owned, true)
+      assert.equal(standaloneSessionStatus('another-match').owned, false)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      assert.deepEqual(JSON.parse(await readFile(marker, 'utf8')), { keep: true, reopen: null })
+      assert.equal(standaloneSessionStatus(id).connected, true)
+      await stopStandaloneSession()
+      assert.equal(standaloneSessionStatus(id).owned, false)
+      assert.equal(quits, 0)
+    }
   }
 )
 
