@@ -11,9 +11,33 @@ export function useCs13SetupKey(): string | null {
   const policy = usePartnerBrandingStore()
   if (!session || policy.accountId !== session.player.id || !policy.resolved || !policy.vipResolved) return null
   const community = policy.branding ?? policy.joinedBranding
-  if (community ? community.offerCs13Installer !== true : session.partnerLogin || hasPartnerPageContext()) return null
+  if (community ? community.offerCs13Installer !== true : session.partnerLogin || hasPartnerPageContext() || location.hostname.endsWith('.olaguergeyming.com')) return null
   if (!/Win|Linux|Mac/i.test(navigator.platform) || /Android/i.test(navigator.userAgent) || (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1)) return null
   return `16competitive.cs13-setup.v1.${session.player.id}.${community?.partnerId ?? 'public'}`
+}
+
+export function PartnerCs13InstallerSetting(): JSX.Element | null {
+  const accountId = useAuthStore(s => s.session?.player.id)
+  const { branding, refresh } = usePartnerBrandingStore()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  const save = window.api.partnerBranding.setCs13InstallerOffer
+  if (!accountId || !branding || branding.partnerId !== accountId || !save) return null
+  return <div className="mt-4">
+    <label className="flex items-center gap-3">
+      <input type="checkbox" disabled={busy} checked={branding.offerCs13Installer === true}
+        onChange={async event => {
+          const enabled = event.currentTarget.checked
+          setBusy(true)
+          setError(false)
+          try { await save(enabled); await refresh(accountId) }
+          catch { setError(true) }
+          finally { setBusy(false) }
+        }} />
+      Offer CS 1.3 mod files to my community during setup
+    </label>
+    {error && <p role="alert">Could not save your community setting. Try again.</p>}
+  </div>
 }
 
 export function Cs13ModSetup({ finish }: { finish?: () => void }): JSX.Element {

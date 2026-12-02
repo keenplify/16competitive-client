@@ -1093,6 +1093,12 @@ const api: Window['api'] = {
     }
   },
   partnerBranding: {
+    async setCs13InstallerOffer(enabled) {
+      await requestJson('/partners/branding/settings', {
+        authenticated: true,
+        init: { method: 'PUT', body: JSON.stringify({ offerCs13Installer: enabled }) }
+      })
+    },
     async getJoined() {
       const token = getWebSessionToken()
       if (!token) return { branding: null }

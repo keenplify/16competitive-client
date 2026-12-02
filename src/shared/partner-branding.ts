@@ -81,6 +81,7 @@ export const parsePartnerVipView = (value: unknown): PartnerVipView | null => {
 }
 
 export interface PartnerBrandingApi {
+  setCs13InstallerOffer?(enabled: boolean): Promise<void>
   get(): Promise<PartnerBrandingResponse>
   getJoined(): Promise<PartnerBrandingResponse>
 }

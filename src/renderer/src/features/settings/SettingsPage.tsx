@@ -1,4 +1,4 @@
-import { Cs13ModSetup, useCs13SetupKey } from '../settings/Cs13ModSetup'
+import { Cs13ModSetup, PartnerCs13InstallerSetting, useCs13SetupKey } from '../settings/Cs13ModSetup'
 import { isMacWebPlay } from '../../../../shared/web-helper-link'
 import { SettingsSearch } from './SettingsSearch'
 import { CustomScoreboardSetting } from './CustomScoreboardSetting'
@@ -601,6 +601,7 @@ export function SettingsPage(): JSX.Element {
                       {t('webHelper.description')}
                     </p>
                     <WebHelperSetup className="mt-5" />
+                    <PartnerCs13InstallerSetting />
                   </div>
                   {cs13Key && <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                     <h3 className="mb-3 text-lg font-semibold">CS 1.3 mod files</h3><Cs13ModSetup />
