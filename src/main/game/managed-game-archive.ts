@@ -179,7 +179,8 @@ export async function extractGameArchive(
   path: string,
   root: string,
   totalBytes: number,
-  signal: AbortSignal
+  signal: AbortSignal,
+  validateEntry?: (path: string) => void
 ): Promise<void> {
   const zip = await yauzl.openPromise(path, { strictFileNames: true, autoClose: false })
   try {
@@ -190,7 +191,9 @@ export async function extractGameArchive(
     let size = 0
     for await (const entry of zip.eachEntry()) {
       signal.throwIfAborted()
-      const name = archivePath(entry).toLowerCase()
+      const path = archivePath(entry)
+      validateEntry?.(entry.fileName)
+      const name = path.toLowerCase()
       size += entry.uncompressedSize
       if (!Number.isSafeInteger(size) || size > totalBytes || seen.has(name))
         throw new Error('Invalid game archive contents.')

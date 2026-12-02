@@ -1,9 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { link, lstat, readFile, unlink, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import distribution from '../../../resources/cs13-setup/distribution.json' with { type: 'json' }
 
-const wadHash = '2d766ef964049f0a6be6644b12c5d2f628cbfc63cfb8106e7df01caa31f90588'
+export const stockCs13WadHash = '2d766ef964049f0a6be6644b12c5d2f628cbfc63cfb8106e7df01caa31f90588'
+const repairablePackages = new Set([
+  distribution.sha256,
+  '3101fe58cfec70d2902cd2249748e97a26ebe95590090a574eda644bbae8d0f0'
+])
 
 async function fileInfo(path: string) {
   return lstat(path).catch((error: NodeJS.ErrnoException) => {
@@ -29,7 +33,7 @@ export async function ensureCs13HudWad(root: string): Promise<void> {
   if (!sourceInfo?.isFile() || sourceInfo.size !== 129636)
     throw new Error('Stock CS 1.3 HUD WAD is missing')
   const bytes = await readFile(source)
-  if (createHash('sha256').update(bytes).digest('hex') !== wadHash)
+  if (createHash('sha256').update(bytes).digest('hex') !== stockCs13WadHash)
     throw new Error('Could not verify the stock CS 1.3 HUD WAD')
   const temp = join(mod, `.16c-hud-${randomUUID()}.tmp`)
   await writeFile(temp, bytes, { flag: 'wx' })
@@ -45,8 +49,9 @@ export async function ensureCs13HudWad(root: string): Promise<void> {
 export async function repairManagedCs13Hud(folder: string, dataRoot: string): Promise<void> {
   const games = join(dataRoot, 'games')
   const storage = join(games, 'cs13')
-  const target = join(storage, distribution.sha256)
-  if (resolve(folder) !== resolve(target)) return
+  const packageId = basename(folder)
+  const target = join(storage, packageId)
+  if (!repairablePackages.has(packageId) || resolve(folder) !== resolve(target)) return
   for (const path of [games, storage, target]) {
     if (!(await fileInfo(path))?.isDirectory()) return
   }
@@ -54,8 +59,8 @@ export async function repairManagedCs13Hud(folder: string, dataRoot: string): Pr
   const info = await fileInfo(receipt)
   if (
     !info?.isFile() ||
-    info.size !== distribution.sha256.length ||
-    (await readFile(receipt, 'utf8')) !== distribution.sha256
+    info.size !== packageId.length ||
+    (await readFile(receipt, 'utf8')) !== packageId
   )
     return
   await ensureCs13HudWad(target)

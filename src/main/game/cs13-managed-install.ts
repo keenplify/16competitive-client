@@ -23,7 +23,7 @@ import {
 } from './goldsrc-client-capabilities'
 import { downloadGameArchive, extractGameArchive } from './managed-game-archive'
 import distribution from '../../../resources/cs13-setup/distribution.json' with { type: 'json' }
-import { ensureCs13HudWad } from './cs13-hud-wad'
+import { ensureCs13HudWad, stockCs13WadHash } from './cs13-hud-wad'
 
 const { sha256 } = distribution
 const engineFiles = new Set([
@@ -52,6 +52,15 @@ const engineFiles = new Set([
 const privateFile =
   /^(?:config\.cfg|userconfig\.cfg|autoexec\.cfg|cached\.wad|voice_ban\.dt|custom\.hpk|16competitive(?:[_.-].*)?|backup|downloads?|screenshots?|.*\.(?:log|dem|dmp|tmp|sav))$/i
 const marker = '.16competitive-won-install'
+
+function validateModEntry(path: string): void {
+  if (
+    !path.startsWith('cstrk13/') ||
+    (path.split('/').some((part) => part.toLowerCase() === 'cached.wad') &&
+      path !== 'cstrk13/cached.wad')
+  )
+    throw new Error('Unexpected CS 1.3 mod archive entry')
+}
 
 async function hashFile(path: string, maxBytes: number): Promise<string | null> {
   const info = await lstat(path).catch(() => null)
@@ -141,7 +150,9 @@ export async function installCs13(
     }
     const game = join(stage, 'game')
     await mkdir(game)
-    await extractGameArchive(archive, game, distribution.unpackedBytes, signal)
+    await extractGameArchive(archive, game, distribution.unpackedBytes, signal, validateModEntry)
+    if ((await hashFile(join(game, 'cstrk13', 'cached.wad'), 129636)) !== stockCs13WadHash)
+      throw new LegacyInstallationError('installFailed')
     for (const entry of await readdir(base, { withFileTypes: true })) {
       if (!engineFiles.has(entry.name.toLowerCase())) continue
       await cp(join(base, entry.name), join(game, entry.name), {

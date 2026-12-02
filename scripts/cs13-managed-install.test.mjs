@@ -9,11 +9,13 @@ import { test } from 'node:test'
 import { build } from 'esbuild'
 import { create } from 'zustand'
 import ts from 'typescript'
+import yauzl from 'yauzl'
+import { buffer } from 'node:stream/consumers'
 
 const compiled = await build({
   stdin: {
     contents:
-      "export * from './src/main/game/cs13-managed-install'; export * from './src/main/game/legacy-game-service'",
+      "export * from './src/main/game/cs13-managed-install'; export * from './src/main/game/legacy-game-service'; export * from './src/main/game/cs13-hud-wad'",
     resolveDir: process.cwd()
   },
   bundle: true,
@@ -28,7 +30,33 @@ new Function('require', 'module', 'exports', compiled.outputFiles[0].text)(
   mod.exports
 )
 const { supportedWonBase, installCs13 } = mod.exports
-const archiveId = '3101fe58cfec70d2902cd2249748e97a26ebe95590090a574eda644bbae8d0f0'
+const distribution = JSON.parse(
+  await readFile(new URL('../resources/cs13-setup/distribution.json', import.meta.url), 'utf8')
+)
+const archiveId = distribution.sha256
+
+test('repairs the previous package only when folder and receipt identify the same known distribution', async () => {
+  const dataRoot = await mkdtemp(join(tmpdir(), 'cs13-old-package-'))
+  try {
+    const oldId = '3101fe58cfec70d2902cd2249748e97a26ebe95590090a574eda644bbae8d0f0'
+    for (const id of [oldId, 'a'.repeat(64)]) {
+      const root = join(dataRoot, 'games', 'cs13', id)
+      const hud = join(root, 'cstrk13', 'cached.wad')
+      const receipt = join(root, '.16competitive-won-install')
+      await mkdir(join(root, 'cstrk13'), { recursive: true })
+      await writeFile(receipt, archiveId)
+      await mod.exports.repairManagedCs13Hud(root, dataRoot)
+      await assert.rejects(stat(hud), { code: 'ENOENT' })
+      await writeFile(receipt, id)
+      await mod.exports.repairManagedCs13Hud(root, dataRoot)
+      if (id === oldId)
+        assert.deepEqual(await readFile(hud), await readFile('resources/cs13-setup/cached.wad'))
+      else await assert.rejects(stat(hud), { code: 'ENOENT' })
+    }
+  } finally {
+    await rm(dataRoot, { recursive: true, force: true })
+  }
+})
 
 test('settings install keeps one action pending and resolves its toast and selected profile', async () => {
   const source = ts.transpileModule(
@@ -119,15 +147,39 @@ test(
     const dataRoot = await mkdtemp(join(tmpdir(), 'cs13-managed-test-'))
     const root = join(dataRoot, 'games', 'cs13')
     const archive = resolve('dist/cs13/CS-1.3.zip')
+    const stock = await readFile('resources/cs13-setup/cached.wad')
+    const zip = await yauzl.openPromise(archive, { strictFileNames: true, autoClose: false })
+    try {
+      const found = []
+      for await (const entry of zip.eachEntry()) {
+        if (!entry.fileName.split('/').some((part) => part.toLowerCase() === 'cached.wad')) continue
+        found.push(entry.fileName)
+        assert.deepEqual(await buffer(await zip.openReadStreamPromise(entry)), stock)
+      }
+      assert.deepEqual(found, ['cstrk13/cached.wad'])
+    } finally {
+      zip.close()
+    }
     const originalFetch = globalThis.fetch
     let downloads = 0
-    globalThis.fetch = async () => {
+    globalThis.fetch = async (_url, options) => {
+      const headers = { 'content-length': String(distribution.sizeBytes) }
+      if (options?.method === 'HEAD') return new Response(null, { headers })
       downloads++
-      return new Response(Readable.toWeb(createReadStream(archive)))
+      return new Response(Readable.toWeb(createReadStream(archive)), { headers })
     }
     try {
       assert.equal(await supportedWonBase(process.env.CS13_TEST_WON_BASE), true)
-      assert.equal(await installCs13(root, null, async () => null, 'win32'), null)
+      assert.equal(
+        await installCs13(
+          root,
+          null,
+          async () => null,
+          'win32',
+          async () => new URL(distribution.url).origin
+        ),
+        null
+      )
       const [folder, concurrent] = await Promise.all(
         ['win32', 'linux'].map((platform) =>
           installCs13(root, process.env.CS13_TEST_WON_BASE, assert.fail, platform)
@@ -136,7 +188,6 @@ test(
       assert.equal(concurrent, folder)
       assert.equal(await supportedWonBase(folder), true)
       const wad = join(folder, 'cstrk13', 'cached.wad')
-      const stock = await readFile('resources/cs13-setup/cached.wad')
       assert.deepEqual(await readFile(wad), stock)
       assert.deepEqual(
         await readFile(join(folder, 'valve', 'cached.wad')),
