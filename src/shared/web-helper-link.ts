@@ -3,6 +3,9 @@ import phApiOrigins from './ph-api-origins.json' with { type: 'json' }
 export const WEB_HELPER_PROTOCOL = 'competitive16-play'
 export const WEB_NATIVE_HELPER_PROTOCOL = 'competitive16-helper'
 
+// Apple Silicon releases have their own release cadence.
+export const MAC_WEB_PLAY_VERSION = '2026.1201.6'
+
 /** iPad desktop browsing also reports MacIntel. */
 export const isMacWebPlay = (): boolean =>
   typeof navigator !== 'undefined' &&

@@ -1,11 +1,11 @@
-import { isMacWebPlay } from '../../../../shared/web-helper-link'
+import { isMacWebPlay, MAC_WEB_PLAY_VERSION } from '../../../../shared/web-helper-link'
 import type { JSX } from 'react'
 import { ButtonLink } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
 
 const releases = 'https://github.com/keenplify/16competitive-client/releases'
 const helperRelease = `${releases}/latest/download/`
-const macRelease = `${releases}/download/mac-v2026.1201.6/16competitive-client-2026.1201.6.dmg`
+const macRelease = `${releases}/download/mac-v${MAC_WEB_PLAY_VERSION}/16competitive-client-${MAC_WEB_PLAY_VERSION}.dmg`
 
 export function WebHelperDownloads({
   onDownload

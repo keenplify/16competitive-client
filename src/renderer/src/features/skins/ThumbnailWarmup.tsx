@@ -20,7 +20,12 @@ export function ThumbnailWarmup(): React.JSX.Element | null {
   useEffect(() => {
     // Yield between synchronous model decodes; never compete with an open store or match.
     if (paused || !owner) return
-    const idle = window.requestIdleCallback(() => setReady({ owner, index }), { timeout: 2000 })
+    const warm = (): void => setReady({ owner, index })
+    if (typeof window.requestIdleCallback !== 'function' || typeof window.cancelIdleCallback !== 'function') {
+      const timer = window.setTimeout(warm, 2000)
+      return () => window.clearTimeout(timer)
+    }
+    const idle = window.requestIdleCallback(warm, { timeout: 2000 })
     return () => window.cancelIdleCallback(idle)
   }, [paused, index, owner])
   const skin = skins[index]

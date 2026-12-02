@@ -18,6 +18,7 @@ import type { SkinAssetSyncProgress, NextClientInstallProgress } from '../shared
 import { currentApiOrigin, requestJson, getWebSessionToken } from './browser-session'
 import {
   isMacWebPlay,
+  MAC_WEB_PLAY_VERSION,
   WEB_HELPER_PROTOCOL,
   WEB_NATIVE_HELPER_PROTOCOL,
   parseWebHelperCheckLink,
@@ -535,9 +536,8 @@ const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => window.setTimeout(resolve, ms))
 
 function expectedVersion(target: LocalLauncher): string {
-  return target === 'electron'
-    ? __SIXTEEN_COMPETITIVE_VERSION__
-    : __SIXTEEN_COMPETITIVE_HELPER_FINGERPRINT__
+  if (target === 'rust') return __SIXTEEN_COMPETITIVE_HELPER_FINGERPRINT__
+  return isMacWebPlay() ? MAC_WEB_PLAY_VERSION : __SIXTEEN_COMPETITIVE_VERSION__
 }
 
 export function cachedLocalLauncherStatus(): LocalLauncherCheck {
