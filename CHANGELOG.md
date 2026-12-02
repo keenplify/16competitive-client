@@ -5428,3 +5428,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Scoping in CS 1.3 now shows one crosshair when the custom crosshair is active.
 - Mac Web Play remembers your crosshair, talk keys, and scoreboard preference. The Apple Silicon helper now runs from the menu bar.
+
+## v2026.1202.7 (2026-12-02)
+
+### CS 1.3 setup
+
+- The CS 1.3 download now includes the stock HUD texture. The launcher can also restore it in an older managed installation if the file is missing.
+- Communities that use their own CS 1.3 installer keep their setup flow. The launcher offers its download when the community has enabled it.
