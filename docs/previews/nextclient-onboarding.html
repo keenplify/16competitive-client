@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NextClient onboarding preview</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 Barlow,"Segoe UI",system-ui,sans-serif;color:#ecf3f8;background:#10151b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}header{background:#172532;border-bottom:1px solid #385167;padding:14px 5vw;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header strong{font-size:18px}nav{display:flex;flex-wrap:wrap;gap:14px}label{font-size:14px;color:#bdcdd8}select,button{font:inherit}select{background:#192a36;color:#eff5fa;border:1px solid #4c6373;border-radius:3px;padding:6px}
+main{max-width:660px;margin:clamp(45px,11vh,125px) auto;padding:clamp(22px,5vw,38px);background:#1b242c;border:1px solid #394955;box-shadow:0 14px 50px #060a0d55}
+h1{font-size:clamp(28px,5vw,38px);line-height:1.15;margin:0 0 14px}p{margin:0 0 23px;color:#c5d1db}.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid transparent;padding:9px 15px;font-weight:650;border-radius:3px;background:#ffc42b;color:#141718}button.secondary{background:#2a3843;color:#eef6fb;border-color:#50616e}button.plain{color:#b1cbdc;background:transparent;text-decoration:underline}button:focus-visible,select:focus-visible{outline:2px solid #98dbff;outline-offset:3px}footer{max-width:660px;margin:-7vh auto 20px;color:#a1b2bd;font-size:13px;padding:0 12px}@media(max-width:690px){main{margin:40px 14px}footer{margin:0 14px}} 
+</style>
+<header><strong>NextClient onboarding preview</strong><nav aria-label="Preview options">
+<label>Platform <select id="platform"><option>Windows</option><option>Linux</option><option>macOS</option></select></label>
+<label>Community <select id="community"><option value="enabled">Installer enabled</option><option value="olaguer">OlagueR.GeyminG</option></select></label>
+</nav></header>
+<main id="panel" aria-live="polite"></main>
+<footer>Interactive preview. Downloads and folder selection are simulated.</footer>
+<script>
+const panel = document.querySelector('#panel');
+const platform = document.querySelector('#platform');
+const community = document.querySelector('#community');
+function show(title, text, actions) {
+  const heading = document.createElement('h1');
+  heading.textContent = title;
+  heading.tabIndex = -1;
+  const description = document.createElement('p');
+  description.textContent = text;
+  const row = document.createElement('div');
+  row.className = 'actions';
+  for (const [label, action, style] of actions) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.className = style || '';
+    button.onclick = action;
+    row.append(button);
+  }
+  panel.replaceChildren(heading, description, row);
+  heading.focus({preventScroll:true});
+}
+function ready() {
+  show('Web Helper setup complete', 'Continue setting up Web Play.', [['Continue', () => {
+    if (platform.value === 'Windows' && community.value === 'enabled') offer();
+    else finish();
+  }]]);
+}
+function offer() {
+  show('Install NextClient for CS 1.6?', 'Optional. Set up NextClient 2.5.3 for Windows, use an existing installation, or continue with your current CS 1.6 client.', [
+    ['Install NextClient', install], ['Use existing folder', existing, 'secondary'], ['Skip for now', finish, 'plain']
+  ]);
+}
+function install() {
+  show('NextClient 2.5.3 setup', 'The Web Helper would open the publisher’s Windows installer. Choose the install location there, then return to Web Play.', [
+    ['Continue', finish], ['Back', offer, 'secondary']
+  ]);
+}
+function existing() {
+  show('Select your NextClient folder', 'The Web Helper would open the Windows folder picker and check the selected CS 1.6 installation for NextClient.', [
+    ['Preview a valid folder', selected], ['Back', offer, 'secondary']
+  ]);
+}
+function selected() {
+  show('Existing NextClient found', 'Web Play would use this installation for supported CS 1.6 matches.', [['Continue', finish]]);
+}
+function finish() {
+  show('Onboarding complete', 'You can continue to Web Play.', [['Replay preview', ready, 'secondary']]);
+}
+platform.onchange = ready;
+community.onchange = ready;
+ready();
+</script>
+</html>
