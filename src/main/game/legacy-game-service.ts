@@ -5,6 +5,7 @@ import type { LegacyGameError, LegacyGameProfile, LegacyGameResult } from '../..
 import { cs13Adapter, LegacyInstallationError } from './adapters/cs13'
 import type { GameLaunchPlan } from './adapters/game-adapter'
 import { findInstallation } from './installation-search'
+import { repairManagedCs13Hud } from './cs13-hud-wad'
 
 interface LegacyGameDependencies {
   settingsPath: string
@@ -35,6 +36,7 @@ export class LegacyGameService {
         throw new Error('Invalid legacy folder')
       if (mod !== undefined && mod !== 'cstrike' && mod !== 'cstrk13')
         throw new Error('Invalid legacy mod directory')
+      await repairManagedCs13Hud(folder, dirname(this.dependencies.settingsPath))
       return { folderPath: folder, validationPath: mod ? join(folder, mod) : folder }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null

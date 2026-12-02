@@ -23,6 +23,7 @@ import {
 } from './goldsrc-client-capabilities'
 import { downloadGameArchive, extractGameArchive } from './managed-game-archive'
 import distribution from '../../../resources/cs13-setup/distribution.json' with { type: 'json' }
+import { ensureCs13HudWad } from './cs13-hud-wad'
 
 const { sha256 } = distribution
 const engineFiles = new Set([
@@ -89,6 +90,7 @@ async function verifyInstalled(root: string, platform: NodeJS.Platform): Promise
   )
     throw new LegacyInstallationError('invalidInstallation')
   await cs13Adapter.validateInstallation(root, platform)
+  await ensureCs13HudWad(root)
 }
 
 /** A verified mod download survives cancelling the base picker. Publish only a complete game. */
@@ -147,7 +149,9 @@ export async function installCs13(
         force: false,
         errorOnExist: true,
         filter: async (path) => {
-          if (privateFile.test(basename(path))) return false
+          // The WON base uses valve/cached.wad for its HUD before a mod is active.
+          if (privateFile.test(basename(path)) && path !== join(base, 'valve', 'cached.wad'))
+            return false
           if ((await lstat(path)).isSymbolicLink()) throw new LegacyInstallationError('wonRequired')
           return true
         }

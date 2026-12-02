@@ -40,6 +40,8 @@ afterPack: scripts/verify-packaged-native.cjs
 asarUnpack:
   - resources/**
 extraResources:
+  - from: resources/cs13-setup/cached.wad
+    to: cs13-setup/cached.wad
   - from: resources/session-helper/${os}-${arch}
     to: session-helper
   - from: resources/native/${os}-${arch}

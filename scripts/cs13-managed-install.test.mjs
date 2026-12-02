@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createReadStream } from 'node:fs'
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, rm, stat, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
@@ -11,7 +11,11 @@ import { create } from 'zustand'
 import ts from 'typescript'
 
 const compiled = await build({
-  entryPoints: ['src/main/game/cs13-managed-install.ts'],
+  stdin: {
+    contents:
+      "export * from './src/main/game/cs13-managed-install'; export * from './src/main/game/legacy-game-service'",
+    resolveDir: process.cwd()
+  },
   bundle: true,
   platform: 'node',
   format: 'cjs',
@@ -112,7 +116,8 @@ test(
   'a verified archive survives cancellation and installs over an isolated copy of a WON base',
   { skip: !process.env.CS13_TEST_WON_BASE },
   async () => {
-    const root = await mkdtemp(join(tmpdir(), 'cs13-managed-test-'))
+    const dataRoot = await mkdtemp(join(tmpdir(), 'cs13-managed-test-'))
+    const root = join(dataRoot, 'games', 'cs13')
     const archive = resolve('dist/cs13/CS-1.3.zip')
     const originalFetch = globalThis.fetch
     let downloads = 0
@@ -130,12 +135,31 @@ test(
       )
       assert.equal(concurrent, folder)
       assert.equal(await supportedWonBase(folder), true)
+      const wad = join(folder, 'cstrk13', 'cached.wad')
+      const stock = await readFile('resources/cs13-setup/cached.wad')
+      assert.deepEqual(await readFile(wad), stock)
+      assert.deepEqual(
+        await readFile(join(folder, 'valve', 'cached.wad')),
+        await readFile(join(process.env.CS13_TEST_WON_BASE, 'valve', 'cached.wad'))
+      )
+      await unlink(wad)
+      const settingsPath = join(dataRoot, 'cs13-installation.json')
+      await writeFile(settingsPath, JSON.stringify({ folderPath: folder, modDirectory: 'cstrk13' }))
+      const service = new mod.exports.LegacyGameService({
+        settingsPath,
+        platform: 'win32',
+        isBusy: () => false,
+        chooseFolder: assert.fail,
+        launch: assert.fail
+      })
+      assert.equal((await service.get()).value.installation.modDirectory, 'cstrk13')
+      assert.deepEqual(await readFile(wad), stock)
       assert.equal((await stat(join(folder, 'cstrk13', 'cl_dlls', 'client.dll'))).size, 655360)
       assert.equal(await installCs13(root, join(root, 'old-profile'), assert.fail, 'win32'), folder)
       assert.equal(downloads, 1)
     } finally {
       globalThis.fetch = originalFetch
-      await rm(root, { recursive: true, force: true })
+      await rm(dataRoot, { recursive: true, force: true })
     }
   }
 )
