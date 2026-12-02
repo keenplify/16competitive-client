@@ -1,6 +1,10 @@
 import type { SupportedLanguageCode } from './i18n'
 
 const en = {
+  'legacy.install': 'Install CS 1.3',
+  'legacy.installHelp': 'The launcher downloads the mod. If prompted, select your Half-Life (WON) folder containing hl.exe and valve.',
+  'legacy.error.installFailed': 'Setup could not finish. Check the download connection and free space, then retry.',
+  'legacy.error.wonRequired': 'Choose a supported Half-Life (WON) folder containing hl.exe, hw.dll and valve.',
   'legacy.customNoMaps': 'No maps configured',
   'legacy.launchWine': 'Open 1.3 with Wine',
   'legacy.wineRuntime':
@@ -50,6 +54,10 @@ export const legacyGameTranslations: Record<
 > = {
   en,
   ru: {
+    'legacy.install': 'Установить CS 1.3',
+    'legacy.installHelp': 'Лаунчер скачает мод. При запросе выберите папку Half-Life (WON) с hl.exe и valve.',
+    'legacy.error.installFailed': 'Не удалось завершить установку. Проверьте подключение и свободное место и повторите попытку.',
+    'legacy.error.wonRequired': 'Выберите поддерживаемую папку Half-Life (WON) с hl.exe, hw.dll и valve.',
     'legacy.customNoMaps': 'Карты не настроены',
     'legacy.launchWine': 'Открыть 1.3 через Wine',
     'legacy.wineRuntime':
@@ -93,6 +101,10 @@ export const legacyGameTranslations: Record<
       'Не удалось загрузить или сохранить папку 1.3. Выберите её снова и проверьте права на хранилище лаунчера.'
   },
   tl: {
+    'legacy.install': 'I-install ang CS 1.3',
+    'legacy.installHelp': 'Ida-download ng launcher ang mod. Kapag tinanong, piliin ang Half-Life (WON) folder na may hl.exe at valve.',
+    'legacy.error.installFailed': 'Hindi natapos ang pag-install. Tingnan ang koneksyon at libreng espasyo, saka subukan ulit.',
+    'legacy.error.wonRequired': 'Pumili ng suportadong Half-Life (WON) folder na may hl.exe, hw.dll at valve.',
     'legacy.customNoMaps': 'Walang naka-set na mapa',
     'legacy.launchWine': 'Buksan ang 1.3 sa Wine',
     'legacy.wineRuntime':
@@ -136,6 +148,10 @@ export const legacyGameTranslations: Record<
       'Hindi ma-load o ma-save ang 1.3 folder. Piliin ulit ito at tingnan ang storage permissions ng launcher.'
   },
   th: {
+    'legacy.install': 'ติดตั้ง CS 1.3',
+    'legacy.installHelp': 'ตัวเรียกเกมจะดาวน์โหลดม็อด หากมีข้อความแจ้ง ให้เลือกโฟลเดอร์ Half-Life (WON) ที่มี hl.exe และ valve',
+    'legacy.error.installFailed': 'ติดตั้งไม่สำเร็จ ตรวจสอบการเชื่อมต่อและพื้นที่ว่างแล้วลองอีกครั้ง',
+    'legacy.error.wonRequired': 'เลือกโฟลเดอร์ Half-Life (WON) รุ่นที่รองรับ ซึ่งมี hl.exe, hw.dll และ valve',
     'legacy.customNoMaps': 'ยังไม่ได้กำหนดแผนที่',
     'legacy.launchWine': 'เปิด 1.3 ผ่าน Wine',
     'legacy.wineRuntime':
@@ -179,6 +195,10 @@ export const legacyGameTranslations: Record<
       'โหลดหรือบันทึกโฟลเดอร์ 1.3 ไม่ได้ เลือกอีกครั้งและตรวจสอบสิทธิ์พื้นที่จัดเก็บของตัวเปิดเกม'
   },
   id: {
+    'legacy.install': 'Instal CS 1.3',
+    'legacy.installHelp': 'Launcher akan mengunduh mod. Jika diminta, pilih folder Half-Life (WON) yang berisi hl.exe dan valve.',
+    'legacy.error.installFailed': 'Instalasi gagal. Periksa koneksi dan ruang kosong, lalu coba lagi.',
+    'legacy.error.wonRequired': 'Pilih folder Half-Life (WON) yang didukung dan berisi hl.exe, hw.dll, dan valve.',
     'legacy.customNoMaps': 'Belum ada peta',
     'legacy.launchWine': 'Buka 1.3 dengan Wine',
     'legacy.wineRuntime':
@@ -222,6 +242,10 @@ export const legacyGameTranslations: Record<
       'Tidak dapat memuat atau menyimpan folder 1.3. Pilih lagi dan periksa izin penyimpanan launcher.'
   },
   hi: {
+    'legacy.install': 'CS 1.3 इंस्टॉल करें',
+    'legacy.installHelp': 'लॉन्चर मॉड डाउनलोड करेगा। संकेत मिलने पर hl.exe और valve वाला Half-Life (WON) फ़ोल्डर चुनें।',
+    'legacy.error.installFailed': 'इंस्टॉलेशन पूरा नहीं हुआ। इंटरनेट कनेक्शन और खाली जगह जाँचकर दोबारा कोशिश करें।',
+    'legacy.error.wonRequired': 'समर्थित Half-Life (WON) फ़ोल्डर चुनें जिसमें hl.exe, hw.dll और valve हों।',
     'legacy.customNoMaps': 'कोई मैप कॉन्फ़िगर नहीं है',
     'legacy.launchWine': 'Wine से 1.3 खोलें',
     'legacy.wineRuntime':
@@ -265,6 +289,10 @@ export const legacyGameTranslations: Record<
       '1.3 फ़ोल्डर लोड या सहेजा नहीं जा सका। दोबारा चुनें और लॉन्चर स्टोरेज की अनुमतियाँ जाँचें।'
   },
   pt: {
+    'legacy.install': 'Instalar CS 1.3',
+    'legacy.installHelp': 'O launcher baixa o mod. Se solicitado, selecione a pasta do Half-Life (WON) que contém hl.exe e valve.',
+    'legacy.error.installFailed': 'Não foi possível concluir a instalação. Verifique a conexão e o espaço livre e tente novamente.',
+    'legacy.error.wonRequired': 'Selecione uma pasta compatível do Half-Life (WON) com hl.exe, hw.dll e valve.',
     'legacy.customNoMaps': 'Nenhum mapa configurado',
     'legacy.launchWine': 'Abrir 1.3 com Wine',
     'legacy.wineRuntime':
@@ -309,6 +337,10 @@ export const legacyGameTranslations: Record<
       'Não foi possível carregar ou salvar a pasta do 1.3. Escolha novamente e verifique as permissões de armazenamento do launcher.'
   },
   ja: {
+    'legacy.install': 'CS 1.3 をインストール',
+    'legacy.installHelp': 'ランチャーが MOD をダウンロードします。画面の指示に従い、hl.exe と valve を含む Half-Life (WON) フォルダーを選択してください。',
+    'legacy.error.installFailed': 'インストールを完了できませんでした。通信環境と空き容量を確認して、もう一度お試しください。',
+    'legacy.error.wonRequired': 'hl.exe、hw.dll、valve を含む対応バージョンの Half-Life (WON) フォルダーを選択してください。',
     'legacy.customNoMaps': 'マップ未設定',
     'legacy.launchWine': 'Wineで1.3を開く',
     'legacy.wineRuntime':

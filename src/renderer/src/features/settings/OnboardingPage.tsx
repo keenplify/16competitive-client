@@ -40,7 +40,7 @@ export function OnboardingPage(): JSX.Element {
   const transferLoading = useCommunityMembershipStore((state) => state.loading)
   const transferBusy = useCommunityMembershipStore((state) => state.deciding)
   const games = useOnboardingStore((s) => s.games)
-  const setGames = useOnboardingStore((s) => s.setGames)
+  const toggleGame = useOnboardingStore((s) => s.toggleGame)
   const wantsCs13 = useOnboardingStore((state) => state.wantsCs13)
   const legacyProfile = useLegacyGameStore((state) => state.profile)
   const legacyStatus = useLegacyGameStore((state) => state.status)
@@ -73,9 +73,7 @@ export function OnboardingPage(): JSX.Element {
   const completeSetup = useGameSettingsStore((state) => state.completeSetup)
   const nextClientInstallStatus = useGameSettingsStore((state) => state.nextClientInstallStatus)
   const nextClientInstallProgress = useGameSettingsStore((state) => state.nextClientInstallProgress)
-  const nextClientInstallError = useGameSettingsStore((state) => state.nextClientInstallError)
   const installNextClient = useGameSettingsStore((state) => state.installNextClient)
-  const detectNextClient = useGameSettingsStore((state) => state.detectNextClient)
   const cancelNextClientDetection = useGameSettingsStore((state) => state.cancelNextClientDetection)
   const busy = status !== 'idle' || completionPhase === 'finishing'
   const nextClientBusy = [
@@ -240,6 +238,9 @@ export function OnboardingPage(): JSX.Element {
                       <p className="text-sm font-semibold text-white">
                         {clientType ? clientLabel[clientType] : 'No installation selected'}
                       </p>
+                      {savedPath && clientType === 'nextclient' && (
+                        <p className="mt-1 text-xs text-neutral-400">{t('nextInstall.managed')}</p>
+                      )}
                       <p className="mt-1 break-all text-xs leading-5 text-neutral-400">
                         {savedPath ??
                           'Steam CS 1.6 is recommended. Select the folder containing your game.'}
@@ -291,7 +292,7 @@ export function OnboardingPage(): JSX.Element {
                       <Download className="size-4" aria-hidden="true" /> Open Steam store
                     </Button>
                   </div>
-                  {platform === 'win32' && (
+                  {platform === 'win32' && !(clientType === 'nextclient' && savedPath) && (
                     <div className="border border-white/10 bg-white/2 p-4">
                       <p className="text-sm font-semibold">
                         NextClient{' '}
@@ -300,8 +301,7 @@ export function OnboardingPage(): JSX.Element {
                         </span>
                       </p>
                       <p className="mt-1 text-xs leading-5 text-neutral-400">
-                        Install NextClient from its official download, or select an existing
-                        installation above.
+                        {t('nextInstall.help')}
                       </p>
                       <Button
                         variant="ghost"
@@ -314,11 +314,7 @@ export function OnboardingPage(): JSX.Element {
                         ) : (
                           <Download className="size-4" aria-hidden="true" />
                         )}
-                        {nextClientInstallStatus === 'error'
-                          ? 'Retry installer'
-                          : nextClientInstallStatus === 'waiting'
-                            ? 'Installer opened'
-                            : 'Install NextClient'}
+                        {t(nextClientInstallStatus === 'error' ? 'nextInstall.retry' : 'nextInstall.action')}
                       </Button>
                       <div
                         className="mt-2 min-h-10 text-xs leading-5 text-neutral-400"
@@ -326,36 +322,20 @@ export function OnboardingPage(): JSX.Element {
                       >
                         {nextClientInstallStatus === 'downloading' && (
                           <span>
-                            Downloading installer
+                            {t('nextInstall.downloading')}
                             {nextClientInstallProgress?.totalBytes
                               ? ` · ${Math.round((nextClientInstallProgress.downloadedBytes / nextClientInstallProgress.totalBytes) * 100)}%`
                               : '…'}
                           </span>
                         )}
-                        {nextClientInstallStatus === 'checking_source' && 'Finding the download…'}
-                        {nextClientInstallStatus === 'extracting' && 'Preparing installer…'}
-                        {nextClientInstallStatus === 'launching' && 'Opening installer…'}
-                        {(nextClientInstallStatus === 'waiting' ||
-                          nextClientInstallStatus === 'detecting') && (
-                          <span>
-                            Finish the Windows installer. We’ll detect the folder you choose.
-                          </span>
-                        )}
-                        {nextClientInstallStatus === 'ready' && 'NextClient installation detected.'}
+                        {nextClientInstallStatus === 'checking_source' && t('nextInstall.preparing')}
+                        {nextClientInstallStatus === 'extracting' && t('nextInstall.extracting')}
+                        {['launching', 'waiting', 'detecting'].includes(nextClientInstallStatus) &&
+                          t('nextInstall.pending')}
                         {nextClientInstallStatus === 'error' && (
-                          <span className="text-red-400">{nextClientInstallError}</span>
+                          <span className="text-red-400">{t('nextInstall.failed')}</span>
                         )}
                       </div>
-                      {(nextClientInstallStatus === 'waiting' ||
-                        nextClientInstallStatus === 'error') && (
-                        <Button
-                          variant="ghost"
-                          className="h-7 px-0 text-xs text-sky-300"
-                          onClick={() => void detectNextClient()}
-                        >
-                          Detect installation now
-                        </Button>
-                      )}
                       <div className="mt-2 h-1 overflow-hidden bg-white/10" aria-hidden="true">
                         <div
                           className="h-full bg-sky-400 transition-[width] duration-200"
@@ -394,8 +374,8 @@ export function OnboardingPage(): JSX.Element {
                     }
                     description={t('gameSetup.later')}
                     icon={<Gamepad2 className="size-5" aria-hidden />}
-                    selected={games === game}
-                    onClick={() => setGames(game)}
+                    selected={games === 'both' || games === game}
+                    onClick={() => toggleGame(game)}
                   />
                 ))}
               </div>

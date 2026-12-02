@@ -19,8 +19,11 @@ function harness() {
     (name) => {
       if (name === './diagnostic-reports') return { createWebDiagnosticReports: () => ({}) }
       if (name === '../shared/early-asset-sync') return { createEarlyAssetSync }
+      if (name === './browser-ptt-keys') return { getPttKeys: () => ['K', 'V'] }
+      if (name === '../shared/web-helper-link') return { isMacWebPlay: () => false }
       if (name === './local-play')
         return {
+          usesStandaloneMacHelper: () => false,
           syncNativeAssets: async (mode, game) => { syncs.push({ mode, game }) },
           nativeHelperSettings: async () => {
             if (!available) throw new Error('Helper stopped')

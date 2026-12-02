@@ -399,16 +399,25 @@ export function startNativeVoice(
     clear()
   }
 }
+let nextClientInstallRun = 0
 export async function nativeNextClient(install: boolean): Promise<string | null> {
   if (install) {
+    const run = ++nextClientInstallRun
     await localRequest({ action: 'nextClient', apiOrigin: currentApiOrigin(), install: true })
     const deadline = Date.now() + 15 * 60_000
     for (;;) {
       const state = (await localRequest({ action: 'nextClientStatus' })) as {
         status: string
         progress?: NextClientInstallProgress
+        folder?: unknown
       }
-      if (state.status === 'ready') return null
+      if (run !== nextClientInstallRun) throw new Error('NextClient installation cancelled')
+      if (state.status === 'ready') {
+        if (state.folder == null) return null
+        if (typeof state.folder !== 'string' || !state.folder || state.folder.length > 4096)
+          throw new Error('Invalid NextClient response')
+        return state.folder
+      }
       if (state.status === 'error' || Date.now() >= deadline)
         throw new Error('NextClient setup failed')
       if (
@@ -445,6 +454,7 @@ export function onNativeInstallerProgress(
   }
 }
 export async function cancelNativeInstaller(): Promise<void> {
+  nextClientInstallRun += 1
   await localRequest({ action: 'nextClientCancel' })
 }
 const discordJoinListeners = new Set<(result: DiscordPartyJoinResult) => void>()

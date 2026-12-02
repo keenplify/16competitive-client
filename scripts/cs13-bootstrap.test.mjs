@@ -592,14 +592,14 @@ test('busy sessions, cancellation, failed spawn and corrupt settings fail safely
         throw new Error('spawn failed')
       }
     })
-    assert.equal((await service.choose()).error, 'busy')
     assert.equal((await service.launch()).error, 'busy')
-    busy = false
     selection = null
     assert.equal((await service.choose()).value, null)
     await assert.rejects(stat(settingsPath), { code: 'ENOENT' })
     selection = folder
     assert.equal((await service.choose()).ok, true)
+    assert.equal((await service.launch()).error, 'busy')
+    busy = false
     assert.equal((await service.launch()).error, 'launchFailed')
     await writeFile(settingsPath, '{broken')
     assert.equal((await service.get()).error, 'settingsFailed')

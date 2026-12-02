@@ -97,7 +97,7 @@ async function copyGame(source: string, target: string, sub = ''): Promise<void>
   }
 }
 
-async function verifyCopy(root: string, id: string): Promise<string> {
+export async function verifyManagedNextClient(root: string, id: string): Promise<string> {
   await ordinaryDirectory(root)
   if ((await readSmall(join(root, marker), 128)).toString() !== id)
     throw new Error('Invalid competitive NextClient installation.')
@@ -119,6 +119,14 @@ async function verifyCopy(root: string, id: string): Promise<string> {
 
 const pending = new Map<string, Promise<string>>()
 
+/** A fresh archive must contain an approved stock host before it can be published. */
+export async function markArchivedNextClient(root: string, id: string): Promise<void> {
+  const stock = await readSmall(join(root, mini), 32 * 1024 * 1024)
+  if (!approvedOriginals.has(digest(stock))) throw new Error('Unsupported archived NextClient host.')
+  await writeFile(join(root, marker), id, { flag: 'wx' })
+  await verifyManagedNextClient(root, id)
+}
+
 /** One independent Windows installation per selected game folder. Publish only complete copies. */
 export async function competitiveNextClient(executable: string, storage: string): Promise<string> {
   const source = await realpath(dirname(executable))
@@ -131,12 +139,12 @@ export async function competitiveNextClient(executable: string, storage: string)
       !/^[a-f0-9]{64}$/.test(basename(source))
     )
       throw new Error('Invalid competitive NextClient folder.')
-    return verifyCopy(source, basename(source))
+    return verifyManagedNextClient(source, basename(source))
   }
   if (within(source, parent)) throw new Error('NextClient storage overlaps the selected game.')
   const id = digest(source.toLowerCase())
   const target = join(parent, id)
-  if (await available(target)) return verifyCopy(target, id)
+  if (await available(target)) return verifyManagedNextClient(target, id)
   const existing = pending.get(target)
   if (existing) return existing
   const task = (async () => {
@@ -146,13 +154,13 @@ export async function competitiveNextClient(executable: string, storage: string)
       await copyGame(source, stage)
       await writeFile(join(stage, mini), stock, { flag: 'wx' })
       await writeFile(join(stage, marker), id, { flag: 'wx' })
-      await verifyCopy(stage, id)
+      await verifyManagedNextClient(stage, id)
       try {
         await rename(stage, target)
       } catch (error) {
         if (!(await available(target))) throw error
       }
-      return await verifyCopy(target, id)
+      return await verifyManagedNextClient(target, id)
     } finally {
       await rm(stage, { recursive: true, force: true })
     }

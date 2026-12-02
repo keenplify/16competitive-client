@@ -1,4 +1,5 @@
-import { Cs13ModSetup, PartnerCs13InstallerSetting, useCs13SetupKey } from '../settings/Cs13ModSetup'
+import { Cs13ModSetup, PartnerCs13InstallerSetting } from '../settings/Cs13ModSetup'
+import { useCs13SetupKey } from '../settings/use-cs13-setup-key'
 import { isMacWebPlay } from '../../../../shared/web-helper-link'
 import { SettingsSearch } from './SettingsSearch'
 import { CustomScoreboardSetting } from './CustomScoreboardSetting'

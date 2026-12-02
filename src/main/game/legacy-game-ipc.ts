@@ -4,9 +4,11 @@ import { spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { CS13_DOWNLOAD_URL, LEGACY_GAME_CHANNELS } from '../../shared/legacy-game'
 import { matchmakingConnection } from '../matchmaking'
+import { resolveServiceApiUrl } from '../matchmaking-regions'
 import { cs13Adapter, LegacyInstallationError } from './adapters/cs13'
 import { launchOrdinaryCounterStrike } from './cs16-launcher'
 import { LegacyGameService } from './legacy-game-service'
+import { installCs13 } from './cs13-managed-install'
 
 export function registerLegacyGameIpc(): void {
   const service = new LegacyGameService({
@@ -62,6 +64,20 @@ export function registerLegacyGameIpc(): void {
   })
   ipcMain.handle(LEGACY_GAME_CHANNELS.get, () => service.get())
   ipcMain.handle(LEGACY_GAME_CHANNELS.choose, () => service.choose())
+  ipcMain.handle(LEGACY_GAME_CHANNELS.install, () => service.choose(async () => {
+    const profile = await service.get()
+    try {
+      return await installCs13(join(app.getPath('userData'), 'games', 'cs13'),
+        profile.ok ? profile.value.folderPath : null, async () => {
+          const pick = await dialog.showOpenDialog({ title: 'Half-Life (WON)', properties: ['openDirectory'] })
+          return pick.canceled ? null : pick.filePaths[0] ?? null
+        }, process.platform, resolveServiceApiUrl)
+    } catch (error) {
+      if (error instanceof LegacyInstallationError) throw error
+      console.warn('[CS13] Managed game installation failed', { code: (error as NodeJS.ErrnoException).code })
+      throw new LegacyInstallationError('installFailed')
+    }
+  }))
   ipcMain.handle(LEGACY_GAME_CHANNELS.launch, () => service.launch())
   ipcMain.handle(LEGACY_GAME_CHANNELS.openDownload, async () => {
     try {

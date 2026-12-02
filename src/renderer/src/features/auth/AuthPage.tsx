@@ -1,4 +1,5 @@
-import { Cs13ModSetup, useCs13SetupKey } from '../settings/Cs13ModSetup'
+import { Cs13ModSetup } from '../settings/Cs13ModSetup'
+import { useCs13SetupKey } from '../settings/use-cs13-setup-key'
 import { useDesktopAppUrl } from '../community/links'
 import { hasPartnerPageContext } from '../partner-branding/partner-identity'
 import { LauncherWindow } from '../../components/ui/LauncherWindow'

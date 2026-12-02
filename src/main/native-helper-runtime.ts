@@ -33,7 +33,7 @@ import {
 } from './game/cs13-match-launcher'
 import {
   detectNextClientFolder,
-  launchNextClientInstaller,
+  installManagedNextClient,
   cancelNextClientInstaller
 } from './game/nextclient-installer'
 
@@ -256,14 +256,14 @@ async function run(input: unknown): Promise<void> {
     }, 250)
     let writes: Promise<void> = Promise.resolve()
     try {
-      await launchNextClientInstaller((progress) => {
+      const folder = await installManagedNextClient((progress) => {
         writes = writes.then(() =>
           writeLiveSessionFile(path, JSON.stringify({ status: 'installing', progress }))
         )
       })
       await writes
-      await writeLiveSessionFile(path, JSON.stringify({ status: 'ready' }))
-      emit({ ok: true })
+      await writeLiveSessionFile(path, JSON.stringify({ status: 'ready', folder }))
+      emit({ ok: true, folder })
     } catch {
       await writes.catch(() => undefined)
       await writeLiveSessionFile(path, JSON.stringify({ status: 'error' }))

@@ -160,7 +160,8 @@ async function harness(requestJson = async () => connection, hosted = false, hel
           { context }
         )
       }
-      const dependency = new URL(`${name}.ts`, new URL(path, import.meta.url))
+      const filename = name.endsWith('.ts') ? name : `${name}.ts`
+      const dependency = new URL(filename, new URL(path, import.meta.url))
       return load(dependency.href)
     })
     return module

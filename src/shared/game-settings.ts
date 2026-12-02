@@ -79,7 +79,7 @@ export interface GameSettingsApi {
   saveCvars(cvars: Record<string, number>): Promise<Record<string, number>>
   get(): Promise<GameSettings>
   chooseFolder(): Promise<string | null>
-  installNextClient(): Promise<void>
+  installNextClient(): Promise<GameSettings | void>
   cancelNextClientInstall(): Promise<void>
   detectNextClient(): Promise<string | null>
   onNextClientInstallProgress(listener: (progress: NextClientInstallProgress) => void): () => void

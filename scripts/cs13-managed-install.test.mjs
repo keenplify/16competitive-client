@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict'
+import { createReadStream } from 'node:fs'
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { createRequire } from 'node:module'
+import { Readable } from 'node:stream'
+import { test } from 'node:test'
+import { build } from 'esbuild'
+import { create } from 'zustand'
+import ts from 'typescript'
+
+const compiled = await build({
+  entryPoints: ['src/main/game/cs13-managed-install.ts'],
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  write: false
+})
+const mod = { exports: {} }
+new Function('require', 'module', 'exports', compiled.outputFiles[0].text)(
+  createRequire(import.meta.url),
+  mod,
+  mod.exports
+)
+const { supportedWonBase, installCs13 } = mod.exports
+const archiveId = '3101fe58cfec70d2902cd2249748e97a26ebe95590090a574eda644bbae8d0f0'
+
+test('settings install keeps one action pending and resolves its toast and selected profile', async () => {
+  const source = ts.transpileModule(
+    await readFile(
+      new URL('../src/renderer/src/features/settings/legacy-game.store.ts', import.meta.url),
+      'utf8'
+    ),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }
+  ).outputText
+  const feedback = []
+  const exports = {}
+  const action = Promise.withResolvers()
+  let calls = 0
+  const modules = {
+    zustand: { create },
+    'react-toastify': {
+      toast: {
+        loading: () => {
+          feedback.push('pending')
+          return 1
+        },
+        update: (id, options) => {
+          assert.equal(id, 1)
+          feedback.push(options.type)
+        }
+      }
+    },
+    '../i18n/i18n': {
+      translate: (_, key) => key,
+      useLanguageStore: { getState: () => ({ language: 'en' }) }
+    }
+  }
+  new Function('require', 'exports', 'window', source)((name) => modules[name], exports, {
+    api: {
+      legacyGame: {
+        install: () => {
+          calls++
+          return action.promise
+        }
+      }
+    }
+  })
+  const store = exports.useLegacyGameStore
+  store.setState({ status: 'idle' })
+  const request = store.getState().choose('install')
+  await store.getState().choose('install')
+  assert.equal(calls, 1)
+  assert.equal(store.getState().status, 'installing')
+  assert.deepEqual(feedback, ['pending'])
+  const profile = { folderPath: '/games/cs13', installation: { game: 'cs13' } }
+  action.resolve({ ok: true, value: profile })
+  await request
+  assert.deepEqual(feedback, ['pending', 'success'])
+  assert.equal(store.getState().status, 'idle')
+  assert.equal(store.getState().profile, profile)
+})
+
+test('a modern hl.exe or an incomplete legacy installation cannot supply a WON base', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cs13-base-test-'))
+  try {
+    assert.equal(await supportedWonBase(root), false)
+    await mkdir(join(root, 'valve'))
+    for (const file of ['hl.exe', 'hw.dll', 'valve/pak0.pak'])
+      await writeFile(join(root, file), 'fixture')
+    assert.equal(await supportedWonBase(root), false)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('an unrecognized existing target is preserved', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cs13-existing-test-'))
+  try {
+    const target = join(root, archiveId)
+    await mkdir(target)
+    await writeFile(join(target, 'unrelated'), 'keep')
+    await assert.rejects(installCs13(root, null, assert.fail, 'win32'))
+    assert.equal(await readFile(join(target, 'unrelated'), 'utf8'), 'keep')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test(
+  'a verified archive survives cancellation and installs over an isolated copy of a WON base',
+  { skip: !process.env.CS13_TEST_WON_BASE },
+  async () => {
+    const root = await mkdtemp(join(tmpdir(), 'cs13-managed-test-'))
+    const archive = resolve('dist/cs13/CS-1.3.zip')
+    const originalFetch = globalThis.fetch
+    let downloads = 0
+    globalThis.fetch = async () => {
+      downloads++
+      return new Response(Readable.toWeb(createReadStream(archive)))
+    }
+    try {
+      assert.equal(await supportedWonBase(process.env.CS13_TEST_WON_BASE), true)
+      assert.equal(await installCs13(root, null, async () => null, 'win32'), null)
+      const [folder, concurrent] = await Promise.all(
+        ['win32', 'linux'].map((platform) =>
+          installCs13(root, process.env.CS13_TEST_WON_BASE, assert.fail, platform)
+        )
+      )
+      assert.equal(concurrent, folder)
+      assert.equal(await supportedWonBase(folder), true)
+      assert.equal((await stat(join(folder, 'cstrk13', 'cl_dlls', 'client.dll'))).size, 655360)
+      assert.equal(await installCs13(root, join(root, 'old-profile'), assert.fail, 'win32'), folder)
+      assert.equal(downloads, 1)
+    } finally {
+      globalThis.fetch = originalFetch
+      await rm(root, { recursive: true, force: true })
+    }
+  }
+)

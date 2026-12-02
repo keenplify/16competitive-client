@@ -8,6 +8,7 @@ import type { GameDisplayPreferences, GameResolution } from '../../../../shared/
 import { DEFAULT_CROSSHAIR, type CrosshairProfile } from '../../../../shared/crosshair'
 import type {
   ClientType,
+  GameSettings,
   NextClientInstallProgress,
   SetupMode
 } from '../../../../shared/game-settings'
@@ -70,7 +71,7 @@ interface GameSettingsState {
   setKillCards: (enabled: boolean) => Promise<void>
   load: () => Promise<void>
   choose: () => Promise<void>
-  save: () => Promise<void>
+  save: () => Promise<GameSettings | null>
   completeSetup: (mode: SetupMode) => Promise<boolean>
   installNextClient: () => Promise<void>
   detectNextClient: () => Promise<boolean>
@@ -82,6 +83,29 @@ const message = (error: unknown): string =>
   error instanceof Error
     ? error.message.replace(/^Error invoking remote method '.+?': Error: /, '')
     : 'Request failed.'
+
+const selectedInstallation = (settings: GameSettings) => ({
+  folderPath: settings.cs16FolderPath ?? '',
+  savedPath: settings.cs16FolderPath,
+  configFilePath: settings.configFilePath,
+  crosshair: settings.crosshair,
+  nextClientDetected: settings.nextClientDetected,
+  nextClientIntegrationEnabled: settings.nextClientIntegrationEnabled,
+  nextClientIntegrationDisabledReason: settings.nextClientIntegrationDisabledReason,
+  playerPingKey: settings.playerPingKey,
+  fastSwitchEnabled: settings.fastSwitchEnabled,
+  fastSwitchManaged: settings.fastSwitchManaged,
+  customScoreboardEnabled: settings.customScoreboardEnabled,
+  lightweightHud: settings.lightweightHud,
+  killCardsEnabled: settings.killCardsEnabled,
+  setupCompleted: settings.setupCompleted,
+  setupMode: settings.setupMode,
+  clientType: settings.clientType,
+  platform: settings.platform
+})
+
+const verifiedNextClient = (settings: GameSettings | null): boolean =>
+  Boolean(settings?.nextClientDetected && settings.cs16FolderPath && settings.cs16ExecutablePath)
 
 export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
   display: { resolution: 'current', widescreen: true },
@@ -272,26 +296,10 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
       set({
         display: settings.display,
         currentDisplayResolution: settings.currentDisplayResolution,
-        folderPath: settings.cs16FolderPath ?? '',
-        savedPath: settings.cs16FolderPath,
-        configFilePath: settings.configFilePath,
+        ...selectedInstallation(settings),
         status: 'idle',
         loaded: true,
-        requiresGameSetup: !isWebRuntime() && available.length === 0,
-        crosshair: settings.crosshair,
-        nextClientDetected: settings.nextClientDetected,
-        nextClientIntegrationEnabled: settings.nextClientIntegrationEnabled,
-        nextClientIntegrationDisabledReason: settings.nextClientIntegrationDisabledReason,
-        playerPingKey: settings.playerPingKey,
-        fastSwitchEnabled: settings.fastSwitchEnabled,
-        fastSwitchManaged: settings.fastSwitchManaged,
-        customScoreboardEnabled: settings.customScoreboardEnabled,
-        lightweightHud: settings.lightweightHud,
-        killCardsEnabled: settings.killCardsEnabled,
-        setupCompleted: settings.setupCompleted,
-        setupMode: settings.setupMode,
-        clientType: settings.clientType,
-        platform: settings.platform
+        requiresGameSetup: !isWebRuntime() && available.length === 0
       })
     } catch (error) {
       if (revision !== settingsRevision) return
@@ -321,35 +329,22 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
   },
 
   save: async () => {
-    settingsRevision += 1
+    const revision = ++settingsRevision
     const folderPath = get().folderPath
     set({ status: 'saving', error: null, notice: null })
     try {
       const settings = await window.api.gameSettings.save(folderPath)
+      if (revision !== settingsRevision) return null
       set({
-        folderPath: settings.cs16FolderPath ?? '',
-        savedPath: settings.cs16FolderPath,
-        configFilePath: settings.configFilePath,
-        crosshair: settings.crosshair,
-        nextClientDetected: settings.nextClientDetected,
-        nextClientIntegrationEnabled: settings.nextClientIntegrationEnabled,
-        nextClientIntegrationDisabledReason: settings.nextClientIntegrationDisabledReason,
-        playerPingKey: settings.playerPingKey,
-        fastSwitchEnabled: settings.fastSwitchEnabled,
-        fastSwitchManaged: settings.fastSwitchManaged,
-        customScoreboardEnabled: settings.customScoreboardEnabled,
-        lightweightHud: settings.lightweightHud,
-        killCardsEnabled: settings.killCardsEnabled,
-        setupCompleted: settings.setupCompleted,
-        setupMode: settings.setupMode,
-        clientType: settings.clientType,
-        platform: settings.platform,
+        ...selectedInstallation(settings),
         status: 'idle',
         requiresGameSetup: false,
         notice: 'Counter-Strike path saved.'
       })
+      return settings
     } catch (error) {
-      set({ status: 'idle', error: message(error) })
+      if (revision === settingsRevision) set({ status: 'idle', error: message(error) })
+      return null
     }
   },
 
@@ -394,70 +389,104 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
   },
 
   installNextClient: async () => {
+    const language = useLanguageStore.getState().language
     if (get().platform !== 'win32') {
+      const reason = translate(language, 'nextInstall.unsupported')
+      toast.error(reason)
       set({
         nextClientInstallStatus: 'error',
-        nextClientInstallError: 'NextClient requires Windows.'
+        nextClientInstallError: reason
       })
       return
     }
     const run = ++nextClientDetectionRun
+    const feedback = toast.loading(translate(language, 'nextInstall.pending'))
+    let outcome: 'ready' | 'failed' | 'cancelled' = 'cancelled'
     set({
       nextClientInstallStatus: 'checking_source',
       nextClientInstallProgress: null,
       nextClientInstallError: null
     })
-    const unsubscribe = window.api.gameSettings.onNextClientInstallProgress((progress) => {
-      if (run !== nextClientDetectionRun) return
-      set({ nextClientInstallStatus: progress.phase, nextClientInstallProgress: progress })
-    })
+    let unsubscribe: (() => void) | undefined
     try {
-      await window.api.gameSettings.installNextClient()
+      unsubscribe = window.api.gameSettings.onNextClientInstallProgress((progress) => {
+        if (run !== nextClientDetectionRun) return
+        set({ nextClientInstallStatus: progress.phase, nextClientInstallProgress: progress })
+      })
+      const installed = await window.api.gameSettings.installNextClient()
       if (run !== nextClientDetectionRun) return
+      if (installed) {
+        if (!verifiedNextClient(installed))
+          throw new Error(translate(language, 'nextInstall.failed'))
+        settingsRevision += 1
+        set({
+          ...selectedInstallation(installed),
+          status: 'idle',
+          loaded: true,
+          requiresGameSetup: false,
+          error: null,
+          nextClientInstallStatus: 'ready'
+        })
+        outcome = 'ready'
+        return
+      }
+      // Older web helpers launch a separate installer and return before folder selection.
       set({ nextClientInstallStatus: 'waiting' })
       for (let attempt = 0; attempt < 200 && run === nextClientDetectionRun; attempt += 1) {
-        if (await get().detectNextClient()) return
-        if (get().nextClientInstallStatus === 'error') return
+        if (get().nextClientInstallStatus === 'ready' || (await get().detectNextClient())) {
+          outcome = 'ready'
+          return
+        }
+        if (get().nextClientInstallStatus === 'error') {
+          outcome = 'failed'
+          return
+        }
         await new Promise((resolve) => window.setTimeout(resolve, 3_000))
       }
       if (run === nextClientDetectionRun) {
-        set({
-          nextClientInstallStatus: 'error',
-          nextClientInstallError: 'NextClient was not detected. Choose its installation folder.'
-        })
+        throw new Error(translate(language, 'nextInstall.failed'))
       }
     } catch (error) {
       if (run === nextClientDetectionRun) {
+        outcome = 'failed'
         set({ nextClientInstallStatus: 'error', nextClientInstallError: message(error) })
       }
     } finally {
-      unsubscribe()
+      unsubscribe?.()
+      toast.update(feedback, {
+        render: translate(language, `nextInstall.${outcome}`),
+        type: outcome === 'ready' ? 'success' : outcome === 'failed' ? 'error' : 'info',
+        isLoading: false,
+        autoClose: 5000
+      })
     }
   },
 
   detectNextClient: async () => {
     if (get().nextClientInstallStatus === 'detecting') return false
+    const run = nextClientDetectionRun
     set({ nextClientInstallStatus: 'detecting', nextClientInstallError: null })
     try {
       const folder = await window.api.gameSettings.detectNextClient()
+      if (run !== nextClientDetectionRun) return false
       if (!folder) {
         set({ nextClientInstallStatus: 'waiting' })
         return false
       }
       set({ folderPath: folder })
-      await get().save()
-      if (
-        get().error ||
-        !get().nextClientDetected ||
-        get().savedPath?.toLowerCase() !== folder.toLowerCase()
-      ) {
-        throw new Error(get().error ?? 'NextClient installation could not be selected.')
+      const settings = await get().save()
+      if (run !== nextClientDetectionRun) return false
+      // Saving can prepare a managed copy in a different folder.
+      if (!verifiedNextClient(settings)) {
+        throw new Error(
+          get().error ?? translate(useLanguageStore.getState().language, 'nextInstall.failed')
+        )
       }
-      nextClientDetectionRun += 1
       set({ nextClientInstallStatus: 'ready', nextClientInstallError: null })
       return true
     } catch (error) {
-      set({ nextClientInstallStatus: 'error', nextClientInstallError: message(error) })
+      if (run === nextClientDetectionRun)
+        set({ nextClientInstallStatus: 'error', nextClientInstallError: message(error) })
       return false
     }
   },
@@ -476,6 +505,7 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
   promptToConfigureForMatch: () => {
     settingsRevision += 1
     set({
+      status: 'idle',
       folderPath: '',
       savedPath: null,
       error: null,

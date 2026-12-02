@@ -1,10 +1,11 @@
-import { FolderOpen, LoaderCircle, Play } from 'lucide-react'
+import { Download, FolderOpen, LoaderCircle, Play } from 'lucide-react'
 import { useEffect, type JSX } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { useTranslation } from '../i18n/i18n'
 import { useLegacyGameStore } from './legacy-game.store'
+import { useGameSettingsStore } from './game-settings.store'
 
 export function LegacyGameSettings({
   className,
@@ -20,6 +21,8 @@ export function LegacyGameSettings({
   const status = useLegacyGameStore((state) => state.status)
   const error = useLegacyGameStore((state) => state.error)
   const launched = useLegacyGameStore((state) => state.launched)
+  const platform = useGameSettingsStore((state) => state.platform)
+  const canInstall = !!window.api.legacyGame.install && (platform === 'win32' || platform === 'linux')
   const load = useLegacyGameStore((state) => state.load)
   const choose = useLegacyGameStore((state) => state.choose)
   const launch = useLegacyGameStore((state) => state.launch)
@@ -47,6 +50,7 @@ export function LegacyGameSettings({
       )}
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
         {t('gameSetup.legacyHelp')}
+        {canInstall && <> {t('legacy.installHelp')}</>}
       </p>
       <div className="mt-5">
         <TextField
@@ -59,6 +63,13 @@ export function LegacyGameSettings({
         />
       </div>
       <div className={twMerge('mt-3 grid gap-3', showLaunch && 'sm:grid-cols-2')}>
+        {canInstall && (
+          <Button variant="secondary" disabled={busy} onClick={() => void choose('install')}>
+            {status === 'installing' ? <LoaderCircle className="mr-2 size-4 shrink-0 animate-spin" aria-hidden="true" />
+              : <Download className="mr-2 size-4 shrink-0" aria-hidden="true" />}
+            {t('legacy.install')}
+          </Button>
+        )}
         <Button variant="secondary" disabled={busy} onClick={() => void choose()}>
           {status === 'choosing' ? (
             <LoaderCircle className="mr-2 size-4 shrink-0 animate-spin" aria-hidden="true" />

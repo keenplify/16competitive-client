@@ -23,6 +23,8 @@ files:
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
   - '!native/**'
   - '!web-helper/**'
+  - '!dist/**'
+  - '!resources/cs13-setup/**'
   - '!dist-web/**'
   - '!output/**'
   - '!docs/**'

@@ -13,7 +13,7 @@ type OnboardingStep =
 
 interface OnboardingState {
   games: 'cs16' | 'cs13' | 'both' | null
-  setGames: (games: 'cs16' | 'cs13' | 'both') => void
+  toggleGame: (game: 'cs16' | 'cs13' | 'both') => void
   wantsCs13: boolean | null
   setWantsCs13: (value: boolean) => void
   step: OnboardingStep
@@ -29,7 +29,21 @@ interface OnboardingState {
 
 export const useOnboardingStore = create<OnboardingState>((set) => ({
   games: null,
-  setGames: (games) => set({ games, wantsCs13: games !== 'cs16' }),
+  toggleGame: (game) => set(({ games }) => {
+    let cs16 = games === 'cs16' || games === 'both'
+    let cs13 = games === 'cs13' || games === 'both'
+    if (game === 'both') {
+      cs16 = cs13 = games !== 'both'
+    } else if (game === 'cs16') {
+      cs16 = !cs16
+    } else {
+      cs13 = !cs13
+    }
+    return {
+      games: cs16 && cs13 ? 'both' : cs16 ? 'cs16' : cs13 ? 'cs13' : null,
+      wantsCs13: cs16 || cs13 ? cs13 : null
+    }
+  }),
   wantsCs13: null,
   setWantsCs13: (value) => set({ wantsCs13: value }),
   step: 'games',

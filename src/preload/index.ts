@@ -462,6 +462,7 @@ const communityChat: CommunityChatApi = {
 const legacyGame: LegacyGameApi = {
   get: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.get),
   choose: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.choose),
+  install: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.install),
   launch: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.launch),
   openDownload: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.openDownload)
 }

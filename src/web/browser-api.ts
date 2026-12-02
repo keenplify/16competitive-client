@@ -1227,7 +1227,10 @@ const api: Window['api'] = {
       return (await webHelperSettings({ action: 'choose', game: 'cs16' })).cs16FolderPath
     },
     async installNextClient() {
-      await nativeNextClient(true)
+      const folderPath = await nativeNextClient(true)
+      if (folderPath)
+        return helperGameSettings(await webHelperSettings({ action: 'select', game: 'cs16', folderPath }))
+      return undefined
     },
     async cancelNextClientInstall() {
       await cancelNativeInstaller()

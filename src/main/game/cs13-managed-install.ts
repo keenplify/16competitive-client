@@ -1,0 +1,170 @@
+import { createHash } from 'node:crypto'
+import { createReadStream } from 'node:fs'
+import {
+  cp,
+  link,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rename,
+  rm,
+  writeFile
+} from 'node:fs/promises'
+import { basename, dirname, join } from 'node:path'
+import { cs13Adapter, LegacyInstallationError } from './adapters/cs13'
+import {
+  WON13_AGC_ENGINE_SHA256,
+  WON13_CLIENT_SHA256,
+  WON13_ENGINE_SHA256,
+  WON13_OPENGL_SHA256
+} from './goldsrc-client-capabilities'
+import { downloadGameArchive, extractGameArchive } from './managed-game-archive'
+import distribution from '../../../resources/cs13-setup/distribution.json' with { type: 'json' }
+
+const { sha256 } = distribution
+const engineFiles = new Set([
+  'hl.exe',
+  'hw.dll',
+  'sw.dll',
+  'a3dapi.dll',
+  'hl_res.dll',
+  'language.inf',
+  'mp3dec.asi',
+  'mss32.dll',
+  'mssv12.asi',
+  'mssv29.asi',
+  'platinfo.dll',
+  'sierra.inf',
+  'sierrapt.dll',
+  'steamvalidateuseridtickets.dll',
+  'vgui.dll',
+  'vgui2.dll',
+  'voice_miles.dll',
+  'wonauth.dll',
+  'woncrypt.dll',
+  'valve',
+  'gldrv'
+])
+const privateFile =
+  /^(?:config\.cfg|userconfig\.cfg|autoexec\.cfg|cached\.wad|voice_ban\.dt|custom\.hpk|16competitive(?:[_.-].*)?|backup|downloads?|screenshots?|.*\.(?:log|dem|dmp|tmp|sav))$/i
+const marker = '.16competitive-won-install'
+
+async function hashFile(path: string, maxBytes: number): Promise<string | null> {
+  const info = await lstat(path).catch(() => null)
+  if (!info?.isFile() || info.isSymbolicLink() || info.size > maxBytes) return null
+  const hash = createHash('sha256')
+  for await (const bytes of createReadStream(path)) hash.update(bytes)
+  return hash.digest('hex')
+}
+
+export async function supportedWonBase(folder: string): Promise<boolean> {
+  const [exe, hw, data] = await Promise.all([
+    hashFile(join(folder, 'hl.exe'), 16 << 20),
+    hashFile(join(folder, 'hw.dll'), 32 << 20),
+    lstat(join(folder, 'valve', 'pak0.pak')).catch(() => null)
+  ])
+  return (
+    (exe === WON13_ENGINE_SHA256 || exe === WON13_AGC_ENGINE_SHA256) &&
+    hw === WON13_OPENGL_SHA256 &&
+    !!data?.isFile() &&
+    data.size > 0
+  )
+}
+
+async function verifyInstalled(root: string, platform: NodeJS.Platform): Promise<void> {
+  const metadata = await lstat(root)
+  const receipt = join(root, marker)
+  const receiptInfo = await lstat(receipt).catch(() => null)
+  if (
+    !metadata.isDirectory() ||
+    metadata.isSymbolicLink() ||
+    !receiptInfo?.isFile() ||
+    receiptInfo.size !== sha256.length ||
+    (await readFile(receipt, 'utf8')) !== sha256 ||
+    !(await supportedWonBase(root)) ||
+    (await hashFile(join(root, 'cstrk13/cl_dlls/client.dll'), 4 << 20)) !== WON13_CLIENT_SHA256
+  )
+    throw new LegacyInstallationError('invalidInstallation')
+  await cs13Adapter.validateInstallation(root, platform)
+}
+
+/** A verified mod download survives cancelling the base picker. Publish only a complete game. */
+export async function installCs13(
+  storage: string,
+  previous: string | null,
+  chooseBase: () => Promise<string | null>,
+  platform: NodeJS.Platform,
+  resolvePreferredOrigin?: () => Promise<string>
+): Promise<string | null> {
+  if (platform !== 'win32' && platform !== 'linux')
+    throw new LegacyInstallationError('unsupportedPlatform')
+  await mkdir(storage, { recursive: true })
+  const root = await realpath(storage)
+  const target = join(root, sha256)
+  if (await lstat(target).catch(() => null)) {
+    await verifyInstalled(target, platform)
+    return target
+  }
+  const stage = await mkdtemp(join(root, '.setup-'))
+  try {
+    let archive = join(root, sha256 + '.zip')
+    const signal = AbortSignal.timeout(15 * 60_000)
+    if ((await hashFile(archive, distribution.sizeBytes)) !== sha256) {
+      const temp = join(stage, 'game.zip')
+      try {
+        await downloadGameArchive(temp, distribution, () => {}, signal, resolvePreferredOrigin)
+        // Publish the completed ZIP without replacing another process's cache.
+        // A stale or unrecognized cache file can stay in place; this run has
+        // already verified the private download.
+        try {
+          await link(temp, archive)
+        } catch {
+          if ((await hashFile(archive, distribution.sizeBytes)) !== sha256) archive = temp
+        }
+      } catch {
+        throw new LegacyInstallationError('installFailed')
+      }
+    }
+    let base = previous
+    if (!base || !(await supportedWonBase(base))) {
+      const selected = await chooseBase()
+      if (!selected) return null
+      base = ['valve', 'cstrike', 'cstrk13'].includes(basename(selected).toLowerCase())
+        ? dirname(selected)
+        : selected
+      if (!(await supportedWonBase(base))) throw new LegacyInstallationError('wonRequired')
+    }
+    const game = join(stage, 'game')
+    await mkdir(game)
+    await extractGameArchive(archive, game, distribution.unpackedBytes, signal)
+    for (const entry of await readdir(base, { withFileTypes: true })) {
+      if (!engineFiles.has(entry.name.toLowerCase())) continue
+      await cp(join(base, entry.name), join(game, entry.name), {
+        recursive: true,
+        force: false,
+        errorOnExist: true,
+        filter: async (path) => {
+          if (privateFile.test(basename(path))) return false
+          if ((await lstat(path)).isSymbolicLink()) throw new LegacyInstallationError('wonRequired')
+          return true
+        }
+      })
+    }
+    await writeFile(join(game, marker), sha256, { flag: 'wx' })
+    await verifyInstalled(game, platform)
+    try {
+      await rename(game, target)
+    } catch (error) {
+      if (!(await lstat(target).catch(() => null))) throw error
+      // Concurrent installers can finish the same immutable game while this
+      // one copies the base. Accept only its completed, verified installation.
+      await verifyInstalled(target, platform)
+    }
+    return target
+  } finally {
+    await rm(stage, { recursive: true, force: true })
+  }
+}

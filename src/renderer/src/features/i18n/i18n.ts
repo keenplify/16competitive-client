@@ -26,6 +26,7 @@ import { paymentTranslations } from './payment-translations'
 import { withdrawalTranslations } from './withdrawal-translations'
 import { roomSettingsTranslations } from './room-settings-translations'
 import { legacyGameTranslations } from './legacy-game-translations'
+import { nextInstallTranslations } from './next-install-translations'
 import { webHelperTranslations } from './web-helper-translations'
 import { communityMembershipTranslations } from './community-membership-translations'
 import { newsAnnouncementTranslations } from './news-announcement-translations'
@@ -73,6 +74,7 @@ const english = {
   ...queueWarmupTranslations.en,
   ...webGameDownloadTranslations.en,
   ...legacyGameTranslations.en,
+  ...nextInstallTranslations.en,
   ...gameVersionTranslations.en,
   ...webHelperTranslations.en,
   ...steamTranslations.en,
@@ -269,6 +271,7 @@ const russian: Record<TranslationKey, string> = {
   ...queueWarmupTranslations.ru,
   ...webGameDownloadTranslations.ru,
   ...legacyGameTranslations.ru,
+  ...nextInstallTranslations.ru,
   ...gameVersionTranslations.ru,
   ...webHelperTranslations.ru,
   ...steamTranslations.ru,
@@ -465,6 +468,7 @@ const taglish: Record<TranslationKey, string> = {
   ...queueWarmupTranslations.tl,
   ...webGameDownloadTranslations.tl,
   ...legacyGameTranslations.tl,
+  ...nextInstallTranslations.tl,
   ...gameVersionTranslations.tl,
   ...webHelperTranslations.tl,
   ...steamTranslations.tl,
@@ -663,6 +667,7 @@ const thai: Record<TranslationKey, string> = {
   ...queueWarmupTranslations.th,
   ...webGameDownloadTranslations.th,
   ...legacyGameTranslations.th,
+  ...nextInstallTranslations.th,
   ...gameVersionTranslations.th,
   ...webHelperTranslations.th,
   ...steamTranslations.th,
@@ -857,6 +862,7 @@ const indonesian: Record<TranslationKey, string> = {
   ...queueWarmupTranslations.id,
   ...webGameDownloadTranslations.id,
   ...legacyGameTranslations.id,
+  ...nextInstallTranslations.id,
   ...gameVersionTranslations.id,
   ...webHelperTranslations.id,
   ...steamTranslations.id,
@@ -1057,6 +1063,7 @@ const portuguese: Record<TranslationKey, string> = {
   ...queueWarmupTranslations.pt,
   ...webGameDownloadTranslations.pt,
   ...legacyGameTranslations.pt,
+  ...nextInstallTranslations.pt,
   ...gameVersionTranslations.pt,
   ...webHelperTranslations.pt,
   ...steamTranslations.pt,
@@ -1258,6 +1265,7 @@ const japanese: Record<TranslationKey, string> = {
   ...queueWarmupTranslations.ja,
   ...webGameDownloadTranslations.ja,
   ...legacyGameTranslations.ja,
+  ...nextInstallTranslations.ja,
   ...gameVersionTranslations.ja,
   ...webHelperTranslations.ja,
   ...steamTranslations.ja,
@@ -1457,6 +1465,7 @@ const hindi: Record<TranslationKey, string> = {
   ...queueWarmupTranslations.hi,
   ...webGameDownloadTranslations.hi,
   ...legacyGameTranslations.hi,
+  ...nextInstallTranslations.hi,
   ...gameVersionTranslations.hi,
   ...webHelperTranslations.hi,
   ...steamTranslations.hi,

@@ -1,6 +1,7 @@
 export const LEGACY_GAME_CHANNELS = {
   get: 'legacy-game:get',
   choose: 'legacy-game:choose',
+  install: 'legacy-game:install',
   launch: 'legacy-game:launch',
   openDownload: 'legacy-game:open-download'
 } as const
@@ -29,6 +30,8 @@ export type LegacyGameError =
   | 'launchFailed'
   | 'settingsFailed'
   | 'downloadFailed'
+  | 'installFailed'
+  | 'wonRequired'
 
 export type LegacyGameResult<T> = { ok: true; value: T } | { ok: false; error: LegacyGameError }
 
@@ -41,6 +44,7 @@ export interface LegacyGameApi {
   get(): Promise<LegacyGameResult<LegacyGameProfile>>
   /** Select, validate and persist a folder. Cancel returns null. */
   choose(): Promise<LegacyGameResult<LegacyGameProfile | null>>
+  install?(): Promise<LegacyGameResult<LegacyGameProfile | null>>
   /** Opens the ordinary game menu; never connects to a matchmaking server. */
   launch(): Promise<LegacyGameResult<null>>
   openDownload(): Promise<LegacyGameResult<null>>

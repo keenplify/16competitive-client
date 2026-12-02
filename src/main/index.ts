@@ -169,6 +169,7 @@ import {
 } from './friends'
 import {
   GAME_SETTINGS_CHANNELS,
+  type GameSettings,
   type NextClientInstallProgress,
   type SkinAssetSyncMode,
   type SkinAssetSyncProgress
@@ -195,7 +196,7 @@ import { removeStaleMatchStartupBridge } from './game/match-startup-bridge'
 import {
   cancelNextClientInstaller,
   detectNextClientFolder,
-  launchNextClientInstaller
+  installManagedNextClient
 } from './game/nextclient-installer'
 import { startSkinAssetSync } from './game/match-assets'
 import { repairSkinAssets } from './game/skin-asset-maintenance'
@@ -1422,13 +1423,14 @@ app.whenReady().then(async () => {
   )
   registerLegacyGameIpc()
   ipcMain.handle(GAME_SETTINGS_CHANNELS.chooseFolder, () => chooseCs16Folder())
-  ipcMain.handle(GAME_SETTINGS_CHANNELS.installNextClient, (event) =>
-    launchNextClientInstaller((progress: NextClientInstallProgress) => {
+  ipcMain.handle(GAME_SETTINGS_CHANNELS.installNextClient, async (event) => {
+    const folder = await installManagedNextClient((progress: NextClientInstallProgress) => {
       if (!event.sender.isDestroyed()) {
         event.sender.send(GAME_SETTINGS_CHANNELS.nextClientInstallProgress, progress)
       }
     })
-  )
+    return saveSelectedFolder(event.sender, folder)
+  })
   ipcMain.handle(GAME_SETTINGS_CHANNELS.cancelNextClientInstall, () => cancelNextClientInstaller())
   ipcMain.handle(GAME_SETTINGS_CHANNELS.detectNextClient, () => detectNextClientFolder())
   ipcMain.handle(GAME_SETTINGS_CHANNELS.nativeSessionStatus, (_, id: unknown) =>
@@ -1477,10 +1479,10 @@ app.whenReady().then(async () => {
     if (mode !== 'download' && mode !== 'repair') throw new Error('Invalid asset sync mode.')
     return runSkinAssetSync(event.sender, mode, parseGameVersion(game))
   })
-  ipcMain.handle(GAME_SETTINGS_CHANNELS.save, async (event, folderPath: unknown) => {
+  async function saveSelectedFolder(sender: WebContents, folderPath: unknown): Promise<GameSettings> {
     const settings = await saveGameSettings(folderPath)
     void earlyAssetSync(settings.cs16ExecutablePath, getSessionToken(), () =>
-      runSkinAssetSync(event.sender, 'download')
+      runSkinAssetSync(sender, 'download')
     ).catch((error: unknown) => {
       console.warn(
         '[GameSettings] skin asset sync retry failed',
@@ -1488,6 +1490,9 @@ app.whenReady().then(async () => {
       )
     })
     return settings
+  }
+  ipcMain.handle(GAME_SETTINGS_CHANNELS.save, (event, folderPath: unknown) => {
+    return saveSelectedFolder(event.sender, folderPath)
   })
   ipcMain.handle(UPDATE_CHANNELS.getStatus, () => getAppUpdateStatus())
   ipcMain.handle(UPDATE_CHANNELS.checkAfterGameAtLobby, () => checkForPostGameUpdateAtLobby())

@@ -59,14 +59,14 @@ export class LegacyGameService {
     }
   }
 
-  async choose(): Promise<LegacyGameResult<LegacyGameProfile | null>> {
-    if (this.working || this.dependencies.isBusy()) return failure('busy')
+  async choose(select: () => Promise<string | null> = this.dependencies.chooseFolder): Promise<LegacyGameResult<LegacyGameProfile | null>> {
+    if (this.working) return failure('busy')
     if (this.dependencies.platform !== 'win32' && this.dependencies.platform !== 'linux')
       return failure('unsupportedPlatform')
     this.working = true
     let temporary: string | undefined
     try {
-      const folder = await this.dependencies.chooseFolder()
+      const folder = await select()
       if (folder === null) return { ok: true, value: null }
       const installation = await findInstallation(folder, async (candidate) => {
         if (
