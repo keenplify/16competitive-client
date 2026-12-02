@@ -5409,3 +5409,16 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Party Chat
 
 - Discord chat authors no longer show player friend actions.
+
+## v2026.1202.5 (2026-12-02)
+
+### Game setup
+
+- Install NextClient or CS 1.3 directly from the launcher. Downloads use a nearby regional mirror and retry another mirror if the connection drops.
+- Select Both versions to check CS 1.6 and CS 1.3 together. Once NextClient finishes installing, Continue takes you to the next setup step.
+- You can choose your CS 1.3 folder in Settings after a match, or download the game files from Web Play.
+
+### In game
+
+- Scoping in CS 1.3 now shows one crosshair when the custom crosshair is active.
+- Mac Web Play remembers your crosshair, talk keys, and scoreboard preference. The Apple Silicon helper now runs from the menu bar.
