@@ -1,3 +1,4 @@
+import { readCustomScoreboard, saveCustomScoreboard } from './browser-scoreboard'
 import { getPttKeys, PTT_KEYS_KEY } from './browser-ptt-keys'
 import { parseVoicePttKeys } from '../shared/voice-ptt-keys'
 import { caseId, parseCaseShop, parseCaseBalance, parseCasePurchase, parseCases, parseCaseReward } from '../shared/cases'
@@ -197,6 +198,7 @@ const browserSettings = (): GameSettings => {
     configFilePath: 'Browser / Steam',
     voicePttKey: team,
     voicePttKeys: [team, party],
+    customScoreboardEnabled: isMacWebPlay() ? readCustomScoreboard() : undefined,
     playerPingKey: DEFAULT_PLAYER_PING_KEY,
     crosshair: DEFAULT_CROSSHAIR,
     nextClientDetected: false,
@@ -1274,6 +1276,10 @@ const api: Window['api'] = {
       return saveHelperPreferences({ fastSwitchEnabled: enabled })
     },
     async setCustomScoreboard(enabled) {
+      if (isMacWebPlay()) {
+        saveCustomScoreboard(enabled)
+        return browserSettings()
+      }
       return saveHelperPreferences({ customScoreboardEnabled: enabled })
     },
     async setLightweightHud(enabled) {

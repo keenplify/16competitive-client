@@ -125,3 +125,18 @@ test('standalone Mac joins carry distinct, validated push-to-talk keys', () => {
   }
   assert.throws(() => webHelperLaunchUrl(link))
 })
+
+test('standalone scoreboard overrides preserve off, on, and the inherited default', () => {
+  const protocol = 'competitive16-helper'
+  const base = { apiOrigin, matchId, handoff }
+  for (const customScoreboardEnabled of [false, true]) {
+    const input = { ...base, customScoreboardEnabled }
+    const url = webHelperLaunchUrl(input, false, protocol)
+    assert.deepEqual(parseWebHelperLink(url, false, protocol), input)
+    assert.equal(parseWebHelperLink(url + '&scoreboard=0', false, protocol), null)
+    assert.throws(() => webHelperLaunchUrl(input))
+  }
+  const url = webHelperLaunchUrl(base, false, protocol)
+  assert.deepEqual(parseWebHelperLink(url, false, protocol), base)
+  assert.equal(parseWebHelperLink(url + '&scoreboard=other', false, protocol), null)
+})

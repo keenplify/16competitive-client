@@ -1,3 +1,4 @@
+import { readCustomScoreboard } from './browser-scoreboard'
 import { getPttKeys } from './browser-ptt-keys'
 import type { CompatibilityPreview } from '../shared/diagnostic-logs'
 import { usePartnerGamePreferenceStore } from '../renderer/src/features/settings/partner-game-preference.store'
@@ -735,7 +736,7 @@ export async function launchWithLocalLauncher(
     throw new Error('SESSION_CHANGED')
   const protocol = launcher === 'rust' || usesStandaloneMacHelper() ? WEB_NATIVE_HELPER_PROTOCOL : WEB_HELPER_PROTOCOL
   window.location.href = webHelperLaunchUrl(
-    { apiOrigin, matchId, handoff, ...(usesStandaloneMacHelper() ? { voicePttKeys: getPttKeys() } : {}) },
+    { apiOrigin, matchId, handoff, ...(usesStandaloneMacHelper() ? { voicePttKeys: getPttKeys(), customScoreboardEnabled: readCustomScoreboard() } : {}) },
     import.meta.env.DEV,
     protocol
   )

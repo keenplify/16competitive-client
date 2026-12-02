@@ -45,6 +45,8 @@ async function handle(value: string): Promise<void> {
     throw new Error('Mac Web Play supports CS 1.6.')
   // Browser handoffs have their own authenticated session and device key preferences.
   const matchSettings = { ...settings, crosshair: DEFAULT_CROSSHAIR }
+  if (join.customScoreboardEnabled !== undefined)
+    matchSettings.customScoreboardEnabled = join.customScoreboardEnabled
   if (join.voicePttKeys) {
     matchSettings.voicePttKeys = join.voicePttKeys
     matchSettings.voicePttKey = join.voicePttKeys[0]
