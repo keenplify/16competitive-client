@@ -1,3 +1,4 @@
+import { isMacWebPlay } from '../../../../shared/web-helper-link'
 import { create } from 'zustand'
 
 type HelperStatus =
@@ -23,7 +24,7 @@ interface WebHelperPromptState {
   close: () => void
   closeSetup: () => void
   syncAccount: (accountId: string | null) => void
-  checkNative: () => Promise<HelperStatus>
+  checkNative: (target?: 'electron' | 'rust') => Promise<HelperStatus>
   refreshReadiness: () => Promise<void>
   prepareSetup: (arch?: 'x64' | 'arm64') => Promise<void>
   renewSetupCommand: () => Promise<string | null>
@@ -173,17 +174,17 @@ export const useWebHelperPromptStore = create<WebHelperPromptState>((set, get) =
       if (accountId) {
         // Show onboarding on login while the native protocol check runs.
         // A previously verified helper skips it in ready().
-        void get().checkNative()
+        if (!isMacWebPlay() || window.api.matchmaking.cachedLocalLauncherStatus?.()) void get().checkNative()
       }
     },
-    checkNative: () => {
+    checkNative: (target) => {
       if (pendingCheck) return pendingCheck
       const current = generation
       set({ status: 'checking' })
       const operation = (async (): Promise<HelperStatus> => {
         let status: HelperStatus
         try {
-          const result = await window.api.matchmaking.checkLocalLauncher?.('rust')
+          const result = await window.api.matchmaking.checkLocalLauncher?.(target ?? (isMacWebPlay() ? undefined : 'rust'))
           status = result ?? 'unavailable'
         } catch {
           status = 'unavailable'

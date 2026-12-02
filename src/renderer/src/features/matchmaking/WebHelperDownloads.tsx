@@ -1,11 +1,11 @@
-import { isMacWebPlay, MAC_WEB_PLAY_VERSION } from '../../../../shared/web-helper-link'
+import { isMacWebPlay, MAC_STANDALONE_HELPER_VERSION } from '../../../../shared/web-helper-link'
 import type { JSX } from 'react'
 import { ButtonLink } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
 
 const releases = 'https://github.com/keenplify/16competitive-client/releases'
 const helperRelease = `${releases}/latest/download/`
-const macRelease = `${releases}/download/mac-v${MAC_WEB_PLAY_VERSION}/16competitive-client-${MAC_WEB_PLAY_VERSION}.dmg`
+const macRelease = `${releases}/download/mac-helper-v${MAC_STANDALONE_HELPER_VERSION}/competitive16-web-helper-arm64.dmg`
 
 export function WebHelperDownloads({
   onDownload
@@ -16,7 +16,7 @@ export function WebHelperDownloads({
   if (isMacWebPlay())
     return (
       <ButtonLink variant="primary" href={macRelease}>
-        Download for Apple Silicon
+        Download Mac Web Helper (unnotarized preview)
       </ButtonLink>
     )
   return (

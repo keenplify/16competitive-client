@@ -19,6 +19,7 @@ import { currentApiOrigin, requestJson, getWebSessionToken } from './browser-ses
 import {
   isMacWebPlay,
   MAC_WEB_PLAY_VERSION,
+  MAC_STANDALONE_HELPER_VERSION,
   WEB_HELPER_PROTOCOL,
   WEB_NATIVE_HELPER_PROTOCOL,
   parseWebHelperCheckLink,
@@ -535,7 +536,13 @@ const PREFERENCE_VERSION_KEY = '16competitive.web.local-launcher-version'
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => window.setTimeout(resolve, ms))
 
-function expectedVersion(target: LocalLauncher): string {
+const MAC_HANDLER_KEY = '16competitive.web.mac-handler'
+function usesStandaloneMacHelper(): boolean {
+  return isMacWebPlay() && localStorage.getItem(MAC_HANDLER_KEY) === 'standalone'
+}
+
+function expectedVersion(target: LocalLauncher, standalone = usesStandaloneMacHelper()): string {
+  if (target === 'electron' && standalone) return MAC_STANDALONE_HELPER_VERSION
   if (target === 'rust') return __SIXTEEN_COMPETITIVE_HELPER_FINGERPRINT__
   return isMacWebPlay() ? MAC_WEB_PLAY_VERSION : __SIXTEEN_COMPETITIVE_VERSION__
 }
@@ -607,7 +614,8 @@ const challenge = async (apiOrigin = currentApiOrigin()): Promise<string> =>
 
 async function probe(
   protocol: string,
-  target: LocalLauncher
+  target: LocalLauncher,
+  standalone = false
 ): Promise<'ready' | 'outdated' | 'unavailable'> {
   const apiOrigin = currentApiOrigin()
   const handoff = await challenge(apiOrigin)
@@ -638,7 +646,7 @@ async function probe(
           status.clientVersion === expectedVersion(target)
         )
           localBridge.authorize()
-        return status.clientKind === target && status.clientVersion === expectedVersion(target)
+        return status.clientKind === target && status.clientVersion === expectedVersion(target, standalone)
           ? 'ready'
           : 'outdated'
       }
@@ -650,14 +658,17 @@ async function probe(
 }
 
 export async function checkLocalLauncher(
-  target: LocalLauncher = 'rust'
+  requested?: LocalLauncher
 ): Promise<LocalLauncherCheck> {
   // Probe only the requested protocol; do not chain desktop and native checks.
   // Browsers may require consent before opening the registered application.
-  if (isMacWebPlay()) target = 'electron'
-  const protocol = target === 'electron' ? WEB_HELPER_PROTOCOL : WEB_NATIVE_HELPER_PROTOCOL
-  const result = await probe(protocol, target)
+  const mac = isMacWebPlay()
+  const standalone = mac && (requested ? requested === 'rust' : usesStandaloneMacHelper() || !localStorage.getItem(PREFERENCE_KEY))
+  const target = mac ? 'electron' : requested ?? 'rust'
+  const protocol = target === 'rust' || standalone ? WEB_NATIVE_HELPER_PROTOCOL : WEB_HELPER_PROTOCOL
+  const result = await probe(protocol, target, standalone)
   if (result === 'ready') {
+    if (mac) localStorage.setItem(MAC_HANDLER_KEY, standalone ? 'standalone' : 'desktop')
     localStorage.setItem(PREFERENCE_KEY, target)
     localStorage.setItem(PREFERENCE_VERSION_KEY, expectedVersion(target))
     return target
@@ -721,7 +732,7 @@ export async function launchWithLocalLauncher(
   const handoff = await challenge(apiOrigin)
   if (getWebSessionToken() !== launchToken || currentApiOrigin() !== apiOrigin)
     throw new Error('SESSION_CHANGED')
-  const protocol = launcher === 'electron' ? WEB_HELPER_PROTOCOL : WEB_NATIVE_HELPER_PROTOCOL
+  const protocol = launcher === 'rust' || usesStandaloneMacHelper() ? WEB_NATIVE_HELPER_PROTOCOL : WEB_HELPER_PROTOCOL
   window.location.href = webHelperLaunchUrl(
     { apiOrigin, matchId, handoff },
     import.meta.env.DEV,

@@ -133,16 +133,18 @@ export function WebHelperSetup({
     return (
       <div className={twMerge('space-y-4', className)}>
         <p>
-          Install 1.6 Competitive in Applications and open it once. It handles browser matches using
-          Xash3D and your own CS 1.6 files.
+          Install the Apple Silicon Web Helper in Applications and open it once to select your CS 1.6 files.
         </p>
         <div className="flex flex-wrap gap-3">
-          {status !== 'electron' && <WebHelperDownloads />}
+          <WebHelperDownloads />
           <Button
             disabled={status === 'checking'}
-            onClick={() => void useWebHelperPromptStore.getState().checkNative()}
+            onClick={() => void useWebHelperPromptStore.getState().checkNative('rust')}
           >
-            Check Mac launcher
+            Check Web Helper
+          </Button>
+          <Button variant="ghost" disabled={status === 'checking'} onClick={() => void useWebHelperPromptStore.getState().checkNative('electron')}>
+            Use installed desktop launcher
           </Button>
           {onContinue && (
             <Button variant="ghost" onClick={onContinue}>
@@ -152,9 +154,9 @@ export function WebHelperSetup({
         </div>
         <p role="status">
           {status === 'electron'
-            ? 'Mac launcher ready'
+            ? 'Mac Web Play ready'
             : status === 'outdated-electron'
-              ? 'Update the Mac launcher and check again.'
+              ? 'Update your Mac Web Helper or desktop launcher and check again.'
               : status === 'unavailable'
                 ? t('webHelper.unavailable')
                 : status === 'checking'

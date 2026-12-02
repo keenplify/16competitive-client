@@ -75,7 +75,7 @@ async function harness({
     exports,
     Date,
     URL,
-    require: () => ({ create }),
+    require: (name) => name === 'zustand' ? { create } : { isMacWebPlay: () => false },
     window: {
       api: {
         matchmaking: {

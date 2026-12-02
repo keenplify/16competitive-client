@@ -197,11 +197,12 @@ import {
   detectNextClientFolder,
   launchNextClientInstaller
 } from './game/nextclient-installer'
-import { clearMatchAssetPreload, startMatchAssetPreload, startSkinAssetSync } from './game/match-assets'
+import { startSkinAssetSync } from './game/match-assets'
 import { repairSkinAssets } from './game/skin-asset-maintenance'
 import { clearCachedSkinPreviews } from './skin-preview-cache'
 import { restoreStaleManagedSkinAudio } from './game/skin-audio-override'
-import { launchMacMatch, ownsMacGame, updateMacHudSettings } from './game/mac-xash-session'
+import { prepareMacWebPlay, joinMacWebMatch, webPlayMatchMode } from './game/mac-web-play'
+import { ownsMacGame, updateMacHudSettings } from './game/mac-xash-session'
 import { closeCounterStrikeForMatch, launchOrdinaryCounterStrike, shutdownManagedGame } from './game/cs16-launcher'
 import { disableSteamScoreboardWrapper } from './game/steam-scoreboard-options'
 import { SKIN_CHANNELS } from '../shared/skins'
@@ -559,14 +560,6 @@ function acceptDemoLink(value: string): void {
 let pendingWebPlayLink: string | null = null
 let webPlayLinkRunning = false
 
-async function prepareMacWebPlay() {
-  const settings = await getGameSettings()
-  if (settings.cs16ExecutablePath) return settings
-  const folder = await chooseCs16Folder()
-  if (!folder) throw new Error('Choose a CS 1.6 installation to finish Mac Web Play setup.')
-  return saveGameSettings(folder)
-}
-
 async function processPendingWebPlayLink(): Promise<void> {
   if (!pendingWebPlayLink || !app.isReady() || !mainWindow || webPlayLinkRunning) return
   const value = pendingWebPlayLink
@@ -608,48 +601,13 @@ async function processPendingWebPlayLink(): Promise<void> {
     )
       throw new Error('Invalid web play session')
     const token = (session as { token: string }).token
-    const connection = await fetch(
-      `${joinLink.apiOrigin}/matchmaking/matches/${joinLink.matchId}/helper-connection`,
-      {
-        headers: { authorization: `Bearer ${token}` },
-        redirect: 'error',
-        signal: AbortSignal.timeout(10_000)
-      }
-    )
-    if (!connection.ok) throw new Error('Match connection is no longer available')
-    const details: unknown = await connection.json()
-    if (
-      typeof details !== 'object' ||
-      details === null ||
-      (details as Record<string, unknown>).matchId !== joinLink.matchId ||
-      ![
-        'cs13_3v3',
-        'cs13_1v1',
-        '5v5',
-        '3v3',
-        'unrated',
-        'legacy',
-        'legacy_3v3',
-        'ffa',
-        'arena'
-      ].includes(String((details as Record<string, unknown>).mode))
-    )
-      throw new Error('Invalid match connection')
+    const mode = await webPlayMatchMode(joinLink, token)
     if (process.platform === 'darwin') {
-      if (String((details as Record<string, unknown>).mode).startsWith('cs13_')) throw new Error('Mac Web Play supports CS 1.6.')
+      if (mode.startsWith('cs13_')) throw new Error('Mac Web Play supports CS 1.6.')
       if (ownsMacGame(joinLink.matchId)) return
       if (matchmakingConnection.isBusyForPartnerServer()) throw new Error('Finish the desktop game before joining a browser match.')
       const settings = await prepareMacWebPlay()
-      await launchOrdinaryCounterStrike(async () => {
-        try {
-          await startMatchAssetPreload(joinLink.matchId, joinLink.apiOrigin, undefined, 'cs16', token)
-          await launchMacMatch(settings, joinLink.matchId, joinLink.apiOrigin,
-            () => clearMatchAssetPreload(joinLink.matchId), token)
-        } catch (error) {
-          clearMatchAssetPreload(joinLink.matchId)
-          throw error
-        }
-      })
+      await launchOrdinaryCounterStrike(() => joinMacWebMatch(settings, joinLink, token))
       return
     }
     await acceptWebPlayHandoff(session)

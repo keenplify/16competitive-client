@@ -100,3 +100,14 @@ test('partner browser origin is accepted without trusting it as an API destinati
     assert.equal(allowedHelperWebOrigin(bad), null)
   }
 })
+
+
+test('standalone Mac joins use their own protocol and enforce the same admission link restrictions', () => {
+  const protocol = 'competitive16-helper'
+  const details = { apiOrigin, matchId, handoff }
+  const url = webHelperLaunchUrl(details, false, protocol)
+  assert.deepEqual(parseWebHelperLink(url, false, protocol), details)
+  assert.equal(parseWebHelperLink(url), null)
+  assert.equal(parseWebHelperLink(url + '&command=quit', false, protocol), null)
+  assert.equal(parseWebHelperLink(url.replace('papamo.dev', 'invalid.test'), false, protocol), null)
+})

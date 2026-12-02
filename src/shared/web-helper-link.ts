@@ -4,6 +4,7 @@ export const WEB_HELPER_PROTOCOL = 'competitive16-play'
 export const WEB_NATIVE_HELPER_PROTOCOL = 'competitive16-helper'
 
 // Apple Silicon releases have their own release cadence.
+export const MAC_STANDALONE_HELPER_VERSION = '2026.1202.1'
 export const MAC_WEB_PLAY_VERSION = '2026.1201.6'
 
 /** iPad desktop browsing also reports MacIntel. */
@@ -123,11 +124,12 @@ export function parseLiveGameLink(value: string, development = false) {
   }
 }
 
-export function parseWebHelperLink(value: string, development = false): WebHelperLink | null {
+export function parseWebHelperLink(value: string, development = false, protocol = WEB_HELPER_PROTOCOL): WebHelperLink | null {
   try {
     const url = new URL(value)
     if (
-      url.protocol !== `${WEB_HELPER_PROTOCOL}:` ||
+      (protocol !== WEB_HELPER_PROTOCOL && protocol !== WEB_NATIVE_HELPER_PROTOCOL) ||
+      url.protocol !== `${protocol}:` ||
       url.hostname !== 'join' ||
       url.username ||
       url.password ||
