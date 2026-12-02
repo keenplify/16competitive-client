@@ -29,6 +29,7 @@ export function MatchResultsPage({ match }: { match: CompletedMatch }): React.JS
   const voiceText = useVoiceDockText()
   const ratedMatch = !match.isCustomRoom && isRankedMatchmakingMode(match.mode)
   const currentPlayerId = useAuthStore((state) => state.session?.player.id)
+  const ownResult = match.players.find((player) => player.id === currentPlayerId)
   const party = usePartyStore((state) => state.party)
   const visibleMmrPlayerIds = new Set([
     ...(currentPlayerId ? [currentPlayerId] : []),
@@ -224,6 +225,14 @@ export function MatchResultsPage({ match }: { match: CompletedMatch }): React.JS
               <MatchLadderStanding standing={standing} playerId={currentPlayerId} />
             ) : (
               <div role="status" className="text-3xl font-bold tabular-nums">{score[0]} — {score[1]}</div>
+            )}
+            {ownResult && (
+              <p className="mb-4 text-lg font-bold tabular-nums">
+                {ownResult.mmrAfter} MMR{' '}
+                <span className={ownResult.mmrChange > 0 ? 'text-emerald-300' : ownResult.mmrChange < 0 ? 'text-rose-300' : 'text-neutral-300'}>
+                  ({ownResult.mmrChange > 0 ? '+' : ''}{ownResult.mmrChange})
+                </span>
+              </p>
             )}
             <Button onClick={() => setResultsStep('summary')}>
               {t('legacy.continue')} <ArrowRight aria-hidden="true" className="ml-2 size-4" />
