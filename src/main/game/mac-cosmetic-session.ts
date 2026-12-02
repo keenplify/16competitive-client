@@ -23,6 +23,7 @@ import { ScoreboardOverlaySession } from './scoreboard-overlay'
 import { goldSrcKeyCode, prepareVoicePtt, type VoiceTalkChannel } from './voice-ptt'
 
 export interface MacCosmeticSession {
+  stickersReady: boolean
   directory: string
   clientLibrary: string
   updateHud(settings: GameSettings): Promise<void>
@@ -382,6 +383,7 @@ export async function prepareMacCosmetics(
     }
     timer = setTimeout(() => void recheck(), 5000)
     return {
+      stickersReady: overlay.stickersReady,
       directory: overlay.directory,
       clientLibrary: 'cl_dlls/' + basename(stage) + '/' + clientFile.fileName,
       updateHud: async (next) => {

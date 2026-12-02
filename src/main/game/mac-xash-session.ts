@@ -94,7 +94,8 @@ export async function launchMacMatch(
   onExit?: (event: { code: number | null; signal: string | null }) => void,
   browserToken?: string,
   isCurrent?: () => boolean,
-  onVoicePtt?: (active: boolean, channel: VoiceTalkChannel) => void
+  onVoicePtt?: (active: boolean, channel: VoiceTalkChannel) => void,
+  onStickersUnavailable?: () => void
 ): Promise<void> {
   const token = browserToken ?? getSessionToken()
   if (!token || !settings.cs16ExecutablePath)
@@ -135,6 +136,7 @@ export async function launchMacMatch(
       console.warn('[MacCosmetics] Managed enhancements unavailable; starting stock CS 1.6.')
       return undefined
     })
+    if (!cosmetics?.stickersReady) onStickersUnavailable?.()
     if (process.platform === 'win32' && !cosmetics) throw new Error('NATIVE_HELPER_REQUIRED')
     await launchMacGame(
       settings,

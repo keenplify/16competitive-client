@@ -111,6 +111,7 @@ interface MacHudContext {
 }
 
 export class ScoreboardOverlaySession {
+  stickersReady = true
   private joinRecoveryTask: Promise<void> | null = null
   /** Backend-issued match credential only; the account bearer stays in main. */
   async updateJoinRecovery(joinToken: string, identityMatchId = this.matchId): Promise<void> {
@@ -483,10 +484,11 @@ export class ScoreboardOverlaySession {
       await writeFile(join(directory, 'manifest.json'), JSON.stringify({ matchId }), {
         mode: 0o600
       })
+      let stickersReady = true
       if (gameRoot && !partnerUi && (!compatibility || compatibility.gameDirectory === 'cstrike')) {
         const token = mac ? mac.token() : getSessionToken()
         if (token)
-          await stageMatchStickers({
+          stickersReady = await stageMatchStickers({
             matchId,
             apiUrl,
             token,
@@ -500,6 +502,7 @@ export class ScoreboardOverlaySession {
             console.warn('[Stickers] match preparation unavailable; using ordinary models', {
               error: error instanceof Error ? error.message : String(error)
             })
+            return false
           })
       }
       await writeFile(join(directory, 'server.endpoint'), `${serverEndpoint}\n`, { mode: 0o600 })
@@ -529,7 +532,7 @@ export class ScoreboardOverlaySession {
           { mode: 0o700 }
         )
       }
-      const requireResource = createRequire(import.meta.url)
+      const requireResource = createRequire(join(assets, 'scoreboard-feed.cjs'))
       const { readSnapshot, parseSnapshot } = requireResource(
         join(assets, 'scoreboard-feed.cjs')
       ) as {
@@ -584,6 +587,7 @@ export class ScoreboardOverlaySession {
         windowsInstallation,
         mac
       )
+      createdSession.stickersReady = stickersReady
       startupLease = createdSession.lease
       createdSession.killCardsEnabled = mac?.settings.killCardsEnabled ?? false
       let partnerScoreboardAllowed = Boolean(partnerUi) && !mac

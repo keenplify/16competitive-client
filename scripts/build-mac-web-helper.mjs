@@ -3,6 +3,7 @@ import { build as bundle } from 'esbuild'
 import { build, Platform, Arch } from 'electron-builder'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { MAC_STANDALONE_HELPER_VERSION } from '../src/shared/web-helper-link.ts'
 
@@ -25,6 +26,29 @@ try {
       )
     }
   })
+  const extraResources = [
+    { from: resolve('resources/mac-web-helper'), to: '.', filter: ['trayTemplate*.png'] }
+  ]
+  execFileSync(process.execPath, ['scripts/prepare-game-inspector.mjs', 'darwin', 'arm64'], {
+    stdio: 'inherit'
+  })
+  execFileSync(process.execPath, ['scripts/build-scoreboard-overlay.cjs'], { stdio: 'inherit' })
+  await bundle({
+    entryPoints: ['src/main/game/sticker-bake-worker.ts'],
+    outfile: join(stage, 'out/main/sticker-bake-worker.js'),
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    target: 'node22'
+  })
+  extraResources.push(
+    {
+      from: resolve('resources/native/mac-arm64'),
+      to: 'native',
+      filter: ['manifest.json', 'client_arm64.dylib.gz', 'libpapamo_xash_cosmetics.dylib.gz']
+    },
+    { from: resolve('resources/scoreboard'), to: 'scoreboard', filter: ['**/*'] }
+  )
   await writeFile(
     join(stage, 'package.json'),
     JSON.stringify({
@@ -45,9 +69,11 @@ try {
       productName: '1.6 Competitive Web Helper',
       electronVersion: electron.version,
       directories: { output },
-      extraResources: [{ from: resolve('resources/mac-web-helper'), to: '.', filter: ['trayTemplate*.png'] }],
+      extraResources,
+      // Node worker_threads opens the sticker baker as an ordinary file.
+      asar: false,
       npmRebuild: false,
-      files: ['main.cjs', 'package.json'],
+      files: ['main.cjs', 'package.json', 'out/main/sticker-bake-worker.js'],
       mac: {
         extendInfo: { LSUIElement: true },
         identity: process.env.CSC_NAME || '-',

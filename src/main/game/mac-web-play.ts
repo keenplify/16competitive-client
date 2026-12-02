@@ -24,7 +24,8 @@ export async function joinMacWebMatch(
   settings: GameSettings,
   link: WebHelperLink,
   token: string,
-  onExit?: () => void
+  onExit?: () => void,
+  onStickersUnavailable?: () => void
 ): Promise<void> {
   try {
     await startMatchAssetPreload(link.matchId, link.apiOrigin, undefined, 'cs16', token)
@@ -36,7 +37,10 @@ export async function joinMacWebMatch(
         clearMatchAssetPreload(link.matchId)
         onExit?.()
       },
-      token
+      token,
+      undefined,
+      undefined,
+      onStickersUnavailable
     )
   } catch (error) {
     clearMatchAssetPreload(link.matchId)

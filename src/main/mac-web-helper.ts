@@ -43,9 +43,22 @@ async function handle(value: string): Promise<void> {
     throw new Error('Mac Web Play supports CS 1.6.')
   playing = join.matchId
   try {
-    await joinMacWebMatch(settings, join, session.token, () => {
-      playing = null
-    })
+    await joinMacWebMatch(
+      settings,
+      join,
+      session.token,
+      () => {
+        playing = null
+      },
+      () => {
+        void dialog.showMessageBox({
+          type: 'warning',
+          message: 'Some weapon stickers may be missing in this match.',
+          detail:
+            'Web Helper could not prepare all sticker graphics. Your match will continue and your equipped stickers are saved.'
+        })
+      }
+    )
   } catch (error) {
     playing = null
     throw error
@@ -82,11 +95,13 @@ else {
     logo.setTemplateImage(true)
     tray = new Tray(logo)
     tray.setToolTip('1.6 Competitive Web Helper')
-    tray.setContextMenu(Menu.buildFromTemplate([
-      { label: '1.6 Competitive Web Helper', enabled: false },
-      { type: 'separator' },
-      { label: 'Quit Web Helper', role: 'quit' }
-    ]))
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: '1.6 Competitive Web Helper', enabled: false },
+        { type: 'separator' },
+        { label: 'Quit Web Helper', role: 'quit' }
+      ])
+    )
     if (!receivedLink)
       queue(async () => {
         await prepareMacWebPlay(true)

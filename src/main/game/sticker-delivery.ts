@@ -116,18 +116,18 @@ export async function stageMatchStickers(options: {
   stockRoot?: string
   session: string
   wine?: boolean
-}): Promise<void> {
+}): Promise<boolean> {
   const { matchId, apiUrl, token, gameRoot, session } = options
   const request = await fetch(new URL(`/matches/${matchId}/stickers`, apiUrl), {
     headers: { authorization: `Bearer ${token}` },
     redirect: 'error',
     signal: AbortSignal.timeout(10000)
   })
-  if (request.status === 404) return // Older backend: ordinary models remain available.
+  if (request.status === 404) return false // Older backend: ordinary models remain available.
   const recipes = parseStickerRecipes(
     JSON.parse(Buffer.from(await boundedResponse(request, 128 * 1024)).toString('utf8'))
   )
-  if (!recipes.length) return
+  if (!recipes.length) return true
   const root = await realpath(join(gameRoot, 'cstrike'))
   if (/[\r\n\t]/.test(root)) throw new Error('Invalid game root')
   let directory = root
@@ -193,7 +193,7 @@ export async function stageMatchStickers(options: {
       })
     }
   }
-  if (!rows.length) return
+  if (!rows.length) return false
   await writeFile(
     join(session, 'stickers.tsv.tmp'),
     `16c-stickers-v2\n${options.wine ? toWinePath(root) : root}\n${rows.join('\n')}\n`,
@@ -208,4 +208,5 @@ export async function stageMatchStickers(options: {
     )
     await rename(join(session, 'sticker-textures.tsv.tmp'), join(session, 'sticker-textures.tsv'))
   }
+  return rows.length === recipes.length
 }
