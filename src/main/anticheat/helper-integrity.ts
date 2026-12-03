@@ -1,7 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import releaseConfig from '../../../helper-release.json'
-import { verifyHelperBinary, verifyHelperRelease } from './helper-release-verifier'
+import {
+  type HelperManifest,
+  verifyHelperBinary,
+  verifyHelperRelease
+} from './helper-release-verifier'
 
 import { resolveServiceApiUrl } from '../matchmaking-regions'
 import { LOCAL_DEVELOPMENT } from '../config'
@@ -44,8 +48,26 @@ export async function verifyPackagedHelper(
   // Development matchmaking uses loopback HTTP. Native artifacts still need
   // signed approval from the pinned HTTPS registry, including in the VM.
   const origin = new URL(
-    apiUrl ?? (LOCAL_DEVELOPMENT ? releaseConfig.registryUrl : await resolveServiceApiUrl())
+    apiUrl ??
+      (LOCAL_DEVELOPMENT
+        ? releaseConfig.registryUrl
+        : await resolveServiceApiUrl().catch(() => releaseConfig.registryUrl))
   )
+  try {
+    await checkApproval(manifest, origin)
+  } catch (error) {
+    const registry = new URL(releaseConfig.registryUrl)
+    if (
+      apiUrl ||
+      origin.origin === registry.origin ||
+      !(error instanceof HelperApprovalConnectionError)
+    )
+      throw error
+    await checkApproval(manifest, registry)
+  }
+}
+
+async function checkApproval(manifest: HelperManifest, origin: URL): Promise<void> {
   if (origin.protocol !== 'https:' || origin.username || origin.password)
     throw new Error('Invalid helper registry')
   const key = `${origin.origin}/${manifest.version}/${manifest.platform}/${manifest.arch}`

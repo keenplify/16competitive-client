@@ -125,12 +125,18 @@ test('connection failure identifies the regional endpoint and is not cached as a
   await assert.rejects(
     h.verify('/helper/binary'),
     (error) =>
-      error.name === 'HelperApprovalConnectionError' &&
-      error.apiOrigin === 'https://preferred.example'
+      error.name === 'HelperApprovalConnectionError' && error.apiOrigin === 'https://signed.example'
   )
   h.setResponse('approved')
   await h.verify('/helper/binary')
-  assert.equal(h.calls.length, 3)
+  assert.equal(h.calls.length, 5)
+})
+
+test('startup verifies against the signed registry when regional approval is unreachable', async () => {
+  const h = await harness()
+  h.setResponse(['offline', 'offline', 'approved'])
+  await h.verify('/helper/binary')
+  assert.equal(new URL(h.calls.at(-1).url).origin, 'https://signed.example')
 })
 
 test('temporary timeout or gateway failure retries the same approval service', async () => {
@@ -156,7 +162,7 @@ test('only temporary gateway/service errors are retryable, never authorization r
     await h.verify('/helper/binary')
     assert.equal(
       h.calls.length,
-      [502, 503, 504].includes(status) ? 3 : 2,
+      [502, 503, 504].includes(status) ? 5 : 2,
       'service errors never count as cached approval'
     )
   }

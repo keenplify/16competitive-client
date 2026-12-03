@@ -127,8 +127,7 @@ import {
   getOnlinePlayers,
   getMatchmakingPreferences,
   resolvePreferredMatchmakingApiUrl,
-  saveMatchmakingPreferences,
-  selectMatchmakingApiUrl
+  saveMatchmakingPreferences
 } from './matchmaking-regions'
 import { MATCHMAKING_CHANNELS } from '../shared/matchmaking'
 import { WINDOW_CHANNELS } from '../shared/window'
@@ -1066,8 +1065,7 @@ app.whenReady().then(async () => {
         Math.round(node.latencyMs) < 300
     )
     const preferences = await saveMatchmakingPreferences({ selectedNodeId: selected?.id ?? null })
-    const apiUrl = await selectMatchmakingApiUrl(nodes, preferences.selectedNodeId)
-    if (apiUrl) matchmakingConnection.switchApiUrl(apiUrl)
+    matchmakingConnection.switchApiUrl(await resolvePreferredMatchmakingApiUrl())
     return preferences
   })
   ipcMain.handle(MATCHMAKING_CHANNELS.setAllowRegionExpansion, (_, value: unknown) => {

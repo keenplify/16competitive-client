@@ -241,6 +241,16 @@ test('total outage fails instead of returning an unchecked SEA endpoint', async 
   await assert.rejects(regions.resolveServiceApiUrl(), /Could not reach/)
 })
 
+test('an unreachable selected HTTPS API falls back to healthy SEA despite a working game ping', async () => {
+  const regions = await loadRegionsModule({
+    selectedNodeId: 'ph',
+    nodes: [udpNode('ph', 10), { ...udpNode('sea', 45), publicApiUrl: 'https://bootstrap.example' }],
+    serviceFails: ['https://ph.example']
+  })
+  assert.equal(await regions.resolveServiceApiUrl(), 'https://bootstrap.example')
+  assert.equal(regions.saved().selectedNodeId, 'ph')
+})
+
 test('activity counts use the selected regional service instead of bootstrap', async () => {
   const requests = []
   const regions = await loadRegionsModule({

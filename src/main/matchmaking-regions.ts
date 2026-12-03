@@ -404,7 +404,7 @@ export const resolvePreferredMatchmakingApiUrl = async (): Promise<string> => {
   try {
     nodes = await getMatchmakingNodes()
     const selected = await selectMatchmakingApiUrl(nodes, preferences.selectedNodeId)
-    if (selected) {
+    if (selected && (LOCAL_DEVELOPMENT || await checkServiceEndpoint(selected))) {
       lastWorkingServiceApi = selected
       console.info('[RegionRouting] selected', { origin: selected, reason: 'regional-selection' })
       return selected
@@ -414,11 +414,13 @@ export const resolvePreferredMatchmakingApiUrl = async (): Promise<string> => {
     if (LOCAL_DEVELOPMENT) return API_BASE_URL
   }
 
-  const preferred = nodes.find((node) => node.id === preferences.selectedNodeId)?.publicApiUrl
+  const byLatency = nodes.filter((node) => node.available).sort(
+    (a, b) => (measuredLatency(a) ?? Infinity) - (measuredLatency(b) ?? Infinity)
+  )
   const candidates = [
     ...new Set(
-      [preferred, lastWorkingServiceApi, ...FALLBACK_NODE_DISCOVERY_ORIGINS].filter(
-        (origin): origin is string => Boolean(origin) && origin !== API_BASE_URL
+      [...byLatency.map((node) => node.publicApiUrl), lastWorkingServiceApi, ...FALLBACK_NODE_DISCOVERY_ORIGINS].filter(
+        (origin): origin is string => Boolean(origin)
       )
     )
   ]
