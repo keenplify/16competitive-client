@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1204.3
+
+- The desktop launcher now passes your custom scoreboard setting to the native helper when you start a match or change the setting during play.
+
 ## v2026.1204.2
 
 - Custom Game checks the saved region as soon as it loads. Room lookups reuse the launcher's recent server list.

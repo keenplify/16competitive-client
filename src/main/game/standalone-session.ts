@@ -218,6 +218,7 @@ function sessionPreferences(settings: GameSettings) {
     currentDisplayResolution: settings.currentDisplayResolution,
     fastSwitchEnabled: settings.fastSwitchEnabled,
     enhancementsEnabled: settings.nextClientIntegrationEnabled,
+    customScoreboardEnabled: settings.customScoreboardEnabled,
     lightweightHud: true,
     killCardsEnabled: settings.killCardsEnabled,
     crosshairConfig: serializeCrosshairConfig(settings.crosshair),
