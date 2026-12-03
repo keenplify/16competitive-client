@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026.1203.7
+## v2026.1203.8
 
 - Recover when a selected region's HTTPS API is unreachable, and retry startup helper verification through the signed Singapore registry during a regional outage.
 
