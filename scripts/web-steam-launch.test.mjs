@@ -82,6 +82,7 @@ async function harness(requestJson = async () => connection, hosted = false, hel
   })
   const modules = new Map()
   async function load(path) {
+    path = new URL(path, import.meta.url).href
     if (modules.has(path)) return modules.get(path)
     let source = await readFile(new URL(path, import.meta.url), 'utf8')
     if (path.endsWith('browser-matchmaking.ts')) source += '\nexport { handleMessage };\n'
@@ -89,10 +90,14 @@ async function harness(requestJson = async () => connection, hosted = false, hel
       ts.transpileModule(source, {
         compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
       }).outputText,
-      { context }
+      { context, identifier: path }
     )
     modules.set(path, module)
-    await module.link(async (name) => {
+    return module
+  }
+  const module = await load('../src/web/browser-matchmaking.ts')
+  await module.link(async (name, parent) => {
+      const path = parent.identifier
       if (name === './local-play' && helper) {
         const names = [
           'nativeHelperReadiness',
@@ -164,9 +169,6 @@ async function harness(requestJson = async () => connection, hosted = false, hel
       const dependency = new URL(filename, new URL(path, import.meta.url))
       return load(dependency.href)
     })
-    return module
-  }
-  const module = await load('../src/web/browser-matchmaking.ts')
   await module.evaluate()
   await module.namespace.handleMessage({ type: 'match_found', matchId })
   await module.namespace.handleMessage({ type: 'match_connect', matchId, ...connection })

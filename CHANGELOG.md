@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1203.9
+
+- Allow the game helper to join Philippines matches through their Singapore coordinator. Show server startup progress when the countdown ends.
+
 ## v2026.1203.8
 
 - Recover when a selected region's HTTPS API is unreachable, and retry startup helper verification through the signed Singapore registry during a regional outage.
