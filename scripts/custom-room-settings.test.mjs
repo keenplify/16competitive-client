@@ -32,7 +32,7 @@ const deferred = () => {
   })
   return { promise, resolve, reject }
 }
-async function harness(overrides = {}) {
+async function harness(overrides = {}, region = { selectedNodeId: 'local' }) {
   let persisted = { ...room },
     starts = 0
   const api = {
@@ -63,7 +63,7 @@ async function harness(overrides = {}) {
     './matchmaking.store': {
       useMatchmakingStore: {
         getState: () => ({
-          selectedNodeId: 'local',
+          selectedNodeId: region.selectedNodeId,
           nodes: [
             { id: 'local', publicApiUrl: room.hostApiUrl },
             { id: 'ph', publicApiUrl: 'https://ph.example' }
@@ -317,6 +317,22 @@ test('a room on another registered host is restored on first lookup', async () =
   h.state().reset()
   await h.state().refresh()
   assert.equal(h.state().currentRoom.id, room.id)
+})
+
+test('restoring the saved region supersedes an unfinished startup lookup immediately', async () => {
+  const old = deferred()
+  const region = { selectedNodeId: 'local' }
+  const h = await harness({
+    mine: (host) => host === 'https://ph.example' ? Promise.resolve(room) : old.promise
+  }, region)
+  h.state().reset()
+  const first = h.state().refresh()
+  region.selectedNodeId = 'ph'
+  await h.state().refresh()
+  assert.equal(h.state().currentRoom.id, room.id)
+  old.resolve(null)
+  await first
+  assert.equal(h.state().membershipCheckedFor, 'ph')
 })
 
 test('a create conflict returns to the room that owns the membership', async () => {

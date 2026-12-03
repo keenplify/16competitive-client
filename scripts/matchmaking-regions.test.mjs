@@ -213,6 +213,16 @@ test('public regional discovery works before sign-in', async () => {
   assert.deepEqual(Array.from(await h.getMatchmakingNodes()), [])
 })
 
+test('room validation shares node discovery with concurrent requests and subsequent polls', async () => {
+  const requests = []
+  const regions = await loadRegionsModule({ nodes: [node('ph', 40)], requests })
+  await Promise.all([regions.getMatchmakingNodes(false), regions.getMatchmakingNodes()])
+  const discoveries = requests.filter((url) => url.endsWith('/nodes'))
+  assert.equal(new Set(discoveries).size, discoveries.length)
+  await regions.getMatchmakingNodes(false)
+  assert.equal(requests.filter((url) => url.endsWith('/nodes')).length, discoveries.length)
+})
+
 test('failed latency probes recover through regional HTTPS before SEA', async () => {
   const requests = []
   const regions = await loadRegionsModule({ probeFails: true, requests })

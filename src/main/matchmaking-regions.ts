@@ -299,11 +299,10 @@ export const getOnlinePlayers = async (): Promise<number> => {
   return body.onlinePlayers
 }
 
-let measuredNodeCache: { until: number; nodes: MatchmakingNode[] } | null = null
-export const getMatchmakingNodes = async (measureLatency = true): Promise<MatchmakingNode[]> => {
-  if (measureLatency && measuredNodeCache?.nodes.length && Date.now() < measuredNodeCache.until)
-    return measuredNodeCache.nodes
-  const token = getSessionToken()
+let discoveredNodeCache: { until: number; nodes: MatchmakingNode[] } | null = null
+let discoveryInFlight: Promise<MatchmakingNode[]> | null = null
+
+const discoverNodes = async (): Promise<MatchmakingNode[]> => {
   const fetchNodes = async (origin: string, timeoutMs: number): Promise<MatchmakingNode[]> => {
     const response = await fetch(`${origin}/nodes`, {
       redirect: 'error',
@@ -333,9 +332,29 @@ export const getMatchmakingNodes = async (measureLatency = true): Promise<Matchm
       discoveredNodes = await fetchNodes(API_BASE_URL, 5_000)
     }
   }
-  const nodes = LOCAL_DEVELOPMENT
+  return LOCAL_DEVELOPMENT
     ? discoveredNodes.filter((node) => isLoopbackBackend(node.publicApiUrl))
     : discoveredNodes
+}
+
+let measuredNodeCache: { until: number; nodes: MatchmakingNode[] } | null = null
+const registeredNodes = (): Promise<MatchmakingNode[]> => {
+  if (discoveredNodeCache && Date.now() < discoveredNodeCache.until)
+    return Promise.resolve(discoveredNodeCache.nodes)
+  discoveryInFlight ??= discoverNodes()
+    .then((nodes) => {
+      if (nodes.length) discoveredNodeCache = { until: Date.now() + 15_000, nodes }
+      return nodes
+    })
+    .finally(() => { discoveryInFlight = null })
+  return discoveryInFlight
+}
+
+export const getMatchmakingNodes = async (measureLatency = true): Promise<MatchmakingNode[]> => {
+  if (measureLatency && measuredNodeCache?.nodes.length && Date.now() < measuredNodeCache.until)
+    return measuredNodeCache.nodes
+  const token = getSessionToken()
+  const nodes = await registeredNodes()
   if (!measureLatency) return nodes
   const measuredNodes = await attachNodeLatencies(nodes)
   measuredNodeCache = { until: Date.now() + 15_000, nodes: measuredNodes }

@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1204.2
+
+- Custom Game checks the saved region as soon as it loads. Room lookups reuse the launcher's recent server list.
+
 ## v2026.1204.1
 
 ### Custom games

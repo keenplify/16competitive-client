@@ -26,7 +26,7 @@ interface CustomGamesState {
   closeRoomSettings: () => void
   createModalOpen: boolean
   membershipCheckedFor: string | null | undefined
-  refreshRequest: symbol | null
+  refreshRequest: { selectedNodeId: string | null; host: string | undefined } | null
   rooms: CustomGameRoom[]
   /** The player's community betting config; null without betting enabled. */
   betting: CustomGameBetting | null
@@ -228,12 +228,13 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     }
   },
   refresh: async () => {
-    if (get().refreshRequest) return
-    const request = Symbol()
     const previousRoom = get().currentRoom
     const { selectedNodeId, nodes, match } = useMatchmakingStore.getState()
     const selectedHost = nodes.find((node) => node.id === selectedNodeId)?.publicApiUrl
     const host = previousRoom?.hostApiUrl ?? match?.hostApiUrl ?? selectedHost
+    const pending = get().refreshRequest
+    if (pending && pending.selectedNodeId === selectedNodeId && pending.host === host) return
+    const request = { selectedNodeId, host }
     const cold = get().membershipCheckedFor !== selectedNodeId && !previousRoom
     set({ status: 'loading', refreshRequest: request })
     const lookupMembership = async () => {
