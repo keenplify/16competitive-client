@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.1203.7
+
+- Recover when a selected region's HTTPS API is unreachable, and retry startup helper verification through the signed Singapore registry during a regional outage.
+
 ## v2026.1203.6
 
 - CS 1.3 now prepares match sounds and map resources in the active game folder before connecting.
