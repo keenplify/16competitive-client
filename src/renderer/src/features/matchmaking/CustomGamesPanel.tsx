@@ -174,6 +174,9 @@ export function CustomGamesPanel({
 }: CustomGamesPanelProps): JSX.Element {
   const rooms = useCustomGamesStore((state) => state.rooms)
   const room = useCustomGamesStore((state) => state.currentRoom)
+  const membershipKnown = useCustomGamesStore(
+    (state) => state.membershipCheckedFor === selectedNodeId
+  )
   const status = useCustomGamesStore((state) => state.status)
   const refresh = useCustomGamesStore((state) => state.refresh)
   const createModalOpen = useCustomGamesStore((state) => state.createModalOpen)
@@ -539,7 +542,7 @@ export function CustomGamesPanel({
               <div className="flex items-center gap-2">
                 <FindMatchButton
                   className="h-8 min-w-0 gap-1.5 px-3 text-xs font-semibold tracking-normal normal-case"
-                  disabled={disabled || !vipResolved || vipLocked}
+                  disabled={disabled || !vipResolved || vipLocked || !membershipKnown}
                   onClick={openCreateModal}
                 >
                   <Plus className="size-4" aria-hidden="true" />
@@ -587,7 +590,19 @@ export function CustomGamesPanel({
               <span />
             </div>
             <div className="min-h-0 flex-1 divide-y divide-white/10 overflow-y-auto">
-              {rooms.length === 0 && (
+              {!membershipKnown && (
+                <div
+                  role="status"
+                  className="grid min-h-full place-items-center text-sm text-neutral-300"
+                >
+                  {t(
+                    status === 'error'
+                      ? 'customGames.refreshUnavailable'
+                      : 'customGames.checkingRoom'
+                  )}
+                </div>
+              )}
+              {membershipKnown && rooms.length === 0 && status !== 'error' && (
                 <div className="flex min-h-full flex-col items-center justify-center px-4 py-10 text-center">
                   <p className="text-sm font-semibold text-neutral-300">No rooms found</p>
                   <p className="mt-1 text-xs text-neutral-500">
@@ -597,99 +612,100 @@ export function CustomGamesPanel({
                   </p>
                 </div>
               )}
-              {rooms.map((candidate, index) => {
-                const full =
-                  candidate.members.length >=
-                  candidate.teamOneCapacity + candidate.teamTwoCapacity + 2
-                const locked = candidate.joinRestricted === true
-                const unavailable = candidate.state === 'READY_CHECK' || full
-                const mapName =
-                  maps.find((map) => map.id === candidate.mapId)?.displayName ?? candidate.mapId
-                const serverNode = nodes.find((node) => node.id === candidate.hostNodeId)
-                const latencyMs = nodeLatency(serverNode)
-                const serverLabel = `${regionLabel(candidate.region)} · ${candidate.hostNodeId}`
-                return (
-                  <div
-                    key={candidate.id}
-                    className="grid gap-3 px-4 py-3 transition hover:bg-white/5 md:grid-cols-[3rem_minmax(10rem,2fr)_6rem_7rem_minmax(8rem,1fr)_5rem_7rem_7rem] md:items-center md:px-3 md:py-2.5"
-                  >
-                    <span className="hidden font-mono text-xs text-neutral-500 md:block">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-2 truncate text-sm font-semibold text-white">
-                        {candidate.hasPassword && !locked && (
-                          <LockKeyhole
-                            className="size-3.5 shrink-0 text-amber-300"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="truncate">{candidate.name}</span>
-                      </p>
-                      <p className="mt-1 text-[10px] text-neutral-500 md:hidden">
-                        {CUSTOM_GAME_MODE_LABELS[candidate.mode]} · {mapName} ·{' '}
-                        {candidate.members.length}/
-                        {candidate.teamOneCapacity + candidate.teamTwoCapacity + 2}
-                      </p>
-                      <p
-                        className={`mt-1 truncate font-mono text-[10px] ${serverTextClass(latencyMs, serverNode?.available ?? false)}`}
+              {membershipKnown &&
+                rooms.map((candidate, index) => {
+                  const full =
+                    candidate.members.length >=
+                    candidate.teamOneCapacity + candidate.teamTwoCapacity + 2
+                  const locked = candidate.joinRestricted === true
+                  const unavailable = candidate.state === 'READY_CHECK' || full
+                  const mapName =
+                    maps.find((map) => map.id === candidate.mapId)?.displayName ?? candidate.mapId
+                  const serverNode = nodes.find((node) => node.id === candidate.hostNodeId)
+                  const latencyMs = nodeLatency(serverNode)
+                  const serverLabel = `${regionLabel(candidate.region)} · ${candidate.hostNodeId}`
+                  return (
+                    <div
+                      key={candidate.id}
+                      className="grid gap-3 px-4 py-3 transition hover:bg-white/5 md:grid-cols-[3rem_minmax(10rem,2fr)_6rem_7rem_minmax(8rem,1fr)_5rem_7rem_7rem] md:items-center md:px-3 md:py-2.5"
+                    >
+                      <span className="hidden font-mono text-xs text-neutral-500 md:block">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-2 truncate text-sm font-semibold text-white">
+                          {candidate.hasPassword && !locked && (
+                            <LockKeyhole
+                              className="size-3.5 shrink-0 text-amber-300"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="truncate">{candidate.name}</span>
+                        </p>
+                        <p className="mt-1 text-[10px] text-neutral-500 md:hidden">
+                          {CUSTOM_GAME_MODE_LABELS[candidate.mode]} · {mapName} ·{' '}
+                          {candidate.members.length}/
+                          {candidate.teamOneCapacity + candidate.teamTwoCapacity + 2}
+                        </p>
+                        <p
+                          className={`mt-1 truncate font-mono text-[10px] ${serverTextClass(latencyMs, serverNode?.available ?? false)}`}
+                        >
+                          {serverLabel} · {latencyMs === null ? 'No ping' : `${latencyMs} ms`}
+                        </p>
+                      </div>
+                      <span className="hidden text-xs text-neutral-300 md:block">
+                        {CUSTOM_GAME_MODE_LABELS[candidate.mode]}
+                      </span>
+                      <span className="hidden truncate font-mono text-xs text-neutral-300 md:block">
+                        {mapName}
+                      </span>
+                      <span
+                        className={`hidden truncate font-mono text-xs md:block ${serverTextClass(latencyMs, serverNode?.available ?? false)}`}
+                        title={`${serverLabel} · ${latencyMs === null ? 'No ping' : `${latencyMs} ms`}`}
                       >
                         {serverLabel} · {latencyMs === null ? 'No ping' : `${latencyMs} ms`}
-                      </p>
-                    </div>
-                    <span className="hidden text-xs text-neutral-300 md:block">
-                      {CUSTOM_GAME_MODE_LABELS[candidate.mode]}
-                    </span>
-                    <span className="hidden truncate font-mono text-xs text-neutral-300 md:block">
-                      {mapName}
-                    </span>
-                    <span
-                      className={`hidden truncate font-mono text-xs md:block ${serverTextClass(latencyMs, serverNode?.available ?? false)}`}
-                      title={`${serverLabel} · ${latencyMs === null ? 'No ping' : `${latencyMs} ms`}`}
-                    >
-                      {serverLabel} · {latencyMs === null ? 'No ping' : `${latencyMs} ms`}
-                    </span>
-                    <span className="hidden font-mono text-xs text-neutral-300 md:block">
-                      {candidate.members.length}/
-                      {candidate.teamOneCapacity + candidate.teamTwoCapacity + 2}
-                    </span>
-                    <span
-                      className={
-                        candidate.state === 'LIVE'
-                          ? 'text-xs font-semibold text-rose-300'
-                          : candidate.state === 'READY_CHECK'
-                            ? 'text-xs font-semibold text-amber-300'
-                            : 'text-xs font-semibold text-emerald-300'
-                      }
-                    >
-                      {candidate.state === 'LIVE'
-                        ? 'In game'
-                        : candidate.state === 'READY_CHECK'
-                          ? 'Ready check'
-                          : 'Waiting'}
-                    </span>
-                    {locked ? (
-                      <LockedJoinButton room={candidate} />
-                    ) : (
-                      <Button
-                        className="h-8 px-3 text-xs"
-                        variant="secondary"
-                        disabled={unavailable}
-                        onClick={() => {
-                          if (candidate.hasPassword) setPasswordRoom(candidate)
-                          else void joinRoom(candidate.id, undefined, candidate.hostApiUrl)
-                        }}
+                      </span>
+                      <span className="hidden font-mono text-xs text-neutral-300 md:block">
+                        {candidate.members.length}/
+                        {candidate.teamOneCapacity + candidate.teamTwoCapacity + 2}
+                      </span>
+                      <span
+                        className={
+                          candidate.state === 'LIVE'
+                            ? 'text-xs font-semibold text-rose-300'
+                            : candidate.state === 'READY_CHECK'
+                              ? 'text-xs font-semibold text-amber-300'
+                              : 'text-xs font-semibold text-emerald-300'
+                        }
                       >
-                        {full
-                          ? 'Full'
-                          : candidate.state === 'LIVE'
-                            ? 'Join game'
-                            : t('roomLobby.join')}
-                      </Button>
-                    )}
-                  </div>
-                )
-              })}
+                        {candidate.state === 'LIVE'
+                          ? 'In game'
+                          : candidate.state === 'READY_CHECK'
+                            ? 'Ready check'
+                            : 'Waiting'}
+                      </span>
+                      {locked ? (
+                        <LockedJoinButton room={candidate} />
+                      ) : (
+                        <Button
+                          className="h-8 px-3 text-xs"
+                          variant="secondary"
+                          disabled={unavailable}
+                          onClick={() => {
+                            if (candidate.hasPassword) setPasswordRoom(candidate)
+                            else void joinRoom(candidate.id, undefined, candidate.hostApiUrl)
+                          }}
+                        >
+                          {full
+                            ? 'Full'
+                            : candidate.state === 'LIVE'
+                              ? 'Join game'
+                              : t('roomLobby.join')}
+                        </Button>
+                      )}
+                    </div>
+                  )
+                })}
             </div>
           </div>
         </div>
@@ -735,7 +751,7 @@ export function CustomGamesPanel({
       {editable && settingsModalOpen && room && (
         <RoomSettingsModal key={room.id} room={room} maps={maps} disabled={disabled} />
       )}
-      {createModalOpen && vipResolved && !vipLocked && (
+      {!room && membershipKnown && createModalOpen && vipResolved && !vipLocked && (
         <CreateCustomGameModal maps={maps} selectedNodeId={selectedNodeId} disabled={disabled} />
       )}
       {passwordRoom && (

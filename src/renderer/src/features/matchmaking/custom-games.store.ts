@@ -25,6 +25,8 @@ interface CustomGamesState {
   openRoomSettings: () => void
   closeRoomSettings: () => void
   createModalOpen: boolean
+  membershipCheckedFor: string | null | undefined
+  refreshRequest: symbol | null
   rooms: CustomGameRoom[]
   /** The player's community betting config; null without betting enabled. */
   betting: CustomGameBetting | null
@@ -96,6 +98,8 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     if (!get().savingSettings) set({ settingsModalOpen: false, error: null })
   },
   createModalOpen: false,
+  membershipCheckedFor: undefined,
+  refreshRequest: null,
   rooms: [],
   betting: null,
   currentRoom: null,
@@ -188,7 +192,13 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
         ? { playView: 'matchmaking', playViewManuallySelected: false }
         : state
     ),
-  openCreateModal: () => set({ createModalOpen: true, error: null }),
+  openCreateModal: () => {
+    if (
+      !get().currentRoom &&
+      get().membershipCheckedFor === useMatchmakingStore.getState().selectedNodeId
+    )
+      set({ createModalOpen: true, error: null })
+  },
   closeCreateModal: () => set({ createModalOpen: false }),
   restoreRoom: async (hostApiUrl) => {
     const previousRoom = get().currentRoom
@@ -206,7 +216,7 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
         useMatchmakingStore.getState().match?.matchId !== matchId
       )
         return
-      set({ currentRoom, error: null })
+      set({ currentRoom, ...(currentRoom ? { createModalOpen: false } : {}), error: null })
     } catch (error) {
       if (
         get().restoreRequest === request &&
@@ -218,16 +228,56 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     }
   },
   refresh: async () => {
-    if (get().status === 'loading') return
+    if (get().refreshRequest) return
+    const request = Symbol()
     const previousRoom = get().currentRoom
-    set({ status: 'loading' })
+    const { selectedNodeId, nodes, match } = useMatchmakingStore.getState()
+    const selectedHost = nodes.find((node) => node.id === selectedNodeId)?.publicApiUrl
+    const host = previousRoom?.hostApiUrl ?? match?.hostApiUrl ?? selectedHost
+    const cold = get().membershipCheckedFor !== selectedNodeId && !previousRoom
+    set({ status: 'loading', refreshRequest: request })
+    const lookupMembership = async () => {
+      let room: CustomGameRoom | null = null
+      let primaryError: unknown
+      try {
+        room = await window.api.customGames.mine(host)
+      } catch (error) {
+        primaryError = error
+      }
+      if (!room && cold) {
+        const others = [...new Set(nodes.map((node) => node.publicApiUrl))].filter(
+          (url) => url !== host
+        )
+        room = await Promise.any(
+          others.map(async (url) => {
+            const membership = await window.api.customGames.mine(url)
+            if (!membership) throw new Error('No membership on this node')
+            return membership
+          })
+        ).catch(() => null)
+      }
+      if (!room && primaryError) throw primaryError
+      if (
+        get().refreshRequest !== request ||
+        get().currentRoom !== previousRoom ||
+        useMatchmakingStore.getState().selectedNodeId !== selectedNodeId ||
+        useMatchmakingStore.getState().match?.hostApiUrl !== match?.hostApiUrl ||
+        get().addingBot ||
+        get().savingSettings
+      )
+        return
+      set({
+        currentRoom: room,
+        membershipCheckedFor: selectedNodeId,
+        ...(room ? { createModalOpen: false } : {})
+      })
+    }
     try {
       const [rooms, currentRoom] = await Promise.allSettled([
-        window.api.customGames.list(useMatchmakingStore.getState().selectedNodeId),
-        window.api.customGames.mine(
-          get().currentRoom?.hostApiUrl ?? useMatchmakingStore.getState().match?.hostApiUrl
-        )
+        window.api.customGames.list(selectedNodeId),
+        lookupMembership()
       ])
+      if (get().refreshRequest !== request) return
       const failed = rooms.status === 'rejected' || currentRoom.status === 'rejected'
       if (rooms.status === 'rejected') console.warn('[CustomGames] room list failed', rooms.reason)
       if (currentRoom.status === 'rejected')
@@ -236,13 +286,6 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
         ...(rooms.status === 'fulfilled'
           ? { rooms: rooms.value.rooms, betting: rooms.value.betting }
           : {}),
-        currentRoom:
-          currentRoom.status === 'rejected' ||
-          get().addingBot ||
-          get().savingSettings ||
-          get().currentRoom !== previousRoom
-            ? get().currentRoom
-            : currentRoom.value,
         status: failed ? 'error' : 'ready',
         error: get().settingsModalOpen
           ? get().error
@@ -256,6 +299,8 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
         status: 'error',
         error: translate(useLanguageStore.getState().language, 'customGames.refreshUnavailable')
       })
+    } finally {
+      if (get().refreshRequest === request) set({ refreshRequest: null })
     }
   },
   createRoom: async (settings) => {
@@ -277,6 +322,23 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
       await get().refresh()
       return true
     } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message.includes('Leave your current custom game first')
+      ) {
+        const room = await window.api.customGames.mine().catch(() => null)
+        if (room) {
+          set({ currentRoom: room, createModalOpen: false, status: 'ready', error: null })
+          toast.update(feedback, {
+            render: translate(useLanguageStore.getState().language, 'customGames.restored'),
+            type: 'success',
+            isLoading: false,
+            autoClose: 3000,
+            closeButton: true
+          })
+          return true
+        }
+      }
       set({ error: message(error) })
       toast.update(feedback, {
         render: message(error),
@@ -461,6 +523,9 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
       playView: 'matchmaking',
       playViewManuallySelected: false,
       rooms: [],
+      refreshRequest: null,
+      membershipCheckedFor: undefined,
+      createModalOpen: false,
       betting: null,
       currentRoom: null,
       settingsModalOpen: false,

@@ -61,7 +61,16 @@ async function harness(overrides = {}) {
     },
     './friendly-fire-message': { friendlyFireMessage: (value) => value },
     './matchmaking.store': {
-      useMatchmakingStore: { getState: () => ({ selectedNodeId: 'local', match: null }) }
+      useMatchmakingStore: {
+        getState: () => ({
+          selectedNodeId: 'local',
+          nodes: [
+            { id: 'local', publicApiUrl: room.hostApiUrl },
+            { id: 'ph', publicApiUrl: 'https://ph.example' }
+          ],
+          match: null
+        })
+      }
     },
     '../party/party.store': { usePartyStore: { getState: () => ({ refresh: async () => {} }) } }
   }
@@ -285,4 +294,40 @@ test('room restoration is bounded during slow responses and ignored after reset'
   await first
   assert.equal(h.state().currentRoom, null)
   assert.equal(h.state().restoreRequest, null)
+})
+
+test('reopening restores the existing room before the public list finishes and blocks creation while checking', async () => {
+  const catalog = deferred()
+  const membership = deferred()
+  const h = await harness({ list: () => catalog.promise, mine: () => membership.promise })
+  h.state().reset()
+  const refresh = h.state().refresh()
+  h.state().openCreateModal()
+  assert.equal(h.state().createModalOpen, false)
+  membership.resolve(room)
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(h.state().currentRoom.id, room.id)
+  catalog.resolve({ rooms: [], betting: null })
+  await refresh
+  assert.equal(h.state().currentRoom.id, room.id)
+})
+
+test('a room on another registered host is restored on first lookup', async () => {
+  const h = await harness({ mine: async (host) => (host === 'https://ph.example' ? room : null) })
+  h.state().reset()
+  await h.state().refresh()
+  assert.equal(h.state().currentRoom.id, room.id)
+})
+
+test('a create conflict returns to the room that owns the membership', async () => {
+  const h = await harness({
+    create: async () => {
+      throw new Error('Leave your current custom game first')
+    }
+  })
+  h.state().reset()
+  assert.equal(await h.state().createRoom({}), true)
+  assert.equal(h.state().currentRoom.id, room.id)
+  assert.equal(h.state().createModalOpen, false)
+  assert.equal(h.state().error, null)
 })

@@ -1,5 +1,7 @@
 export const customGameTranslations = {
   en: {
+    'customGames.checkingRoom': 'Checking your room…',
+    'customGames.restored': 'Returned to your room',
     'roomLobby.setAllBots': 'Set all bots to',
     'roomLobby.keepDifficulties': 'Keep current difficulties',
     'roomLobby.botDifficulty': 'Difficulty for {{name}}',
@@ -36,6 +38,8 @@ export const customGameTranslations = {
       'Could not refresh custom games. Retrying automatically; you can also choose another server.'
   },
   ru: {
+    'customGames.checkingRoom': 'Проверяем вашу комнату…',
+    'customGames.restored': 'Вы вернулись в свою комнату',
     'roomLobby.setAllBots': 'Сложность для всех ботов',
     'roomLobby.keepDifficulties': 'Сохранить текущие уровни',
     'roomLobby.botDifficulty': 'Сложность бота {{name}}',
@@ -71,6 +75,8 @@ export const customGameTranslations = {
       'Не удалось обновить список своих игр. Повторяем автоматически; можно выбрать другой сервер.'
   },
   tl: {
+    'customGames.checkingRoom': 'Tinitingnan ang room mo…',
+    'customGames.restored': 'Nakabalik ka na sa room mo',
     'roomLobby.setAllBots': 'Antas para sa lahat ng bot',
     'roomLobby.keepDifficulties': 'Panatilihin ang mga kasalukuyang antas',
     'roomLobby.botDifficulty': 'Antas ng bot na {{name}}',
@@ -107,6 +113,8 @@ export const customGameTranslations = {
       'Hindi ma-refresh ang custom games. Awtomatikong susubukan ulit; puwede ring pumili ng ibang server.'
   },
   th: {
+    'customGames.checkingRoom': 'กำลังตรวจสอบห้องของคุณ…',
+    'customGames.restored': 'กลับเข้าห้องของคุณแล้ว',
     'roomLobby.setAllBots': 'ตั้งระดับบอตทั้งหมด',
     'roomLobby.keepDifficulties': 'คงระดับปัจจุบัน',
     'roomLobby.botDifficulty': 'ระดับความยากของ {{name}}',
@@ -143,6 +151,8 @@ export const customGameTranslations = {
       'รีเฟรชเกมกำหนดเองไม่ได้ กำลังลองใหม่โดยอัตโนมัติ คุณสามารถเลือกเซิร์ฟเวอร์อื่นได้'
   },
   id: {
+    'customGames.checkingRoom': 'Memeriksa ruang Anda…',
+    'customGames.restored': 'Anda kembali ke ruang Anda',
     'roomLobby.setAllBots': 'Atur kesulitan semua bot',
     'roomLobby.keepDifficulties': 'Pertahankan tingkat saat ini',
     'roomLobby.botDifficulty': 'Kesulitan bot {{name}}',
@@ -179,6 +189,8 @@ export const customGameTranslations = {
       'Tidak dapat memperbarui game kustom. Mencoba lagi secara otomatis; Anda juga dapat memilih server lain.'
   },
   hi: {
+    'customGames.checkingRoom': 'आपका रूम जाँचा जा रहा है…',
+    'customGames.restored': 'आप अपने रूम में वापस आ गए हैं',
     'roomLobby.setAllBots': 'सभी बॉट की कठिनाई',
     'roomLobby.keepDifficulties': 'मौजूदा स्तर बनाए रखें',
     'roomLobby.botDifficulty': '{{name}} की कठिनाई',
@@ -215,6 +227,8 @@ export const customGameTranslations = {
       'कस्टम गेम रीफ़्रेश नहीं हो सके। अपने आप फिर से कोशिश की जा रही है; आप दूसरा सर्वर भी चुन सकते हैं।'
   },
   pt: {
+    'customGames.checkingRoom': 'Verificando sua sala…',
+    'customGames.restored': 'Você voltou para sua sala',
     'roomLobby.setAllBots': 'Dificuldade de todos os bots',
     'roomLobby.keepDifficulties': 'Manter dificuldades atuais',
     'roomLobby.botDifficulty': 'Dificuldade de {{name}}',
@@ -251,6 +265,8 @@ export const customGameTranslations = {
       'Não foi possível atualizar os jogos personalizados. Tentando novamente automaticamente; você também pode escolher outro servidor.'
   },
   ja: {
+    'customGames.checkingRoom': '参加中のルームを確認中…',
+    'customGames.restored': '参加中のルームに戻りました',
     'roomLobby.setAllBots': '全ボットの難易度',
     'roomLobby.keepDifficulties': '現在の難易度を保持',
     'roomLobby.botDifficulty': '{{name}} の難易度',
