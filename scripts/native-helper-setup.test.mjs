@@ -10,6 +10,16 @@ import ts from 'typescript'
 import { generateKeyPairSync, verify } from 'node:crypto'
 import { signWebHelperUpdates } from './sign-web-helper-update.mjs'
 import { create } from 'zustand'
+import { withinHelperSupportWindow } from '../src/web/helper-support-window.ts'
+
+test('helper support runs from release through the corresponding day of the following month', () => {
+  const supported = (version, date) => withinHelperSupportWindow(version, Date.parse(date))
+  assert.ok(supported('2026.1203.2', '2027-01-03T23:59:59Z'))
+  assert.equal(supported('2026.1203.2', '2027-01-04T00:00:00Z'), false)
+  assert.ok(supported('2028.131.1', '2028-02-29T23:59:59Z'))
+  assert.equal(supported('2026.0231.1', '2026-03-15T00:00:00Z'), false)
+  assert.equal(supported('outdated', '2026-12-03T00:00:00Z'), false)
+})
 import {
   parseWebHelperCheckLink,
   webHelperCheckUrl,

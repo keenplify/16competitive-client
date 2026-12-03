@@ -30,6 +30,7 @@ import {
 } from '../shared/web-helper-link'
 
 import { LocalBridge } from './local-bridge'
+import { withinHelperSupportWindow } from './helper-support-window'
 import { NativeReadinessRequests } from './native-readiness-requests'
 
 const localBridge = new LocalBridge()
@@ -562,7 +563,9 @@ function expectedVersion(target: LocalLauncher, standalone = usesStandaloneMacHe
 export function cachedLocalLauncherStatus(): LocalLauncherCheck {
   const value = localStorage.getItem(PREFERENCE_KEY)
   if (value !== 'electron' && value !== 'rust') return null
-  return localStorage.getItem(PREFERENCE_VERSION_KEY) === expectedVersion(value)
+  const version = localStorage.getItem(PREFERENCE_VERSION_KEY)
+  return version === expectedVersion(value) ||
+    ((value === 'rust' || usesStandaloneMacHelper()) && withinHelperSupportWindow(version))
     ? value
     : `outdated-${value}`
 }
@@ -624,6 +627,26 @@ const createChallenge = async (
 const challenge = async (apiOrigin = currentApiOrigin()): Promise<string> =>
   (await createChallenge(apiOrigin)).token
 
+async function rustCompatibilityVersion(fingerprint?: string): Promise<string | null> {
+  if (fingerprint === expectedVersion('rust')) return fingerprint
+  // Use the original settings protocol. Older helpers predate partnerSettings.
+  // Only the per-handoff loopback credential is needed to read the version.
+  const channel = settingsChannel()
+  const response = await fetch(`http://127.0.0.1:${channel.port}/settings`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${channel.token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'get' }),
+    signal: AbortSignal.timeout(3000),
+    credentials: 'omit',
+    redirect: 'error'
+  })
+  if (!response.ok) throw new Error('Native helper settings unavailable')
+  const settings: unknown = await response.json()
+  const version = settings && typeof settings === 'object' && 'helperVersion' in settings
+    ? settings.helperVersion : null
+  return withinHelperSupportWindow(version) ? version : null
+}
+
 async function probe(
   protocol: string,
   target: LocalLauncher,
@@ -652,15 +675,18 @@ async function probe(
         timeoutMs: 3_000
       })
       if (status.verified === true) {
-        if (
-          target === 'rust' &&
-          status.clientKind === target &&
-          status.clientVersion === expectedVersion(target)
-        )
+        if (status.clientKind !== target) return 'unavailable'
+        if (target === 'rust') {
+          const version = await rustCompatibilityVersion(status.clientVersion)
+          if (!version) return 'outdated'
+          localStorage.setItem(PREFERENCE_VERSION_KEY, version)
           localBridge.authorize()
-        return status.clientKind === target && status.clientVersion === expectedVersion(target, standalone)
-          ? 'ready'
-          : 'outdated'
+          return 'ready'
+        }
+        if (status.clientVersion !== expectedVersion(target, standalone) &&
+          !(standalone && withinHelperSupportWindow(status.clientVersion))) return 'outdated'
+        localStorage.setItem(PREFERENCE_VERSION_KEY, status.clientVersion)
+        return 'ready'
       }
     } catch {
       /* The challenge may have expired or the regional API may be reconnecting. */
@@ -682,7 +708,6 @@ export async function checkLocalLauncher(
   if (result === 'ready') {
     if (mac) localStorage.setItem(MAC_HANDLER_KEY, standalone ? 'standalone' : 'desktop')
     localStorage.setItem(PREFERENCE_KEY, target)
-    localStorage.setItem(PREFERENCE_VERSION_KEY, expectedVersion(target))
     return target
   }
   readiness = null
@@ -800,11 +825,13 @@ export async function waitForNativeHelperSetup(setup: {
       })
       if (generation !== setupGeneration) return null
       if (status.verified === true) {
-        if (status.clientKind !== 'rust' || status.clientVersion !== expectedVersion('rust'))
-          return 'outdated-rust'
+        if (status.clientKind !== 'rust') return null
+        const version = await rustCompatibilityVersion(status.clientVersion)
+        if (generation !== setupGeneration) return null
+        if (!version) return 'outdated-rust'
         localBridge.authorize()
         localStorage.setItem(PREFERENCE_KEY, 'rust')
-        localStorage.setItem(PREFERENCE_VERSION_KEY, expectedVersion('rust'))
+        localStorage.setItem(PREFERENCE_VERSION_KEY, version)
         return 'rust'
       }
     } catch {
@@ -835,7 +862,7 @@ export async function nativeHelperSettings(
   if (
     !['win32', 'linux'].includes(settings.platform) ||
     typeof settings.helperVersion !== 'string' ||
-    !/^\d{4}\.\d{4}\.\d+$/.test(settings.helperVersion) ||
+    !/^\d{4}\.\d{3,4}\.\d+$/.test(settings.helperVersion) ||
     !Array.isArray(settings.voicePttKeys) ||
     settings.voicePttKeys.length !== 2 ||
     !settings.voicePttKeys.every(

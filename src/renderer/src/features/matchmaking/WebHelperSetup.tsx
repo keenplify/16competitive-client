@@ -184,15 +184,12 @@ export function WebHelperSetup({
             version: status === 'rust' ? (installedVersion ?? '…') : '—'
           })}
         </span>
-        <span className="text-right">
-          {t('webHelper.latestVersion', { version: __SIXTEEN_COMPETITIVE_VERSION__ })}
-        </span>
         <span className={twMerge('col-span-2', status === 'outdated-rust' && 'text-amber-300')}>
           {t(
             status === 'outdated-rust'
               ? 'webHelper.updateAvailable'
               : status === 'rust'
-                ? 'webHelper.upToDate'
+                ? 'webHelper.rustReady'
                 : 'webHelper.versionUnavailable'
           )}
         </span>
