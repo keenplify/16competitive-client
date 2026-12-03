@@ -577,7 +577,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
             ? {}
             : {
                 queueStatus: 'countdown',
-                countdown: Math.max(1, event.secondsRemaining),
+                countdown: event.secondsRemaining,
                 error: null
               }
         )

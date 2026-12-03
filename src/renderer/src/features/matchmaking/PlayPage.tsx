@@ -18,6 +18,8 @@ import { useCommunityText } from '../partner-branding/community-copy'
 import { usePartnerSessionText } from '../partner-branding/partner-session-copy'
 import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 import { useEffect, useState, type JSX } from 'react'
+import { createPortal } from 'react-dom'
+import { useEffectiveLauncherTheme } from '../settings/use-effective-launcher-theme'
 import { CircleHelp, Copy, LoaderCircle, LogOut } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { twMerge } from 'tailwind-merge'
@@ -77,6 +79,7 @@ export function PlayPage({
   const showHelperPrompt = useWebHelperPromptStore((state) => state.show)
   const hideDesktopOnlyFeatures = webRuntime && desktopAppUrl === null
   const { t, language } = useTranslation()
+  const theme = useEffectiveLauncherTheme()
   const communityText = useCommunityText()
   const sessionText = usePartnerSessionText()
   const branding = usePartnerBrandingStore((state) => state.branding)
@@ -408,11 +411,13 @@ export function PlayPage({
     (match && (queueStatus === 'countdown' || queueStatus === 'starting_server')) ||
     (queueStatus === 'server_ready' && connectionDetails)
   ) {
-    return (
+    const fullscreenCountdown = queueStatus !== 'server_ready' && theme !== 'vgui2'
+    const session = (
       <main
         data-match-session={queueStatus}
         className={twMerge(
-          'relative flex h-full min-h-0 flex-col items-center overflow-y-auto bg-transparent px-5 py-5 text-white sm:px-10 sm:py-10'
+          'relative flex h-full min-h-0 flex-col items-center overflow-y-auto bg-transparent px-5 py-5 text-white sm:px-10 sm:py-10',
+          fullscreenCountdown && 'fixed inset-0 z-50 bg-neutral-950'
         )}
       >
         {queueStatus === 'server_ready' && (
@@ -424,7 +429,7 @@ export function PlayPage({
         <div
           className={twMerge(
             'relative z-10 my-auto w-full max-w-5xl shrink-0',
-            queueStatus !== 'server_ready' && 'border border-white/15 bg-neutral-950 p-5 sm:p-8'
+            queueStatus !== 'server_ready' && !fullscreenCountdown && 'border border-white/15 bg-neutral-950 p-5 sm:p-8'
           )}
         >
           <div className={twMerge('text-center', queueStatus !== 'server_ready' && 'min-h-56')}>
@@ -449,7 +454,11 @@ export function PlayPage({
             />
             {(queueStatus === 'countdown' || queueStatus === 'starting_server') && (
               <>
-                <p className="mt-4 text-7xl font-black tabular-nums text-sky-300">{countdown ?? 5}</p>
+                <p className="mt-4 text-7xl font-black tabular-nums text-sky-300">
+                  {countdown === 0 ? [0, 1, 2].map((dot) => (
+                    <span key={dot} aria-hidden="true" className="motion-safe:animate-pulse" style={{ animationDelay: `-${(2 - dot) * 250}ms` }}>.</span>
+                  )) : countdown ?? 5}
+                </p>
                 <p className="mt-2 text-sm text-neutral-400">Game server starting</p>
               </>
             )}
@@ -594,6 +603,7 @@ export function PlayPage({
         </div>
       </main>
     )
+    return fullscreenCountdown ? createPortal(session, document.body) : session
   }
 
   return (

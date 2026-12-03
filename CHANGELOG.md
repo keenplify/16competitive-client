@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1203.11
+
+- The match countdown fills the launcher outside VGUI2. Three animated dots appear after one while the game server finishes starting.
+
 ## v2026.1203.10
 
 - Keep the startup countdown visible in every region until the match connection arrives.
