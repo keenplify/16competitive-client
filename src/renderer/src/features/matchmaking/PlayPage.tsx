@@ -433,11 +433,9 @@ export function PlayPage({
                 ? t('rankedWarmup.title')
                 : match?.ratingMultiplier === 0.5
                   ? t('rankedWarmup.botMmr')
-                  : queueStatus === 'countdown'
+                  : queueStatus === 'countdown' || queueStatus === 'starting_server'
                     ? 'All players ready'
-                    : queueStatus === 'starting_server'
-                      ? 'Preparing server'
-                      : 'In game'}
+                    : 'In game'}
             </p>
             <h1 className="mt-2 text-3xl font-semibold">
               {match
@@ -449,14 +447,11 @@ export function PlayPage({
               phase={match?.warmupPhase}
               ratingMultiplier={match?.ratingMultiplier}
             />
-            {queueStatus === 'countdown' && (
+            {(queueStatus === 'countdown' || queueStatus === 'starting_server') && (
               <>
-                <p className="mt-4 text-7xl font-black tabular-nums text-sky-300">{countdown}</p>
+                <p className="mt-4 text-7xl font-black tabular-nums text-sky-300">{countdown ?? 5}</p>
                 <p className="mt-2 text-sm text-neutral-400">Game server starting</p>
               </>
-            )}
-            {queueStatus === 'starting_server' && (
-              <p className="mt-5 text-sm text-neutral-400">Waiting for the GoldSrc server…</p>
             )}
           </div>
 

@@ -576,8 +576,8 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
           terminalMatchIds.has(event.matchId) || state.match?.matchId !== event.matchId
             ? {}
             : {
-                queueStatus: event.secondsRemaining > 0 ? 'countdown' : 'starting_server',
-                countdown: event.secondsRemaining,
+                queueStatus: 'countdown',
+                countdown: Math.max(1, event.secondsRemaining),
                 error: null
               }
         )
@@ -586,7 +586,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         set((state) =>
           terminalMatchIds.has(event.matchId) || state.match?.matchId !== event.matchId
             ? {}
-            : { queueStatus: 'starting_server', countdown: 0, error: null }
+            : { queueStatus: 'countdown', countdown: state.countdown ?? 5, error: null }
         )
         break
       case 'match_connect':

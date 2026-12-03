@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1203.10
+
+- Keep the startup countdown visible in every region until the match connection arrives.
+
 ## v2026.1203.9
 
 - Allow the game helper to join Philippines matches through their Singapore coordinator. Show server startup progress when the countdown ends.
