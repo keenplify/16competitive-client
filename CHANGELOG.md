@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.1204.1
+
+### Custom games
+
+- Reopening Custom Game takes you back to your room. Create room becomes available once the launcher checks your membership.
+
 ## v2026.1203.11
 
 - The match countdown fills the launcher outside VGUI2. Three animated dots appear after one while the game server finishes starting.
