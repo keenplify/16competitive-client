@@ -18,10 +18,8 @@ import strings from './text.json'
 import { rewardRarity, rewardRarityColors } from '../rewards/reward-rarity'
 import type { SkinRarity } from '../skins/skin-rarity'
 import { useNavigationStore } from '../navigation/navigation.store'
-import openScene from './media/dust-open.jpg'
-import scene from './media/dust-case.jpg'
+import { CaseScene } from './CaseScene'
 import { CaseIcon } from './CaseIcon'
-import opening from './media/dust-opening.webm'
 import './cases.css'
 const spinDuration = 8000
 const winnerIndex = 47
@@ -165,20 +163,13 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
   const t = useText()
   const nextCase = useStore(cases.store, cases.nextCase)
   const [litReceipt, setLitReceipt] = useState<string | null>(null)
-  const [openSceneReady, setOpenSceneReady] = useState(false)
   const stage = v.stage
   const item = v.item
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const preview = useRef<HTMLDivElement>(null)
   const cinema = useRef<HTMLDialogElement>(null)
-  const [expanded, setExpanded] = useState(false)
   const presenting = stage !== 'inspect'
-  const lidOpen =
-    stage === 'roulette' ||
-    stage === 'reward' ||
-    stage === 'saving' ||
-    (stage === 'unlock' && !!v.reward && litReceipt === v.reward.id)
   useLayoutEffect(() => {
     const dialog = cinema.current
     const origin = preview.current
@@ -201,16 +192,10 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
           ],
           { duration: 550, easing: 'cubic-bezier(.22,.72,.2,1)' }
         )
-    if (zoom) zoom.onfinish = () => setExpanded(true)
-    else setExpanded(true)
     return () => {
-      if (zoom) {
-        zoom.onfinish = null
-        zoom.cancel()
-      }
+      zoom?.cancel()
       releaseToasts()
       dialog.close()
-      setExpanded(false)
     }
   }, [presenting, reduced])
   useEffect(() => {
@@ -218,10 +203,16 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
     const next = stage === 'unlock' ? 'roulette' : 'reward'
     const timer = setTimeout(
       () => cases.advance(stage, next),
-      reduced ? 100 : stage === 'unlock' ? 6500 : spinDuration + 500
+      reduced ? 100 : stage === 'unlock' ? 2600 : spinDuration + 500
     )
     return () => clearTimeout(timer)
   }, [stage, cases, reduced])
+  useEffect(() => {
+    if (stage !== 'unlock' || !v.reward) return
+    const id = v.reward.id
+    const timer = setTimeout(() => setLitReceipt(id), reduced ? 0 : 1150)
+    return () => clearTimeout(timer)
+  }, [stage, v.reward, reduced])
   const strip = useMemo(() => {
     if (!v.reward) return []
     const reward = v.reward
@@ -300,11 +291,7 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
           </Button>
         </header>
         <div ref={preview} className="case-stage">
-          {item.caseIcon || item.stickerCover ? (
-            <CaseIcon kind="CASE" item={item} className="h-full w-full object-contain p-2" />
-          ) : (
-            <img className="case-scene-media" src={scene} alt="" />
-          )}
+          {!presenting && <CaseScene item={item} pose="closed" reduced={reduced} />}
         </div>
         <dialog
           ref={cinema}
@@ -313,33 +300,13 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
           aria-label={item.name}
           onCancel={(event) => event.preventDefault()}
         >
-          <img className="case-scene-media" src={scene} alt="" />
-          <img
-            className="case-scene-media"
-            src={openScene}
-            alt=""
-            style={{ visibility: lidOpen ? 'visible' : 'hidden' }}
-            onLoad={() => setOpenSceneReady(true)}
-          />
-          {(stage === 'unlock' || (lidOpen && !openSceneReady)) &&
-            expanded &&
-            v.reward &&
-            !reduced && (
-              <video
-                className="case-scene-media"
-                src={opening}
-                muted
-                autoPlay
-                playsInline
-                onEnded={() => cases.advance('unlock', 'roulette')}
-                onError={() => cases.advance('unlock', 'roulette')}
-                onTimeUpdate={(event) => {
-                  // The hinge lifts at frame 50 in the 24 fps opening film.
-                  if (event.currentTarget.currentTime >= 2.24 && litReceipt !== v.reward!.id)
-                    setLitReceipt(v.reward!.id)
-                }}
-              />
-            )}
+          {presenting && (
+            <CaseScene
+              item={item}
+              reduced={reduced}
+              pose={stage === 'request' ? 'closed' : stage === 'unlock' ? 'unlock' : 'open'}
+            />
+          )}
           {v.reward && (
             <CaseBeacon
               key={v.reward.id}

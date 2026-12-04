@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.7
+
+- The case preview and opening now use a live 3D box with the selected artwork, a hinged lid and the matching key.
+
 ## v2026.1205.6
 
 - Click a case or key in the store to see the opening screen and possible drops. You can preview before buying. When both items are for sale, one card lets you buy the case and key together.

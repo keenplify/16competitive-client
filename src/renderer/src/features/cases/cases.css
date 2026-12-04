@@ -37,13 +37,6 @@
   background-size: cover;
   background-color: #514231;
 }
-.case-scene-media {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .case-view footer {
   background: #24251f;
   justify-content: space-between;
@@ -287,9 +280,6 @@
 .case-cinema::backdrop {
   background: transparent;
 }
-.case-scene-media {
-  filter: contrast(0.94) brightness(1.02) saturate(0.98);
-}
 .case-tile :is(img, .case-composite-icon):not(.case-key-art) {
   filter: contrast(0.88) brightness(0.93) saturate(0.92);
 }
@@ -363,11 +353,13 @@ dialog.case-inspection-dialog {
   .case-inspection-dialog .case-view footer { padding-block: .25rem; }
 }
 
-/* Keep the complete case in view at every aspect ratio in the inspection popup. */
-.case-inspection-dialog .case-stage > :is(img, svg) {
-  position: static;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: min(2dvh, 1rem);
+.case-world {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 48% 55%, #40463d, #232824 45%, #151816 85%);
 }
+.case-world > :is(img, svg) { width: 62%; height: 64%; object-fit: contain; }
+.case-world[data-rendered] > :is(img, svg) { visibility: hidden; }
+.case-world canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
