@@ -381,7 +381,12 @@ async function run(input: unknown): Promise<void> {
       {
         type: 'match_connect',
         matchId: request.matchId,
-        host: c.host,
+        host:
+          c.host.toLowerCase() === 'csph.ddns.net' &&
+          [27041, 27042, 27043, 27044, 27045, 27050].includes(c.port) &&
+          process.env.COMPETITIVE16_PH_LAN_SLOT === String(c.port)
+            ? '192.168.1.102'
+            : c.host,
         port: c.port,
         password: c.password,
         joinToken: c.joinToken

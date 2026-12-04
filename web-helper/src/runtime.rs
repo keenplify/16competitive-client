@@ -491,6 +491,12 @@ fn invoke_session(
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
+    // The compatibility runtime fetches credentials again. Carry only the
+    // selected PH slot so it can apply the same route to that exact assignment.
+    command.env_remove("COMPETITIVE16_PH_LAN_SLOT");
+    if let Some(c) = connection.filter(|c| c.host == crate::philippines_lan::WORKER.to_string()) {
+        command.env("COMPETITIVE16_PH_LAN_SLOT", c.port.to_string());
+    }
     // Do not let Electron inherit Node/Electron injection knobs from a browser
     // protocol handler or a developer shell.
     for name in [

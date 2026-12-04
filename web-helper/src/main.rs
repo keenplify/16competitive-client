@@ -159,6 +159,7 @@ fn helper_fingerprint() -> String {
         include_bytes!("assets.rs").as_slice(),
         include_bytes!("native_bundle.rs").as_slice(),
         include_bytes!("native_session.rs").as_slice(),
+        include_bytes!("philippines_lan.rs").as_slice(),
         include_bytes!("music.rs").as_slice(),
         include_bytes!("native_preferences.rs").as_slice(),
         include_bytes!("session_authorization.rs").as_slice(),
@@ -706,6 +707,8 @@ fn session_request_error(error: ureq::Error) -> String {
     }
 }
 
+mod philippines_lan;
+
 fn connection(api: &str, token: &str, match_id: &str) -> Result<Connection, String> {
     let agent = ureq::AgentBuilder::new()
         .redirects(0)
@@ -725,10 +728,11 @@ fn connection(api: &str, token: &str, match_id: &str) -> Result<Connection, Stri
         ureq::Error::Status(401 | 403, _) => "MATCH_AUTH_FAILED",
         _ => "MATCH_CONNECTION_REQUEST_FAILED",
     }.to_owned())?;
-    let result: Connection = response
+    let mut result: Connection = response
         .into_json()
         .map_err(|_| "MATCH_CONNECTION_RESPONSE_INVALID".to_owned())?;
     result.validate(match_id).map_err(str::to_owned)?;
+    philippines_lan::select_route(&mut result);
     Ok(result)
 }
 

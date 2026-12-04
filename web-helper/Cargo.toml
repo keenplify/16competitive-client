@@ -30,8 +30,10 @@ rquickjs = { version = "0.14", features = ["array-buffer"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+ssh2 = { version = "0.9", features = ["vendored-openssl"] }
 
 [target.'cfg(windows)'.dependencies]
+ssh2 = "0.9"
 object = { version = "0.37", default-features = false, features = ["read_core", "pe", "std"] }
 tray-icon = "0.19"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Registry", "Win32_Storage_FileSystem", "Win32_System_Pipes", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_System_Threading", "Win32_System_SystemInformation", "Win32_System_Diagnostics_ToolHelp"] }
