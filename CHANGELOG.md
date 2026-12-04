@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.1204.4
+
+- If you play on the same network as the Philippines worker, the helper now connects through its local address automatically.
+- Windows web players can switch the custom scoreboard on or off in Settings under In-game appearance.
+- Fixed how the launcher reads CS2 crosshair codes and accepts teammate tag sprites.
+
 ## v2026.1204.3
 
 - The desktop launcher now passes your custom scoreboard setting to the native helper when you start a match or change the setting during play.
