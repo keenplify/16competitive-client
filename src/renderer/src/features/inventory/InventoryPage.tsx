@@ -115,7 +115,6 @@ function AccountInventory({ toolbarTarget }: { toolbarTarget: HTMLElement | null
     if (focus?.kind === 'sticker') useInventoryStore.setState({ filter: 'all' })
   }, [focus])
   const showStickers = ['all', 'stickers'].includes(state.filter)
-  if (caseState.view) return <CaseOpening cases={cases} />
   const showCases = game === 'cs16' && ['all', 'consumables', 'cases'].includes(state.filter)
   const showKeys = game === 'cs16' && ['all', 'consumables', 'keys'].includes(state.filter)
   const showCaseInventory = showCases || showKeys
@@ -126,6 +125,7 @@ function AccountInventory({ toolbarTarget }: { toolbarTarget: HTMLElement | null
       !caseState.items.some((i) => (showCases && i.cases > 0) || (showKeys && i.keys > 0)))
   return (
     <section className="min-h-[560px] py-6" aria-label={t('inventory')}>
+      {caseState.view && <CaseOpening cases={cases} />}
       {toolbarTarget &&
         createPortal(
           <LoadoutGameSwitch disabled={state.pending || state.editing} />,

@@ -1,3 +1,6 @@
+import { useStore } from 'zustand'
+import { createCaseStore } from './case-store'
+import { CaseOpening } from './CaseOpening'
 import { useRef, useState } from 'react'
 import { ShoppingCart, LockKeyhole } from 'lucide-react'
 import { CurrencyAmount } from '../../components/CurrencyIcon'
@@ -5,7 +8,7 @@ import { StoreItemCard } from '../skins/StoreItemCard'
 import { useTranslation } from '../i18n/i18n'
 import strings from './text.json'
 import { toast } from 'react-toastify'
-import type { CaseKind, CaseListing } from '../../../../shared/cases'
+import type { CaseListing } from '../../../../shared/cases'
 import { Button } from '../../components/ui/Button'
 import { useAuthStore } from '../auth/auth.store'
 import { useInventoryText } from '../inventory/inventory-i18n'
@@ -24,10 +27,37 @@ export function CaseShop({
 }) {
   const t = useInventoryText()
   const labels = strings[useTranslation().language]
+  const [cases] = useState(createCaseStore)
+  const view = useStore(cases.store, (state) => state.view)
+  async function inspect(id: string) {
+    if (pending.current) return
+    pending.current = true
+    setBusy(true)
+    const feedback = toast.loading(t('pending'))
+    try {
+      cases.inspect(await window.api.cases.preview(id))
+      toast.update(feedback, {
+        render: labels.contents,
+        type: 'success',
+        isLoading: false,
+        autoClose: 1200
+      })
+    } catch {
+      toast.update(feedback, {
+        render: labels.loadFailed,
+        type: 'error',
+        isLoading: false,
+        autoClose: 3500
+      })
+    } finally {
+      pending.current = false
+      setBusy(false)
+    }
+  }
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const requests = useRef(new Map<string, string>())
-  async function buy(row: CaseListing, kind: CaseKind, price: number) {
+  async function buy(row: CaseListing, kind: ShopCaseItem['kind'], price: number) {
     if (pending.current) return
     pending.current = true
     setBusy(true)
@@ -64,10 +94,31 @@ export function CaseShop({
     }
   }
   const cards = items.map(({ row, kind, name, price }) => (
-    <StoreItemCard key={row.id + kind}>
+    <StoreItemCard key={row.id + kind} className="relative">
+      <button
+        type="button"
+        className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400"
+        aria-label={labels.view + ' · ' + name}
+        title={labels.contents}
+        disabled={busy}
+        onClick={() => void inspect(row.id)}
+      />
       <div className="relative mb-4 grid h-40 place-items-center border border-white/10 bg-[radial-gradient(circle_at_center,_rgba(14,116,144,0.18),_transparent_72%)]">
-        <CaseIcon kind={kind} item={row} className="h-32 w-full object-contain" />
-        {kind === 'CASE' && (
+        <div className="relative grid h-32 w-44 max-w-full place-items-center">
+          <CaseIcon
+            kind={kind === 'KEY' ? 'KEY' : 'CASE'}
+            item={row}
+            className="h-full w-full object-contain"
+          />
+          {kind === 'BUNDLE' && (
+            <CaseIcon
+              kind="KEY"
+              item={row}
+              className="absolute -right-1 bottom-0 h-14 w-16 object-contain drop-shadow-md"
+            />
+          )}
+        </div>
+        {kind !== 'KEY' && (
           <LockKeyhole
             aria-label={labels.open}
             className="absolute right-3 top-3 size-6 bg-black/65 p-1 text-neutral-200"
@@ -75,14 +126,16 @@ export function CaseShop({
         )}
       </div>
       <p className="text-xs font-bold tracking-[0.16em] text-sky-400 uppercase">
-        {t(kind === 'CASE' ? 'cases' : 'keys')}
+        {kind === 'BUNDLE' ? labels.bundle : t(kind === 'CASE' ? 'cases' : 'keys')}
       </p>
       <h3 className="mt-2 text-xl font-semibold">{name}</h3>
       <p className="mt-3 flex-1 text-sm text-neutral-400">
-        {(kind === 'CASE' ? labels.matchingKey : labels.matchingCase).replace(
-          '{{name}}',
-          kind === 'CASE' ? row.keyName : row.name
-        )}
+        {(kind === 'BUNDLE'
+          ? labels.includesKey
+          : kind === 'CASE'
+            ? labels.matchingKey
+            : labels.matchingCase
+        ).replace('{{name}}', kind === 'KEY' ? row.name : row.keyName)}
       </p>
       <div className="mt-5 flex items-end justify-between gap-3">
         <CurrencyAmount
@@ -93,7 +146,7 @@ export function CaseShop({
         />
         <Button
           variant="secondary"
-          className="size-10 px-0"
+          className="relative z-20 size-10 px-0"
           disabled={busy}
           aria-label={t('buy') + ' · ' + name}
           title={t('buy') + ' · ' + name}
@@ -107,6 +160,7 @@ export function CaseShop({
   if (!failed && !cards.length) return null
   return (
     <section className="mb-6">
+      {view && <CaseOpening cases={cases} />}
       <h2 className="mb-3 text-lg font-semibold">
         {t('cases')} / {t('keys')}
       </h2>

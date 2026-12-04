@@ -127,6 +127,7 @@ window.api = {
   cases: {
     shop: async () => [{ id: 'case-fixture', name: 'Sample Sticker Case', keyName: 'Sample Sticker Key',
       stickerCase: true, casePoints: 4000, keyPoints: 300 }],
+    preview: async () => ({id:'case-fixture',name:'Sample Sticker Case',keyName:'Sample Sticker Key',instanceId:null,cases:0,keys:0,pool:Array.from({length:23},(_,i)=>({id: 'sample-'+i,name:'Sticker '+(i+1),imagePath:stickerSample.catalog[0].imagePath,stickerTier:0}))}),
     buy: async () => 0
   },
   models: {

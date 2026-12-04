@@ -1,6 +1,6 @@
 import { accountGoldsrcCvars } from './game/goldsrc-cvars'
 import { CASE_CHANNELS } from '../shared/cases'
-import { shopCases, purchaseCase, inventoryCases, unlockCase } from './cases'
+import { previewCase, shopCases, purchaseCase, inventoryCases, unlockCase } from './cases'
 import { REWARD_CHANNELS } from '../shared/reward-inbox'
 import { pendingRewards, consumeRewards } from './reward-inbox'
 import { updateCs13Crosshair } from './game/cs13-match-launcher'
@@ -1035,6 +1035,7 @@ app.whenReady().then(async () => {
     disconnectMatchmakingIntentionally(true)
     clearSessionToken()
   })
+  ipcMain.handle(CASE_CHANNELS.preview, (_, id: unknown) => previewCase(id))
   ipcMain.handle(CASE_CHANNELS.shop, () => shopCases())
   ipcMain.handle(CASE_CHANNELS.buy, (_, id: unknown, input: unknown) => purchaseCase(id, input))
   ipcMain.handle(CASE_CHANNELS.inventory, () => inventoryCases())

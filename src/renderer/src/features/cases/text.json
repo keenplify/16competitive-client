@@ -22,7 +22,9 @@
     "needCase": "You need a matching case.",
     "viewLoadout": "View in loadout",
     "matchingKey": "Open with {{name}}.",
-    "matchingCase": "Opens {{name}}."
+    "matchingCase": "Opens {{name}}.",
+    "bundle": "Case + key",
+    "includesKey": "Includes {{name}}."
   },
   "ru": {
     "view": "Осмотреть кейс",
@@ -47,7 +49,9 @@
     "needCase": "Нужен подходящий кейс.",
     "viewLoadout": "Посмотреть в снаряжении",
     "matchingKey": "Для открытия нужен {{name}}.",
-    "matchingCase": "Открывает {{name}}."
+    "matchingCase": "Открывает {{name}}.",
+    "bundle": "Кейс и ключ",
+    "includesKey": "В комплекте: {{name}}."
   },
   "tl": {
     "view": "Tingnan ang case",
@@ -72,7 +76,9 @@
     "needCase": "Kailangan mo ng katugmang case.",
     "viewLoadout": "Tingnan sa loadout",
     "matchingKey": "Buksan gamit ang {{name}}.",
-    "matchingCase": "Pambukas ng {{name}}."
+    "matchingCase": "Pambukas ng {{name}}.",
+    "bundle": "Case at susi",
+    "includesKey": "Kasama ang {{name}}."
   },
   "th": {
     "view": "ดูกล่อง",
@@ -97,7 +103,9 @@
     "needCase": "ต้องมีกล่องที่ตรงกับกุญแจ",
     "viewLoadout": "ดูในชุดอุปกรณ์",
     "matchingKey": "ใช้ {{name}} เพื่อเปิด",
-    "matchingCase": "ใช้เปิด {{name}}"
+    "matchingCase": "ใช้เปิด {{name}}",
+    "bundle": "กล่องและกุญแจ",
+    "includesKey": "รวม {{name}}"
   },
   "id": {
     "view": "Lihat peti",
@@ -122,7 +130,9 @@
     "needCase": "Kamu perlu peti yang cocok.",
     "viewLoadout": "Lihat di loadout",
     "matchingKey": "Buka dengan {{name}}.",
-    "matchingCase": "Membuka {{name}}."
+    "matchingCase": "Membuka {{name}}.",
+    "bundle": "Peti dan kunci",
+    "includesKey": "Termasuk {{name}}."
   },
   "hi": {
     "view": "केस देखें",
@@ -147,7 +157,9 @@
     "needCase": "इस चाबी से खुलने वाला केस चाहिए।",
     "viewLoadout": "लोडआउट में देखें",
     "matchingKey": "{{name}} से खोलें।",
-    "matchingCase": "{{name}} खोलने की चाबी।"
+    "matchingCase": "{{name}} खोलने की चाबी।",
+    "bundle": "केस और चाबी",
+    "includesKey": "{{name}} शामिल है।"
   },
   "pt": {
     "view": "Ver caixa",
@@ -172,7 +184,9 @@
     "needCase": "Você precisa da caixa correspondente.",
     "viewLoadout": "Ver no equipamento",
     "matchingKey": "Abra com {{name}}.",
-    "matchingCase": "Abre {{name}}."
+    "matchingCase": "Abre {{name}}.",
+    "bundle": "Caixa e chave",
+    "includesKey": "Inclui {{name}}."
   },
   "ja": {
     "view": "ケースを見る",
@@ -197,6 +211,8 @@
     "needCase": "対応するケースが必要です。",
     "viewLoadout": "ロードアウトで見る",
     "matchingKey": "開封には {{name}} が必要です。",
-    "matchingCase": "{{name}} を開けるキーです。"
+    "matchingCase": "{{name}} を開けるキーです。",
+    "bundle": "ケース＋キー",
+    "includesKey": "{{name}} が付属します。"
   }
 }

@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { CaseKind, CaseListing } from '../../../../shared/cases'
 
-export type ShopCaseItem = { row: CaseListing; kind: CaseKind; name: string; price: number }
+export type ShopCaseItem = {
+  row: CaseListing
+  kind: CaseKind | 'BUNDLE'
+  name: string
+  price: number
+}
 
 export function useCaseShop(owner: string | null) {
   const [revision, setRevision] = useState(0)
@@ -18,6 +23,15 @@ export function useCaseShop(owner: string | null) {
       .then((rows) => {
         const items = rows.flatMap((row) => {
           const entries: ShopCaseItem[] = []
+          if (row.casePoints !== null && row.keyPoints !== null) {
+            entries.push({
+              row,
+              kind: 'BUNDLE',
+              name: row.name,
+              price: row.casePoints + row.keyPoints
+            })
+            return entries
+          }
           if (row.casePoints !== null)
             entries.push({ row, kind: 'CASE', name: row.name, price: row.casePoints })
           if (row.keyPoints !== null)

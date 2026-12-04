@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.6
+
+- Click a case or key in the store to see the opening screen and possible drops. You can preview before buying. When both items are for sale, one card lets you buy the case and key together.
+
 ## v2026.1205.5
 
 - Cases and keys use the same store card layout as skins. Each card shows its matching case or key.

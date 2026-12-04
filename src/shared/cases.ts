@@ -26,12 +26,14 @@ export interface InventoryCase {
   pool: CasePrize[]
 }
 export interface CasesApi {
+  preview(id: string): Promise<InventoryCase>
   shop(): Promise<CaseListing[]>
   buy(caseId: string, purchase: CasePurchase): Promise<number>
   inventory(): Promise<InventoryCase[]>
   open(id: string): Promise<RewardReceipt>
 }
 export const CASE_CHANNELS = {
+  preview: 'cases:preview',
   shop: 'cases:shop',
   buy: 'cases:buy',
   inventory: 'cases:inventory',
@@ -110,6 +112,11 @@ export function parseCases(v: unknown, origin?: string): InventoryCase[] {
     }
   })
 }
+export function parseCasePreview(value: unknown, id: string, origin?: string): InventoryCase {
+  const [item] = parseCases([value], origin)
+  if (item.id !== id) throw Error('INVALID_CASE_PREVIEW')
+  return item
+}
 export function parseCaseReward(v: unknown): RewardReceipt {
   const [r] = parseRewardInbox({ rewards: [v] }).rewards
   if (
@@ -138,7 +145,7 @@ export interface CaseListing {
 }
 export interface CasePurchase {
   id: string
-  kind: CaseKind
+  kind: CaseKind | 'BUNDLE'
   price: number
 }
 const validPrice = (p: unknown): p is number => count(p) && p <= 2147483647
@@ -168,7 +175,11 @@ export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
   })
 }
 export function parseCasePurchase(v: unknown): CasePurchase {
-  if (!obj(v) || (v.kind !== 'CASE' && v.kind !== 'KEY') || !validPrice(v.price))
+  if (
+    !obj(v) ||
+    (v.kind !== 'CASE' && v.kind !== 'KEY' && v.kind !== 'BUNDLE') ||
+    !validPrice(v.price)
+  )
     throw Error('INVALID_CASE_PURCHASE')
   return { id: caseId(v.id), kind: v.kind, price: v.price }
 }

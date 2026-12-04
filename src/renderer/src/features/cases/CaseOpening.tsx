@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useStore } from 'zustand'
-import { ArrowLeft, KeyRound, PackageOpen } from 'lucide-react'
+import { ModalDialog } from '../../components/ui/ModalDialog'
+import { useInventoryText } from '../inventory/inventory-i18n'
+import { X, KeyRound, PackageOpen } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { Button } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
@@ -158,6 +160,7 @@ function PrizeCard({ prize }: { prize: CasePrize }) {
   )
 }
 export function CaseOpening({ cases }: { cases: CaseStore }) {
+  const inventoryText = useInventoryText()
   const v = useStore(cases.store, (s) => s.view)!
   const t = useText()
   const nextCase = useStore(cases.store, cases.nextCase)
@@ -274,112 +277,136 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
       })
   }
   return (
-    <section data-case-opening className="case-view" aria-label={item.name}>
-      <header>
-        <Button autoFocus variant="ghost" disabled={stage !== 'inspect'} onClick={cases.close}>
-          <ArrowLeft size={16} />
-          {t.back}
-        </Button>
-        <h2>{item.name}</h2>
-      </header>
-      <div ref={preview} className="case-stage">
-        <img className="case-scene-media" src={scene} alt="" />
-      </div>
-      <dialog
-        ref={cinema}
-        className="case-cinema"
-        data-stage={stage}
-        aria-label={item.name}
-        onCancel={(event) => event.preventDefault()}
-      >
-        <img className="case-scene-media" src={scene} alt="" />
-        <img
-          className="case-scene-media"
-          src={openScene}
-          alt=""
-          style={{ visibility: lidOpen ? 'visible' : 'hidden' }}
-          onLoad={() => setOpenSceneReady(true)}
-        />
-        {(stage === 'unlock' || (lidOpen && !openSceneReady)) &&
-          expanded &&
-          v.reward &&
-          !reduced && (
-            <video
-              className="case-scene-media"
-              src={opening}
-              muted
-              autoPlay
-              playsInline
-              onEnded={() => cases.advance('unlock', 'roulette')}
-              onError={() => cases.advance('unlock', 'roulette')}
-              onTimeUpdate={(event) => {
-                // The hinge lifts at frame 50 in the 24 fps opening film.
-                if (event.currentTarget.currentTime >= 2.24 && litReceipt !== v.reward!.id)
-                  setLitReceipt(v.reward!.id)
-              }}
+    <ModalDialog
+      open
+      vguiTitlebar={false}
+      label={item.name}
+      onClose={() => {
+        if (stage === 'inspect') cases.close()
+      }}
+      className="case-inspection-dialog"
+    >
+      <section data-case-opening className="case-view" aria-label={item.name}>
+        <header>
+          <h2>{item.name}</h2>
+          <Button
+            autoFocus
+            variant="ghost"
+            aria-label={inventoryText('close')}
+            disabled={stage !== 'inspect'}
+            onClick={cases.close}
+          >
+            <X size={18} />
+          </Button>
+        </header>
+        <div ref={preview} className="case-stage">
+          {item.caseIcon || item.stickerCover ? (
+            <CaseIcon kind="CASE" item={item} className="h-full w-full object-contain p-2" />
+          ) : (
+            <img className="case-scene-media" src={scene} alt="" />
+          )}
+        </div>
+        <dialog
+          ref={cinema}
+          className="case-cinema"
+          data-stage={stage}
+          aria-label={item.name}
+          onCancel={(event) => event.preventDefault()}
+        >
+          <img className="case-scene-media" src={scene} alt="" />
+          <img
+            className="case-scene-media"
+            src={openScene}
+            alt=""
+            style={{ visibility: lidOpen ? 'visible' : 'hidden' }}
+            onLoad={() => setOpenSceneReady(true)}
+          />
+          {(stage === 'unlock' || (lidOpen && !openSceneReady)) &&
+            expanded &&
+            v.reward &&
+            !reduced && (
+              <video
+                className="case-scene-media"
+                src={opening}
+                muted
+                autoPlay
+                playsInline
+                onEnded={() => cases.advance('unlock', 'roulette')}
+                onError={() => cases.advance('unlock', 'roulette')}
+                onTimeUpdate={(event) => {
+                  // The hinge lifts at frame 50 in the 24 fps opening film.
+                  if (event.currentTarget.currentTime >= 2.24 && litReceipt !== v.reward!.id)
+                    setLitReceipt(v.reward!.id)
+                }}
+              />
+            )}
+          {v.reward && (
+            <CaseBeacon
+              key={v.reward.id}
+              rarity={rewardRarity(v.reward)}
+              lit={stage !== 'unlock' || litReceipt === v.reward.id}
             />
           )}
-        {v.reward && (
-          <CaseBeacon
-            key={v.reward.id}
-            rarity={rewardRarity(v.reward)}
-            lit={stage !== 'unlock' || litReceipt === v.reward.id}
+          {stage === 'roulette' && (
+            <div className="case-reel" aria-label={t.revealing}>
+              <div
+                className="case-track"
+                style={
+                  {
+                    '--winner': winnerIndex,
+                    '--spin-duration': spinDuration + 'ms'
+                  } as CSSProperties
+                }
+              >
+                {strip.map((s, i) => (
+                  <PrizeCard key={i} prize={s} />
+                ))}
+              </div>
+              <i />
+            </div>
+          )}
+        </dialog>
+        <footer>
+          <div className="case-key-label">
+            <CaseIcon kind="KEY" item={item} />
+            <div>
+              <strong>{item.keyName}</strong>
+              <small>
+                {!item.instanceId ? t.needCase : item.keys ? '×' + item.keys : t.needKey}
+              </small>
+            </div>
+          </div>
+          <Button
+            disabled={stage !== 'inspect' || !item.instanceId || !item.keys || !item.pool.length}
+            onClick={() => action(false)}
+          >
+            <KeyRound size={16} />
+            {stage === 'roulette' ? t.revealing : stage === 'inspect' ? t.open : t.opening}
+          </Button>
+        </footer>
+        <h3>{t.contents}</h3>
+        {!item.pool.length && <p className="px-4 pb-3 text-sm">{t.emptyPool}</p>}
+        <div className="case-pool">
+          {item.pool.map((s) => (
+            <PrizeCard key={s.id} prize={s} />
+          ))}
+        </div>
+        {(stage === 'reward' || stage === 'saving') && v.reward && (
+          <RewardReveal
+            loadoutAction={
+              v.reward.type === 'SKIN'
+                ? { label: t.viewLoadout, run: () => action(true, false, v.reward!.itemId) }
+                : undefined
+            }
+            repeatAction={nextCase ? { label: t.again, run: () => action(true, true) } : undefined}
+            receipts={[v.reward]}
+            busy={stage === 'saving'}
+            onContinue={() => {
+              if (stage === 'reward') action(true)
+            }}
           />
         )}
-        {stage === 'roulette' && (
-          <div className="case-reel" aria-label={t.revealing}>
-            <div
-              className="case-track"
-              style={
-                { '--winner': winnerIndex, '--spin-duration': spinDuration + 'ms' } as CSSProperties
-              }
-            >
-              {strip.map((s, i) => (
-                <PrizeCard key={i} prize={s} />
-              ))}
-            </div>
-            <i />
-          </div>
-        )}
-      </dialog>
-      <footer>
-        <div className="case-key-label">
-          <CaseIcon kind="KEY" item={item} />
-          <div>
-            <strong>{item.keyName}</strong>
-            <small>{!item.instanceId ? t.needCase : item.keys ? '×' + item.keys : t.needKey}</small>
-          </div>
-        </div>
-        <Button
-          disabled={stage !== 'inspect' || !item.instanceId || !item.keys || !item.pool.length}
-          onClick={() => action(false)}
-        >
-          <KeyRound size={16} />
-          {stage === 'roulette' ? t.revealing : stage === 'inspect' ? t.open : t.opening}
-        </Button>
-      </footer>
-      <h3>{t.contents}</h3>
-      {!item.pool.length && <p className="px-4 pb-3 text-sm">{t.emptyPool}</p>}
-      <div className="case-pool">
-        {item.pool.map((s) => (
-          <PrizeCard key={s.id} prize={s} />
-        ))}
-      </div>
-      {(stage === 'reward' || stage === 'saving') && v.reward && (
-        <RewardReveal
-          loadoutAction={
-            v.reward.type === 'SKIN'
-              ? { label: t.viewLoadout, run: () => action(true, false, v.reward!.itemId) }
-              : undefined
-          }
-          repeatAction={nextCase ? { label: t.again, run: () => action(true, true) } : undefined}
-          receipts={[v.reward]}
-          busy={stage === 'saving'}
-          onContinue={() => {
-            if (stage === 'reward') action(true)
-          }}
-        />
-      )}
-    </section>
+      </section>
+    </ModalDialog>
   )
 }

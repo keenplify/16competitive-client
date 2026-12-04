@@ -1,6 +1,7 @@
 import {
   caseId,
   parseCaseShop,
+  parseCasePreview,
   parseCaseBalance,
   parseCasePurchase,
   parseCases,
@@ -54,6 +55,11 @@ export const unlockCase = async (id: unknown) =>
 export const shopCases = async () => {
   const { data, origin } = await request('/cases/shop', 'GET')
   return parseCaseShop(data, origin)
+}
+export async function previewCase(value: unknown) {
+  const id = caseId(value)
+  const { data, origin } = await request('/cases/' + id + '/preview', 'GET')
+  return parseCasePreview(data, id, origin)
 }
 export const purchaseCase = async (id: unknown, input: unknown) =>
   parseCaseBalance(

@@ -492,6 +492,7 @@ const api = {
   communityDirectory,
   antiCheat,
   cases: {
+    preview: (id) => ipcRenderer.invoke(CASE_CHANNELS.preview, id),
     shop: () => ipcRenderer.invoke(CASE_CHANNELS.shop),
     buy: (id, input) => ipcRenderer.invoke(CASE_CHANNELS.buy, id, input),
     inventory: () => ipcRenderer.invoke(CASE_CHANNELS.inventory),

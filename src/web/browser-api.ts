@@ -1,7 +1,7 @@
 import { readCustomScoreboard, saveCustomScoreboard } from './browser-scoreboard'
 import { getPttKeys, PTT_KEYS_KEY } from './browser-ptt-keys'
 import { parseVoicePttKeys } from '../shared/voice-ptt-keys'
-import { caseId, parseCaseShop, parseCaseBalance, parseCasePurchase, parseCases, parseCaseReward } from '../shared/cases'
+import { caseId, parseCasePreview, parseCaseShop, parseCaseBalance, parseCasePurchase, parseCases, parseCaseReward } from '../shared/cases'
 import { allowedHelperApiOrigin, isMacWebPlay } from '../shared/web-helper-link'
 import { parseGoldsrcCvars } from '../shared/goldsrc-cvars'
 import { createWebDiagnosticReports } from './diagnostic-reports'
@@ -1139,6 +1139,7 @@ const api: Window['api'] = {
   },
 
   cases: {
+    preview: async id => parseCasePreview(await authenticatedGet('/cases/' + caseId(id) + '/preview'), id, currentApiOrigin()),
     shop: async () => parseCaseShop(await authenticatedGet('/cases/shop'), currentApiOrigin()),
     buy: async (id, input) => parseCaseBalance(await jsonPost('/cases/' + caseId(id) + '/buy', parseCasePurchase(input))),
     inventory: async () => parseCases(await authenticatedGet('/cases/inventory'), currentApiOrigin()),

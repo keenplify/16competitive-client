@@ -377,7 +377,7 @@ export function ShopPage(): JSX.Element {
   const showCases = (showStickers || selectedCategory === 'cases') && selectedSkinType === 'all'
   const visibleCases = showCases ? caseShop.items.filter(item =>
     (selectedCategory !== 'stickers' || item.row.stickerCase) &&
-    item.name.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase())) : []
+    (item.name + (item.kind === 'BUNDLE' ? ' ' + item.row.keyName : '')).toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase())) : []
   const resultCount = filteredSkins.length + filteredMusic.length + filteredStickers.length + visibleCases.length
   const showMusic =
     (selectedCategory === 'all' || selectedCategory === 'music') && selectedSkinType === 'all'
