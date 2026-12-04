@@ -35,6 +35,7 @@ const branding = {
   showPapamoGamesLogo: true,
   disableEmailCollection:false,
   hideNativeHelperSetup: false,
+  offerCs13Installer: false,
   customScoreboardEnabled: true,
   communityName: null,
   allowOtherCommunities: true,

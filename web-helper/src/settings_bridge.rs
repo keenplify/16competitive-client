@@ -1000,6 +1000,7 @@ pub fn serve(port: u16, token: &str, origin: &str) -> Result<(), String> {
         }
         Err(error) => return Err(error.to_string()),
     };
+    let uninstall = crate::uninstall::coordination_lock(&crate::user_config_dir()?)?;
     let _branding = crate::branding::Lease::start(origin);
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     let mut last = Instant::now();
@@ -1018,6 +1019,15 @@ pub fn serve(port: u16, token: &str, origin: &str) -> Result<(), String> {
             } else {
                 i += 1;
             }
+        }
+        if crate::uninstall::removal_pending(&uninstall)? {
+            // Stop taking new requests. Let ongoing downloads, launches and diagnostics finish.
+            if connections.is_empty() && !crate::assets::busy() && !crate::runtime::busy()
+                && !crate::partner::busy() && RUNTIME_CHECKS.load(std::sync::atomic::Ordering::SeqCst) == 0 {
+                return Ok(());
+            }
+            std::thread::sleep(Duration::from_millis(50));
+            continue;
         }
         match listener.accept() {
             Ok((stream, _)) => {

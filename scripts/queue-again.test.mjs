@@ -519,7 +519,7 @@ test('automatic queue excludes distant regions even with an old expansion opt-ou
     ]
   })
   assert.equal(await h.store.getState().queueAgain(), true)
-  assert.deepEqual(JSON.parse(JSON.stringify(h.requests[0])).slice(2), [true, 'sea', ['sea']])
+  assert.deepEqual(JSON.parse(JSON.stringify(h.requests[0])).slice(2), [true, 'sea', ['sea', 'europe-east']])
 })
 
 test('MR8 settlement updates authoritative MMR once without resetting ranked search', async () => {

@@ -8,7 +8,20 @@ pub fn run(confirmed: bool) -> Result<(), String> {
     }
     let directory = user_config_dir()?;
     let versions = directory.join("helper-versions");
-    if active_worker(&versions)? {
+    let lock = coordination_lock(&directory)?;
+    if let Err(error) = fs2::FileExt::try_lock_exclusive(&lock) {
+        return if error.raw_os_error() == fs2::lock_contended_error().raw_os_error() {
+            Ok(()) // Another confirmed uninstall already owns this installation.
+        } else {
+            Err(error.to_string())
+        };
+    }
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
+    while active_worker(&versions)? {
+        if std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            continue;
+        }
         return Err(active_message().into());
     }
     stop_trays(&versions)?;
@@ -26,6 +39,20 @@ pub fn run(confirmed: bool) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+pub(super) fn coordination_lock(directory: &Path) -> Result<fs::File, String> {
+    fs::create_dir_all(directory).map_err(|e| e.to_string())?;
+    fs::OpenOptions::new().read(true).write(true).create(true).truncate(false)
+        .open(directory.join("helper-uninstall.lock")).map_err(|e| e.to_string())
+}
+
+pub(super) fn removal_pending(file: &fs::File) -> Result<bool, String> {
+    match fs2::FileExt::try_lock_shared(file) {
+        Ok(()) => fs2::FileExt::unlock(file).map(|_| false).map_err(|e| e.to_string()),
+        Err(e) if e.raw_os_error() == fs2::lock_contended_error().raw_os_error() => Ok(true),
+        Err(e) => Err(e.to_string()),
+    }
 }
 
 fn active_message() -> &'static str {
@@ -347,6 +374,22 @@ fn schedule_windows_cleanup(directory: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bridge_observes_only_an_active_uninstall_and_recovers_after_cancel() {
+        let root = std::env::temp_dir().join(format!("helper-coordination-{}", uuid::Uuid::new_v4()));
+        let bridge = coordination_lock(&root).unwrap();
+        let remover = coordination_lock(&root).unwrap();
+        assert!(!removal_pending(&bridge).unwrap());
+        fs2::FileExt::try_lock_exclusive(&remover).unwrap();
+        assert!(removal_pending(&bridge).unwrap());
+        drop(remover);
+        assert!(!removal_pending(&bridge).unwrap());
+        drop(bridge);
+        fs::remove_file(root.join("helper-uninstall.lock")).unwrap();
+        fs::remove_dir(root).unwrap();
+    }
+
 
     #[test]
     fn removal_is_scoped_to_the_owned_directory() {
