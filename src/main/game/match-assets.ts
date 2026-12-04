@@ -7,7 +7,11 @@ import { link, mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/
 import { dirname } from 'node:path'
 import { getSessionToken } from '../auth'
 import { prepareSkinStorage } from './shared-skin-storage'
-import { isBundledPingAssetPath, versionedGameAssetHash } from '../../shared/game-asset-path'
+import {
+  isBundledPingAssetPath,
+  isTeammateTagAssetPath,
+  versionedGameAssetHash
+} from '../../shared/game-asset-path'
 
 const MAP_BSP_PATH = /^maps\/[a-z0-9_]{1,64}\.bsp$/
 const SHA256 = /^[a-f0-9]{64}$/
@@ -134,6 +138,7 @@ const destinationFor = async (storage: AssetStorage, asset: MatchAsset): Promise
     !versionedGameAssetHash(assetPath) &&
     !MAP_BSP_PATH.test(assetPath) &&
     !isBundledPingAssetPath(assetPath) &&
+    !isTeammateTagAssetPath(assetPath) &&
     !asset.mapResource
   )
     throw new Error(`Match manifest contains an unsafe asset path: ${assetPath}`)
@@ -147,7 +152,11 @@ const catalogDestinationFor = async (storage: AssetStorage, assetPath: string): 
 }
 
 const expectedHashFor = (asset: MatchAsset): string => {
-  if (asset.mapResource || isBundledPingAssetPath(asset.path)) {
+  if (
+    asset.mapResource ||
+    isBundledPingAssetPath(asset.path) ||
+    isTeammateTagAssetPath(asset.path)
+  ) {
     if (!asset.sha256) throw new NonRetryableAssetError('Match asset manifest is invalid.')
     return asset.sha256
   }

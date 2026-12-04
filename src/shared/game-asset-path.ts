@@ -10,6 +10,14 @@ export const BUNDLED_PING_ASSET_PATHS = [
 export const isBundledPingAssetPath = (path: string): boolean =>
   (BUNDLED_PING_ASSET_PATHS as readonly string[]).includes(path)
 
+// Teammate tag sprites the server draws: two fixed sheets and one name sprite per
+// username. The backend sends a SHA-256 for each because the path is not hashed.
+const TEAMMATE_TAG_ASSET_PATH =
+  /^sprites\/16competitive\/tag\/v1\/(?:weapons\.spr|health\.spr|names\/[A-Za-z0-9_]{1,31}\.spr)$/
+
+export const isTeammateTagAssetPath = (path: string): boolean =>
+  TEAMMATE_TAG_ASSET_PATH.test(path)
+
 const versionedPaths = [
   /^models\/16competitive\/[a-z0-9_]+\/([a-f0-9]{16,64})\/(?:view|player|world|v|p|w)\.mdl$/,
   /^sound\/16competitive\/[a-z0-9_]+\/([a-f0-9]{16,64})\/action\.wav$/,

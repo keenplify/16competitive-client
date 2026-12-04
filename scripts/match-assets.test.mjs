@@ -9,6 +9,7 @@ import vm from 'node:vm'
 import ts from 'typescript'
 import {
   isBundledPingAssetPath,
+  isTeammateTagAssetPath,
   BUNDLED_PING_ASSET_PATHS,
   versionedGameAssetHash
 } from '../src/shared/game-asset-path.ts'
@@ -89,7 +90,11 @@ async function harness(
         return value
       }
     },
-    '../../shared/game-asset-path': { isBundledPingAssetPath, versionedGameAssetHash }
+    '../../shared/game-asset-path': {
+      isBundledPingAssetPath,
+      isTeammateTagAssetPath,
+      versionedGameAssetHash
+    }
   }
   const module = new vm.SourceTextModule(source, { context })
   await module.link(async (name) => {
@@ -569,4 +574,20 @@ test('early catalog skips all kit WAVs from older APIs and reports the active fi
   } finally {
     await h.cleanup()
   }
+})
+
+test('teammate tag sprite paths are accepted and nothing beside them', () => {
+  for (const path of [
+    'sprites/16competitive/tag/v1/weapons.spr',
+    'sprites/16competitive/tag/v1/health.spr',
+    'sprites/16competitive/tag/v1/names/Keen_1.spr'
+  ])
+    assert.equal(isTeammateTagAssetPath(path), true, path)
+  for (const path of [
+    'sprites/16competitive/tag/v1/names/../weapons.spr',
+    'sprites/16competitive/tag/v1/names/a b.spr',
+    'sprites/16competitive/tag/v2/weapons.spr',
+    'sprites/16competitive/tag/v1/weapons.mdl'
+  ])
+    assert.equal(isTeammateTagAssetPath(path), false, path)
 })
