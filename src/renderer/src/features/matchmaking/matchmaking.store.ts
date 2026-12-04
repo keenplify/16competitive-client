@@ -532,6 +532,9 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
           if (
             terminalMatchIds.has(event.matchId) ||
             state.match?.matchId !== event.matchId ||
+            // Status polling replays the ready check while a bot warmup is provisioning.
+            (state.readyResponse === 'accepted' &&
+              ['countdown', 'starting_server', 'server_ready'].includes(state.queueStatus)) ||
             remainingMs === null ||
             remainingMs <= 0
           ) {

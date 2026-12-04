@@ -373,3 +373,15 @@ for (const code of ['MATCH_ASSET_PRELOAD_FAILED', 'MATCH_PREPARATION_FAILED']) {
     assert.equal(store.getState().error, 'match.assets.storageDenied')
   })
 }
+
+test('a replayed warmup ready check preserves the accepted player’s server countdown', async () => {
+  const { store, emit } = await harness()
+  store.setState({ match: { matchId: 'bot-match', mode: 'cs13_3v3' }, readyResponse: 'accepted' })
+  emit({ type: 'match_countdown', matchId: 'bot-match', secondsRemaining: 0 })
+  emit({
+    type: 'match_ready_check', matchId: 'bot-match', acceptedPlayerIds: ['me'], playersRequired: 6,
+    deadline: new Date(Date.now() + 120_000).toISOString(), serverNow: new Date().toISOString()
+  })
+  assert.equal(store.getState().queueStatus, 'countdown')
+  assert.equal(store.getState().countdown, 0)
+})
