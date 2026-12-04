@@ -20,7 +20,9 @@
     "emptyPool": "There are currently no items available in this case.",
     "again": "Open another",
     "needCase": "You need a matching case.",
-    "viewLoadout": "View in loadout"
+    "viewLoadout": "View in loadout",
+    "matchingKey": "Open with {{name}}.",
+    "matchingCase": "Opens {{name}}."
   },
   "ru": {
     "view": "Осмотреть кейс",
@@ -43,7 +45,9 @@
     "emptyPool": "Сейчас в этом кейсе нет доступных предметов.",
     "again": "Открыть ещё",
     "needCase": "Нужен подходящий кейс.",
-    "viewLoadout": "Посмотреть в снаряжении"
+    "viewLoadout": "Посмотреть в снаряжении",
+    "matchingKey": "Для открытия нужен {{name}}.",
+    "matchingCase": "Открывает {{name}}."
   },
   "tl": {
     "view": "Tingnan ang case",
@@ -66,7 +70,9 @@
     "emptyPool": "Walang available na item sa case na ito ngayon.",
     "again": "Magbukas ulit",
     "needCase": "Kailangan mo ng katugmang case.",
-    "viewLoadout": "Tingnan sa loadout"
+    "viewLoadout": "Tingnan sa loadout",
+    "matchingKey": "Buksan gamit ang {{name}}.",
+    "matchingCase": "Pambukas ng {{name}}."
   },
   "th": {
     "view": "ดูกล่อง",
@@ -89,7 +95,9 @@
     "emptyPool": "ตอนนี้ไม่มีไอเทมที่รับได้จากกล่องนี้",
     "again": "เปิดอีกกล่อง",
     "needCase": "ต้องมีกล่องที่ตรงกับกุญแจ",
-    "viewLoadout": "ดูในชุดอุปกรณ์"
+    "viewLoadout": "ดูในชุดอุปกรณ์",
+    "matchingKey": "ใช้ {{name}} เพื่อเปิด",
+    "matchingCase": "ใช้เปิด {{name}}"
   },
   "id": {
     "view": "Lihat peti",
@@ -112,7 +120,9 @@
     "emptyPool": "Saat ini tidak ada item yang tersedia di peti ini.",
     "again": "Buka lagi",
     "needCase": "Kamu perlu peti yang cocok.",
-    "viewLoadout": "Lihat di loadout"
+    "viewLoadout": "Lihat di loadout",
+    "matchingKey": "Buka dengan {{name}}.",
+    "matchingCase": "Membuka {{name}}."
   },
   "hi": {
     "view": "केस देखें",
@@ -135,7 +145,9 @@
     "emptyPool": "फ़िलहाल इस केस में कोई आइटम उपलब्ध नहीं है।",
     "again": "एक और खोलें",
     "needCase": "इस चाबी से खुलने वाला केस चाहिए।",
-    "viewLoadout": "लोडआउट में देखें"
+    "viewLoadout": "लोडआउट में देखें",
+    "matchingKey": "{{name}} से खोलें।",
+    "matchingCase": "{{name}} खोलने की चाबी।"
   },
   "pt": {
     "view": "Ver caixa",
@@ -158,7 +170,9 @@
     "emptyPool": "Esta caixa está sem itens disponíveis no momento.",
     "again": "Abrir outra",
     "needCase": "Você precisa da caixa correspondente.",
-    "viewLoadout": "Ver no equipamento"
+    "viewLoadout": "Ver no equipamento",
+    "matchingKey": "Abra com {{name}}.",
+    "matchingCase": "Abre {{name}}."
   },
   "ja": {
     "view": "ケースを見る",
@@ -181,6 +195,8 @@
     "emptyPool": "現在このケースから入手できるアイテムはありません。",
     "again": "もう一つ開ける",
     "needCase": "対応するケースが必要です。",
-    "viewLoadout": "ロードアウトで見る"
+    "viewLoadout": "ロードアウトで見る",
+    "matchingKey": "開封には {{name}} が必要です。",
+    "matchingCase": "{{name}} を開けるキーです。"
   }
 }

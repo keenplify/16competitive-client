@@ -1,4 +1,5 @@
 import { useCaseShop } from '../cases/use-case-shop'
+import { StoreItemCard } from './StoreItemCard'
 import { CaseShop } from '../cases/CaseShop'
 import { fundsMessage } from './funds-message'
 import { VirtualGrid } from '../../components/VirtualGrid'
@@ -407,9 +408,9 @@ export function ShopPage(): JSX.Element {
       const premiumOnly = !skin.pointsEnabled && skin.pricePCash !== null
       const rarity = skinRarityPresentation(skin)
       return (
-        <article
+        <StoreItemCard
           key={skin.id}
-          className={`flex min-h-72 flex-col border border-white/10 bg-neutral-900/90 p-5 ${owned ? 'opacity-75' : ''}`}
+          className={owned ? 'opacity-75' : undefined}
         >
           <SkinCardPreview skin={skin} owned={Boolean(owned)} onOpen={() => setPreviewSkin(skin)} />
           <div className="flex items-center justify-between gap-3">
@@ -480,7 +481,7 @@ export function ShopPage(): JSX.Element {
               </Button>
             )}
           </div>
-        </article>
+        </StoreItemCard>
       )
     }
     if (entry.kind === 'sticker') {

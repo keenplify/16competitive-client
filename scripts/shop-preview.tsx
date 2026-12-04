@@ -124,6 +124,11 @@ const stickerSample = {
 const musicActions = { purchases: 0, previews: 0, stickerRequests: 0 }
 Object.assign(window, { musicActions })
 window.api = {
+  cases: {
+    shop: async () => [{ id: 'case-fixture', name: 'Sample Sticker Case', keyName: 'Sample Sticker Key',
+      stickerCase: true, casePoints: 4000, keyPoints: 300 }],
+    buy: async () => 0
+  },
   models: {
     readThumbnail: async () => null,
     writeThumbnail: async () => {},

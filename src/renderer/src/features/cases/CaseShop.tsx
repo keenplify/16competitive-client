@@ -1,4 +1,9 @@
 import { useRef, useState } from 'react'
+import { ShoppingCart, LockKeyhole } from 'lucide-react'
+import { CurrencyAmount } from '../../components/CurrencyIcon'
+import { StoreItemCard } from '../skins/StoreItemCard'
+import { useTranslation } from '../i18n/i18n'
+import strings from './text.json'
 import { toast } from 'react-toastify'
 import type { CaseKind, CaseListing } from '../../../../shared/cases'
 import { Button } from '../../components/ui/Button'
@@ -18,6 +23,7 @@ export function CaseShop({
   retry: () => void
 }) {
   const t = useInventoryText()
+  const labels = strings[useTranslation().language]
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const requests = useRef(new Map<string, string>())
@@ -58,19 +64,45 @@ export function CaseShop({
     }
   }
   const cards = items.map(({ row, kind, name, price }) => (
-    <article
-      key={row.id + kind}
-      className="case-shop-card border border-white/15 bg-neutral-900 p-3"
-    >
-      <CaseIcon kind={kind} item={row} className="h-24 w-full object-contain" />
-      <h3 className="my-2 font-semibold">{name}</h3>
-      <p>
-        {price.toLocaleString()} {t('points')}
+    <StoreItemCard key={row.id + kind}>
+      <div className="relative mb-4 grid h-40 place-items-center border border-white/10 bg-[radial-gradient(circle_at_center,_rgba(14,116,144,0.18),_transparent_72%)]">
+        <CaseIcon kind={kind} item={row} className="h-32 w-full object-contain" />
+        {kind === 'CASE' && (
+          <LockKeyhole
+            aria-label={labels.open}
+            className="absolute right-3 top-3 size-6 bg-black/65 p-1 text-neutral-200"
+          />
+        )}
+      </div>
+      <p className="text-xs font-bold tracking-[0.16em] text-sky-400 uppercase">
+        {t(kind === 'CASE' ? 'cases' : 'keys')}
       </p>
-      <Button className="mt-2" disabled={busy} onClick={() => void buy(row, kind, price)}>
-        {t('buy')}
-      </Button>
-    </article>
+      <h3 className="mt-2 text-xl font-semibold">{name}</h3>
+      <p className="mt-3 flex-1 text-sm text-neutral-400">
+        {(kind === 'CASE' ? labels.matchingKey : labels.matchingCase).replace(
+          '{{name}}',
+          kind === 'CASE' ? row.keyName : row.name
+        )}
+      </p>
+      <div className="mt-5 flex items-end justify-between gap-3">
+        <CurrencyAmount
+          currency="POINTS"
+          amount={price}
+          className="font-semibold text-white"
+          iconClassName="size-5"
+        />
+        <Button
+          variant="secondary"
+          className="size-10 px-0"
+          disabled={busy}
+          aria-label={t('buy') + ' · ' + name}
+          title={t('buy') + ' · ' + name}
+          onClick={() => void buy(row, kind, price)}
+        >
+          <ShoppingCart className="size-4" aria-hidden="true" />
+        </Button>
+      </div>
+    </StoreItemCard>
   ))
   if (!failed && !cards.length) return null
   return (
@@ -79,7 +111,9 @@ export function CaseShop({
         {t('cases')} / {t('keys')}
       </h2>
       {failed && <Button onClick={() => retry()}>{t('retry')}</Button>}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{cards}</div>
+      <div className="shop-skins-grid grid gap-4 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-5">
+        {cards}
+      </div>
     </section>
   )
 }

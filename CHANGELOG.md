@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.5
+
+- Cases and keys use the same store card layout as skins. Each card shows its matching case or key.
+
 ## v2026.1205.4
 
 - The store shows skins first. Stickers, cases and keys are at the end of the catalog. Use the Cases / Keys filter to jump straight to them. Sticker cases and their matching keys both carry the sticker emblem.
