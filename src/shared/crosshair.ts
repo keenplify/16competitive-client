@@ -1,9 +1,5 @@
-import {
-  decodeCrosshairShareCode,
-  encodeCrosshair,
-  type Crosshair,
-  type CrosshairV1
-} from 'csgo-sharecode'
+import type { Crosshair, CrosshairV1 } from 'csgo-sharecode'
+import { decodeCrosshairShareCode, encodeCrosshair } from './cs2-crosshair-code.ts'
 
 export interface CrosshairProfile {
   version: 1
