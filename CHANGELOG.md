@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.10
+
+- Restored the original de_dust set and Blender camera, key, padlock, latch and lid animation in the live 3D opening. Reward stickers fit inside their contents and reel cards.
+
 ## v2026.1205.9
 
 - Sticker thumbnails fit inside their cards in the case contents and opening reel, with room for each name.

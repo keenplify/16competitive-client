@@ -18,6 +18,7 @@ import strings from './text.json'
 import { rewardRarity, rewardRarityColors } from '../rewards/reward-rarity'
 import { useNavigationStore } from '../navigation/navigation.store'
 import { CaseScene } from './CaseScene'
+import { openingDuration } from './dust-opening'
 import { CaseIcon } from './CaseIcon'
 import './cases.css'
 const spinDuration = 8000
@@ -133,11 +134,7 @@ function PrizeCard({ prize }: { prize: CasePrize }) {
       style={{ borderColor: rewardRarityColors[skinRarityOrder[prize.stickerTier]] }}
     >
       <div className="case-skin-art case-sticker-art">
-        {image ? (
-          <img src={image} alt="" />
-        ) : (
-          <PackageOpen aria-hidden />
-        )}
+        {image ? <img src={image} alt="" /> : <PackageOpen aria-hidden />}
       </div>
       <strong title={prize.name}>{prize.name}</strong>
     </div>
@@ -188,7 +185,7 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
     const next = stage === 'unlock' ? 'roulette' : 'reward'
     const timer = setTimeout(
       () => cases.advance(stage, next),
-      reduced ? 100 : stage === 'unlock' ? 2600 : spinDuration + 500
+      reduced ? 100 : stage === 'unlock' ? openingDuration : spinDuration + 500
     )
     return () => clearTimeout(timer)
   }, [stage, cases, reduced])
