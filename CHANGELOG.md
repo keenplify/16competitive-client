@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.15
+
+- Rarity light rises from inside the opening case. The lid and front wall block the light as they move.
+
 ## v2026.1205.14
 
 - The case lid lands with a heavy metal thud. Reel ticks slow down as each reward passes the marker. Both use the launcher effects volume.

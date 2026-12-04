@@ -97,6 +97,40 @@ export function dustOpening(redraw: () => void, custom: boolean) {
   const tray = new THREE.Mesh(trayGeo, trayMat)
   tray.position.set(0, -0.1, 1.3)
   scene.add(tray)
+  // Sample a soft column in world space. The case and lid occlude each slice.
+  const positions: number[] = [],
+    indices: number[] = []
+  const layers = 48
+  for (let i = 0; i < layers; i++) {
+    const h = (i + 0.5) / layers,
+      v = i * 4
+    positions.push(-1, -1, h, 1, -1, h, 1, 1, h, -1, 1, h)
+    indices.push(v, v + 1, v + 2, v, v + 2, v + 3)
+  }
+  const shaftGeo = new THREE.BufferGeometry()
+  shaftGeo.addAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  shaftGeo.setIndex(indices)
+  const shaftMat = new THREE.ShaderMaterial({
+    uniforms: trayMat.uniforms,
+    transparent: true,
+    depthTest: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    vertexShader: `uniform float strength; varying vec3 samplePos;
+      void main(){samplePos=position;float h=position.z;
+        vec3 point=vec3(position.xy*vec2(1.29,.69)*(1.+h*.13), h*2.25*strength);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);}`,
+    fragmentShader: `uniform vec3 tint; uniform float strength; varying vec3 samplePos;
+      void main(){float r=length(samplePos.xy);
+        float edge=1.-smoothstep(.18,1.,r);
+        float fade=pow(1.-samplePos.z,1.45);
+        gl_FragColor=vec4(tint,edge*fade*.105*strength);}`
+  })
+  const shaft = new THREE.Mesh(shaftGeo, shaftMat)
+  shaft.position.copy(tray.position)
+  shaft.frustumCulled = false
+  scene.add(shaft)
   const q = new THREE.Quaternion(),
     target = new THREE.Quaternion()
   function apply(o: THREE.Object3D, track: number[][], f: number) {
@@ -161,6 +195,7 @@ export function dustOpening(redraw: () => void, custom: boolean) {
       camera.bottom = -h / 2
       camera.updateProjectionMatrix()
       const intensity = color ? Math.min(1, Math.max(0, (f - 49) / 21)) : 0
+      shaft.visible = intensity > 0
       tray.visible = intensity > 0
       trayMat.uniforms.strength.value = intensity * 0.8
       inside.intensity = intensity * 1.7
@@ -173,6 +208,8 @@ export function dustOpening(redraw: () => void, custom: boolean) {
       for (const g of geometries) g.dispose()
       for (const m of Object.values(materials)) m.dispose()
       for (const t of ownedTextures) t.dispose()
+      shaftGeo.dispose()
+      shaftMat.dispose()
       trayGeo.dispose()
       trayMat.dispose()
     }
