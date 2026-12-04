@@ -1004,7 +1004,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         const { maps, customModes, modeOrder } = await window.api.matchmaking.getMaps()
         const availableModesFor = (map: MatchmakingMap): MatchmakingMode[] =>
           isWebRuntime() && !useWebHelperPromptStore.getState().competitiveReady
-            ? map.webModes
+            ? map.supportedModes.filter(mode => gameForMode(mode) === 'cs13' || map.webModes.includes(mode))
             : map.supportedModes
         const availableModes = maps.flatMap(availableModesFor)
         // A ranked selection that is no longer offered falls back to the other

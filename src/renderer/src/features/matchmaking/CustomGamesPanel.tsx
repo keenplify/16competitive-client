@@ -1,3 +1,5 @@
+import { isWebRuntime } from '../../web-runtime'
+import { PguardBadge } from './PguardBadge'
 import { TopUpNow } from '../skins/TopUpNow'
 import { fundsMessage } from '../skins/funds-message'
 import { useEffect, useLayoutEffect, useRef, useState, type JSX, type MouseEvent } from 'react'
@@ -641,6 +643,7 @@ export function CustomGamesPanel({
                             />
                           )}
                           <span className="truncate">{candidate.name}</span>
+                          {candidate.requirePguard && <PguardBadge />}
                         </p>
                         <p className="mt-1 text-[10px] text-neutral-500 md:hidden">
                           {CUSTOM_GAME_MODE_LABELS[candidate.mode]} · {mapName} ·{' '}
@@ -692,7 +695,7 @@ export function CustomGamesPanel({
                           variant="secondary"
                           disabled={unavailable}
                           onClick={() => {
-                            if (candidate.hasPassword) setPasswordRoom(candidate)
+                            if (candidate.hasPassword || candidate.requirePguard || (isWebRuntime() && candidate.mode.startsWith('cs13_'))) setPasswordRoom(candidate)
                             else void joinRoom(candidate.id, undefined, candidate.hostApiUrl)
                           }}
                         >

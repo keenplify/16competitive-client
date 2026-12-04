@@ -51,6 +51,9 @@ async function harness(overrides = {}, region = { selectedNodeId: 'local' }) {
   const context = vm.createContext({ console, Error, window: { api: { customGames: api } } })
   const module = new vm.SourceTextModule(source, { context })
   const mocks = {
+    '../../web-runtime': { isWebRuntime: () => false },
+    './native-helper-action': { verifyInstalledNativeHelper: async () => false },
+    './web-helper-prompt.store': { useWebHelperPromptStore: { setState: () => undefined } },
     zustand: { create },
     './matchmaking-preferences': { saveMatchmakingPreferences: async () => {} },
     '../auth/auth.store': { useAuthStore: { getState: () => ({ player: null }) } },

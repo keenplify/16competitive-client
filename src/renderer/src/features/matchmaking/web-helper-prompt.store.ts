@@ -11,7 +11,6 @@ interface WebHelperPromptState {
   awaitInstall: () => void
   nativeReady: boolean
   competitiveReady: boolean
-  onboardingOpen: boolean
   open: boolean
   setupOpen: boolean
   setupCommand: string | null
@@ -86,12 +85,12 @@ export const useWebHelperPromptStore = create<WebHelperPromptState>((set, get) =
     const run = generation
     const accountId = get().accountId
     if (get().accountId !== accountId || run !== generation) return
+    if (accountId) window.localStorage?.setItem('16competitive.helper.opt-in.' + accountId, '1')
     const announce = get().awaitingInstall || get().setupOpen
     set({
       awaitingInstall: false,
       nativeReady: true,
       status: 'rust',
-      onboardingOpen: !get().setupPromptsHidden && get().onboardingOpen && announce,
       open: false,
       onContinue: null,
       setupOpen: false,
@@ -114,13 +113,12 @@ export const useWebHelperPromptStore = create<WebHelperPromptState>((set, get) =
     setSetupPromptsHidden: (setupPromptsHidden) =>
       set({
         setupPromptsHidden,
-        ...(setupPromptsHidden ? { onboardingOpen: false, open: false, setupOpen: false } : {})
+        ...(setupPromptsHidden ? { open: false, setupOpen: false } : {})
       }),
     awaitingInstall: false,
     awaitInstall: () => set({ awaitingInstall: true }),
     nativeReady: false,
     competitiveReady: false,
-    onboardingOpen: false,
     open: false,
     setupOpen: false,
     setupCommand: null,
@@ -139,7 +137,6 @@ export const useWebHelperPromptStore = create<WebHelperPromptState>((set, get) =
       cancelSetup()
       set({
         awaitingInstall: false,
-        onboardingOpen: false,
         open: false,
         onContinue: null,
         setupOpen: false,
@@ -165,17 +162,13 @@ export const useWebHelperPromptStore = create<WebHelperPromptState>((set, get) =
         awaitingInstall: false,
         nativeReady: false,
         competitiveReady: false,
-        onboardingOpen: accountId !== null && !get().setupPromptsHidden,
         open: false,
         setupOpen: false,
         setupCommand: null,
         status: 'idle'
       })
-      if (accountId) {
-        // Show onboarding on login while the native protocol check runs.
-        // A previously verified helper skips it in ready().
-        if (!isMacWebPlay() || window.api.matchmaking.cachedLocalLauncherStatus?.()) void get().checkNative()
-      }
+      if (accountId && window.localStorage?.getItem('16competitive.helper.opt-in.' + accountId) === '1')
+        void get().checkNative()
     },
     checkNative: (target) => {
       if (pendingCheck) return pendingCheck
@@ -198,12 +191,12 @@ export const useWebHelperPromptStore = create<WebHelperPromptState>((set, get) =
                 if (current === generation) set({ status })
               } else {
                 status = 'unavailable'
-                if (current === generation) set({ status, competitiveReady: false })
+                if (current === generation) set({ status, nativeReady: false, competitiveReady: false })
               }
             }
           } else if (status === 'electron') {
-            set({ status, awaitingInstall: false, setupOpen: false, onboardingOpen: false, competitiveReady: false })
-          } else set({ status, competitiveReady: false })
+            set({ status, awaitingInstall: false, setupOpen: false, competitiveReady: false })
+          } else set({ status, nativeReady: false, competitiveReady: false })
         }
         return current === generation ? status : 'idle'
       })()

@@ -195,6 +195,9 @@ export function WebHelperSetup({
         </span>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
+        <Button variant="secondary" disabled={status === 'checking'} onClick={() => void import('./native-helper-action').then(({ verifyInstalledNativeHelper }) => verifyInstalledNativeHelper())}>
+          {t('webHelper.checkRust')}
+        </Button>
         {status !== 'rust' && (
           <WebHelperDownloads
             onDownload={(arch) => {

@@ -22,6 +22,8 @@ test('custom rooms report a helper-selected 1.3 folder without uploading its pat
 })
 
 test('browser create, join, update and polling send fresh installation readiness', async () => {
+  let optedIn = true
+  let reads = 0
   let folder = 'C:/private/game'
   const calls = []
   const window = { location: { origin: 'https://fixture.test' } }
@@ -37,7 +39,8 @@ test('browser create, join, update and polling send fresh installation readiness
       if (name === '../shared/early-asset-sync') return { createEarlyAssetSync }
       if (name === './custom-game-installation') return { customGameInstallationHeaders }
       if (name === './local-play')
-        return { nativeHelperSettings: async () => ({ cs13FolderPath: folder }) }
+        return { preferredLocalLauncher: () => optedIn ? 'rust' : null,
+          nativeHelperSettings: async () => { reads++; return { cs13FolderPath: folder } } }
       if (name === './browser-session')
         return {
           getWebSessionToken: () => 'fixture-account',
@@ -71,6 +74,12 @@ test('browser create, join, update and polling send fresh installation readiness
     assert.equal(call.options.init.headers.get('x-cs13-installed'), 'true')
     assert.equal(JSON.stringify(call).includes('C:/private/game'), false)
   }
+  optedIn = false
+  const before = reads
+  await api.mine()
+  assert.equal(reads, before)
+  assert.equal(calls.at(-1).options.init.headers.get('x-cs13-installed'), 'false')
+  optedIn = true
   folder = null
   await api.mine()
   assert.equal(calls.at(-1).options.init.headers.get('x-cs13-installed'), 'false')

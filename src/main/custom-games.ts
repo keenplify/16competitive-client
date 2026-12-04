@@ -1,3 +1,6 @@
+import { requestHelperDevice } from './anticheat/helper-process'
+import { parseDeviceStatus } from './anticheat/hardware-fingerprint'
+import { LOCAL_DEVELOPMENT } from './config'
 import { app } from 'electron'
 import { loadCustomGameList, registeredRoomOrigin } from '../shared/custom-game-list'
 import { join } from 'node:path'
@@ -58,6 +61,7 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
       Number(value.startingMoney) >= 800 &&
       Number(value.startingMoney) <= 16000)) &&
   (value.roundTimeMinutes === undefined || isRoundTime(value.roundTimeMinutes)) &&
+  (value.requirePguard === undefined || typeof value.requirePguard === 'boolean') &&
   (value.technicalTimeouts === undefined || typeof value.technicalTimeouts === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
   (value.legacyMode === undefined || typeof value.legacyMode === 'boolean') &&
@@ -113,6 +117,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   const legacyMode = value.legacyMode
   if (legacyMode !== undefined && typeof legacyMode !== 'boolean')
     throw new Error('Invalid Legacy Mode setting')
+  if (value.requirePguard !== undefined && typeof value.requirePguard !== 'boolean') throw new Error('Invalid pGuard setting')
   const technicalTimeouts = value.technicalTimeouts
   if (technicalTimeouts !== undefined && typeof technicalTimeouts !== 'boolean') throw new Error('Invalid technical timeout setting')
   const friendlyFire = value.friendlyFire
@@ -131,6 +136,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
     throw new Error('Invalid round time')
   return {
     ...(roundTimeMinutes === undefined ? {} : { roundTimeMinutes }),
+    ...(value.requirePguard === true ? { requirePguard: true } : {}),
     ...(technicalTimeouts === undefined ? {} : { technicalTimeouts }),
     ...(friendlyFire === undefined ? {} : { friendlyFire }),
     ...(legacyMode === undefined ? {} : { legacyMode }),
@@ -221,7 +227,8 @@ const request = async (
 const requestAtApiUrl = async (
   apiUrl: string,
   path: string,
-  init: RequestInit = {}
+  init: RequestInit = {},
+  retryPguard = true
 ): Promise<unknown> => {
   const token = getSessionToken()
   if (!token) throw new Error('Sign in before managing a custom game')
@@ -240,6 +247,10 @@ const requestAtApiUrl = async (
         launch: async () => {}
       }).get()
     : null
+  if (path === '/custom-games' && init.method === 'POST' && typeof init.body === 'string' && JSON.parse(init.body).requirePguard === true) {
+    const info = await fetch(apiUrl + '/auth/anti-cheat/pguard/protocol', { signal: AbortSignal.timeout(5000), redirect: 'error' })
+    if (!info.ok || (await info.json()).protocol !== 1) throw new Error('PGUARD_UNAVAILABLE')
+  }
   const response = await fetch(`${apiUrl}${path}`, {
     ...init,
     headers: {
@@ -250,6 +261,16 @@ const requestAtApiUrl = async (
     signal: AbortSignal.timeout(10_000)
   })
   const body: unknown = await response.json().catch(() => null)
+  if (retryPguard && response.status === 403 && isObject(body) && body.error === 'PGUARD_REQUIRED') {
+    const device = parseDeviceStatus(await requestHelperDevice({ apiUrl, allowInsecureLocal: LOCAL_DEVELOPMENT }))
+    if (device.banned || getSessionToken() !== token) throw new Error('PGUARD_REQUIRED')
+    const ready = await fetch(apiUrl + '/auth/anti-cheat/pguard/lobby', {
+      method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({ protocol: 1 }), signal: AbortSignal.timeout(5000), redirect: 'error'
+    })
+    if (!ready.ok || getSessionToken() !== token) throw new Error('PGUARD_REQUIRED')
+    return requestAtApiUrl(apiUrl, path, init, false)
+  }
   if (!response.ok) {
     throw new Error(
       isObject(body) && typeof body.message === 'string'

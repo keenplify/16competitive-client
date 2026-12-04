@@ -148,6 +148,8 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
           getState: () => ({ selectedMode: 'unrated' })
         })
       },
+      '../../web-runtime': { isWebRuntime: () => false },
+      './web-helper-prompt.store': { useWebHelperPromptStore: select => select({nativeReady:false}) },
       './custom-games.store': { useCustomGamesStore: (select) => select({}) }
     }
     const exports = {}

@@ -113,7 +113,6 @@ test('hiding installer prompts keeps the pending native detection and readiness 
   store.getState().setSetupPromptsHidden(true)
   store.getState().show()
   assert.equal(store.getState().open,false)
-  assert.equal(store.getState().onboardingOpen,false)
   finish('rust')
   assert.equal(await checking,'rust')
   await Promise.resolve()
@@ -129,85 +128,20 @@ test('a missing helper stays unavailable with prompts hidden and can be checked 
   assert.equal(await store.getState().checkNative(),'unavailable')
   assert.equal(store.getState().nativeReady,false)
   assert.equal(store.getState().competitiveReady,false)
-  assert.equal(store.getState().onboardingOpen,false)
   await store.getState().checkNative()
   assert.equal(calls.filter(value=>value==='rust').length,2)
 })
 
-test('login and each later Play check probe native helper without using saved suppression', async () => {
+test('fresh web login skips local checks and leaves setup closed', async () => {
   const { store, calls } = await harness()
   store.getState().syncAccount('player')
-  await store.getState().checkNative()
-  assert.equal(calls.filter((value) => value === 'rust').length, 1)
-  store.getState().syncAccount('player') // Account refresh does not count as a login.
-  await store.getState().checkNative()
-  await store.getState().checkNative()
-  assert.equal(calls.filter((value) => value === 'rust').length, 3)
+  assert.equal(store.getState().open, false)
+  assert.equal(store.getState().status, 'idle')
+  assert.deepEqual(calls.filter(value => value === 'rust'), [])
+  assert.equal(await store.getState().checkNative(), 'rust')
+  assert.equal(store.getState().nativeReady, true)
   store.getState().syncAccount(null)
   assert.equal(store.getState().nativeReady, false)
-})
-
-test('login opens onboarding for a missing or outdated helper, but skips a ready helper', async () => {
-  for (const result of [null, 'outdated-rust', 'rust']) {
-    const { store } = await harness({ check: async () => result })
-    store.getState().syncAccount('player')
-    await store.getState().checkNative()
-    assert.equal(store.getState().onboardingOpen, result !== 'rust')
-    assert.equal(store.getState().open, false)
-    store.getState().close()
-    store.getState().syncAccount('player')
-    await store.getState().checkNative()
-    assert.equal(store.getState().onboardingOpen, false, 'account refresh must respect dismissal')
-  }
-  const { store } = await harness({
-    check: async () => {
-      throw new Error('No handler')
-    }
-  })
-  store.getState().syncAccount('player')
-  await store.getState().checkNative()
-  assert.equal(store.getState().onboardingOpen, true)
-})
-
-test('onboarding opens before a delayed helper check and stays closed after dismissal or logout', async () => {
-  for (const cancel of ['close', 'logout']) {
-    let finish
-    const { store } = await harness({
-      check: () =>
-        new Promise((resolve) => {
-          finish = resolve
-        })
-    })
-    store.getState().syncAccount('player')
-    assert.equal(
-      store.getState().onboardingOpen,
-      true,
-      'onboarding appears before the helper check finishes'
-    )
-    const pending = store.getState().checkNative()
-    if (cancel === 'logout') store.getState().syncAccount(null)
-    else store.getState().close()
-    finish(null)
-    await pending
-    assert.equal(store.getState().onboardingOpen, false)
-    assert.equal(store.getState().status, 'idle')
-  }
-})
-
-test('installing a helper advances onboarding to folder selection', async () => {
-  let result = null
-  const { store } = await harness({ check: async () => result })
-  store.getState().syncAccount('player')
-  await store.getState().checkNative()
-  assert.equal(store.getState().nativeReady, false)
-  store.getState().awaitInstall()
-  // The next protocol check succeeds after the downloaded helper starts.
-  result = 'rust'
-  await store.getState().checkNative()
-  assert.equal(store.getState().nativeReady, true)
-  assert.equal(store.getState().onboardingOpen, true)
-  store.getState().close()
-  assert.equal(store.getState().onboardingOpen, false)
 })
 
 test('only an explicit search attaches a queue continuation to the helper prompt', async () => {
@@ -427,7 +361,6 @@ test('Back returns to download and ignores late verification without restarting 
   const pending = store.getState().prepareSetup('arm64')
   await new Promise((resolve) => setImmediate(resolve))
   store.getState().closeSetup()
-  assert.equal(store.getState().onboardingOpen, true)
   assert.equal(store.getState().setupOpen, false)
   assert.equal(store.getState().setupCommand, null)
   assert.equal(store.getState().awaitingInstall, false)

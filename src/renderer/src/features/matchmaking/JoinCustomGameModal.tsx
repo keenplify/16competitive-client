@@ -1,3 +1,7 @@
+import { PguardBadge } from './PguardBadge'
+import { WebHelperSetup } from './WebHelperSetup'
+import { useWebHelperPromptStore } from './web-helper-prompt.store'
+import { isWebRuntime } from '../../web-runtime'
 import { useTranslation } from '../i18n/i18n'
 import { TopUpNow } from '../skins/TopUpNow'
 import { ModalDialog } from '../../components/ui/ModalDialog'
@@ -14,15 +18,18 @@ interface JoinCustomGameModalProps {
 
 export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps): JSX.Element {
   const { t } = useTranslation()
+  const nativeReady = useWebHelperPromptStore(state => state.nativeReady)
+  const cs13 = room.mode.startsWith('cs13_')
+  const needsSetup = (cs13 || room.requirePguard) && isWebRuntime() && !nativeReady
   const joinRoom = useCustomGamesStore((state) => state.joinRoom)
   const error = useCustomGamesStore((state) => state.error)
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const passwordRef = useRef<HTMLInputElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
-    if (!password || submitting) return
+    if ((room.hasPassword && !password) || needsSetup || submitting) return
     setSubmitting(true)
     void joinRoom(room.id, password, room.hostApiUrl).then((joined) => {
       setSubmitting(false)
@@ -34,6 +41,8 @@ export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps)
     <>
       <ModalDialog
         open
+        initialFocusRef={closeRef}
+        vguiTitlebar={false}
         onClose={() => {
           if (!submitting) onClose()
         }}
@@ -47,7 +56,7 @@ export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps)
             </span>
             <div>
               <p className="text-xs font-bold tracking-[0.18em] text-amber-300 uppercase">
-                Protected room
+                {room.requirePguard ? <PguardBadge /> : room.hasPassword ? t('customRoom.password') : null}
               </p>
               <h2 id="join-custom-game-title" className="mt-1 text-xl font-semibold text-white">
                 {room.name}
@@ -55,9 +64,10 @@ export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps)
             </div>
           </div>
           <button
+            ref={closeRef}
             type="button"
             className="p-2 text-neutral-500 transition hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400"
-            aria-label="Close password dialog"
+            aria-label={t('webHelper.close')}
             disabled={submitting}
             onClick={onClose}
           >
@@ -66,10 +76,12 @@ export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps)
         </header>
 
         <form className="p-6" onSubmit={submit}>
-          <label className="grid gap-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase">
-            Room password
+          {cs13 && needsSetup && <p className="mb-4 text-sm">{t('webHelper.cs13Required')}</p>}
+          {room.requirePguard && <p className="mb-4 text-sm">{t('pguard.roomSetup')}</p>}
+          {needsSetup && <WebHelperSetup inlineSetup />}
+          {room.hasPassword && <label className="grid gap-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase">
+            {t('customRoom.password')}
             <input
-              ref={passwordRef}
               className="h-11 border border-white/15 bg-black/45 px-3 text-sm text-white outline-none transition focus:border-sky-400"
               value={password}
               type="password"
@@ -77,14 +89,11 @@ export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps)
               autoComplete="off"
               onChange={(event) => setPassword(event.target.value)}
             />
-          </label>
+          </label>}
           {error && <p className="mt-3 text-sm text-red-400">{error} {error === t('customRoom.betInsufficient') && <TopUpNow />}</p>}
           <footer className="mt-6 flex justify-end gap-3 border-t border-white/10 pt-5">
-            <Button variant="ghost" type="button" disabled={submitting} onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!password || submitting}>
-              {submitting ? 'Joining…' : 'Join room'}
+            <Button type="submit" disabled={(room.hasPassword && !password) || Boolean(needsSetup) || submitting}>
+              {t('pguard.join')}
             </Button>
           </footer>
         </form>

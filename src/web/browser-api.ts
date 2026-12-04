@@ -309,9 +309,9 @@ async function customGameRequest<T>(
   options: Parameters<typeof requestJson>[1] = {}
 ): Promise<T> {
   const accountToken = getWebSessionToken()
-  const installationHeaders = await customGameInstallationHeaders(() =>
-    nativeHelperSettings({ action: 'get' })
-  )
+  const installationHeaders = preferredLocalLauncher() === 'rust'
+    ? await customGameInstallationHeaders(() => nativeHelperSettings({ action: 'get' }))
+    : { 'x-cs13-installed': 'false' }
   if (getWebSessionToken() !== accountToken) throw new Error('Session changed.')
   const headers = new Headers(options.init?.headers)
   for (const [key, value] of Object.entries(installationHeaders)) headers.set(key, value)
@@ -388,6 +388,10 @@ const customGames: CustomGamesApi = {
       ? available.find((node) => node.id === preferences.selectedNodeId)
       : available.sort((left, right) => latency(left) - latency(right))[0]
     if (!target) throw new Error('No custom game server is available for your selection.')
+    if (settings.requirePguard) {
+      const info = await requestJson<{ protocol: number }>('/auth/anti-cheat/pguard/protocol', { baseUrl: target.publicApiUrl })
+      if (info.protocol !== 1) throw new Error('PGUARD_UNAVAILABLE')
+    }
     const result = await customGameRequest<{ room: CustomGameRoom }>('/custom-games', {
       authenticated: true,
       baseUrl: target.publicApiUrl,

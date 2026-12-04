@@ -87,6 +87,7 @@ export interface CustomGameRoom {
   mapId: string
   startingMoney?: number
   roundTimeMinutes?: number | null
+  requirePguard?: boolean
   technicalTimeouts?: boolean
   friendlyFire?: boolean
   legacyMode?: boolean
@@ -147,6 +148,7 @@ export interface CustomGameSettings {
   botDifficulty?: BotDifficulty
   startingMoney?: number
   roundTimeMinutes?: number | null
+  requirePguard?: boolean
   technicalTimeouts?: boolean
   friendlyFire?: boolean
   legacyMode?: boolean

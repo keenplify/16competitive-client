@@ -75,7 +75,7 @@ export function PlayPage({
   const desktopAppUrl = useDesktopAppUrl()
   const webRuntime = isWebRuntime()
   const nativeCompetitiveReady = useWebHelperPromptStore((state) => state.competitiveReady)
-  const checkingHelper = useWebHelperPromptStore((state) => state.status === 'checking')
+  const helperBusy = useWebHelperPromptStore((state) => state.status === 'checking')
   const showHelperPrompt = useWebHelperPromptStore((state) => state.show)
   const hideDesktopOnlyFeatures = webRuntime && desktopAppUrl === null
   const { t, language } = useTranslation()
@@ -102,6 +102,8 @@ export function PlayPage({
   const checkingForUpdates = useUpdaterStore((state) => state.status.state === 'checking')
   const preferredFfaTab = useMatchmakingStore((state) => state.ffaTab)
   const selectedMode = useMatchmakingStore((state) => state.selectedMode)
+  const cs13Web = webRuntime && gameForMode(selectedMode) === 'cs13'
+  const checkingHelper = cs13Web && helperBusy
   const maps = useMatchmakingStore((state) => state.maps)
   const modeOrder = useMatchmakingStore((state) => state.modeOrder)
   const mapsStatus = useMatchmakingStore((state) => state.mapsStatus)
@@ -171,7 +173,7 @@ export function PlayPage({
     const modeAvailable = (mode: (typeof queueModes)[number]): boolean =>
       (!preferredGame || gameForMode(mode) === preferredGame) &&
       maps.some((map) =>
-        partyRequiresWeb ? map.webModes.includes(mode) : map.supportedModes.includes(mode)
+        partyRequiresWeb && gameForMode(mode) !== 'cs13' ? map.webModes.includes(mode) : map.supportedModes.includes(mode)
       )
     if (queueModes.some((mode) => mode === selectedMode && modeAvailable(mode))) return
     const fallback = gameModeFallback(queueModes, queueModes.filter(modeAvailable), preferredGame)
@@ -275,16 +277,15 @@ export function PlayPage({
       toast.error('Choose and save your Counter-Strike folder in Settings first.')
       return
     }
-    if (partyRequiresWeb && !modeAllowsWeb) {
+    if (!cs13Web && partyRequiresWeb && !modeAllowsWeb) {
       toast.error(
         'This game mode is not available for Web Play. Choose another mode or use a desktop-only party.'
       )
       return
     }
-    if (webRuntime) {
+    if (cs13Web) {
       const accountId = player?.id
-      // Keep Continue available while the protocol check or update is pending.
-      showHelperPrompt(beginQueue)
+      showHelperPrompt()
       const helperReady = await verifyInstalledNativeHelper()
       // A completed check must not queue a player who signed out or navigated away.
       if (
@@ -301,7 +302,7 @@ export function PlayPage({
 
   const isLeader = !party || party.leaderId === player.id
   const modeAllowsWeb = maps.some((map) => map.webModes.includes(selectedMode))
-  const desktopOnlyMode = partyRequiresWeb && !modeAllowsWeb
+  const desktopOnlyMode = !cs13Web && partyRequiresWeb && !modeAllowsWeb
   const isConnected = connectionStatus === 'ready'
   // The partner community decides the mode order; unlisted modes keep the
   // default catalog order behind the chosen ones.
@@ -319,7 +320,7 @@ export function PlayPage({
     mapsStatus === 'ready'
       ? orderedQueueModes.filter((mode) =>
           maps.some((map) =>
-            partyRequiresWeb ? map.webModes.includes(mode) : map.supportedModes.includes(mode)
+            partyRequiresWeb && gameForMode(mode) !== 'cs13' ? map.webModes.includes(mode) : map.supportedModes.includes(mode)
           )
         )
       : hideDesktopOnlyFeatures
@@ -350,7 +351,7 @@ export function PlayPage({
     (map) =>
       (selectedMode !== 'ffa' || ffaPool(map.id) === activeFfaTab) &&
       map.supportedModes.includes(selectedMode) &&
-      (!partyRequiresWeb || map.webModes.includes(selectedMode))
+      (cs13Web || !partyRequiresWeb || map.webModes.includes(selectedMode))
   )
   const hasSelectedMaps = selectedMapIds.length > 0
   const visiblePlayView = playView === 'partner' && !hasCommunityServers ? 'matchmaking' : playView
@@ -361,7 +362,7 @@ export function PlayPage({
       mode !== 'cs13_3v3' &&
       maps.some(
         (map) =>
-          map.supportedModes.includes(mode) && (!partyRequiresWeb || map.webModes.includes(mode))
+          map.supportedModes.includes(mode) && (gameForMode(mode) === 'cs13' || !partyRequiresWeb || map.webModes.includes(mode))
       )
   )
   const cs13Modes = visibleQueueModes.filter(
@@ -369,7 +370,7 @@ export function PlayPage({
       mode === 'cs13_3v3' &&
       maps.some(
         (map) =>
-          map.supportedModes.includes(mode) && (!partyRequiresWeb || map.webModes.includes(mode))
+          map.supportedModes.includes(mode) && (gameForMode(mode) === 'cs13' || !partyRequiresWeb || map.webModes.includes(mode))
       )
   )
   const ffaTabModes = noncompetitiveModes.filter((mode) => mode !== 'arena')
@@ -871,7 +872,7 @@ export function PlayPage({
                     ? 'Loading maps…'
                     : mapsStatus === 'error'
                       ? 'Maps could not be loaded.'
-                      : partyRequiresWeb && !modeAllowsWeb
+                      : desktopOnlyMode
                         ? 'This mode is unavailable for Web Play or mixed parties.'
                         : `${getMatchmakingModeLabel(selectedMode)} maps are temporarily unavailable.`}
                 </div>
@@ -901,7 +902,7 @@ export function PlayPage({
                   queueStatus === 'joining' ||
                   checkingForUpdates ||
                   checkingDiscord ||
-                  (partyRequiresWeb && !modeAllowsWeb)
+                  desktopOnlyMode
                 }
                 aria-busy={
                   checkingForUpdates ||

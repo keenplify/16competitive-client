@@ -25,7 +25,6 @@ import { MatchLauncherPage } from '../matchmaking/MatchLauncherPage'
 import { useMatchmakingStore } from '../matchmaking/matchmaking.store'
 import { useGameSettingsStore } from '../settings/game-settings.store'
 import { OnboardingPage } from '../settings/OnboardingPage'
-import { WebHelperOnboardingPage } from '../matchmaking/WebHelperOnboardingPage'
 import { useWebHelperPromptStore } from '../matchmaking/web-helper-prompt.store'
 import { useOnboardingStore } from '../settings/onboarding.store'
 import { isWebRuntime } from '../../web-runtime'
@@ -72,7 +71,6 @@ export function AuthPage({ partnerSignInOnly = false }: { partnerSignInOnly?: bo
   const brandingResolved = usePartnerBrandingStore(state => state.resolved)
   const disableEmailCollection = usePartnerBrandingStore(s => !!(s.branding?.disableEmailCollection || s.joinedBranding?.disableEmailCollection))
   const hideNativeHelperSetup = usePartnerBrandingStore(state => state.branding?.hideNativeHelperSetup === true)
-  const helperOnboardingOpen = useWebHelperPromptStore((state) => state.onboardingOpen)
   const resetOnboarding = useOnboardingStore((state) => state.reset)
   const loadGameSettings = useGameSettingsStore((state) => state.load)
   const setMode = useAuthStore((state) => state.setMode)
@@ -185,9 +183,6 @@ export function AuthPage({ partnerSignInOnly = false }: { partnerSignInOnly?: bo
         <LoaderCircle className="size-8 animate-spin text-sky-400" aria-hidden="true" />
       </main>
     )
-    if (webRuntime && !hideNativeHelperSetup && (helperAccountId !== session.player.id || helperOnboardingOpen)) {
-      return <WebHelperOnboardingPage />
-    }
     if (webRuntime && !hideNativeHelperSetup && cs13Key && helperAccountId === session.player.id &&
         (helperStatus === 'rust' || helperStatus === 'electron') &&
         dismissedCs13 !== cs13Key && localStorage.getItem(cs13Key) !== 'done') {

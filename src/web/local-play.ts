@@ -544,7 +544,7 @@ function settingsChannel(): { port: number; token: string; origin: string } {
     }
   return localChannel
 }
-const PREFERENCE_KEY = '16competitive.web.local-launcher'
+const PREFERENCE_KEY = '16competitive.web.opted-in-launcher'
 const PREFERENCE_VERSION_KEY = '16competitive.web.local-launcher-version'
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => window.setTimeout(resolve, ms))

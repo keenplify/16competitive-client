@@ -681,7 +681,7 @@ fn session(api: &str, handoff: &str) -> Result<session_authorization::HelperToke
         .timeout(Duration::from_secs(10))
         .build();
     let response: SessionResponse = agent.post(&format!("{api}/auth/web-handoff/consume"))
-        .send_json(serde_json::json!({ "token": handoff, "clientKind": "rust", "clientVersion": helper_fingerprint() }))
+        .send_json(serde_json::json!({ "token": handoff, "clientKind": "rust", "clientVersion": helper_fingerprint(), "pguardProtocol": 1 }))
         .map_err(session_request_error)?
         .into_json().map_err(|_| "Invalid authentication response".to_owned())?;
     if response.token.len() < 20 || response.token.len() > 2048 {

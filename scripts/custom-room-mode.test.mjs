@@ -72,7 +72,10 @@ async function formHarness(
   const context = vm.createContext({ console })
   const module = new vm.SourceTextModule(source, { context })
   await module.link((specifier) => {
-    const exports = specifier.includes('partner-game-preference.store')
+    const exports = specifier === '../../web-runtime' ? { isWebRuntime: () => false }
+      : specifier === './WebHelperSetup' ? { WebHelperSetup: () => null }
+      : specifier === './web-helper-prompt.store' ? { useWebHelperPromptStore: select => select({nativeReady:false}) }
+      : specifier.includes('partner-game-preference.store')
       ? { usePartnerGamePreferenceStore: (select) => select({ game }) }
       : specifier.includes('shared/game-version')
         ? { gameForMode: (mode) => (mode.startsWith('cs13_') ? 'cs13' : 'cs16') }

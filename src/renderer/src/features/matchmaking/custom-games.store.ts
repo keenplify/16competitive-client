@@ -1,3 +1,6 @@
+import { isWebRuntime as pguardWebRuntime } from '../../web-runtime'
+import { verifyInstalledNativeHelper } from './native-helper-action'
+import { useWebHelperPromptStore } from './web-helper-prompt.store'
 import { toast } from 'react-toastify'
 import { translate, useLanguageStore } from '../i18n/i18n'
 import { friendlyFireMessage } from './friendly-fire-message'
@@ -68,7 +71,9 @@ interface CustomGamesState {
 
 const message = (error: unknown): string =>
   error instanceof Error
-    ? error.message.includes('legacy.error.installationRequired')
+    ? error.message.includes('PGUARD_REQUIRED')
+      ? translate(useLanguageStore.getState().language, 'pguard.roomSetup')
+      : error.message.includes('legacy.error.installationRequired')
       ? translate(useLanguageStore.getState().language, 'legacy.error.installationRequired')
       : error.message.includes('Some players lack the PCash')
         ? translate(useLanguageStore.getState().language, 'customRoom.betInsufficient')
@@ -310,6 +315,8 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
       translate(useLanguageStore.getState().language, 'customRoom.saving')
     )
     try {
+      if (settings.requirePguard && pguardWebRuntime() && !(await verifyInstalledNativeHelper()))
+        throw new Error(translate(useLanguageStore.getState().language, 'pguard.roomSetup'))
       const currentRoom = await window.api.customGames.create(settings)
       set({ currentRoom, status: 'ready' })
       toast.update(feedback, {
@@ -385,14 +392,24 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     }
   },
   joinRoom: async (roomId, password, hostApiUrl) => {
+    const t = (key: 'pguard.join' | 'pguard.joined' | 'pguard.roomSetup') => translate(useLanguageStore.getState().language, key)
+    const feedback = toast.loading(t('pguard.join'))
     set({ error: null })
     try {
+      if (get().rooms.some(room => room.id === roomId && room.requirePguard) && pguardWebRuntime() && !(await verifyInstalledNativeHelper()))
+        throw new Error(t('pguard.roomSetup'))
       set({ currentRoom: await window.api.customGames.join(roomId, password, hostApiUrl) })
       void usePartyStore.getState().refresh()
       await get().refresh()
+      toast.update(feedback, { render: t('pguard.joined'), type: 'success', isLoading: false, autoClose: 3000 })
       return true
     } catch (error) {
-      set({ error: message(error) })
+      const outdated = error instanceof Error && error.message.includes('PGUARD_REQUIRED')
+      if (outdated && pguardWebRuntime())
+        useWebHelperPromptStore.setState({ nativeReady: false, competitiveReady: false, status: 'outdated-rust' })
+      const reason = outdated ? t('pguard.roomSetup') : message(error)
+      set({ error: reason })
+      toast.update(feedback, { render: reason, type: 'error', isLoading: false, autoClose: 5000 })
       return false
     }
   },

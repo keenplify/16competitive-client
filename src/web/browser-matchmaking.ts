@@ -659,6 +659,7 @@ export const browserMatchmakingApi: MatchmakingApi = {
         ...map,
         supportedModes: map.supportedModes.filter(
           (mode) =>
+            (!isMacWebPlay() && mode.startsWith('cs13_')) ||
             map.webModes.includes(mode) ||
             isNativeGameReady(mode.startsWith('cs13_') ? 'cs13' : 'cs16')
         )
