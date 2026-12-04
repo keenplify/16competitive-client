@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+  type CSSProperties
+} from 'react'
 import { useStore } from 'zustand'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { useInventoryText } from '../inventory/inventory-i18n'
@@ -140,7 +147,15 @@ function PrizeCard({ prize }: { prize: CasePrize }) {
     </div>
   )
 }
-export function CaseOpening({ cases }: { cases: CaseStore }) {
+export function CaseOpening({
+  cases,
+  checkout,
+  buying = false
+}: {
+  cases: CaseStore
+  checkout?: ReactNode
+  buying?: boolean
+}) {
   const inventoryText = useInventoryText()
   const v = useStore(cases.store, (s) => s.view)!
   const t = useText()
@@ -313,13 +328,18 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
               </small>
             </div>
           </div>
-          <Button
-            disabled={stage !== 'inspect' || !item.instanceId || !item.keys || !item.pool.length}
-            onClick={() => action(false)}
-          >
-            <KeyRound size={16} />
-            {stage === 'roulette' ? t.revealing : stage === 'inspect' ? t.open : t.opening}
-          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {stage === 'inspect' && checkout}
+            <Button
+              disabled={
+                buying || stage !== 'inspect' || !item.instanceId || !item.keys || !item.pool.length
+              }
+              onClick={() => action(false)}
+            >
+              <KeyRound size={16} />
+              {stage === 'roulette' ? t.revealing : stage === 'inspect' ? t.open : t.opening}
+            </Button>
+          </div>
         </footer>
         <h3>{t.contents}</h3>
         {!item.pool.length && <p className="px-4 pb-3 text-sm">{t.emptyPool}</p>}

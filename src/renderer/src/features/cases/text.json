@@ -24,7 +24,8 @@
     "matchingKey": "Open with {{name}}.",
     "matchingCase": "Opens {{name}}.",
     "bundle": "Case + key",
-    "includesKey": "Includes {{name}}."
+    "includesKey": "Includes {{name}}.",
+    "buyBundle": "Buy case + key"
   },
   "ru": {
     "view": "Осмотреть кейс",
@@ -51,7 +52,8 @@
     "matchingKey": "Для открытия нужен {{name}}.",
     "matchingCase": "Открывает {{name}}.",
     "bundle": "Кейс и ключ",
-    "includesKey": "В комплекте: {{name}}."
+    "includesKey": "В комплекте: {{name}}.",
+    "buyBundle": "Купить кейс и ключ"
   },
   "tl": {
     "view": "Tingnan ang case",
@@ -78,7 +80,8 @@
     "matchingKey": "Buksan gamit ang {{name}}.",
     "matchingCase": "Pambukas ng {{name}}.",
     "bundle": "Case at susi",
-    "includesKey": "Kasama ang {{name}}."
+    "includesKey": "Kasama ang {{name}}.",
+    "buyBundle": "Bilhin ang case at susi"
   },
   "th": {
     "view": "ดูกล่อง",
@@ -105,7 +108,8 @@
     "matchingKey": "ใช้ {{name}} เพื่อเปิด",
     "matchingCase": "ใช้เปิด {{name}}",
     "bundle": "กล่องและกุญแจ",
-    "includesKey": "รวม {{name}}"
+    "includesKey": "รวม {{name}}",
+    "buyBundle": "ซื้อกล่องพร้อมกุญแจ"
   },
   "id": {
     "view": "Lihat peti",
@@ -132,7 +136,8 @@
     "matchingKey": "Buka dengan {{name}}.",
     "matchingCase": "Membuka {{name}}.",
     "bundle": "Peti dan kunci",
-    "includesKey": "Termasuk {{name}}."
+    "includesKey": "Termasuk {{name}}.",
+    "buyBundle": "Beli peti dan kunci"
   },
   "hi": {
     "view": "केस देखें",
@@ -159,7 +164,8 @@
     "matchingKey": "{{name}} से खोलें।",
     "matchingCase": "{{name}} खोलने की चाबी।",
     "bundle": "केस और चाबी",
-    "includesKey": "{{name}} शामिल है।"
+    "includesKey": "{{name}} शामिल है।",
+    "buyBundle": "केस और चाबी खरीदें"
   },
   "pt": {
     "view": "Ver caixa",
@@ -186,7 +192,8 @@
     "matchingKey": "Abra com {{name}}.",
     "matchingCase": "Abre {{name}}.",
     "bundle": "Caixa e chave",
-    "includesKey": "Inclui {{name}}."
+    "includesKey": "Inclui {{name}}.",
+    "buyBundle": "Comprar caixa e chave"
   },
   "ja": {
     "view": "ケースを見る",
@@ -213,6 +220,7 @@
     "matchingKey": "開封には {{name}} が必要です。",
     "matchingCase": "{{name}} を開けるキーです。",
     "bundle": "ケース＋キー",
-    "includesKey": "{{name}} が付属します。"
+    "includesKey": "{{name}} が付属します。",
+    "buyBundle": "ケースと鍵を購入"
   }
 }

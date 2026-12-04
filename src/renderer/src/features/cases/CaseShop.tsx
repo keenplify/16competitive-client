@@ -33,22 +33,10 @@ export function CaseShop({
     if (pending.current) return
     pending.current = true
     setBusy(true)
-    const feedback = toast.loading(t('pending'))
     try {
       cases.inspect(await window.api.cases.preview(id))
-      toast.update(feedback, {
-        render: labels.contents,
-        type: 'success',
-        isLoading: false,
-        autoClose: 1200
-      })
     } catch {
-      toast.update(feedback, {
-        render: labels.loadFailed,
-        type: 'error',
-        isLoading: false,
-        autoClose: 3500
-      })
+      toast.error(labels.loadFailed, { autoClose: 3500 })
     } finally {
       pending.current = false
       setBusy(false)
@@ -61,6 +49,7 @@ export function CaseShop({
     if (pending.current) return
     pending.current = true
     setBusy(true)
+    const originalView = cases.store.getState().view
     const owner = useAuthStore.getState().session?.player.id
     const key = [row.id, kind, price].join('/')
     const id = requests.current.get(key) ?? crypto.randomUUID()
@@ -77,6 +66,17 @@ export function CaseShop({
         isLoading: false,
         autoClose: 2500
       })
+      if (originalView?.item.id === row.id && cases.store.getState().view === originalView) {
+        try {
+          const refreshed = await window.api.cases.preview(row.id)
+          if (cases.store.getState().view === originalView) cases.inspect(refreshed)
+        } catch {
+          if (cases.store.getState().view === originalView) {
+            cases.close()
+            toast.error(labels.loadFailed)
+          }
+        }
+      }
     } catch (error) {
       const changed = String(error).includes('PRICE_CHANGED')
       if (changed) retry()
@@ -157,10 +157,22 @@ export function CaseShop({
       </div>
     </StoreItemCard>
   ))
-  if (!failed && !cards.length) return null
+  const offer = view && items.find((item) => item.row.id === view.item.id)
+  const checkout = offer && (
+    <Button
+      disabled={busy}
+      variant={view.item.instanceId && view.item.keys ? 'secondary' : 'primary'}
+      onClick={() => void buy(offer.row, offer.kind, offer.price)}
+    >
+      <ShoppingCart size={16} aria-hidden />
+      {offer.kind === 'BUNDLE' ? labels.buyBundle : t('buy') + ' · ' + offer.name}
+      <CurrencyAmount currency="POINTS" amount={offer.price} iconClassName="size-4" />
+    </Button>
+  )
+  if (!failed && !cards.length && !view) return null
   return (
     <section className="mb-6">
-      {view && <CaseOpening cases={cases} />}
+      {view && <CaseOpening cases={cases} checkout={checkout} buying={busy} />}
       <h2 className="mb-3 text-lg font-semibold">
         {t('cases')} / {t('keys')}
       </h2>

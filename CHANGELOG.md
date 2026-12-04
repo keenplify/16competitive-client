@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.12
+
+- Buy the case and matching key together from the store preview. After checkout, you can open the case in the same window.
+
 ## v2026.1205.11
 
 - The opening uses the original sticker or uploaded emblem for a sharper case close-up.
