@@ -5484,3 +5484,16 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - The CS 1.3 download now includes the stock HUD texture. The launcher can also restore it in an older managed installation if the file is missing.
 - Communities that use their own CS 1.3 installer keep their setup flow. The launcher offers its download when the community has enabled it.
+
+## v2026.1205.1 — 2026-12-04
+
+### Matchmaking
+
+- Accepted warmup players now stay in server preparation during status updates and restarts.
+- Protected rooms now show the pGuard badge.
+- The Helper is now optional for Counter-Strike 1.6.
+
+### Updates
+
+- Updated pGuard to version 0.1.114.
+- Helper uninstall now waits for idle browser connections to close cleanly.
