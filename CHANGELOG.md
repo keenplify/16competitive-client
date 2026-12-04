@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.8
+
+- The reward glow shines from inside the case as the lid opens.
+
 ## v2026.1205.7
 
 - The case preview and opening now use a live 3D box with the selected artwork, a hinged lid and the matching key.

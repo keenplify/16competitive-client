@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { useStore } from 'zustand'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { useInventoryText } from '../inventory/inventory-i18n'
@@ -16,26 +16,12 @@ import type { CaseSkin, CasePrize } from '../../../../shared/cases'
 import type { CaseStore } from './case-store'
 import strings from './text.json'
 import { rewardRarity, rewardRarityColors } from '../rewards/reward-rarity'
-import type { SkinRarity } from '../skins/skin-rarity'
 import { useNavigationStore } from '../navigation/navigation.store'
 import { CaseScene } from './CaseScene'
 import { CaseIcon } from './CaseIcon'
 import './cases.css'
 const spinDuration = 8000
 const winnerIndex = 47
-function CaseBeacon({ rarity, lit }: { rarity: SkinRarity; lit: boolean }) {
-  return (
-    <div
-      aria-hidden
-      className="case-opening-light"
-      data-lit={lit}
-      style={{ color: rewardRarityColors[rarity] }}
-    >
-      <div className="case-beacon-rise" />
-    </div>
-  )
-}
-
 function useText() {
   return strings[useTranslation().language]
 }
@@ -162,7 +148,6 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
   const v = useStore(cases.store, (s) => s.view)!
   const t = useText()
   const nextCase = useStore(cases.store, cases.nextCase)
-  const [litReceipt, setLitReceipt] = useState<string | null>(null)
   const stage = v.stage
   const item = v.item
 
@@ -207,12 +192,6 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
     )
     return () => clearTimeout(timer)
   }, [stage, cases, reduced])
-  useEffect(() => {
-    if (stage !== 'unlock' || !v.reward) return
-    const id = v.reward.id
-    const timer = setTimeout(() => setLitReceipt(id), reduced ? 0 : 1150)
-    return () => clearTimeout(timer)
-  }, [stage, v.reward, reduced])
   const strip = useMemo(() => {
     if (!v.reward) return []
     const reward = v.reward
@@ -304,14 +283,8 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
             <CaseScene
               item={item}
               reduced={reduced}
+              glowColor={v.reward ? rewardRarityColors[rewardRarity(v.reward)] : undefined}
               pose={stage === 'request' ? 'closed' : stage === 'unlock' ? 'unlock' : 'open'}
-            />
-          )}
-          {v.reward && (
-            <CaseBeacon
-              key={v.reward.id}
-              rarity={rewardRarity(v.reward)}
-              lit={stage !== 'unlock' || litReceipt === v.reward.id}
             />
           )}
           {stage === 'roulette' && (

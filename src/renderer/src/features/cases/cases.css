@@ -213,54 +213,12 @@
   }
 }
 
-.case-opening-light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  visibility: hidden;
-  overflow: hidden;
-  mask: url('./media/opening-light.png') center / cover no-repeat;
-  mix-blend-mode: screen;
-}
-
-.case-opening-light[data-lit='true'] {
-  visibility: visible;
-  background: linear-gradient(to top, color-mix(in srgb, currentColor 23%, transparent) 40%, transparent 72%);
-}
-.case-beacon-rise {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      transparent 43%,
-      color-mix(in srgb, currentColor 75%, white) 49%,
-      transparent 56%
-    ),
-    linear-gradient(0deg, currentColor 35%, color-mix(in srgb, currentColor 76%, transparent));
-  mask-image: linear-gradient(to bottom, transparent, black 17%, black);
-  mask-size: 100% 160%;
-  mask-repeat: no-repeat;
-}
-.case-opening-light[data-lit='true'] .case-beacon-rise {
-  animation: case-beacon-ignite 1.15s cubic-bezier(0.25, 0.65, 0.35, 1) both;
-}
-@keyframes case-beacon-ignite {
-  from { mask-position: 0 70vh; }
-  to { mask-position: 0 -30vh; }
-}
 @media (prefers-reduced-motion: no-preference) {
   .case-reel { animation: case-reel-appear 600ms ease-out both; }
 }
 @keyframes case-reel-appear {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .case-opening-light[data-lit='true'] .case-beacon-rise {
-    mask-position: 0 -30vh;
-    animation: none;
-  }
 }
 
 .case-cinema {

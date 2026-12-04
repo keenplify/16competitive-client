@@ -66,7 +66,17 @@ function buildCase(map: THREE.Texture) {
         i < 2 ? [lower[i], lower[j], upper[j], upper[i]] : undefined
       )
     }
-    panel(parent, high, cap ? upper : undefined)
+    if (cap) panel(parent, high, upper)
+    else {
+      const inner: Point[] = high.map(([x, y, z]) => [x * 0.94, y, z * 0.9])
+      const floor: Point[] = inner.map(([x, y, z]) => [x, y - 0.38, z])
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4
+        panel(parent, [high[i], high[j], inner[j], inner[i]])
+        panel(parent, [inner[i], inner[j], floor[j], floor[i]])
+      }
+      panel(parent, floor)
+    }
     panel(parent, low)
   }
   const seam: Pixel[] = [
@@ -117,11 +127,13 @@ function buildCase(map: THREE.Texture) {
 export function CaseScene({
   item,
   pose,
-  reduced
+  reduced,
+  glowColor
 }: {
   item: InventoryCase
   pose: Pose
   reduced: boolean
+  glowColor?: string
 }) {
   const coverPath = (!item.caseIcon || !item.keyIcon) && item.stickerCover
   const cover = useInventoryStore((state) => (coverPath ? state.images[coverPath] : undefined))
@@ -198,6 +210,24 @@ export function CaseScene({
     }
     const box = buildCase(boxTexture)
     scene.add(box.root)
+    // The tray and case walls write depth before the luminous surface is drawn.
+    const glowMaterial = new THREE.ShaderMaterial({
+      uniforms: { tint: { value: new THREE.Color(glowColor || '#ffffff') }, lift: { value: 0 } },
+      vertexShader:
+        'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader:
+        'uniform vec3 tint; uniform float lift; varying vec2 vUv; void main(){ float r=length((vUv-.5)*2.0); float a=1.0-smoothstep(.05,1.0,r); gl_FragColor=vec4(tint,a*lift*.85); }',
+      transparent: true,
+      depthWrite: false
+    })
+    const glowGeometry = new THREE.PlaneGeometry(2.78, 1.36)
+    const glow = new THREE.Mesh(glowGeometry, glowMaterial)
+    glow.rotation.x = -Math.PI / 2
+    glow.position.y = 0.99
+    box.root.add(glow)
+    const light = new THREE.PointLight(glowColor || '#ffffff', 0, 2.4)
+    light.position.set(0, 1.18, 0)
+    box.root.add(light)
     const keyMaterial = new THREE.MeshBasicMaterial({
       map: keyTexture,
       transparent: true,
@@ -212,6 +242,8 @@ export function CaseScene({
       const t =
         current === 'unlock' ? (performance.now() - start) / 1000 : current === 'open' ? 3 : 0
       const lift = smooth((t - 1.05) / 1.15)
+      glowMaterial.uniforms.lift.value = lift
+      light.intensity = lift * 1.8
       box.hinge.rotation.x = -1.48 * lift
       key.visible = keyReady && current === 'unlock' && t < 1.55 && !reduced
       const approach = smooth(t / 0.72)
@@ -259,6 +291,8 @@ export function CaseScene({
       canvas.removeEventListener('webglcontextlost', lost)
       delete node.dataset.rendered
       canvas.remove()
+      glowMaterial.dispose()
+      glowGeometry.dispose()
       box.dispose()
       keyGeometry.dispose()
       keyMaterial.dispose()
@@ -267,10 +301,10 @@ export function CaseScene({
       renderer.dispose()
       renderer.forceContextLoss()
     }
-  }, [item.caseIcon, item.keyIcon, coverPath, cover, reduced])
+  }, [item.caseIcon, item.keyIcon, coverPath, cover, reduced, glowColor])
   useEffect(() => {
     update.current?.(reduced && pose === 'unlock' ? 'open' : pose)
-  }, [pose, reduced, item, cover])
+  }, [pose, reduced, item, cover, glowColor])
   return (
     <div className="case-world" ref={host} role="img" aria-label={item.name}>
       <CaseIcon kind="CASE" item={item} />
