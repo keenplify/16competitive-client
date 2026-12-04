@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.2
+
+- Reporting a CS 1.3 launch issue now includes recent game console output when available. This also works on the Philippines server.
+
 ## v2026.1204.4
 
 - If you play on the same network as the Philippines worker, the helper now connects through its local address automatically.

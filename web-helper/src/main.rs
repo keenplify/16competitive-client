@@ -1256,6 +1256,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         if let Some(stamp) = &winter_stamp { command.args(["+setinfo", "_wf", stamp]); }
     }
     if connection.game() == "cs13" {
+        command.arg("-condebug");
         command.args(game_pattern.windows_flags.as_deref().unwrap_or_default());
         command.args([
             &game_pattern.password_argument,
@@ -1289,6 +1290,11 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
             cs13_video::prepare(&exe, preferences.current_display_resolution.width, preferences.current_display_resolution.height);
         }
         game_startup.recheck().map_err(|e| desktop_session::preparation_error(&e, "GAME_STARTUP_FAILED"))?;
+        if let Ok(directory) = user_config_dir() {
+            if let Err(error) = launch_diagnostics::record_console(&directory, connection, &root, &mod_dir) {
+                eprintln!("Could not mark game console for issue reports: {error}");
+            }
+        }
         command.spawn().map_err(desktop_session::game_spawn_failure)
     })();
     let mut child = prepared_child?;

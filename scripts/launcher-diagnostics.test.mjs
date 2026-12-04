@@ -7,6 +7,8 @@ import { setDefaultMimeHandler } from '../src/main/linux-mimeapps.ts'
 import { postDiagnosticReport } from '../src/main/diagnostic-report-request.ts'
 import {
   collectGameConsoleLogs,
+  collectHelperConsoleLogs,
+  boundDiagnosticReply,
   setGameConsoleDirectory,
   redactReportLogs
 } from '../src/main/game/game-console-logs.ts'
@@ -314,4 +316,44 @@ test('Firefox-style exception stacks keep the message in submitted renderer logs
   error.stack = 'syncNativeAssets@https://example.test/app.js:1:2'
   capturedConsole.warn('[GameSettings] early helper asset sync failed', error)
   assert.match(exports.getRendererDiagnosticLogs().join('\n'), /Error: Native asset sync failed/)
+})
+
+test('helper report reads only new console lines for the authenticated match and fits the bridge', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'report-console-'))
+  try {
+    const { createHash } = await import('node:crypto')
+    const ownerHash = createHash('sha256').update('player').digest('hex')
+    const mod = join(root, 'cstrk13')
+    await mkdir(mod)
+    const before = 'prior match\n'
+    const at = Date.now() - 1000
+    await writeFile(
+      join(root, 'last-match-console.json'),
+      JSON.stringify({
+        root,
+        gameMod: 'cstrk13',
+        at,
+        ownerHash,
+        matchId: 'match',
+        lengths: [0, before.length]
+      })
+    )
+    await writeFile(
+      join(mod, 'qconsole.log'),
+      before + 'Connecting...\npassword abc\nRetrying...\n'
+    )
+    const logs = await collectHelperConsoleLogs(root, 'player', 'match')
+    assert.match(logs, /Connecting/)
+    assert.doesNotMatch(logs, /prior match|abc/)
+    for (const args of [
+      ['other', 'match'],
+      ['player', 'other']
+    ])
+      assert.doesNotMatch(await collectHelperConsoleLogs(root, ...args), /Connecting/)
+    const bounded = boundDiagnosticReply(logs + '🔥"'.repeat(200000))
+    assert.ok(bounded.startsWith(logs))
+    assert.ok(Buffer.byteLength(JSON.stringify({ ok: true, logs: bounded })) < 220000)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
 })

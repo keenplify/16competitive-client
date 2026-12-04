@@ -20,6 +20,18 @@ pub fn set_install_root(root: &Path) { INSTALL_ROOT.with(|slot| *slot.borrow_mut
 pub fn set_executable(name: Option<&str>) {
     EXECUTABLE.with(|slot| *slot.borrow_mut() = name.filter(|name| matches!(*name, "hl.exe" | "cstrike.exe" | "hl_linux")).map(str::to_owned));
 }
+/// Only remember fixed console locations and their pre-launch lengths.
+pub fn record_console(directory: &Path, connection: &Connection, root: &Path, game_mod: &str) -> Result<(), String> {
+    let Some(owner) = OWNER.with(|slot| slot.borrow().clone()) else { return Ok(()); };
+    if !matches!(game_mod, "cstrike" | "cstrk13") { return Err("Unknown mod directory".into()); }
+    let at = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_| "Invalid clock")?.as_millis();
+    let lengths = [root.join("qconsole.log"), root.join(game_mod).join("qconsole.log")]
+        .map(|path| fs::symlink_metadata(path).ok().filter(|m| m.is_file()).map_or(0, |m| m.len()));
+    let bytes = serde_json::to_vec(&json!({"ownerHash":owner, "matchId":connection.match_id,
+        "at":at,"root":root,"gameMod":game_mod,"lengths":lengths})).map_err(|_| "Invalid console record")?;
+    crate::native_session::owned_write(&directory.join("last-match-console.json"), &bytes)
+}
+
 pub fn record(directory: &Path, connection: &Connection, failure: &Value) -> Result<(), String> {
     let Some(owner) = OWNER.with(|slot| slot.borrow().clone()) else { return Ok(()); };
     let at = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_| "Invalid diagnostic time")?.as_millis();

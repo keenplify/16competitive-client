@@ -1,7 +1,9 @@
 import { app } from 'electron'
+import { boundDiagnosticReply } from './game/game-console-logs'
 import { runHelperMicrophone } from './helper-microphone'
 import { collectDiagnosticIssueLogs } from './diagnostic-logs'
-import { readFile, mkdir } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { readFile, mkdir, lstat } from 'node:fs/promises'
 import { join, isAbsolute } from 'node:path'
 import { createConnection } from 'node:net'
 import { setNativeHelperApiUrl, LOCAL_DEVELOPMENT } from './config'
@@ -239,8 +241,8 @@ async function run(input: unknown): Promise<void> {
     )
       throw new Error('Invalid diagnostic match')
     await acceptNativeHelperSession(request.token)
-    await syncPreferences(true)
-    emit({ ok: true, logs: await collectDiagnosticIssueLogs([], request.matchId ?? undefined) })
+    const logs = await collectDiagnosticIssueLogs([], request.matchId ?? undefined, dataRoot)
+    emit({ ok: true, logs: boundDiagnosticReply(logs) })
     return
   }
   if (request.action === 'detectNextClient') {
@@ -396,7 +398,29 @@ async function run(input: unknown): Promise<void> {
       },
       () => !stopping,
       request.apiOrigin,
-      onVoicePtt
+      onVoicePtt,
+      false,
+      async (root, gameMod) => {
+        const owner = getSessionPlayerId()
+        if (!owner) return
+        const lengths = await Promise.all(
+          [root, join(root, gameMod)].map(async (dir) => {
+            const file = await lstat(join(dir, 'qconsole.log')).catch(() => null)
+            return file?.isFile() ? file.size : 0
+          })
+        )
+        await writeLiveSessionFile(
+          join(dataRoot, 'last-match-console.json'),
+          JSON.stringify({
+            ownerHash: createHash('sha256').update(owner).digest('hex'),
+            matchId: request.matchId,
+            root,
+            gameMod,
+            at: Date.now(),
+            lengths
+          })
+        )
+      }
     )
   } else {
     throw new Error('CS 1.6 sessions must use the native helper')

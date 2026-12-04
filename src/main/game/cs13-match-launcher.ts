@@ -82,7 +82,8 @@ export async function launchCs13Match(
   isCurrent: () => boolean,
   apiUrl?: string,
   onVoicePtt: (active: boolean, channel: VoiceTalkChannel) => void = () => undefined,
-  forceRestart = false
+  forceRestart = false,
+  onConsoleLocation?: (root: string, mod: string) => Promise<void>
 ): Promise<void> {
   cs13ConnectionArgs(connection)
   if (!isCurrent()) return
@@ -241,6 +242,9 @@ export async function launchCs13Match(
         return
       }
       setGameConsoleDirectory(installation.folderPath, installation.modDirectory)
+      await onConsoleLocation?.(installation.folderPath, installation.modDirectory).catch(() =>
+        console.warn('[CS13] Could not save the report console location')
+      )
       console.info('[CS13] Launching match', {
         matchId: connection.matchId,
         modDirectory: installation.modDirectory,
@@ -249,7 +253,15 @@ export async function launchCs13Match(
       })
       const child = spawn(
         plan.executable,
-        [...plan.args, ...cvarArgs, '-console', '-condebug', '+exec', controls.probeName, ...connectionArgs],
+        [
+          ...plan.args,
+          ...cvarArgs,
+          '-console',
+          '-condebug',
+          '+exec',
+          controls.probeName,
+          ...connectionArgs
+        ],
         {
           cwd: plan.cwd,
           shell: false,

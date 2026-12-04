@@ -7,7 +7,11 @@ import { getSessionPlayerId, getSessionToken, getSessionUsername } from './auth'
 import { gamePerformanceReport, refreshGamePerformance } from './game/game-performance'
 import { API_BASE_URL } from './config'
 import { serverClockNow } from '../shared/server-clock'
-import { collectGameConsoleLogs, redactReportLogs } from './game/game-console-logs'
+import {
+  collectGameConsoleLogs,
+  collectHelperConsoleLogs,
+  redactReportLogs
+} from './game/game-console-logs'
 import { readMatchLaunchDiagnostics } from './game/match-launch-diagnostics'
 import { postDiagnosticReport } from './diagnostic-report-request'
 import { matchmakingDiagnostics } from './matchmaking-diagnostics'
@@ -105,7 +109,8 @@ export async function reportDiagnosticIssue(
 
 export async function collectDiagnosticIssueLogs(
   rendererLogs: string[],
-  matchId?: string
+  matchId?: string,
+  helperRoot?: string
 ): Promise<string> {
   matchmakingDiagnostics.setOwner(getSessionUsername())
   const matchmaking = `[Main matchmaking diagnostics]\n${matchmakingDiagnostics.report()}`
@@ -125,7 +130,9 @@ export async function collectDiagnosticIssueLogs(
     return null
   })
   const fallbackDirectory = savedExecutable ? dirname(savedExecutable) : undefined
-  const gameLogs = await collectGameConsoleLogs(fallbackDirectory)
+  const gameLogs = helperRoot
+    ? await collectHelperConsoleLogs(helperRoot, getSessionPlayerId(), matchId)
+    : await collectGameConsoleLogs(fallbackDirectory)
   const launchContext = matchId
     ? await readMatchLaunchDiagnostics(
         join(app.getPath('userData'), 'match-launch-diagnostics'),
@@ -141,7 +148,7 @@ export async function collectDiagnosticIssueLogs(
       : join(app.getPath('appData'), '16competitive')
   const music = await musicDeliveryReport(musicDirectory, matchId)
   const nativeLaunch = await nativeLaunchReport(musicDirectory, getSessionPlayerId(), matchId)
-  return `${redactReportLogs(environment)}\n\n${nativeLaunch}\n\n${matchmaking}\n\n${launchHistory}\n\n${performance}\n\n${music}\n\n${launchContext}\n\n${launcherLogs}\n\n${gameLogs}`.slice(
+  return `${redactReportLogs(environment)}\n\n${gameLogs}\n\n${nativeLaunch}\n\n${matchmaking}\n\n${launchHistory}\n\n${performance}\n\n${music}\n\n${launchContext}\n\n${launcherLogs}`.slice(
     0,
     500_000
   )

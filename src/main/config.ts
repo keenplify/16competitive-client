@@ -1,3 +1,4 @@
+import phApiOrigins from '../shared/ph-api-origins.json'
 import { app } from 'electron'
 import { resolveBackendPolicy } from './backend-policy'
 
@@ -18,6 +19,7 @@ export function setNativeHelperApiUrl(origin: string): void {
     url.username ||
     url.password ||
     !(
+      phApiOrigins.includes(origin) ||
       (url.protocol === 'https:' &&
         !url.port &&
         (url.hostname === '16competitive.papamo.dev' ||
