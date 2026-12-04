@@ -1,7 +1,9 @@
 import { LoaderCircle, X } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { ModalDialog } from '../../components/ui/ModalDialog'
-import { CurrencyAmount } from '../../components/CurrencyIcon'
+import { PurchaseConfirmModal } from '../skins/PurchaseConfirmModal'
+import { useAuthStore } from '../auth/auth.store'
+import { usePaymentsStore } from '../skins/payments.store'
 import { useInventoryStore } from './inventory.store'
 import { useInventoryText } from './inventory-i18n'
 
@@ -10,6 +12,8 @@ export function StickerPurchaseDialog() {
   const pending = useInventoryStore((s) => s.pending)
   const images = useInventoryStore((s) => s.images)
   const t = useInventoryText()
+  const points = useAuthStore((s) => s.session?.player.points)
+  const cash = usePaymentsStore((s) => s.snapshot?.pCash)
   if (!purchase) return null
   const { item, attempted, input } = purchase
   // An uncertain request must retry the original price/currency and request ID.
@@ -22,18 +26,42 @@ export function StickerPurchaseDialog() {
     if (!attempted) useInventoryStore.getState().selectPurchase(item, currency)
     void useInventoryStore.getState().buy()
   }
+  if (!free) {
+    const options = (['POINTS', 'P_CASH'] as const).flatMap((currency) => {
+      if (attempted && currency !== input.currency) return []
+      const amount = attempted
+        ? input.expectedPrice
+        : currency === 'POINTS'
+          ? item.pricePoints
+          : item.pricePCash
+      return amount === null
+        ? []
+        : [{ currency, amount, balance: currency === 'POINTS' ? points : cash }]
+    })
+    return (
+      <PurchaseConfirmModal
+        key={item.id}
+        name={item.name}
+        options={options}
+        retrying={attempted}
+        busy={pending}
+        onClose={close}
+        onConfirm={buy}
+      />
+    )
+  }
   return (
     <ModalDialog
       open
       onClose={close}
-      label={t(free ? 'claim' : 'buy')}
+      label={t('claim')}
       vguiTitlebar={false}
       className="max-w-md"
       contentClassName="p-6"
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs text-neutral-300">{t(free ? 'claim' : 'buy')}</p>
+          <p className="text-xs text-neutral-300">{t('claim')}</p>
           <h2 className="mt-1 text-xl font-semibold">{item.name}</h2>
         </div>
         <Button
@@ -59,40 +87,10 @@ export function StickerPurchaseDialog() {
         )}
       </div>
       <div className="flex min-h-10 justify-end gap-3">
-        {free ? (
-          <Button className="relative min-w-32" disabled={pending} onClick={() => buy()}>
-            <span className={pending ? 'invisible' : undefined}>{t('claim')}</span>
-            {pending && (
-              <LoaderCircle className="absolute size-4 animate-spin" aria-hidden="true" />
-            )}
-          </Button>
-        ) : (
-          (['POINTS', 'P_CASH'] as const).map((currency) => {
-            if (attempted && currency !== input.currency) return null
-            const price = attempted
-              ? input.expectedPrice
-              : currency === 'POINTS'
-                ? item.pricePoints
-                : item.pricePCash
-            if (price === null) return null
-            return (
-              <Button
-                key={currency}
-                className="relative min-w-24"
-                disabled={pending}
-                onClick={() => buy(currency)}
-                aria-label={`${t('buy')} — ${currency === 'POINTS' ? t('points') : t('pCash')} ${price}`}
-              >
-                <span className={`flex items-center justify-center ${pending && input.currency === currency ? 'invisible' : ''}`}>
-                  <CurrencyAmount currency={currency} amount={price} showTooltip={false} />
-                </span>
-                {pending && input.currency === currency && (
-                  <LoaderCircle className="absolute size-4 animate-spin" aria-hidden="true" />
-                )}
-              </Button>
-            )
-          })
-        )}
+        <Button className="relative min-w-32" disabled={pending} onClick={() => buy()}>
+          <span className={pending ? 'invisible' : undefined}>{t('claim')}</span>
+          {pending && <LoaderCircle className="absolute size-4 animate-spin" aria-hidden="true" />}
+        </Button>
       </div>
     </ModalDialog>
   )

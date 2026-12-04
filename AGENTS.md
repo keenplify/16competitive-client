@@ -813,6 +813,10 @@ Reconnect Available
 
 Avoid UI that makes the player wonder whether the launcher is frozen.
 
+### Store purchase confirmation
+
+Every paid store purchase must use the shared `PurchaseConfirmModal`, including purchases started from a card, preview, or inventory screen. Show the item, selected currency, total price and player balance. Only the final Purchase button may submit checkout. Opening, choosing a currency, dismissing or cancelling the dialog must never spend currency. This includes case and key bundles.
+
 ### Square corners
 
 The user prefers square corners throughout this app. Use `border-radius: 0`

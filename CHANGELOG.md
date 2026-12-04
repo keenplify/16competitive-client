@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.13
+
+- Paid store purchases share one confirmation dialog showing the price and your balance. Case and key bundles ask for confirmation from both the store card and the case preview.
+
 ## v2026.1205.12
 
 - Buy the case and matching key together from the store preview. After checkout, you can open the case in the same window.

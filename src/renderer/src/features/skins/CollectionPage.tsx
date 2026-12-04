@@ -3,7 +3,9 @@ import { toast } from 'react-toastify'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, LoaderCircle } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
-import { ConfirmationDialog } from '../../components/ui/ConfirmationDialog'
+import { PurchaseConfirmModal } from './PurchaseConfirmModal'
+import { useAuthStore } from '../auth/auth.store'
+import { usePaymentsStore } from './payments.store'
 import { CurrencyAmount } from '../../components/CurrencyIcon'
 import { CurrencySelect } from '../../components/CurrencySelect'
 import { SkinCardPreview, SkinPreview } from './ShopPage'
@@ -82,6 +84,14 @@ export function CollectionPage() {
     }
   }, [notice, message])
   const collection = state.detail?.collection
+  const points = useAuthStore((s) => s.session?.player.points)
+  const cash = usePaymentsStore((s) => s.snapshot?.pCash)
+  const currency = item?.currency ?? state.quote?.currency
+  const amount = item
+    ? item.currency === 'POINTS'
+      ? item.skin.pricePoints
+      : item.skin.pricePCash
+    : state.quote?.total
   const uncertain = state.request?.id === state.selectedId
   return (
     <section className="collection-page h-[calc(100dvh-4rem)] min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain bg-neutral-950/95 px-5 py-6 text-white sm:h-[calc(100dvh-5rem)] md:px-10">
@@ -180,7 +190,7 @@ export function CollectionPage() {
                     (!state.quote && (state.notice === 'owned' || state.notice === 'success'))
                   }
                   onClick={async () => {
-                    if (uncertain) return state.buy()
+                    if (uncertain) return state.confirm(true)
                     if (!state.quote) await state.refreshQuote()
                     const current = useCollectionsStore.getState()
                     if (
@@ -213,13 +223,11 @@ export function CollectionPage() {
             {!state.detail!.items.length && <p className="py-12 text-neutral-300">{t('empty')}</p>}
           </>
         )}
-        {(state.confirmation || item) && (
-          <ConfirmationDialog
-            title={t('confirm')}
-            description={item?.skin.name ?? collection?.name ?? ''}
-            cancelLabel={t('cancel')}
-            confirmLabel={t('confirm')}
-            closeLabel={t('cancel')}
+        {(state.confirmation || item) && currency && amount != null && (
+          <PurchaseConfirmModal
+            name={item?.skin.name ?? collection?.name ?? ''}
+            options={[{ currency, amount, balance: currency === 'POINTS' ? points : cash }]}
+            retrying={uncertain}
             busy={state.buying}
             onClose={() => {
               state.confirm(false)
@@ -229,22 +237,7 @@ export function CollectionPage() {
               if (item) void state.buyItem(item.skin.id, item.currency).finally(() => setItem(null))
               else void state.buy()
             }}
-          >
-            <div className="h-8">
-              {item ? (
-                <CurrencyAmount
-                  currency={item.currency}
-                  amount={
-                    item.currency === 'POINTS' ? item.skin.pricePoints : item.skin.pricePCash!
-                  }
-                />
-              ) : (
-                state.quote && (
-                  <CurrencyAmount currency={state.quote.currency} amount={state.quote.total} />
-                )
-              )}
-            </div>
-          </ConfirmationDialog>
+          />
         )}
       </div>
     </section>

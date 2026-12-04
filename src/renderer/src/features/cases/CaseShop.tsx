@@ -4,6 +4,7 @@ import { CaseOpening } from './CaseOpening'
 import { useRef, useState } from 'react'
 import { ShoppingCart, LockKeyhole } from 'lucide-react'
 import { CurrencyAmount } from '../../components/CurrencyIcon'
+import { PurchaseConfirmModal } from '../skins/PurchaseConfirmModal'
 import { StoreItemCard } from '../skins/StoreItemCard'
 import { useTranslation } from '../i18n/i18n'
 import strings from './text.json'
@@ -42,6 +43,8 @@ export function CaseShop({
       setBusy(false)
     }
   }
+  const [confirmation, setConfirmation] = useState<ShopCaseItem | null>(null)
+  const balance = useAuthStore((state) => state.session?.player.points ?? 0)
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const requests = useRef(new Map<string, string>())
@@ -58,6 +61,7 @@ export function CaseShop({
     try {
       const points = await window.api.cases.buy(row.id, { id, kind, price })
       requests.current.delete(key)
+      setConfirmation(null)
       if (owner === useAuthStore.getState().session?.player.id)
         useAuthStore.getState().setPoints(points)
       toast.update(feedback, {
@@ -79,7 +83,10 @@ export function CaseShop({
       }
     } catch (error) {
       const changed = String(error).includes('PRICE_CHANGED')
-      if (changed) retry()
+      if (changed) {
+        setConfirmation(null)
+        retry()
+      }
       toast.update(feedback, {
         render: t(
           changed ? 'changed' : String(error).includes('INSUFFICIENT_POINTS') ? 'funds' : 'error'
@@ -150,7 +157,7 @@ export function CaseShop({
           disabled={busy}
           aria-label={t('buy') + ' · ' + name}
           title={t('buy') + ' · ' + name}
-          onClick={() => void buy(row, kind, price)}
+          onClick={() => setConfirmation({ row, kind, name, price })}
         >
           <ShoppingCart className="size-4" aria-hidden="true" />
         </Button>
@@ -162,7 +169,7 @@ export function CaseShop({
     <Button
       disabled={busy}
       variant={view.item.instanceId && view.item.keys ? 'secondary' : 'primary'}
-      onClick={() => void buy(offer.row, offer.kind, offer.price)}
+      onClick={() => setConfirmation(offer)}
     >
       <ShoppingCart size={16} aria-hidden />
       {offer.kind === 'BUNDLE' ? labels.buyBundle : t('buy') + ' · ' + offer.name}
@@ -173,6 +180,22 @@ export function CaseShop({
   return (
     <section className="mb-6">
       {view && <CaseOpening cases={cases} checkout={checkout} buying={busy} />}
+      {confirmation && (
+        <PurchaseConfirmModal
+          name={confirmation.name}
+          description={
+            confirmation.kind === 'BUNDLE'
+              ? labels.includesKey.replace('{{name}}', confirmation.row.keyName)
+              : undefined
+          }
+          options={[{ currency: 'POINTS', amount: confirmation.price, balance }]}
+          busy={busy}
+          onClose={() => {
+            if (!pending.current) setConfirmation(null)
+          }}
+          onConfirm={() => void buy(confirmation.row, confirmation.kind, confirmation.price)}
+        />
+      )}
       <h2 className="mb-3 text-lg font-semibold">
         {t('cases')} / {t('keys')}
       </h2>

@@ -1,4 +1,4 @@
-import { TopUpNow } from '../skins/TopUpNow'
+import { PurchaseConfirmModal } from './PurchaseConfirmModal'
 import { usePaymentsStore } from './payments.store'
 import { type JSX } from 'react'
 import { Check, Headphones, LoaderCircle, Play, Square } from 'lucide-react'
@@ -11,7 +11,6 @@ import {
 } from '../../../../shared/music-kits'
 import { Button } from '../../components/ui/Button'
 import { SelectField } from '../../components/ui/SelectField'
-import { ModalDialog } from '../../components/ui/ModalDialog'
 import { CurrencyAmount } from '../../components/CurrencyIcon'
 import { useTranslation } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
@@ -132,73 +131,20 @@ export function MusicKitStoreCard({
   )
 }
 
-export function MusicKitPurchaseDialog(): JSX.Element {
+export function MusicKitPurchaseDialog(): JSX.Element | null {
   const { t } = useTranslation()
   const state = useMusicKitsStore()
   const points = useAuthStore((s) => s.session?.player.points ?? 0)
   const pCash = usePaymentsStore((s) => s.snapshot?.pCash)
-  const price = state.confirm
-    ? state.currency === 'POINTS'
-      ? state.confirm.pointsEnabled === false
-        ? null
-        : state.confirm.pricePoints
-      : (state.confirm.pricePCash ?? null)
-    : null
-  const balance = state.currency === 'POINTS' ? points : pCash
-  const insufficient = price !== null && balance !== undefined && balance < price
-  return (
-    <ModalDialog
-      open={Boolean(state.confirm)}
-      onClose={() => {
-        if (!state.pending) state.choosePurchase(null)
-      }}
-      labelledBy="music-purchase-title"
-      className="w-[calc(100%-2rem)] max-w-md border border-white/15 bg-neutral-950 text-white"
-      contentClassName="p-5"
-    >
-      <h2 id="music-purchase-title" className="text-xl font-semibold">
-        {t('music.title')}
-      </h2>
-      <SelectField
-        label={t('music.currency')}
-        value={state.currency}
-        disabled={state.pending}
-        onChange={(e) => state.setCurrency(e.target.value as 'POINTS' | 'P_CASH')}
-        className="mt-4"
-      >
-        {state.confirm?.pointsEnabled !== false && <option value="POINTS">Points</option>}
-        {state.confirm?.pricePCash != null && <option value="P_CASH">P Cash</option>}
-      </SelectField>
-      <p className="mt-4 break-words">
-        {state.confirm
-          ? t(state.currency === 'POINTS' ? 'music.confirm' : 'music.confirmCash', {
-              name: state.confirm.name,
-              price: price ?? 0
-            })
-          : ''}
-      </p>
-      <p className="mt-2 text-sm text-neutral-300">{t('music.nextMatch')}</p>
-      <p role="status" className="mt-3 min-h-12 text-sm text-rose-200">
-        {state.error
-          ? t(state.error)
-          : insufficient
-            ? t(state.currency === 'POINTS' ? 'music.insufficient' : 'music.insufficientCash')
-            : ''}
-      </p>
-      {(insufficient || state.error === 'music.insufficient' || state.error === 'music.insufficientCash') && <TopUpNow />}
-      <div className="mt-3 flex justify-end gap-3">
-        <Button variant="ghost" disabled={state.pending} onClick={() => state.choosePurchase(null)}>
-          {t('music.cancel')}
-        </Button>
-        <Button
-          className="w-32 gap-2"
-          disabled={state.pending || !state.confirm || price === null || insufficient}
-          onClick={() => void state.buy()}
-        >
-          {state.pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
-          {t('music.buy')}
-        </Button>
-      </div>
-    </ModalDialog>
-  )
+  const kit=state.confirm
+  if (!kit) return null
+  return <PurchaseConfirmModal key={kit.id} name={kit.name}
+    description={t('music.nextMatch')}
+    options={[
+      ...(kit.pointsEnabled!==false ? [{currency:'POINTS' as const,amount:kit.pricePoints,balance:points}] : []),
+      ...(kit.pricePCash!=null ? [{currency:'P_CASH' as const,amount:kit.pricePCash,balance:pCash}] : [])
+    ]}
+    error={state.error ? t(state.error) : undefined}
+    busy={state.pending} onClose={()=>state.choosePurchase(null)}
+    onConfirm={currency=>{state.setCurrency(currency);void state.buy()}} />
 }

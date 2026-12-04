@@ -877,9 +877,11 @@ export function ShopPage(): JSX.Element {
       <MusicKitPurchaseDialog />
       {purchaseSkin && (
         <PurchaseConfirmModal
-          skin={purchaseSkin}
-          pointsBalance={points}
-          pCashBalance={pCash}
+          name={purchaseSkin.name}
+          options={[
+            ...(purchaseSkin.pointsEnabled ? [{currency:'POINTS' as const,amount:purchaseSkin.pricePoints,balance:points}] : []),
+            ...(purchaseSkin.pricePCash !== null ? [{currency:'P_CASH' as const,amount:purchaseSkin.pricePCash,balance:pCash}] : [])
+          ]}
           busy={buyingId === purchaseSkin.id}
           onClose={() => {
             if (buyingId !== purchaseSkin.id) setPurchaseSkin(null)
