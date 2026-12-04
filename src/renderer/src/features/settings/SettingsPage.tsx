@@ -782,7 +782,7 @@ export function SettingsPage(): JSX.Element {
                   </p>
                   <h2 className="mt-2 text-2xl font-semibold">HUD and crosshair</h2>
                 </div>
-                {macWeb && <CustomScoreboardSetting />}
+                {webRuntime && (macWeb || nativeHelperReady) && <CustomScoreboardSetting />}
                 {nextClientDetected ? (
                   <CrosshairSettings macWeb={macWeb} />
                 ) : !CUSTOM_HUD_ENABLED ? (
