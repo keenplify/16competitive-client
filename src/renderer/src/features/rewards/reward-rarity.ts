@@ -1,5 +1,5 @@
 import type { RewardReceipt } from '../../../../shared/reward-inbox'
-import { skinRarity, type SkinRarity } from '../skins/skin-rarity'
+import { skinRarityOrder, skinRarity, type SkinRarity } from '../skins/skin-rarity'
 
 export const rewardRarityColors: Record<SkinRarity, string> = {
   FIELD: '#d8e7fa',
@@ -14,6 +14,8 @@ export const rewardRarityColors: Record<SkinRarity, string> = {
 
 /** Match the shop's display tiers; this never changes grant odds or entitlement. */
 export function rewardRarity(reward: RewardReceipt): SkinRarity {
+  if (reward.type === 'STICKER' && reward.stickerTier !== undefined)
+    return skinRarityOrder[reward.stickerTier]
   if (reward.type === 'P_CASH') return 'RELIC'
   if (reward.type === 'POINTS') return 'FIELD'
   if (reward.type === 'SHOWCASE') return 'VANGUARD'

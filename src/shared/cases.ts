@@ -1,20 +1,29 @@
-import { parseRewardInbox, type RewardReceipt } from './reward-inbox'
+import { stickerImagePath } from './stickers'
+import { parseRewardInbox, validStickerTier, type RewardReceipt } from './reward-inbox'
 export interface CaseSkin {
   id: string
   name: string
   weaponKey: string
   pricePoints: number
 }
+export interface CaseSticker {
+  id: string
+  name: string
+  imagePath: string
+  stickerTier: number
+}
+export type CasePrize = CaseSkin | CaseSticker
 export interface InventoryCase {
   id: string
   name: string
   keyName: string
+  stickerCover?: string
   caseIcon?: string
   keyIcon?: string
   instanceId: string | null
   cases: number
   keys: number
-  pool: CaseSkin[]
+  pool: CasePrize[]
 }
 export interface CasesApi {
   shop(): Promise<CaseListing[]>
@@ -61,12 +70,28 @@ export function parseCases(v: unknown, origin?: string): InventoryCase[] {
       id: caseId(c.id),
       name: c.name,
       keyName: c.keyName,
+      stickerCover: c.stickerCover == null ? undefined : stickerImagePath(c.stickerCover),
       caseIcon: iconUrl(c.caseIcon, origin),
       keyIcon: iconUrl(c.keyIcon, origin),
       keys: c.keys,
       cases: c.cases,
       instanceId: c.instanceId === null ? null : caseId(c.instanceId),
       pool: c.pool.map((s: unknown) => {
+        if (obj(s) && s.type === 'STICKER') {
+          if (
+            typeof s.id !== 'string' ||
+            !/^[a-z0-9][a-z0-9_-]{0,47}$/.test(s.id) ||
+            !label(s.name) ||
+            !validStickerTier(s.stickerTier)
+          )
+            throw Error('INVALID_CASE_STICKER')
+          return {
+            id: s.id,
+            name: s.name,
+            imagePath: stickerImagePath(s.imagePath),
+            stickerTier: s.stickerTier
+          }
+        }
         if (
           !obj(s) ||
           !label(s.name) ||
@@ -87,14 +112,25 @@ export function parseCases(v: unknown, origin?: string): InventoryCase[] {
 }
 export function parseCaseReward(v: unknown): RewardReceipt {
   const [r] = parseRewardInbox({ rewards: [v] }).rewards
-  if (r.type !== 'SKIN' || r.amount !== 1) throw Error('INVALID_CASE_REWARD')
+  if (
+    r.type === 'STICKER' &&
+    (!r.imagePath ||
+      !r.name ||
+      !validStickerTier(r.stickerTier) ||
+      !/^[a-z0-9][a-z0-9_-]{0,47}$/.test(r.itemId))
+  )
+    throw Error('INVALID_CASE_STICKER')
+  if ((r.type !== 'SKIN' && r.type !== 'STICKER') || r.amount !== 1)
+    throw Error('INVALID_CASE_REWARD')
   return r
 }
 export type CaseKind = 'CASE' | 'KEY'
 export interface CaseListing {
+  stickerCase?: boolean
   id: string
   name: string
   keyName: string
+  stickerCover?: string
   caseIcon?: string
   keyIcon?: string
   casePoints: number | null
@@ -105,7 +141,7 @@ export interface CasePurchase {
   kind: CaseKind
   price: number
 }
-const validPrice = (p: unknown): p is number => count(p) && p > 0 && p <= 2147483647
+const validPrice = (p: unknown): p is number => count(p) && p <= 2147483647
 export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
   if (!Array.isArray(value)) throw Error('INVALID_CASE_SHOP')
   return value.map((v: unknown) => {
@@ -113,6 +149,7 @@ export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
       !obj(v) ||
       !label(v.name) ||
       !label(v.keyName) ||
+      (v.stickerCase !== undefined && typeof v.stickerCase !== 'boolean') ||
       !(v.casePoints === null || validPrice(v.casePoints)) ||
       !(v.keyPoints === null || validPrice(v.keyPoints))
     )
@@ -121,8 +158,10 @@ export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
       id: caseId(v.id),
       name: v.name,
       keyName: v.keyName,
+      stickerCover: v.stickerCover == null ? undefined : stickerImagePath(v.stickerCover),
       caseIcon: iconUrl(v.caseIcon, origin),
       keyIcon: iconUrl(v.keyIcon, origin),
+      stickerCase: v.stickerCase === true,
       casePoints: v.casePoints,
       keyPoints: v.keyPoints
     }

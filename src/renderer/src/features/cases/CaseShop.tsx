@@ -6,7 +6,13 @@ import { useAuthStore } from '../auth/auth.store'
 import { useInventoryText } from '../inventory/inventory-i18n'
 import { CaseIcon } from './CaseIcon'
 
-export function CaseShop({ search }: { search: string }) {
+export function CaseShop({
+  search,
+  stickersOnly = false
+}: {
+  search: string
+  stickersOnly?: boolean
+}) {
   const t = useInventoryText()
   const [list, setList] = useState<CaseListing[]>([])
   const [failed, setFailed] = useState(false)
@@ -70,6 +76,7 @@ export function CaseShop({ search }: { search: string }) {
   const query = search.trim().toLocaleLowerCase()
   const cards = list.flatMap((row) =>
     (['CASE', 'KEY'] as const).flatMap((kind) => {
+      if (stickersOnly && !row.stickerCase) return []
       const name = kind === 'CASE' ? row.name : row.keyName
       const price = kind === 'CASE' ? row.casePoints : row.keyPoints
       if (!name.toLocaleLowerCase().includes(query) || price === null) return []

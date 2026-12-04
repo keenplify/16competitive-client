@@ -8,8 +8,9 @@ import { registerToastDialog } from '../../components/ui/modal-toast-host'
 import { RewardReveal } from '../rewards/RewardReveal'
 import { SkinModelThumbnail } from '../skins/SkinModelThumbnail'
 import { bundledWeaponPreview } from '../skins/bundled-weapon-previews'
-import { skinRarity } from '../skins/skin-rarity'
-import type { CaseSkin } from '../../../../shared/cases'
+import { ensureStickerArtwork, useInventoryStore } from '../inventory/inventory.store'
+import { skinRarity, skinRarityOrder } from '../skins/skin-rarity'
+import type { CaseSkin, CasePrize } from '../../../../shared/cases'
 import type { CaseStore } from './case-store'
 import strings from './text.json'
 import { rewardRarity, rewardRarityColors } from '../rewards/reward-rarity'
@@ -132,6 +133,30 @@ function SkinCard({ skin }: { skin: CaseSkin }) {
     </div>
   )
 }
+function PrizeCard({ prize }: { prize: CasePrize }) {
+  const path = 'imagePath' in prize ? prize.imagePath : undefined
+  const image = useInventoryStore((state) => (path ? state.images[path] : undefined))
+  useEffect(() => {
+    if (path) void ensureStickerArtwork(path).catch(() => undefined)
+  }, [path])
+  if (!('stickerTier' in prize)) return <SkinCard skin={prize} />
+  return (
+    <div
+      className="case-skin"
+      data-tier={skinRarityOrder[prize.stickerTier]}
+      style={{ borderColor: rewardRarityColors[skinRarityOrder[prize.stickerTier]] }}
+    >
+      <div className="case-skin-art">
+        {image ? (
+          <img src={image} alt="" className="h-full w-full object-contain" />
+        ) : (
+          <PackageOpen aria-hidden />
+        )}
+      </div>
+      <strong title={prize.name}>{prize.name}</strong>
+    </div>
+  )
+}
 export function CaseOpening({ cases }: { cases: CaseStore }) {
   const v = useStore(cases.store, (s) => s.view)!
   const t = useText()
@@ -197,12 +222,20 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
   const strip = useMemo(() => {
     if (!v.reward) return []
     const reward = v.reward
-    const winner = {
-      id: reward.itemId,
-      name: reward.name!,
-      weaponKey: reward.weaponKey!,
-      pricePoints: reward.pricePoints ?? 0
-    }
+    const winner: CasePrize =
+      reward.type === 'STICKER'
+        ? {
+            id: reward.itemId,
+            name: reward.name!,
+            imagePath: reward.imagePath!,
+            stickerTier: reward.stickerTier!
+          }
+        : {
+            id: reward.itemId,
+            name: reward.name!,
+            weaponKey: reward.weaponKey!,
+            pricePoints: reward.pricePoints ?? 0
+          }
     const pool = item.pool.length ? item.pool : [winner]
     return Array.from({ length: winnerIndex + 8 }, (_, i) =>
       i === winnerIndex ? winner : pool[(i * 7 + Math.floor(i / 3)) % pool.length]
@@ -212,6 +245,8 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
     const id = toast.loading(save && !repeat ? t.saving : t.opening)
     void (save ? cases.acknowledge(repeat) : cases.open())
       .then(() => {
+        if (cases.store.getState().view?.reward?.type === 'STICKER' && (!save || repeat))
+          void useInventoryStore.getState().load()
         if (viewSkinId)
           useNavigationStore.getState().openPurchasedItem({ kind: 'skin', id: viewSkinId })
         toast.update(id, {
@@ -300,7 +335,7 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
               }
             >
               {strip.map((s, i) => (
-                <SkinCard key={i} skin={s} />
+                <PrizeCard key={i} prize={s} />
               ))}
             </div>
             <i />
@@ -327,12 +362,16 @@ export function CaseOpening({ cases }: { cases: CaseStore }) {
       {!item.pool.length && <p className="px-4 pb-3 text-sm">{t.emptyPool}</p>}
       <div className="case-pool">
         {item.pool.map((s) => (
-          <SkinCard key={s.id} skin={s} />
+          <PrizeCard key={s.id} prize={s} />
         ))}
       </div>
       {(stage === 'reward' || stage === 'saving') && v.reward && (
         <RewardReveal
-          loadoutAction={{ label: t.viewLoadout, run: () => action(true, false, v.reward!.itemId) }}
+          loadoutAction={
+            v.reward.type === 'SKIN'
+              ? { label: t.viewLoadout, run: () => action(true, false, v.reward!.itemId) }
+              : undefined
+          }
           repeatAction={nextCase ? { label: t.again, run: () => action(true, true) } : undefined}
           receipts={[v.reward]}
           busy={stage === 'saving'}

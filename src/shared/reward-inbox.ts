@@ -8,6 +8,7 @@ export interface RewardReceipt {
   name: string | null
   weaponKey: string | null
   imagePath: string | null
+  stickerTier?: number
   pricePoints?: number | null
   pricePCash?: number | null
   pointsEnabled?: boolean
@@ -22,6 +23,9 @@ export interface RewardInboxApi {
   consume(ids: string[]): Promise<void>
 }
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+export function validStickerTier(v: unknown): v is number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 6
+}
 export function validRewardIds(value: unknown): value is string[] {
   return (
     Array.isArray(value) &&
@@ -91,7 +95,10 @@ export function parseRewardInbox(value: unknown): RewardInbox {
         !r.previewHiddenTextures.every((v) => typeof v === 'string' && v.length <= 128))
     )
       throw new Error('Invalid reward preview')
+    if (r.stickerTier != null && (r.type !== 'STICKER' || !validStickerTier(r.stickerTier)))
+      throw new Error('Invalid sticker tier')
     return {
+      ...(validStickerTier(r.stickerTier) ? { stickerTier: r.stickerTier } : {}),
       pricePoints: r.pricePoints as number | null | undefined,
       pricePCash: r.pricePCash as number | null | undefined,
       pointsEnabled: r.pointsEnabled as boolean | undefined,

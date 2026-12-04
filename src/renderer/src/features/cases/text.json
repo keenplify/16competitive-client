@@ -17,7 +17,7 @@
     "saveFailed": "Couldn’t confirm the reward. Try again.",
     "key": "Case key",
     "loaded": "Inventory refreshed",
-    "emptyPool": "There are currently no skins available in this case.",
+    "emptyPool": "There are currently no items available in this case.",
     "again": "Open another",
     "needCase": "You need a matching case.",
     "viewLoadout": "View in loadout"
@@ -40,7 +40,7 @@
     "saveFailed": "Не удалось подтвердить награду. Попробуйте ещё раз.",
     "key": "Ключ от кейса",
     "loaded": "Инвентарь обновлён",
-    "emptyPool": "Сейчас в этом кейсе нет доступных скинов.",
+    "emptyPool": "Сейчас в этом кейсе нет доступных предметов.",
     "again": "Открыть ещё",
     "needCase": "Нужен подходящий кейс.",
     "viewLoadout": "Посмотреть в снаряжении"
@@ -63,7 +63,7 @@
     "saveFailed": "Hindi makumpirma ang reward. Subukan ulit.",
     "key": "Susi ng case",
     "loaded": "Na-refresh ang imbentaryo",
-    "emptyPool": "Walang available na skin sa case na ito ngayon.",
+    "emptyPool": "Walang available na item sa case na ito ngayon.",
     "again": "Magbukas ulit",
     "needCase": "Kailangan mo ng katugmang case.",
     "viewLoadout": "Tingnan sa loadout"
@@ -86,7 +86,7 @@
     "saveFailed": "ยืนยันรางวัลไม่ได้ โปรดลองอีกครั้ง",
     "key": "กุญแจกล่อง",
     "loaded": "รีเฟรชคลังแล้ว",
-    "emptyPool": "ตอนนี้ไม่มีสกินที่รับได้จากกล่องนี้",
+    "emptyPool": "ตอนนี้ไม่มีไอเทมที่รับได้จากกล่องนี้",
     "again": "เปิดอีกกล่อง",
     "needCase": "ต้องมีกล่องที่ตรงกับกุญแจ",
     "viewLoadout": "ดูในชุดอุปกรณ์"
@@ -109,7 +109,7 @@
     "saveFailed": "Hadiah gagal dikonfirmasi. Coba lagi.",
     "key": "Kunci peti",
     "loaded": "Inventaris diperbarui",
-    "emptyPool": "Saat ini tidak ada skin yang tersedia di peti ini.",
+    "emptyPool": "Saat ini tidak ada item yang tersedia di peti ini.",
     "again": "Buka lagi",
     "needCase": "Kamu perlu peti yang cocok.",
     "viewLoadout": "Lihat di loadout"
@@ -132,7 +132,7 @@
     "saveFailed": "इनाम की पुष्टि नहीं हुई। फिर कोशिश करें।",
     "key": "केस की चाबी",
     "loaded": "इन्वेंटरी रीफ़्रेश हो गई",
-    "emptyPool": "फ़िलहाल इस केस में कोई स्किन उपलब्ध नहीं है।",
+    "emptyPool": "फ़िलहाल इस केस में कोई आइटम उपलब्ध नहीं है।",
     "again": "एक और खोलें",
     "needCase": "इस चाबी से खुलने वाला केस चाहिए।",
     "viewLoadout": "लोडआउट में देखें"
@@ -155,7 +155,7 @@
     "saveFailed": "Não foi possível confirmar a recompensa. Tente novamente.",
     "key": "Chave da caixa",
     "loaded": "Inventário atualizado",
-    "emptyPool": "Esta caixa está sem skins disponíveis no momento.",
+    "emptyPool": "Esta caixa está sem itens disponíveis no momento.",
     "again": "Abrir outra",
     "needCase": "Você precisa da caixa correspondente.",
     "viewLoadout": "Ver no equipamento"
@@ -178,7 +178,7 @@
     "saveFailed": "報酬を確認できませんでした。再試行してください。",
     "key": "ケースの鍵",
     "loaded": "インベントリを更新しました",
-    "emptyPool": "現在このケースから入手できるスキンはありません。",
+    "emptyPool": "現在このケースから入手できるアイテムはありません。",
     "again": "もう一つ開ける",
     "needCase": "対応するケースが必要です。",
     "viewLoadout": "ロードアウトで見る"

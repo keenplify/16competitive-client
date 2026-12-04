@@ -777,7 +777,9 @@ export function ShopPage(): JSX.Element {
                   {error}
                 </p>
               )}
-              {selectedCategory === 'all' && selectedSkinType === 'all' && ownerId && <CaseShop key={ownerId} search={searchQuery} />}
+              {showStickers && ownerId && (
+                <CaseShop key={ownerId} search={searchQuery} stickersOnly={selectedCategory === 'stickers'} />
+              )}
               {!hasActiveFilters && collections.length > 0 && (
                 <section aria-label={collectionText('title')} className="mb-6">
                   <h2 className="mb-3 text-lg font-semibold">{collectionText('title')}</h2>

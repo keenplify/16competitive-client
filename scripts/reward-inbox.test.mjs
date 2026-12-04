@@ -172,3 +172,44 @@ test('checkout reveals each confirmed top-up alone and keeps game rewards pendin
   await store.getState().consume()
   assert.deepEqual(pending, [game])
 })
+
+test('sticker cases validate catalog artwork, weighted tiers and the returned consumable', async () => {
+  const { parseCases, parseCaseShop, parseCaseReward } = await bundled(
+    'src/shared/cases.ts',
+    'sticker-cases'
+  )
+  const id = reward(1).id
+  const imagePath = 'media/16competitive/stickers/' + 'a'.repeat(64) + '/image.png'
+  const sticker = {
+    type: 'STICKER',
+    id: 'ace-clutch-holo',
+    name: 'Ace Clutch Co. (Holo)',
+    stickerTier: 4,
+    imagePath
+  }
+  const box = {
+    id,
+    name: 'Sticker Case 1',
+    keyName: 'Sticker Case 1 Key',
+    stickerCover: imagePath,
+    cases: 1,
+    keys: 1,
+    instanceId: id,
+    pool: [sticker]
+  }
+  assert.equal(parseCases([box])[0].pool[0].imagePath, imagePath)
+  assert.equal(
+    parseCaseShop([{ ...box, casePoints: 0, keyPoints: null, stickerCase: true }])[0].stickerCase,
+    true
+  )
+  assert.throws(() => parseCases([{ ...box, pool: [{ ...sticker, imagePath: '../bad.png' }] }]))
+  const result = {
+    ...reward(2, 1, 'STICKER'),
+    name: sticker.name,
+    itemId: sticker.id,
+    imagePath,
+    stickerTier: 4
+  }
+  assert.equal(rewardRarity(parseCaseReward(result)), 'NEON')
+  assert.throws(() => parseCaseReward({ ...result, stickerTier: 7 }))
+})
