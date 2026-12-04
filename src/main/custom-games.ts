@@ -152,6 +152,10 @@ const validateSettings = (value: unknown): CustomGameSettings => {
 const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
   if (!isObject(value)) throw new Error('Invalid custom game settings')
   const update: CustomGameSettingsUpdate = {}
+  if (value.requirePguard !== undefined) {
+    if (typeof value.requirePguard !== 'boolean') throw new Error('Invalid pGuard setting')
+    update.requirePguard = value.requirePguard
+  }
   if (value.legacyMode !== undefined) {
     if (typeof value.legacyMode !== 'boolean') throw new Error('Invalid Legacy Mode setting')
     update.legacyMode = value.legacyMode
@@ -247,7 +251,7 @@ const requestAtApiUrl = async (
         launch: async () => {}
       }).get()
     : null
-  if (path === '/custom-games' && init.method === 'POST' && typeof init.body === 'string' && JSON.parse(init.body).requirePguard === true) {
+  if (((path === '/custom-games' && init.method === 'POST') || (init.method === 'PATCH' && /^\/custom-games\/[^/]+$/.test(path))) && typeof init.body === 'string' && JSON.parse(init.body).requirePguard === true) {
     const info = await fetch(apiUrl + '/auth/anti-cheat/pguard/protocol', { signal: AbortSignal.timeout(5000), redirect: 'error' })
     if (!info.ok || (await info.json()).protocol !== 1) throw new Error('PGUARD_UNAVAILABLE')
   }

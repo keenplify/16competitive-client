@@ -1,3 +1,6 @@
+import { verifyInstalledNativeHelper } from './native-helper-action'
+import { isWebRuntime } from '../../web-runtime'
+import { useWebHelperPromptStore } from './web-helper-prompt.store'
 import { gameForMode } from '../../../../shared/game-version'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
 import {
@@ -77,6 +80,9 @@ export function RoomSettingsModal({
   const [mapId, setMapId] = useState(room.mapId)
   const [bulkDifficulty, setBulkDifficulty] = useState<BotDifficulty | ''>('')
   const [password, setPassword] = useState('')
+  const nativeReady = useWebHelperPromptStore(state => state.nativeReady)
+  const [requirePguard, setRequirePguard] = useState(room.requirePguard === true)
+  const needsHelper = isWebRuntime() && !nativeReady
   const [legacyMode, setLegacyMode] = useState(room.legacyMode === true)
   const [technicalTimeouts, setTechnicalTimeouts] = useState(room.technicalTimeouts ?? true)
   const [friendlyFire, setFriendlyFire] = useState(room.friendlyFire ?? room.mode !== 'arena')
@@ -164,6 +170,8 @@ export function RoomSettingsModal({
                 name: name.trim(),
                 mode: selectedMode,
                 mapId: selectedMapId,
+                ...((gameForMode(selectedMode) === 'cs16' && requirePguard) !== !!room.requirePguard
+                  ? { requirePguard: gameForMode(selectedMode) === 'cs16' && requirePguard } : {}),
                 technicalTimeouts,
                 ...(bulkDifficulty && mode !== 'winter_ffa'
                   ? { botDifficulty: bulkDifficulty }
@@ -282,6 +290,24 @@ export function RoomSettingsModal({
               {t('customRoom.friendlyFireHint')}
             </p>
           </div>
+          {gameForMode(selectedMode) === 'cs16' && (
+            <div className="grid gap-2">
+              <label className="flex items-center gap-2 text-sm text-neutral-200">
+                <input type="checkbox" className="size-4 shrink-0 rounded-none accent-sky-400"
+                  checked={requirePguard} disabled={saving || disabled || (needsHelper && !requirePguard)}
+                  aria-describedby={needsHelper ? 'room-pguard-hint' : undefined}
+                  onChange={event => setRequirePguard(event.target.checked)} />
+                {t('pguard.require')}
+              </label>
+              {needsHelper && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <p id="room-pguard-hint" className="text-xs text-neutral-400">{t('pguard.hostHelper')}</p>
+                  <Button type="button" variant="ghost" disabled={saving || disabled}
+                    onClick={() => void verifyInstalledNativeHelper()}>{t('webHelper.checkRust')}</Button>
+                </div>
+              )}
+            </div>
+          )}
           {selectedMode !== 'ffa' && selectedMode !== 'arena' && (
             <div className="flex items-center gap-2">
               <label className="flex items-center gap-2 text-sm text-neutral-200">

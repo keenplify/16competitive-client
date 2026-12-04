@@ -74,6 +74,7 @@ export function PlayPage({
 }): JSX.Element {
   const desktopAppUrl = useDesktopAppUrl()
   const webRuntime = isWebRuntime()
+  const nativeHelperReady = useWebHelperPromptStore(state => state.nativeReady)
   const nativeCompetitiveReady = useWebHelperPromptStore((state) => state.competitiveReady)
   const helperBusy = useWebHelperPromptStore((state) => state.status === 'checking')
   const showHelperPrompt = useWebHelperPromptStore((state) => state.show)
@@ -341,6 +342,7 @@ export function PlayPage({
     ? Math.max(0, Math.ceil((matchReadyAt + 10_000 - clockNow) / 1_000))
     : 10
   const retryWindowOpen = copyWaitSeconds === 0
+  const copyAvailable = retryWindowOpen || (webRuntime && !nativeHelperReady && !!match && gameForMode(match.mode) === 'cs16')
   const manualConnectionAllowed =
     allowsManualMatchConnection(match?.mode) ||
     (isCs16RankedMode(match?.mode) && maps.some((map) => map.webModes.includes(match.mode)))
@@ -545,12 +547,12 @@ export function PlayPage({
                 <div className="flex items-center gap-2">
                   <Button
                     className="w-full gap-2 "
-                    disabled={copyConnectionStatus === 'copying' || !retryWindowOpen}
+                    disabled={copyConnectionStatus === 'copying' || !copyAvailable}
                     variant="secondary"
                     onClick={() => void copyConnection()}
                   >
                     <Copy className="size-4" aria-hidden="true" />
-                    {copyWaitSeconds > 0
+                    {!copyAvailable
                       ? `Copy connection in ${copyWaitSeconds}s`
                       : copyConnectionStatus === 'copying'
                         ? 'Activating connection…'

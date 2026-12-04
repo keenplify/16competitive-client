@@ -1,6 +1,3 @@
-import { WebHelperSetup } from './WebHelperSetup'
-import { useWebHelperPromptStore } from './web-helper-prompt.store'
-import { isWebRuntime } from '../../web-runtime'
 import { TopUpNow } from '../skins/TopUpNow'
 import {
   backendMode,
@@ -45,7 +42,6 @@ export function CreateCustomGameModal({
   const vip = usePartnerBrandingStore((state) => state.vip)
   const vipLocked = vip?.customGamesVipOnly === true && !vip.active
   const close = useCustomGamesStore((state) => state.closeCreateModal)
-  const nativeReady = useWebHelperPromptStore(state => state.nativeReady)
   const createRoom = useCustomGamesStore((state) => state.createRoom)
   const error = useCustomGamesStore((state) => state.error)
   const [name, setName] = useState(t('customGames.defaultName'))
@@ -62,7 +58,6 @@ export function CreateCustomGameModal({
     return availableModes[0] ?? (preferredGame === 'cs13' ? 'cs13_3v3' : 'unrated')
   })
   const [mapId, setMapId] = useState<string | null>(null)
-  const [requirePguard, setRequirePguard] = useState(false)
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -85,7 +80,6 @@ export function CreateCustomGameModal({
     void createRoom({
       name: name.trim() || t('customGames.defaultName'),
       mode: selectedMode,
-      requirePguard: gameForMode(selectedMode) === 'cs16' && requirePguard,
       mapId: selectedMapId,
       ...(password ? { password } : {})
     }).then((created) => {
@@ -207,14 +201,6 @@ export function CreateCustomGameModal({
             />
           </label>
 
-          {gameForMode(selectedMode) === 'cs16' && (
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={requirePguard} disabled={submitting}
-                onChange={event => setRequirePguard(event.target.checked)} />
-              {t('pguard.require')}
-            </label>
-          )}
-          {gameForMode(selectedMode) === 'cs16' && requirePguard && isWebRuntime() && !nativeReady && <WebHelperSetup inlineSetup />}
           {!selectedNodeId && (
             <p className="text-sm text-neutral-400">{t('customGames.automaticHint')}</p>
           )}

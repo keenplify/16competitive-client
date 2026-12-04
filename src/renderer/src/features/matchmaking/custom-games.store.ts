@@ -315,8 +315,6 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
       translate(useLanguageStore.getState().language, 'customRoom.saving')
     )
     try {
-      if (settings.requirePguard && pguardWebRuntime() && !(await verifyInstalledNativeHelper()))
-        throw new Error(translate(useLanguageStore.getState().language, 'pguard.roomSetup'))
       const currentRoom = await window.api.customGames.create(settings)
       set({ currentRoom, status: 'ready' })
       toast.update(feedback, {
@@ -367,6 +365,8 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     let saved = false
     set({ error: null, savingSettings: true })
     try {
+      if (settings.requirePguard && pguardWebRuntime() && !(await verifyInstalledNativeHelper()))
+        throw new Error(t('pguard.hostHelper'))
       const currentRoom = await window.api.customGames.update(room.id, settings, room.hostApiUrl)
       if (get().currentRoom?.id !== room.id || get().currentRoom?.hostApiUrl !== room.hostApiUrl)
         return false

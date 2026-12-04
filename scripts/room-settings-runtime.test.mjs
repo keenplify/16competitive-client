@@ -38,14 +38,16 @@ window.render=()=>root.render(<RoomSettingsModal key={window.room.mode} room={wi
               b.onResolve(
                 {
                   filter:
-                    /i18n\/i18n$|custom-games.store$|matchmaking.store$|community\/links$|use-effective-launcher-theme$|partner-identity$/
+                    /i18n\/i18n$|native-helper-action$|web-helper-prompt.store$|custom-games.store$|matchmaking.store$|community\/links$|use-effective-launcher-theme$|partner-identity$/
                 },
                 (args) => ({ path: args.path, namespace: 'fixture' })
               )
               b.onLoad({ filter: /.*/, namespace: 'fixture' }, (args) => ({
                 loader: 'js',
                 resolveDir: process.cwd(),
-                contents: args.path.endsWith('custom-games.store')
+                contents: args.path.endsWith('native-helper-action') ? 'export const verifyInstalledNativeHelper=async()=>true'
+                  : args.path.endsWith('web-helper-prompt.store') ? 'export const useWebHelperPromptStore=select=>select({nativeReady:window.helperReady})'
+                  : args.path.endsWith('custom-games.store')
                   ? `import {create} from 'zustand';export const useCustomGamesStore=create(()=>({closeRoomSettings:()=>{},savingSettings:false,error:null,updateRoom:async settings=>{window.saved.push(settings);return true}}));window.settings=useCustomGamesStore;`
                   : args.path.endsWith('matchmaking.store')
                     ? `export const useMatchmakingStore=select=>select({customModes:['unrated','cs13_3v3']});`
@@ -79,6 +81,12 @@ app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,
   assert.equal(await run('[...document.querySelectorAll("dialog button")].filter(b=>/^(Close room settings|Close|Cancel)$/i.test(b.getAttribute("aria-label") || b.textContent.trim())).length'),1);
   await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Legacy Mode")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
   assert.equal(await run('window.saved.at(-1).legacyMode'),true);
+  await run('window.__SIXTEEN_COMPETITIVE_WEB__=true;window.helperReady=false;window.render()');await pause();
+  const guard='[...document.querySelectorAll("label")].find(e=>e.textContent.includes("pguard.require")).querySelector("input")';
+  assert.equal(await run(guard+'.disabled'),true);
+  await run('window.helperReady=true;window.render()');await pause();await run(guard+'.click()');await pause();
+  await run('document.querySelector("button[type=submit]").click()');await pause();
+  assert.equal(await run('window.saved.at(-1).requirePguard'),true);
   assert.equal(await run('window.saved.at(-1).technicalTimeouts'),true);
   await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Technical timeouts")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
   assert.equal(await run('window.saved.at(-1).technicalTimeouts'),false);

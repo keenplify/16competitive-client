@@ -403,6 +403,10 @@ const customGames: CustomGamesApi = {
     return result.room
   },
   async update(roomId, settings, host) {
+    if (settings.requirePguard) {
+      const info = await requestJson<{ protocol: number }>('/auth/anti-cheat/pguard/protocol', { baseUrl: host })
+      if (info.protocol !== 1) throw new Error('PGUARD_UNAVAILABLE')
+    }
     return (
       await customGameRequest<{ room: CustomGameRoom }>(
         `/custom-games/${encodeURIComponent(roomId)}`,
