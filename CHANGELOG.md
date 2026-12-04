@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.3
+
+- Cases can reveal sticker artwork alongside weapon skins. Find sticker cases and their matching keys in the store.
+
 ## v2026.1205.2
 
 - Reporting a CS 1.3 launch issue now includes recent game console output when available. This also works on the Philippines server.
