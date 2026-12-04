@@ -100,6 +100,23 @@
   display: grid;
   place-items: center;
 }
+.case-sticker-art {
+  position: relative;
+  overflow: hidden;
+}
+.case-sticker-art > img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(80%, 3.25rem);
+  height: 3.25rem;
+  max-height: 80%;
+  object-fit: contain;
+}
+.case-track .case-sticker-art > img {
+  width: min(80%, 4rem);
+  height: 4rem;
+}
 .case-skin strong,
 .case-tile strong {
   display: block;

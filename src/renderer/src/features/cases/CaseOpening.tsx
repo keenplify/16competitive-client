@@ -132,9 +132,9 @@ function PrizeCard({ prize }: { prize: CasePrize }) {
       data-tier={skinRarityOrder[prize.stickerTier]}
       style={{ borderColor: rewardRarityColors[skinRarityOrder[prize.stickerTier]] }}
     >
-      <div className="case-skin-art">
+      <div className="case-skin-art case-sticker-art">
         {image ? (
-          <img src={image} alt="" className="h-full w-full object-contain" />
+          <img src={image} alt="" />
         ) : (
           <PackageOpen aria-hidden />
         )}

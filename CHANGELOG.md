@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.9
+
+- Sticker thumbnails fit inside their cards in the case contents and opening reel, with room for each name.
+
 ## v2026.1205.8
 
 - The reward glow shines from inside the case as the lid opens.
