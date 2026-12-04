@@ -74,18 +74,13 @@ export function CaseScene({
     const world = dustOpening(draw, custom)
     async function setEmblem() {
       let image: HTMLImageElement | HTMLCanvasElement | undefined
-      if (item.keyIcon) {
-        try {
-          image = await keyEmblem(item.keyIcon)
-        } catch {
-          /* Older listings may supply an independent key illustration. */
-        }
-      }
+      if (item.emblemIcon) image = await loadImage(item.emblemIcon).catch(() => undefined)
       if (!image && item.stickerCover) {
-        await ensureStickerArtwork(item.stickerCover)
+        await ensureStickerArtwork(item.stickerCover).catch(() => undefined)
         const url = useInventoryStore.getState().images[item.stickerCover]
         if (url) image = await loadImage(url)
       }
+      if (!image && item.keyIcon) image = await keyEmblem(item.keyIcon).catch(() => undefined)
       if (!image && item.caseIcon) image = await loadImage(item.caseIcon)
       if (!image) image = await loadImage(stockLogo)
       if (alive) {
@@ -144,7 +139,7 @@ export function CaseScene({
       renderer.dispose()
       renderer.forceContextLoss()
     }
-  }, [item.caseIcon, item.keyIcon, item.stickerCover])
+  }, [item.caseIcon, item.keyIcon, item.stickerCover, item.emblemIcon])
   useEffect(
     () => update.current?.(reduced && pose === 'unlock' ? 'open' : pose, glowColor),
     [item, pose, reduced, glowColor]

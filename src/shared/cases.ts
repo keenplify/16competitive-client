@@ -17,6 +17,7 @@ export interface InventoryCase {
   id: string
   name: string
   keyName: string
+  emblemIcon?: string
   stickerCover?: string
   caseIcon?: string
   keyIcon?: string
@@ -73,6 +74,7 @@ export function parseCases(v: unknown, origin?: string): InventoryCase[] {
       name: c.name,
       keyName: c.keyName,
       stickerCover: c.stickerCover == null ? undefined : stickerImagePath(c.stickerCover),
+      emblemIcon: iconUrl(c.emblemIcon, origin),
       caseIcon: iconUrl(c.caseIcon, origin),
       keyIcon: iconUrl(c.keyIcon, origin),
       keys: c.keys,
@@ -137,6 +139,7 @@ export interface CaseListing {
   id: string
   name: string
   keyName: string
+  emblemIcon?: string
   stickerCover?: string
   caseIcon?: string
   keyIcon?: string
@@ -166,6 +169,7 @@ export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
       name: v.name,
       keyName: v.keyName,
       stickerCover: v.stickerCover == null ? undefined : stickerImagePath(v.stickerCover),
+      emblemIcon: iconUrl(v.emblemIcon, origin),
       caseIcon: iconUrl(v.caseIcon, origin),
       keyIcon: iconUrl(v.keyIcon, origin),
       stickerCase: v.stickerCase === true,

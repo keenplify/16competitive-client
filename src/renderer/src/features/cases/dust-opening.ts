@@ -115,15 +115,20 @@ export function dustOpening(redraw: () => void, custom: boolean) {
     camera,
     emblem(image: HTMLCanvasElement | HTMLImageElement) {
       const panel = document.createElement('canvas')
-      panel.width = panel.height = 256
-      const span = custom ? 172 : 256
+      const resolution = Math.min(
+        1024,
+        Math.max(256, 2 ** Math.ceil(Math.log2(Math.max(image.width, image.height))))
+      )
+      panel.width = panel.height = resolution
+      const span = custom ? resolution * 0.67 : resolution
       const scale = span / Math.max(image.width, image.height)
       const w = image.width * scale,
         h = image.height * scale
-      panel.getContext('2d')!.drawImage(image, (256 - w) / 2, (256 - h) / 2, w, h)
+      panel.getContext('2d')!.drawImage(image, (resolution - w) / 2, (resolution - h) / 2, w, h)
       const tex = new THREE.CanvasTexture(panel)
       tex.minFilter = THREE.LinearFilter
-      tex.generateMipmaps = false
+      tex.generateMipmaps = true
+      tex.minFilter = THREE.LinearMipMapLinearFilter
       tex.needsUpdate = true
       ownedTextures.push(tex)
       const front = materials['Front Logo']

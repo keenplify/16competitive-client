@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.11
+
+- The opening uses the original sticker or uploaded emblem for a sharper case close-up.
+
 ## v2026.1205.10
 
 - Restored the original de_dust set and Blender camera, key, padlock, latch and lid animation in the live 3D opening. Reward stickers fit inside their contents and reel cards.
