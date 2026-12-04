@@ -15,12 +15,36 @@ export function CaseIcon({
 }) {
   const [failed, setFailed] = useState<string>()
   const artwork = kind === 'CASE' ? item.caseIcon : item.keyIcon
-  const coverPath = kind === 'CASE' && !item.caseIcon ? item.stickerCover : undefined
+  const coverPath = artwork && failed !== artwork ? undefined : item.stickerCover
   const cover = useInventoryStore((state) => (coverPath ? state.images[coverPath] : undefined))
   useEffect(() => {
     if (coverPath) void ensureStickerArtwork(coverPath).catch(() => undefined)
   }, [coverPath])
-  const fallback = kind === 'CASE' ? (cover ?? caseImage) : keyImage
+  const isCase = kind === 'CASE'
+  if (coverPath) {
+    return (
+      <svg
+        aria-hidden="true"
+        className={'case-composite-icon ' + (className ?? '')}
+        viewBox={isCase ? '0 0 403 302' : '0 0 300 260'}
+      >
+        <image
+          href={isCase ? caseImage : keyImage}
+          width={isCase ? 403 : 300}
+          height={isCase ? 302 : 260}
+        />
+        {cover && (
+          <image
+            href={cover}
+            width={isCase ? 155 : 118}
+            height={isCase ? 155 : 118}
+            transform={isCase ? 'matrix(1 .16 0 .94 80 107)' : 'translate(118 31)'}
+          />
+        )}
+      </svg>
+    )
+  }
+  const fallback = kind === 'CASE' ? caseImage : keyImage
   return (
     <img
       alt=""

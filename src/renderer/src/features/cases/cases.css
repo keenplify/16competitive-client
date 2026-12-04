@@ -55,7 +55,7 @@
   align-items: center;
   min-width: 0;
 }
-.case-key-label img {
+.case-key-label :is(img, .case-composite-icon) {
   width: 48px;
   height: 48px;
   object-fit: contain;
@@ -126,7 +126,7 @@
   border: 1px solid #ffffff24;
   padding-bottom: 0.7rem;
 }
-.case-tile img {
+.case-tile :is(img, .case-composite-icon) {
   height: 7.4rem;
   width: 100%;
   object-fit: contain;
@@ -214,7 +214,7 @@
   .case-view footer {
     flex-wrap: wrap;
   }
-  .case-key-label img {
+  .case-key-label :is(img, .case-composite-icon) {
     width: 32px;
     height: 32px;
   }
@@ -290,7 +290,7 @@
 .case-scene-media {
   filter: contrast(0.94) brightness(1.02) saturate(0.98);
 }
-.case-tile img:not(.case-key-art) {
+.case-tile :is(img, .case-composite-icon):not(.case-key-art) {
   filter: contrast(0.88) brightness(0.93) saturate(0.92);
 }
 

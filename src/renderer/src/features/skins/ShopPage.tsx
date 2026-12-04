@@ -1,3 +1,4 @@
+import { useCaseShop } from '../cases/use-case-shop'
 import { CaseShop } from '../cases/CaseShop'
 import { fundsMessage } from './funds-message'
 import { VirtualGrid } from '../../components/VirtualGrid'
@@ -210,7 +211,7 @@ export function ShopPage(): JSX.Element {
   }, [music.error, music.confirm, music.snapshot, t])
   const points = useAuthStore((state) => state.session?.player.points ?? 0)
   const setPoints = useAuthStore((state) => state.setPoints)
-  const [selectedCategory, setSelectedCategory] = useState<WeaponCategory | 'music' | 'stickers'>(
+  const [selectedCategory, setSelectedCategory] = useState<WeaponCategory | 'music' | 'stickers' | 'cases'>(
     useNavigationStore.getState().storeStickerSearch !== null ? 'stickers' : 'all'
   )
   const [selectedSkinType, setSelectedSkinType] = useState<SkinTypeFilter>('all')
@@ -232,6 +233,7 @@ export function ShopPage(): JSX.Element {
     enabled: boolean
   } | null>(null)
   const ownerId = useAuthStore((state) => state.session?.player.id ?? null)
+  const caseShop = useCaseShop(ownerId)
   const withdrawEnabled =
     withdrawAvailability?.ownerId === ownerId && withdrawAvailability?.enabled === true
   useEffect(() => {
@@ -371,20 +373,24 @@ export function ShopPage(): JSX.Element {
       ),
     [inventory.snapshot, showStickers, searchQuery]
   )
-  const resultCount = filteredSkins.length + filteredMusic.length + filteredStickers.length
+  const showCases = (showStickers || selectedCategory === 'cases') && selectedSkinType === 'all'
+  const visibleCases = showCases ? caseShop.items.filter(item =>
+    (selectedCategory !== 'stickers' || item.row.stickerCase) &&
+    item.name.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase())) : []
+  const resultCount = filteredSkins.length + filteredMusic.length + filteredStickers.length + visibleCases.length
   const showMusic =
     (selectedCategory === 'all' || selectedCategory === 'music') && selectedSkinType === 'all'
 
   const shopItems = useMemo(
     () => [
       ...filteredSkins.map((skin) => ({ id: `skin:${skin.id}`, kind: 'skin' as const, skin })),
+      ...(showMusic && !music.snapshot ? [{ id: 'music-loading', kind: 'loading' as const }] : []),
+      ...filteredMusic.map((kit) => ({ id: `music:${kit.id}`, kind: 'music' as const, kit })),
       ...filteredStickers.map((sticker) => ({
         id: `sticker:${sticker.id}`,
         kind: 'sticker' as const,
         sticker
-      })),
-      ...(showMusic && !music.snapshot ? [{ id: 'music-loading', kind: 'loading' as const }] : []),
-      ...filteredMusic.map((kit) => ({ id: `music:${kit.id}`, kind: 'music' as const, kit }))
+      }))
     ],
     [filteredSkins, filteredStickers, filteredMusic, showMusic, music.snapshot]
   )
@@ -709,7 +715,7 @@ export function ShopPage(): JSX.Element {
                               ? filterText.tModels
                               : filterText[category.id]
                       }
-                      count={weaponCounts.get(category.id) ?? 0}
+                      count={(weaponCounts.get(category.id) ?? 0) + (category.id === 'all' ? caseShop.items.length : 0)}
                       active={category.id === selectedCategory}
                       onClick={() => setSelectedCategory(category.id)}
                     />
@@ -731,6 +737,12 @@ export function ShopPage(): JSX.Element {
                       setSelectedCategory('music')
                       setSelectedSkinType('all')
                     }}
+                  />
+                  <StoreFilterButton
+                    label={inventoryText('cases') + ' / ' + inventoryText('keys')}
+                    count={caseShop.items.length}
+                    active={selectedCategory === 'cases'}
+                    onClick={() => { setSelectedCategory('cases'); setSelectedSkinType('all') }}
                   />
                 </div>
 
@@ -761,7 +773,7 @@ export function ShopPage(): JSX.Element {
                         label={presentation.label}
                         count={stats?.count ?? 0}
                         active={selectedSkinType === rarity}
-                        onClick={() => setSelectedSkinType(rarity)}
+                        onClick={() => { if (selectedCategory === 'cases') setSelectedCategory('all'); setSelectedSkinType(rarity) }}
                         tooltip={rarityTooltip(rarity)}
                         badgeClassName={presentation.className}
                       />
@@ -776,9 +788,6 @@ export function ShopPage(): JSX.Element {
                 <p className="mt-5  border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">
                   {error}
                 </p>
-              )}
-              {showStickers && ownerId && (
-                <CaseShop key={ownerId} search={searchQuery} stickersOnly={selectedCategory === 'stickers'} />
               )}
               {!hasActiveFilters && collections.length > 0 && (
                 <section aria-label={collectionText('title')} className="mb-6">
@@ -809,6 +818,7 @@ export function ShopPage(): JSX.Element {
               </div>
 
               {status === 'loading' &&
+              selectedCategory !== 'cases' &&
               selectedCategory !== 'music' &&
               selectedCategory !== 'stickers' ? (
                 <div className="flex min-h-72 items-center justify-center" role="status">
@@ -816,18 +826,19 @@ export function ShopPage(): JSX.Element {
                 </div>
               ) : null}
               {status === 'error' &&
+              selectedCategory !== 'cases' &&
               selectedCategory !== 'music' &&
               selectedCategory !== 'stickers' ? (
                 <Button className="mt-6" variant="ghost" onClick={load}>
                   Retry catalog
                 </Button>
               ) : null}
-              {(selectedCategory === 'stickers'
+              {(selectedCategory === 'cases' ? caseShop.ready : selectedCategory === 'stickers'
                 ? !!inventory.snapshot
                 : selectedCategory === 'music'
                   ? music.status === 'ready'
                   : status === 'ready' && (!showMusic || music.status === 'ready')) &&
-              resultCount === 0 &&
+              resultCount === 0 && (!showCases || caseShop.ready) &&
               (!showStickers || (!!inventory.snapshot && !inventory.error)) ? (
                 <div className="mt-4  border border-dashed border-white/15 p-10 text-center text-neutral-400">
                   {filterText.empty}
@@ -846,7 +857,7 @@ export function ShopPage(): JSX.Element {
                   )}
                 </div>
               )}
-              {resultCount > 0 || (showMusic && !music.snapshot) ? (
+              {shopItems.length > 0 ? (
                 <VirtualGrid
                   key={`${selectedCategory}:${filteredSkins.length}:${filteredStickers.length}:${filteredMusic.length}`}
                   items={shopItems}
@@ -855,6 +866,9 @@ export function ShopPage(): JSX.Element {
                   className="shop-skins-grid mt-4 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-5"
                 />
               ) : null}
+              {showCases && ownerId && (
+                <CaseShop key={ownerId} items={visibleCases} failed={caseShop.failed} retry={caseShop.retry} />
+              )}
             </div>
           </div>
         </div>

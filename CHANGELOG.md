@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.4
+
+- The store shows skins first. Stickers, cases and keys are at the end of the catalog. Use the Cases / Keys filter to jump straight to them. Sticker cases and their matching keys both carry the sticker emblem.
+
 ## v2026.1205.3
 
 - Cases can reveal sticker artwork alongside weapon skins. Find sticker cases and their matching keys in the store.
