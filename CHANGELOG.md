@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.14
+
+- The case lid lands with a heavy metal thud. Reel ticks slow down as each reward passes the marker. Both use the launcher effects volume.
+
 ## v2026.1205.13
 
 - Paid store purchases share one confirmation dialog showing the price and your balance. Case and key bundles ask for confirmation from both the store card and the case preview.

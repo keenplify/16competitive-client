@@ -25,6 +25,7 @@ import strings from './text.json'
 import { rewardRarity, rewardRarityColors } from '../rewards/reward-rarity'
 import { useNavigationStore } from '../navigation/navigation.store'
 import { CaseScene } from './CaseScene'
+import { launcherAudio } from '../audio/audio.manager'
 import { openingDuration } from './dust-opening'
 import { CaseIcon } from './CaseIcon'
 import './cases.css'
@@ -165,6 +166,7 @@ export function CaseOpening({
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const preview = useRef<HTMLDivElement>(null)
+  const track = useRef<HTMLDivElement>(null)
   const cinema = useRef<HTMLDialogElement>(null)
   const presenting = stage !== 'inspect'
   useLayoutEffect(() => {
@@ -204,6 +206,41 @@ export function CaseOpening({
     )
     return () => clearTimeout(timer)
   }, [stage, cases, reduced])
+  useEffect(() => {
+    if (stage !== 'unlock') return
+    // Blender's Open marker is frame 85 of the original 24 fps animation.
+    const impact = setTimeout(
+      () => {
+        if (!document.hidden) launcherAudio.playSfx('caseLidImpact')
+      },
+      reduced ? 0 : (84 * 1000) / 24
+    )
+    return () => clearTimeout(impact)
+  }, [stage, reduced])
+  useEffect(() => {
+    const reel = track.current
+    const marker = reel?.nextElementSibling
+    const first = reel?.children[0]
+    const second = reel?.children[1]
+    if (stage !== 'roulette' || reduced || !first || !second || !marker) return
+    let previous = 0
+    let frame = 0
+    function tick() {
+      const card = first!.getBoundingClientRect()
+      const stride = second!.getBoundingClientRect().left - card.left
+      if (stride > 0) {
+        const current = Math.min(
+          winnerIndex,
+          Math.floor((marker!.getBoundingClientRect().left - card.left) / stride)
+        )
+        if (current > previous && !document.hidden) launcherAudio.playSfx('caseReelTick')
+        previous = current
+      }
+      if (previous < winnerIndex) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [stage, reduced])
   const strip = useMemo(() => {
     if (!v.reward) return []
     const reward = v.reward
@@ -302,6 +339,7 @@ export function CaseOpening({
           {stage === 'roulette' && (
             <div className="case-reel" aria-label={t.revealing}>
               <div
+                ref={track}
                 className="case-track"
                 style={
                   {

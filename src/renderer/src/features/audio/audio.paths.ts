@@ -34,6 +34,8 @@ export const getLauncherBgmTrack = (id: LauncherBgmId) => {
 
 export const AUDIO_PATHS = {
   sfx: {
+    caseReelTick: 'audio/sfx/case-reel-tick.wav',
+    caseLidImpact: 'audio/sfx/case-lid-impact.wav',
     rewardFIELD: 'audio/sfx/reward-field.wav',
     rewardFORGE: 'audio/sfx/reward-forge.wav',
     rewardSTRIKE: 'audio/sfx/reward-strike.wav',
