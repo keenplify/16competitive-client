@@ -22,6 +22,7 @@ export interface RedeemCodeResult {
   stickerId?: string | null
   stickersGranted?: number
   sticker?: { id: string; name: string; imagePath: string } | null
+  caseReward?: { name: string; keyName: string; cases: number; keys: number } | null
   skinGranted: boolean
 }
 
@@ -34,6 +35,8 @@ export interface RedeemCodesApi {
 }
 
 export const validRedeemRewardDetails = (result: Record<string, unknown>): boolean => {
+  const pair=result.caseReward as Record<string,unknown> | null | undefined
+  if (pair!=null && (typeof pair!=='object' || ![pair.name,pair.keyName].every(s=>typeof s==='string' && s.length>0 && s.length<=80) || ![pair.cases,pair.keys].every(n=>Number.isInteger(n) && Number(n)>=0 && Number(n)<=100) || !(Number(pair.cases)+Number(pair.keys))))return false
   const sticker = result.sticker as Record<string, unknown> | null | undefined
   return (result.skinName == null || typeof result.skinName === 'string') &&
     (result.stickerId == null || (typeof result.stickerId === 'string' && /^[a-z0-9][a-z0-9_-]{0,47}$/.test(result.stickerId))) &&

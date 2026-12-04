@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.16
+
+- Redeem codes can grant cases, matching keys, or both. The redemption confirmation shows exactly what was added.
+
 ## v2026.1205.15
 
 - Rarity light rises from inside the opening case. The lid and front wall block the light as they move.

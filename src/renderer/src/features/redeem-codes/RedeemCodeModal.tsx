@@ -50,6 +50,8 @@ export function RedeemCodeModal({ onClose, onRedeemed, initialCode = '' }: { ini
           <p className="flex items-center gap-2 font-semibold text-emerald-200"><CheckCircle2 className="size-5" />{text.success}</p>
           {result.pointsGranted > 0 && <CurrencyAmount currency="POINTS" amount={result.pointsGranted} />}
           {(result.pCashGranted ?? 0) > 0 && <CurrencyAmount currency="P_CASH" amount={result.pCashGranted!} />}
+          {result.caseReward && result.caseReward.cases>0 && <p>{result.caseReward.name} ×{result.caseReward.cases}</p>}
+          {result.caseReward && result.caseReward.keys>0 && <p>{result.caseReward.keyName} ×{result.caseReward.keys}</p>}
           {result.skinId && <p>{result.skinName ?? text.skin}{!result.skinGranted && ` · ${text.owned}`}</p>}
           {(result.stickersGranted ?? 0) > 0 && <div className="flex items-center gap-3"><div className="flex size-16 shrink-0 items-center justify-center">{artwork && <img className="size-full object-contain" src={artwork} alt={result.sticker?.name ?? text.sticker} />}</div><span>{result.sticker?.name ?? result.stickerId ?? text.sticker} ×{result.stickersGranted}</span></div>}
         </div>
