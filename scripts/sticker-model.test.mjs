@@ -67,6 +67,8 @@ const {
   bakeProjectedSticker,
   validateProjection,
   prepareStickerAtlas,
+  preparePaintedAtlas,
+  projectedStickerLayers,
   validateStudioNormalLayout,
   validateStudioTextureLayout,
   bakeProjectedStickers,
@@ -308,6 +310,42 @@ test(
     assert.equal(new DataView(atlas.model.buffer).getInt32(72, true), atlas.model.length)
   }
 )
+
+test('stock P228 bakes fine sticker detail into its indexed MDL pages', {
+  skip: !process.env.STICKER_TEST_MODEL
+}, async () => {
+  const source = new Uint8Array(await readFile(path.join(path.dirname(process.env.STICKER_TEST_MODEL), 'v_p228.mdl')))
+  const placements = [{
+    sticker: { width: 32, height: 32, rgba: new Uint8Array(32 * 32 * 4).fill(255) },
+    projection: {
+      center: [18.054, -7.044, 4.860], right: [0.94386, 0.33035, 0],
+      up: [-0.06128, 0.17508, 0.98265], normal: [-0.32462, 0.92748, -0.18550],
+      size: 0.18, angle: 0
+    }
+  }]
+  const base = prepareStickerAtlas(source)
+  const improved = preparePaintedAtlas(source, false, placements)
+  const coverage = atlas => {
+    let count = 0
+    for (const pixels of projectedStickerLayers(atlas, placements).values())
+      for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) count++
+    return count
+  }
+  assert.ok(coverage(improved) > coverage(base) * 4)
+  const uvArea = ({ uv: [a, b, c] }) =>
+    Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+  const restored = improved.faces.filter((face, i) => uvArea(base.faces[i]) === 0 && uvArea(face) > 0)
+  const pixels = projectedStickerLayers(improved, placements)
+  assert.ok(restored.some(face => {
+    const [x, y] = [0, 1].map(axis => Math.round(face.uv.reduce((sum, pt) => sum + pt[axis], 0) / 3))
+    return pixels.get(face.texture)?.[(y * 512 + x) * 4 + 3] === 255
+  }), 'the slide bevel with collapsed UVs receives sticker pixels')
+  assert.equal(improved.faces.length, base.faces.length)
+  assert.equal(improved.extent, base.extent)
+  const mdl = bakeProjectedStickers(improved, placements)
+  validateStudioNormalLayout(mdl)
+  validateStudioTextureLayout(mdl)
+})
 
 test('multiple transparent stickers composite in order before palette conversion', () => {
   const source = fixture(1)

@@ -3,10 +3,7 @@ import { tintInspectionSide } from '../../libs/web-hlmv/lib/inspection-side-tint
 import { viewmodelNeedsMirror } from '../skins/viewmodel-presentation'
 import { readFacesData } from '../../libs/web-hlmv/lib/geometryBuilder'
 import { calcRotations } from '../../libs/web-hlmv/lib/geometryTransformer'
-import {
-  fullColorStickerTextures,
-  fullColorPreviewTextures
-} from '../../libs/web-hlmv/lib/sticker-atlas'
+import { fullColorPreviewTextures } from '../../libs/web-hlmv/lib/sticker-atlas'
 import { useInventoryText } from '../inventory/inventory-i18n'
 import { useEffect, useRef, useState } from 'react'
 import THREE from '../../libs/web-hlmv/lib/three'
@@ -250,7 +247,8 @@ export function StickerViewport({
       controls.target.copy(center)
       controls.update()
       // Measure the initial pose at unit aspect so resizing preserves the player's orbit and zoom.
-      let fitWidth = 0, fitHeight = 0
+      let fitWidth = 0,
+        fitHeight = 0
       if (fitPreview && !bounds.isEmpty()) {
         camera.updateMatrixWorld(true)
         for (const x of [bounds.min.x, bounds.max.x])
@@ -308,7 +306,8 @@ export function StickerViewport({
         const rect = element.parentElement!.getBoundingClientRect()
         renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height))
         camera.aspect = Math.max(1, rect.width) / Math.max(1, rect.height)
-        if (fitPreview) camera.zoom = 1 / Math.max(1, fitHeight / 0.9, fitWidth / (camera.aspect * 0.9))
+        if (fitPreview)
+          camera.zoom = 1 / Math.max(1, fitHeight / 0.9, fitWidth / (camera.aspect * 0.9))
         camera.updateProjectionMatrix()
         dirty = true
       }
@@ -323,48 +322,31 @@ export function StickerViewport({
       })
       resources.push(() => resize.disconnect())
       resize.observe(element.parentElement!)
-      // Keep the decoded model maps. Previewing must never quantize/export the model,
-      // or dispose/reallocate every texture while the pointer moves.
-      const baseMaps = flat.map((mesh) => (mesh.material as THREE.MeshBasicMaterial).map!)
-      baseMaps.forEach((map) => ownedMaps.add(map))
-      const previewMaps = new Map<number, THREE.DataTexture>()
-      const finishes = readOnly ? undefined : new PlacementFinishPreview(flat)
+      if (previewModel) {
+        for (const override of fullColorPreviewTextures.get(previewModel) ?? []) {
+          const map = createTexture(override.rgba, override.width, override.height)
+          ownedMaps.add(map)
+          for (const mesh of flat) {
+            if (mesh.userData.texture !== override.texture) continue
+            const material = mesh.material as THREE.MeshBasicMaterial
+            if (material.map) ownedMaps.add(material.map)
+            material.map = map
+          }
+        }
+      }
+      const finishes = readOnly ? undefined : new PlacementFinishPreview(container)
       resources.push(() => finishes?.dispose())
       const update = () => {
         const state = useStickerEditor.getState()
         element.style.cursor = 'grab'
         const placements = [...state.applied]
         if (state.projection && state.sticker)
-          placements.push({ sticker: state.sticker, projection: state.projection, imagePath: state.stickerImagePath })
+          placements.push({
+            sticker: state.sticker,
+            projection: state.projection,
+            imagePath: state.stickerImagePath
+          })
         if (finishes && state.atlas) finishes.update(state.atlas, placements)
-        const overrides = readOnly
-          ? fullColorPreviewTextures.get(previewModel!)
-          : state.atlas ? fullColorStickerTextures(state.atlas, placements) : undefined
-        const active = new Set<number>()
-        for (const override of overrides ?? []) {
-          active.add(override.texture)
-          let map = previewMaps.get(override.texture)
-          if (!map) {
-            map = createTexture(override.rgba, override.width, override.height) as THREE.DataTexture
-            previewMaps.set(override.texture, map)
-            ownedMaps.add(map)
-          } else {
-            // DataTexture uploads use bottom-up rows, matching createTexture.
-            const stride = override.width * 4
-            for (let row = 0; row < override.height; row++)
-              map.image.data.set(
-                override.rgba.subarray(row * stride, (row + 1) * stride),
-                (override.height - row - 1) * stride
-              )
-            map.needsUpdate = true
-          }
-        }
-        flat.forEach((mesh, index) => {
-          const material = mesh.material as THREE.MeshBasicMaterial
-          const texture = mesh.userData.texture as number
-          // Restore the unpainted map when dragging away from a page.
-          material.map = active.has(texture) ? previewMaps.get(texture)! : baseMaps[index]
-        })
         dirty = true
       }
       let updatePending = false
@@ -393,7 +375,10 @@ export function StickerViewport({
           ),
           camera
         )
-        const hit = raycaster.intersectObjects(flat.filter((m) => m.visible), false)[0]
+        const hit = raycaster.intersectObjects(
+          flat.filter((m) => m.visible),
+          false
+        )[0]
         if (!hit?.uv) return
         const texture = hit.object.userData.texture as number
         if (

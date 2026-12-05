@@ -6,7 +6,7 @@ import {
   STICKER_TEXTURE_SCALE,
   bakeProjectedStickers,
   fullColorStickerTextures,
-  prepareStickerAtlas,
+  preparePaintedAtlas,
   validateStudioNormalLayout,
   validateStudioTextureLayout
 } from '../src/renderer/src/libs/web-hlmv/lib/sticker-atlas'
@@ -73,9 +73,10 @@ export function bake(
       }
     }
   })
-  const atlas = prepareStickerAtlas(
+  const atlas = preparePaintedAtlas(
     new Uint8Array(source),
-    !Object.values(STOCK_STICKER_MODELS).some((entry) => entry.sha256 === recipe.sourceSha256)
+    !Object.values(STOCK_STICKER_MODELS).some((entry) => entry.sha256 === recipe.sourceSha256),
+    placements
   )
   const model = bakeProjectedStickers(atlas, placements)
   const textures = fullColorStickerTextures(

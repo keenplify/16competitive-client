@@ -21,8 +21,9 @@ export type AtlasFace = {
   points: V3[]
   tile: [number, number, number, number]
 }
-export type StickerAtlas = { model: Uint8Array; faces: AtlasFace[]; extent: number }
+export type StickerAtlas = { model: Uint8Array; faces: AtlasFace[]; extent: number; density?: number }
 import {
+  stickerDepthLimit,
   STICKER_TEXTURE_SCALE,
   STICKER_TEXTURE_BYTE_LIMIT
 } from '../../../../../shared/sticker-rendering'
@@ -194,6 +195,70 @@ export function validateStickerSourceLayout(bytes: Uint8Array): void {
   }
 }
 
+type ArtworkPlacement = { sticker: StickerPixels; projection: Projection }
+
+function faceProjection(face: AtlasFace, p: Projection, width: number, height: number, cos: number, sin: number) {
+  const normal = cross(sub(face.points[1], face.points[0]), sub(face.points[2], face.points[0]))
+  // Signed front-facing gate prevents the far side of a shared material receiving the decal.
+  const depth = width * stickerDepthLimit(dot(normal, p.normal) / length(normal))
+  if (!depth) return undefined
+  const relative = face.points.map((point) => sub(point, p.center))
+  const coordinates = relative.map((v) => [dot(v, p.right), dot(v, p.up), dot(v, p.normal)])
+  if (
+    coordinates.every((v) => v[2] > depth) ||
+    coordinates.every((v) => v[2] < -depth)
+  )
+    return undefined
+  const projected = coordinates.map((v) => [
+    (v[0] * cos + v[1] * sin) / width,
+    (-v[0] * sin + v[1] * cos) / height
+  ])
+  if (
+    [0, 1].some(
+      (axis) =>
+        projected.every((v) => v[axis] < -0.55) || projected.every((v) => v[axis] > 0.55)
+    )
+  )
+    return undefined
+  return { coordinates, projected, depth }
+}
+
+// A small UV island on a legacy weapon can give a sticker only a few dozen
+// texels. Spend extra atlas space on the faces under the artwork, while
+// preserving the original vertices, bone weights and 512px engine pages.
+export function preparePaintedAtlas(
+  input: Uint8Array,
+  decodeTranslations: boolean,
+  placements: readonly ArtworkPlacement[],
+  orient?: (atlas: StickerAtlas) => void
+): StickerAtlas {
+  const base = prepareStickerAtlas(input, decodeTranslations)
+  orient?.(base)
+  const painted = new Set<number>()
+  for (const { projection, sticker } of placements) {
+    const p = validateProjection(projection)
+    const width = base.extent * p.size
+    const height = width * sticker.height / sticker.width
+    const angle = p.angle * Math.PI / 180
+    const cos = Math.cos(angle), sin = Math.sin(angle)
+    base.faces.forEach((face, index) => {
+      if (faceProjection(face, p, width, height, cos, sin)) painted.add(index)
+    })
+  }
+  if (painted.size) {
+    for (const boost of [4, 2]) {
+      try {
+        const atlas = buildStickerAtlas(input, decodeTranslations, base.density ?? 1, painted, boost)
+        orient?.(atlas)
+        return atlas
+      } catch (error) {
+        if (!(error instanceof Error) || error.message !== 'atlas-capacity') throw error
+      }
+    }
+  }
+  return base
+}
+
 export function prepareStickerAtlas(input: Uint8Array, decodeTranslations = false): StickerAtlas {
   for (const density of [1, 0.5, 0.25, 0.125]) {
     try {
@@ -204,10 +269,28 @@ export function prepareStickerAtlas(input: Uint8Array, decodeTranslations = fals
   }
   throw new Error('MODEL_UNSUPPORTED')
 }
+// A bevel can have real surface area even when its authored texture coordinates
+// collapse to a line. Give painted bevels a planar chart in model space.
+function bevelChart(points: V3[], uv: number[][]) {
+  const [a, b, c] = uv
+  const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+  if (Math.abs(area) > 0.001) return undefined
+  const ab = sub(points[1], points[0]), ac = sub(points[2], points[0])
+  const width = length(ab)
+  if (width < 1e-6) return undefined
+  const height = length(cross(ab, ac)) / width
+  if (height < 1e-6) return undefined
+  const texelsPerUnit = 16
+  return { uv: [[0, 0], [width * texelsPerUnit, 0],
+    [dot(ab, ac) / width * texelsPerUnit, height * texelsPerUnit]] }
+}
+
 function buildStickerAtlas(
   input: Uint8Array,
   decodeTranslations: boolean,
-  density: number
+  density: number,
+  painted?: ReadonlySet<number>,
+  boost = 1
 ): StickerAtlas {
   validateStickerSourceLayout(input)
   validateStudioNormalLayout(input)
@@ -326,39 +409,6 @@ function buildStickerAtlas(
                 : j % 2
                   ? [vertices[j - 1], vertices[j - 2], vertices[j]]
                   : [vertices[j - 2], vertices[j - 1], vertices[j]]
-            const lowX = Math.min(...tri.map((v) => v[2])),
-              lowY = Math.min(...tri.map((v) => v[3]))
-            const spanX = Math.max(...tri.map((v) => v[2])) - lowX,
-              spanY = Math.max(...tri.map((v) => v[3])) - lowY
-            // Fit large authored UV spans in a bounded atlas page. Keep aspect ratio
-            // and map sampling/triangle UVs through the same scale.
-            const scale = Math.min(density, (PAGE - PAD * 2 - 1) / Math.max(1, spanX, spanY))
-            const width = Math.ceil(spanX * scale) + 1 + PAD * 2,
-              height = Math.ceil(spanY * scale) + 1 + PAD * 2
-            const slot = allocate(original, width, height),
-              page = pages[slot.page]
-            for (let y = 0; y < height; y++)
-              for (let x = 0; x < width; x++) {
-                const sx = Math.max(
-                    0,
-                    Math.min(texture.width - 1, Math.round(lowX + (x - PAD) / scale))
-                  ),
-                  sy = Math.max(
-                    0,
-                    Math.min(texture.height - 1, Math.round(lowY + (y - PAD) / scale))
-                  )
-                page.pixels[(slot.y + y) * PAGE + slot.x + x] =
-                  source[texture.offset + sy * texture.width + sx]
-              }
-            const remapped = tri.map(
-              (c) =>
-                [
-                  c[0],
-                  c[1],
-                  Math.round((c[2] - lowX) * scale) + slot.x + PAD,
-                  Math.round((c[3] - lowY) * scale) + slot.y + PAD
-                ] as Corner
-            )
             const points = tri.map((c) => {
               if (c[0] < 0 || c[0] >= part.numVerts || c[1] < 0 || c[1] >= part.numNorms)
                 throw new Error('model')
@@ -375,6 +425,51 @@ function buildStickerAtlas(
               max = max.map((v, i) => Math.max(v, point[i])) as V3
               return point
             })
+            const enhanced = pi === 0 && painted?.has(faces.length)
+            const sourceUv = tri.map(c => [c[2], c[3]])
+            const chart = enhanced ? bevelChart(points, sourceUv) : undefined
+            const uv = chart?.uv ?? sourceUv
+            const lowX = Math.min(...uv.map(v => v[0])), lowY = Math.min(...uv.map(v => v[1]))
+            const spanX = Math.max(...uv.map(v => v[0])) - lowX
+            const spanY = Math.max(...uv.map(v => v[1])) - lowY
+            // Fit large authored UV spans in a bounded atlas page. Keep aspect ratio
+            // and map sampling/triangle UVs through the same scale.
+            const tileDensity = enhanced ? density * boost : density
+            const scale = Math.min(tileDensity, (PAGE - PAD * 2 - 1) / Math.max(1, spanX, spanY))
+            const width = Math.ceil(spanX * scale) + 1 + PAD * 2,
+              height = Math.ceil(spanY * scale) + 1 + PAD * 2
+            const slot = allocate(original, width, height),
+              page = pages[slot.page]
+            for (let y = 0; y < height; y++)
+              for (let x = 0; x < width; x++) {
+                let u = lowX + (x - PAD) / scale, v = lowY + (y - PAD) / scale
+                if (chart) {
+                  // Recover the authored weapon texel under the new sticker coordinates.
+                  const t = v / chart.uv[2][1]
+                  const r = (u - t * chart.uv[2][0]) / chart.uv[1][0]
+                  u = sourceUv[0][0] + r * (sourceUv[1][0] - sourceUv[0][0]) + t * (sourceUv[2][0] - sourceUv[0][0])
+                  v = sourceUv[0][1] + r * (sourceUv[1][1] - sourceUv[0][1]) + t * (sourceUv[2][1] - sourceUv[0][1])
+                }
+                const sx = Math.max(
+                    0,
+                    Math.min(texture.width - 1, Math.round(u))
+                  ),
+                  sy = Math.max(
+                    0,
+                    Math.min(texture.height - 1, Math.round(v))
+                  )
+                page.pixels[(slot.y + y) * PAGE + slot.x + x] =
+                  source[texture.offset + sy * texture.width + sx]
+              }
+            const remapped = tri.map(
+              (c, corner) =>
+                [
+                  c[0],
+                  c[1],
+                  Math.round((uv[corner][0] - lowX) * scale) + slot.x + PAD,
+                  Math.round((uv[corner][1] - lowY) * scale) + slot.y + PAD
+                ] as Corner
+            )
             if (pi === 0)
               faces.push({
                 submodel: model.bodyParts[bi].modelIndex + pi * 112,
@@ -481,7 +576,7 @@ function buildStickerAtlas(
   modelTextures(output)
   validateStudioNormalLayout(output)
   validateStudioTextureLayout(output)
-  return { model: output, faces, extent: length(sub(max, min)) }
+  return { model: output, faces, density, extent: length(sub(max, min)) }
 }
 
 export function validateProjection(value: unknown): Projection {
@@ -552,37 +647,20 @@ export function projectedStickerLayers(
       cos = Math.cos(angle),
       sin = Math.sin(angle)
     for (const face of atlas.faces) {
-      const normal = cross(sub(face.points[1], face.points[0]), sub(face.points[2], face.points[0]))
-      // Signed front-facing gate prevents the far side of a shared material receiving the decal.
-      if (dot(normal, p.normal) / length(normal) < 0.15) continue
+      const result = faceProjection(face, p, width, height, cos, sin)
+      if (!result) continue
+      const { coordinates, projected, depth } = result
       const [a, b, c] = face.uv,
         den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
       if (Math.abs(den) < 0.001) continue
-      const relative = face.points.map((point) => sub(point, p.center))
-      const coordinates = relative.map((v) => [dot(v, p.right), dot(v, p.up), dot(v, p.normal)])
-      if (
-        coordinates.every((v) => v[2] > width * 0.7) ||
-        coordinates.every((v) => v[2] < -width * 0.7)
-      )
-        continue
-      const projected = coordinates.map((v) => [
-        (v[0] * cos + v[1] * sin) / width,
-        (-v[0] * sin + v[1] * cos) / height
-      ])
-      if (
-        [0, 1].some(
-          (axis) =>
-            projected.every((v) => v[axis] < -0.55) || projected.every((v) => v[axis] > 0.55)
-        )
-      )
-        continue
       const [tx, ty, tw, th] = face.tile
       // Invert the affine projection to bound this decal in UV space. Small
       // stickers must not scan every texel of large face tiles at 4x resolution.
       const [pa, pb, pc] = projected
       const determinant = (pb[1] - pc[1]) * (pa[0] - pc[0]) + (pc[0] - pb[0]) * (pa[1] - pc[1])
-      if (Math.abs(determinant) < 1e-12) continue
-      const corners = [
+      // An edge-on face projects to a line. Sample it over its own tile
+      // to extend the same stripe of artwork across the bevel.
+      const corners = Math.abs(determinant) < 1e-12 ? [[tx, ty], [tx + tw, ty + th]] : [
         [-0.5, -0.5],
         [0.5, -0.5],
         [-0.5, 0.5],
@@ -616,7 +694,7 @@ export function projectedStickerLayers(
           const v = ((c[1] - a[1]) * (ax - c[0]) + (a[0] - c[0]) * (ay - c[1])) / den,
             w = 1 - u - v
           const pz = coordinates[0][2] * u + coordinates[1][2] * v + coordinates[2][2] * w
-          if (Math.abs(pz) > width * 0.7) continue
+          if (Math.abs(pz) > depth) continue
           const sx = Math.floor((pa[0] * u + pb[0] * v + pc[0] * w + 0.5) * sticker.width)
           const sy = Math.floor((0.5 - pa[1] * u - pb[1] * v - pc[1] * w) * sticker.height)
           if (sx < 0 || sy < 0 || sx >= sticker.width || sy >= sticker.height) continue

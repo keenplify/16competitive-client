@@ -1,9 +1,10 @@
+import { stickerDepthLimit } from '../../../../../shared/sticker-rendering'
 import { modelTextures, type StickerPixels } from '../../../../../shared/sticker-model'
 import type { Projection, StickerAtlas, AtlasFace } from './sticker-atlas'
 import catalog from './native-sticker-finishes.json'
 
 type V = [number, number, number]
-type Point = { u: number; v: number; xyz: V }
+type Point = { u: number; v: number; depth: number; xyz: V }
 type Placement = {
   sticker: StickerPixels
   projection: Projection
@@ -23,7 +24,7 @@ const unit = (a: V): V => {
   const n = Math.hypot(...a) || 1
   return [a[0] / n, a[1] / n, a[2] / n]
 }
-function clip(poly: Point[], axis: 'u' | 'v', edge: number, sign: number) {
+function clip(poly: Point[], axis: 'u' | 'v' | 'depth', edge: number, sign: number) {
   const out: Point[] = []
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i],
@@ -37,6 +38,7 @@ function clip(poly: Point[], axis: 'u' | 'v', edge: number, sign: number) {
       out.push({
         u: lerp(a.u, b.u),
         v: lerp(a.v, b.v),
+        depth: lerp(a.depth, b.depth),
         xyz: [lerp(a.xyz[0], b.xyz[0]), lerp(a.xyz[1], b.xyz[1]), lerp(a.xyz[2], b.xyz[2])]
       })
     }
@@ -85,13 +87,16 @@ function emitFace(
     width = extent * p.size,
     height = (width * placement.sticker.height) / placement.sticker.width
   const delta = face.points.map((q) => minus(q, p.center))
-  if (
+  const depth = width * stickerDepthLimit(
     dot(
       unit(cross(minus(face.points[1], face.points[0]), minus(face.points[2], face.points[0]))),
       p.normal
-    ) < 0.15 ||
-    delta.every((d) => dot(d, p.normal) > width * 0.7) ||
-    delta.every((d) => dot(d, p.normal) < -width * 0.7)
+    )
+  )
+  if (
+    !depth ||
+    delta.every((d) => dot(d, p.normal) > depth) ||
+    delta.every((d) => dot(d, p.normal) < -depth)
   )
     return
   const boneAt = view.getInt32(part + 84, true),
@@ -106,6 +111,7 @@ function emitFace(
       u = dot(d, p.up),
       v = vertAt + ids[i] * 12
     return {
+      depth: dot(d, p.normal),
       u: 0.5 + (r * co + u * si) / width,
       v: 0.5 - (-r * si + u * co) / height,
       xyz: [view.getFloat32(v, true), view.getFloat32(v + 4, true), view.getFloat32(v + 8, true)]
@@ -114,6 +120,8 @@ function emitFace(
   const normal = unit(
     cross(minus(points[1].xyz, points[0].xyz), minus(points[2].xyz, points[0].xyz))
   )
+  const surfacePoints = clip(clip(points, 'depth', -depth, 1), 'depth', depth, -1)
+  if (surfacePoints.length < 3) return
   const bound = (key: 'u' | 'v', min: boolean) =>
     Math.max(
       0,
@@ -148,7 +156,7 @@ function emitFace(
       )
         continue
       const cell = clip(
-        clip(clip(clip(points, 'u', x / GRID, 1), 'u', (x + 1) / GRID, -1), 'v', y / GRID, 1),
+        clip(clip(clip(surfacePoints, 'u', x / GRID, 1), 'u', (x + 1) / GRID, -1), 'v', y / GRID, 1),
         'v',
         (y + 1) / GRID,
         -1

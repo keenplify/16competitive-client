@@ -23,6 +23,7 @@ import {
   STICKER_TEXTURE_SCALE,
   fullColorStickerTextures,
   fullColorPreviewTextures,
+  preparePaintedAtlas,
   prepareStickerAtlas
 } from '../../libs/web-hlmv/lib/sticker-atlas'
 import { inventoryText as t, type InventoryText } from './inventory-i18n'
@@ -487,7 +488,6 @@ export async function previewAppliedStickers(
   }
   const entry = { promise: Promise.resolve(bytes), bytes: 0 }
   entry.promise = (async () => {
-    const atlas = prepareStickerAtlas(new Uint8Array(bytes), weaponKey.startsWith('skin:'))
     const layers = await Promise.all(
       applied.map(async (item) => ({
         imagePath: item.imagePath,
@@ -495,6 +495,7 @@ export async function previewAppliedStickers(
         projection: item.projection!
       }))
     )
+    const atlas = preparePaintedAtlas(new Uint8Array(bytes), weaponKey.startsWith('skin:'), layers)
     const output = bakeProjectedStickers(atlas, layers).slice().buffer as ArrayBuffer
     const textures = fullColorStickerTextures(atlas, layers, STICKER_TEXTURE_SCALE)
     fullColorPreviewTextures.set(output, textures)
