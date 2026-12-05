@@ -1,3 +1,4 @@
+import { stickerFinish } from '../../shared/sticker-finish-png'
 import { ALL_STOCK_STICKER_MODELS } from '../../shared/stock-sticker-models'
 import { createHash } from 'node:crypto'
 import type { StickerPixels } from '../../shared/sticker-model'
@@ -51,7 +52,7 @@ export async function bakeStickerRecipe(
       throw new Error('STICKER_IMAGE_INVALID')
     placements.push({
       imagePath: item.imagePath,
-      sticker: await decodeImage(bytes),
+      sticker: { ...(await decodeImage(bytes)), finish: stickerFinish(bytes) },
       projection: item.projection
     })
   }

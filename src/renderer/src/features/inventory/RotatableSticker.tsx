@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { imageData } from './inventory.store'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Sticker } from 'lucide-react'
 import { useTranslation } from '../i18n/i18n'
 import labels from '../skins/skin-preview-translations.json'
@@ -8,7 +9,11 @@ import './rotatable-sticker.css'
 
 const finishes: Readonly<Record<string, string>> = catalog
 
-export function RotatableSticker({ imagePath, name, artwork }: {
+export function RotatableSticker({
+  imagePath,
+  name,
+  artwork
+}: {
   imagePath: string
   name: string
   artwork?: string
@@ -18,11 +23,28 @@ export function RotatableSticker({ imagePath, name, artwork }: {
   const [pitch, setPitch] = useState(0)
   const last = useRef<{ id: number; x: number; y: number } | null>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
-  const profile = finishes[imagePath.split('/')[3]] ?? ''
-  const [style, mask, normals, ramp] = profile.split(':')
+  const [uploaded, setUploaded] = useState<{ path: string; profile?: string }>()
+  const imported = finishes[imagePath.split('/')[3]]
+  useEffect(() => {
+    let active = true
+    if (!imported && imagePath)
+      void imageData(imagePath)
+        .then((data) => {
+          if (active) setUploaded({ path: imagePath, profile: data.pixels.finish })
+        })
+        .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [imagePath, imported])
+  const profile = imported ?? (uploaded?.path === imagePath ? uploaded.profile : undefined) ?? ''
+  const bands = useMemo(() => profile.split('|').map((p) => p.split(':')), [profile])
   const colors = useMemo(
-    () => (profile ? chromeTexture(style + ':' + (ramp ?? '')).subarray(4096) : null),
-    [profile, style, ramp]
+    () =>
+      profile
+        ? bands.map(([style, , , ramp]) => chromeTexture(style + ':' + (ramp ?? '')).subarray(4096))
+        : null,
+    [profile, bands]
   )
   const turn = (dx: number, dy: number) => {
     setYaw((v) => Math.max(-80, Math.min(80, v + dx)))
@@ -34,16 +56,21 @@ export function RotatableSticker({ imagePath, name, artwork }: {
     const field = ctx.createImageData(12, 12)
     const angle = 1.6 * Math.sin((yaw * Math.PI) / 180) + 0.5 * Math.sin((pitch * Math.PI) / 180)
     for (let i = 0; i < 144; i++) {
+      const band = Math.max(
+        0,
+        bands.findIndex((b) => b[1] && b[1][i] !== '0')
+      )
+      const [, mask, normals] = bands[band]
       const base = normals
         ? (32 + parseInt(normals[i * 2], 16) * 12) / 255
         : 0.28 + (0.32 * (i % 12)) / 12 + (0.18 * Math.floor(i / 12)) / 12
       const phase = base + angle
       const index = 3 * Math.floor(255 * (phase - Math.floor(phase)))
-      field.data.set(colors.subarray(index, index + 3), i * 4)
+      field.data.set(colors[band].subarray(index, index + 3), i * 4)
       field.data[i * 4 + 3] = mask ? parseInt(mask[i], 16) * 17 : 255
     }
     ctx.putImageData(field, 0, 0)
-  }, [colors, mask, normals, yaw, pitch, artwork])
+  }, [colors, bands, yaw, pitch, artwork])
   return (
     <div
       className="sticker-inspect-stage"

@@ -31,6 +31,7 @@ struct Artwork {
     image_path: String,
 }
 struct Pixels {
+    material_png: Vec<u8>,
     width: u32,
     height: u32,
     rgba: Vec<u8>,
@@ -149,6 +150,7 @@ fn pixels(bytes: &[u8]) -> Result<Pixels, String> {
         }
     }
     Ok(Pixels {
+        material_png: if bytes.windows(11).any(|s| s == b"16c-finish\0") { bytes.to_vec() } else { Vec::new() },
         width: frame.width,
         height: frame.height,
         rgba,
@@ -173,6 +175,7 @@ fn bake(
                 let object = Object::new(ctx.clone())?;
                 object.set("width", image.width)?;
                 object.set("height", image.height)?;
+                object.set("materialPng", ArrayBuffer::new(ctx.clone(), image.material_png)?)?;
                 object.set("rgba", ArrayBuffer::new(ctx.clone(), image.rgba)?)?;
                 array.set(i, object)?;
             }
@@ -507,6 +510,7 @@ mod tests {
         let input = serde_json::json!({"recipes":[value]}).to_string();
         let recipe = recipes(input.as_bytes()).unwrap().remove(0);
         let image = || Pixels {
+            material_png: Vec::new(),
             width: 4,
             height: 4,
             rgba: [230, 40, 20, 255].repeat(16),

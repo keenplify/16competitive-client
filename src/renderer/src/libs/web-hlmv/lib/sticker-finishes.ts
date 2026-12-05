@@ -224,7 +224,12 @@ export function addNativeFinishes(
   placements: readonly Placement[]
 ): Uint8Array {
   const active = placements
-    .map((p, index) => ({ p, index, profile: styles[p.imagePath?.split('/')[3] ?? ''] }))
+    .flatMap((p, index) =>
+      (p.sticker.finish ?? styles[p.imagePath?.split('/')[3] ?? ''] ?? '')
+        .split('|')
+        .filter((profile) => profile && !/^.:0{144}:/.test(profile))
+        .map((profile) => ({ p, index, profile }))
+    )
     .filter((v) => v.profile)
   if (!active.length) return model
   const view = new DataView(model.buffer, model.byteOffset, model.byteLength),

@@ -95,8 +95,13 @@ export function validateStudioTextureLayout(bytes: Uint8Array): void {
   range(view.getInt32(200, true), view.getInt32(192, true) * view.getInt32(196, true) * 2)
   let cursor = boundary
   for (const texture of textures) {
-    if (texture.offset !== cursor) throw new Error('model')
-    cursor += texture.width * texture.height + 768
+    // Some compilers align indexed pixels to a four-byte boundary after the skin table.
+    if (texture.offset !== cursor) {
+      const aligned = Math.ceil(cursor / 4) * 4
+      if (texture.offset !== aligned || bytes.subarray(cursor, aligned).some((byte) => byte !== 0))
+        throw new Error('model')
+    }
+    cursor = texture.offset + texture.width * texture.height + 768
   }
   if (cursor !== bytes.length) throw new Error('model')
   const bodies = view.getInt32(204, true),

@@ -1,4 +1,5 @@
 // Embedded in QuickJS: no filesystem, network, Node or Electron capabilities.
+import { stickerFinish } from '../src/shared/sticker-finish-png'
 import { parseStickerRecipes } from '../src/shared/sticker-recipes'
 import { STOCK_STICKER_MODELS } from '../src/shared/stock-sticker-models'
 import {
@@ -47,7 +48,7 @@ export function recipes(json: string): string {
 export function bake(
   json: string,
   source: ArrayBuffer,
-  images: { width: number; height: number; rgba: ArrayBuffer }[]
+  images: { width: number; height: number; materialPng?: ArrayBuffer; rgba: ArrayBuffer }[]
 ): { model: ArrayBuffer; textures: ArrayBuffer } {
   const [recipe] = parseStickerRecipes({ recipes: [JSON.parse(json)] })
   if (source.byteLength > 16 * 1024 * 1024 || images.length !== recipe.stickers.length)
@@ -65,7 +66,11 @@ export function bake(
     return {
       imagePath: item.imagePath,
       projection: item.projection,
-      sticker: { ...image, rgba: new Uint8Array(image.rgba) }
+      sticker: {
+        ...image,
+        finish: image.materialPng ? stickerFinish(new Uint8Array(image.materialPng)) : undefined,
+        rgba: new Uint8Array(image.rgba)
+      }
     }
   })
   const atlas = prepareStickerAtlas(

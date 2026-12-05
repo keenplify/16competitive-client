@@ -6,7 +6,7 @@ export function isHandTexture(name: string): boolean {
 }
 
 /** Private AK-47 editor: immutable, palette-preserving IDST v10 texture baking. */
-export type StickerPixels = { width: number; height: number; rgba: Uint8Array }
+export type StickerPixels = { width: number; height: number; rgba: Uint8Array; finish?: string }
 export type StickerPlacement = {
   texture: number
   u: number

@@ -16,7 +16,15 @@ import {
 } from '../src/shared/sticker-model.ts'
 
 test('holo spectrum lookup tables retain visible RGB independently of texture alpha', async () => {
-  const catalog = JSON.parse(await readFile(new URL('../src/renderer/src/libs/web-hlmv/lib/native-sticker-finishes.json', import.meta.url), 'utf8'))
+  const catalog = JSON.parse(
+    await readFile(
+      new URL(
+        '../src/renderer/src/libs/web-hlmv/lib/native-sticker-finishes.json',
+        import.meta.url
+      ),
+      'utf8'
+    )
+  )
   let sampled = 0
   for (const [image, profile] of Object.entries(catalog)) {
     const [style, , , ramp] = profile.split(':')
@@ -45,7 +53,9 @@ const { parseStickerSnapshot, parseStickerProjection } = await import(
 const modulePath = path.join(temp, 'atlas.mjs')
 await build({
   entryPoints: [
-    fileURLToPath(new URL('../src/renderer/src/libs/web-hlmv/lib/sticker-atlas.ts', import.meta.url))
+    fileURLToPath(
+      new URL('../src/renderer/src/libs/web-hlmv/lib/sticker-atlas.ts', import.meta.url)
+    )
   ],
   outfile: modulePath,
   bundle: true,
@@ -255,6 +265,21 @@ test(
     const source = new Uint8Array(await readFile(process.env.STICKER_TEST_MODEL)),
       before = source.slice()
     const atlas = prepareStickerAtlas(source)
+    // Soundings aligns the first texture after its two-byte skin-table entry.
+    const boundary = new DataView(source.buffer).getInt32(188, true)
+    const padded = new Uint8Array(source.length + 4)
+    padded.set(source.subarray(0, boundary))
+    padded.set(source.subarray(boundary), boundary + 4)
+    const header = new DataView(padded.buffer)
+    header.setInt32(72, padded.length, true)
+    header.setInt32(188, boundary + 2, true)
+    for (let i = 0; i < header.getInt32(180, true); i++) {
+      const offset = header.getInt32(184, true) + i * 80 + 76
+      header.setInt32(offset, header.getInt32(offset, true) + 4, true)
+    }
+    assert.doesNotThrow(() => validateStudioTextureLayout(padded))
+    padded[boundary + 2] = 1
+    assert.throws(() => validateStudioTextureLayout(padded), /model/)
     assert.deepEqual(source, before)
     assert.ok(atlas.faces.length > 0)
     const grip = modelTextures(source).findIndex((t) => t.name === 'handle.bmp')

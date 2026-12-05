@@ -1,3 +1,4 @@
+import { stickerFinish } from '../../../../shared/sticker-finish-png'
 import { fundsMessage } from '../skins/funds-message'
 import { useLoadoutGameStore } from '../skins/loadout-game.store'
 import type { GameVersion } from '../../../../shared/game-version'
@@ -54,7 +55,7 @@ type InventoryState = {
 let generation = 0
 const purchaseIntents = new Map<string, StickerBuy>()
 const imageCache = new Map<string, Promise<{ url: string; pixels: StickerPixels }>>()
-async function imageData(path: string) {
+export async function imageData(path: string) {
   let promise = imageCache.get(path)
   if (!promise) {
     promise = (async () => {
@@ -72,7 +73,12 @@ async function imageData(path: string) {
         const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height)
         return {
           url: canvas.toDataURL('image/png'),
-          pixels: { width: bitmap.width, height: bitmap.height, rgba: new Uint8Array(pixels.data) }
+          pixels: {
+            finish: stickerFinish(new Uint8Array(bytes)),
+            width: bitmap.width,
+            height: bitmap.height,
+            rgba: new Uint8Array(pixels.data)
+          }
         }
       } finally {
         bitmap.close()
@@ -91,7 +97,7 @@ function errorKey(error: unknown): InventoryText {
       ? 'changed'
       : message.includes('LIMIT')
         ? 'limit'
-        : message.includes('MODEL')
+        : message.includes('MODEL') || message === 'model' || message === 'atlas-capacity'
           ? 'modelError'
           : 'error'
 }
@@ -423,7 +429,7 @@ useAuthStore.subscribe((state, previous) => {
     atlas: undefined,
     applied: [],
     sticker: undefined,
-      stickerImagePath: undefined,
+    stickerImagePath: undefined,
     projection: undefined,
     placed: false,
     busy: false

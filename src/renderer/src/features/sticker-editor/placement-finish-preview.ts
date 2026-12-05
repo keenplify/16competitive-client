@@ -29,25 +29,30 @@ void main() {
   vec4 sampleData = texture2D(surface, atlasUv);
   float strength = sampleData.g * sampleData.a;
   if (strength < 0.01) discard;
-  float row = floor(sampleData.r * 5.0);
+  float row = floor(sampleData.r * 20.0);
   float phase = sampleData.b;
   for (int i = 0; i < 5; i++) {
-    if (abs(row - float(i)) < 0.5) phase += dot(normalize(viewAxis), sweep[i]);
+    if (abs(floor(row / 4.0) - float(i)) < 0.5) phase += dot(normalize(viewAxis), sweep[i]);
   }
-  vec3 color = texture2D(palette, vec2(fract(phase), (row + 0.5) / 5.0)).rgb;
+  vec3 color = texture2D(palette, vec2(fract(phase), (row + 0.5) / 20.0)).rgb;
   gl_FragColor = vec4(color, strength);
 }`
 
 // Keep opacity even for paper stickers so later placements cover earlier highlights.
 function finishPixels(sticker: StickerPixels, profile: string, slot: number): StickerPixels {
-  const [, mask, normals] = profile.split(':')
+  const bands = profile.split('|').map((p) => p.split(':'))
   const { width, height } = sticker
   const rgba = new Uint8Array(sticker.rgba.length)
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4
       const cell = Math.floor((y * 12) / height) * 12 + Math.floor((x * 12) / width)
-      rgba[i] = Math.round((255 * (slot + 0.5)) / slots)
+      const band = Math.max(
+        0,
+        bands.findIndex((fields) => fields[1] && fields[1][cell] !== '0')
+      )
+      const [, mask, normals] = bands[band]
+      rgba[i] = Math.round((255 * (slot * 4 + band + 0.5)) / (slots * 4))
       rgba[i + 1] = profile ? (mask ? parseInt(mask[cell], 16) * 17 : 255) : 0
       rgba[i + 2] = normals
         ? parseInt(normals[cell * 2], 16) * 12 + 32
@@ -64,9 +69,9 @@ export class PlacementFinishPreview {
     { texture: THREE.DataTexture; material: THREE.ShaderMaterial; meshes: THREE.Mesh[] }
   >()
   private readonly palette = new THREE.DataTexture(
-    new Uint8Array(256 * slots * 4),
+    new Uint8Array(256 * slots * 16),
     256,
-    slots,
+    slots * 4,
     THREE.RGBAFormat
   )
   private readonly sweep = Array.from({ length: slots }, () => new THREE.Vector3())
@@ -77,19 +82,23 @@ export class PlacementFinishPreview {
 
   update(atlas: StickerAtlas, placements: Placement[]) {
     for (const page of this.pages.values()) for (const mesh of page.meshes) mesh.visible = false
-    const finishes = placements.map((p) => catalog[p.imagePath?.split('/')[3] ?? ''] ?? '')
+    const finishes = placements.map(
+      (p) => p.sticker.finish ?? catalog[p.imagePath?.split('/')[3] ?? ''] ?? ''
+    )
     if (!finishes.some(Boolean)) return
     const paletteKey = finishes.join('|')
     if (paletteKey !== this.paletteKey) {
       finishes.forEach((profile, slot) => {
         if (!profile) return
-        const [style, , , ramp] = profile.split(':')
-        const colors = chromeTexture(style + ':' + (ramp ?? '')).subarray(4096)
-        for (let i = 0; i < 256; i++) {
-          const at = (slot * 256 + i) * 4
-          this.palette.image.data.set(colors.subarray(i * 3, i * 3 + 3), at)
-          this.palette.image.data[at + 3] = 255
-        }
+        profile.split('|').forEach((band, index) => {
+          const [style, , , ramp] = band.split(':')
+          const colors = chromeTexture(style + ':' + (ramp ?? '')).subarray(4096)
+          for (let i = 0; i < 256; i++) {
+            const at = ((slot * 4 + index) * 256 + i) * 4
+            this.palette.image.data.set(colors.subarray(i * 3, i * 3 + 3), at)
+            this.palette.image.data[at + 3] = 255
+          }
+        })
       })
       this.palette.needsUpdate = true
       this.paletteKey = paletteKey
