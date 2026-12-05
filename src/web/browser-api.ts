@@ -1,3 +1,4 @@
+import { readWebStockModel } from './web-stock-model'
 import { readCustomScoreboard, saveCustomScoreboard } from './browser-scoreboard'
 import { getPttKeys, PTT_KEYS_KEY } from './browser-ptt-keys'
 import { parseVoicePttKeys } from '../shared/voice-ptt-keys'
@@ -1474,6 +1475,9 @@ const api: Window['api'] = {
           { baseUrl: window.location.origin }
         )
       }
+
+      const stockModel = readWebStockModel(normalized)
+      if (stockModel) return stockModel
 
       const bundled = bundledModels[normalized.toLowerCase()]
       if (bundled) {

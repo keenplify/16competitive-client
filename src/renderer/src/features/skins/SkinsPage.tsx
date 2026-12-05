@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom'
 import { MusicKitInventory, MusicKitSlot } from './MusicKitLoadout'
 import { useMusicKitsStore } from './music-kits.store'
 import { STOCK_CHARACTERS } from '../../../../shared/skins'
+import { stockCharacterPortraits } from './stock-character-portraits'
 import { CharacterPanel } from './CharacterPanel'
 import { useCharacterLoadoutStore } from './character-loadout.store'
 import { useTranslation } from '../i18n/i18n'
@@ -716,12 +717,11 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
                             className="block w-full text-left"
                           >
                             <span className="block h-64">
-                              <SkinModelThumbnail
-                                showAppliedStickers
-                                cacheKey={`stock-character:${model}`}
-                                weaponKey={`player_${modelTeam}`}
-                                modelPath={`player/${model}/${model}.mdl`}
-                                fallback={model.toUpperCase()}
+                              <img
+                                src={stockCharacterPortraits[model]}
+                                className="h-full w-full object-contain p-1"
+                                alt=""
+                                draggable={false}
                               />
                             </span>
                             <span className="block text-sm font-bold">{model.toUpperCase()}</span>
