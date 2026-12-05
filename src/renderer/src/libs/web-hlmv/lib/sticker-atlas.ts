@@ -1,3 +1,4 @@
+import { addNativeFinishes } from './sticker-finishes'
 /** Framework-free GoldSrc authoring used by both the editor and Electron main. */
 import { parseModelCached } from './modelDataParser'
 import { calcRotations } from './geometryTransformer'
@@ -13,6 +14,8 @@ type V3 = [number, number, number]
 type Corner = [number, number, number, number]
 export type Projection = { center: V3; right: V3; up: V3; normal: V3; size: number; angle: number }
 export type AtlasFace = {
+  submodel?: number
+  vertexIds?: number[]
   texture: number
   uv: [number, number][]
   points: V3[]
@@ -369,6 +372,8 @@ function buildStickerAtlas(
             })
             if (pi === 0)
               faces.push({
+                submodel: model.bodyParts[bi].modelIndex + pi * 112,
+                vertexIds: tri.map((c) => c[0]),
                 texture: textures.length + slot.page,
                 uv: remapped.map((c) => [c[2], c[3]]),
                 points,
@@ -512,7 +517,12 @@ export function bakeProjectedSticker(
 /** Composite in application order, then quantize each texture exactly once. */
 function projectedStickerLayers(
   atlas: StickerAtlas,
-  placements: readonly { sticker: StickerPixels; projection: Projection }[],
+  placements: readonly {
+    sticker: StickerPixels
+    projection: Projection
+    imagePath?: string
+    mirrorFinish?: boolean
+  }[],
   resolutionScale = 1
 ): Map<number, Uint8Array> {
   if (resolutionScale !== 1 && resolutionScale !== STICKER_TEXTURE_SCALE) throw new Error('image')
@@ -645,7 +655,12 @@ export type FullColorStickerTexture = {
 /** Keep original sticker colors; composite onto opaque weapon pixels without quantization. */
 export function fullColorStickerTextures(
   atlas: StickerAtlas,
-  placements: readonly { sticker: StickerPixels; projection: Projection }[],
+  placements: readonly {
+    sticker: StickerPixels
+    projection: Projection
+    imagePath?: string
+    mirrorFinish?: boolean
+  }[],
   resolutionScale = 1,
   composite?: (
     overlay: Uint8Array,
@@ -698,7 +713,12 @@ export function fullColorStickerTextures(
 
 export function bakeProjectedStickers(
   atlas: StickerAtlas,
-  placements: readonly { sticker: StickerPixels; projection: Projection }[]
+  placements: readonly {
+    sticker: StickerPixels
+    projection: Projection
+    imagePath?: string
+    mirrorFinish?: boolean
+  }[]
 ): Uint8Array {
   const overlays = projectedStickerLayers(atlas, placements)
   let bytes = atlas.model
@@ -708,7 +728,7 @@ export function bakeProjectedStickers(
       { width: PAGE, height: PAGE, rgba },
       { texture, u: 0.5, v: 0.5, size: 1, angle: 0 }
     )
-  return bytes
+  return addNativeFinishes(bytes, atlas, placements)
 }
 
 /** Weak ownership keeps decoded preview pixels bounded to live model buffers. */

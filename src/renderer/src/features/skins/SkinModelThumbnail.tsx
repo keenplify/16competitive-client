@@ -107,7 +107,7 @@ function SkinModelThumbnailContent({
     previewRotation,
     previewHiddenTextures
   )
-  const presentationCacheKey = `${cacheKey}:${sourceRevision ?? ''}:${presentationRevision}`
+  const presentationCacheKey = `${WEAPON_PREVIEW_VERSION}:${cacheKey}:${sourceRevision ?? ''}:${presentationRevision}`
   const bundledPreview = bundledWeaponPreview(weaponKey, modelPath)
   const isStockModel = !skinId && /^(?:models\/)?p_[a-z0-9_]+\.mdl$/i.test(modelPath ?? '')
 
@@ -287,7 +287,7 @@ function SkinModelThumbnailContent({
 }
 
 // Bump this namespace whenever the rendered weapon presentation changes.
-const WEAPON_PREVIEW_VERSION = 'viewmodel-inspection-v7'
+const WEAPON_PREVIEW_VERSION = 'viewmodel-inspection-v8'
 function WeaponThumbnail(props: SkinModelThumbnailProps): JSX.Element {
   const game = useLoadoutGameStore((s) => s.game)
   const target = props.skinId ? `skin:${props.skinId}` : `stock:${props.weaponKey}`

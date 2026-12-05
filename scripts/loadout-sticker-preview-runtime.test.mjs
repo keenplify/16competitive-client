@@ -78,7 +78,7 @@ window.mount=async(bytes)=>{
  const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
  const normal=norm(cross(right,edge)),up=norm(cross(normal,right))
  const projection={center:a.map((v,i)=>(v+b[i]+c[i])/3),right,normal,up,size:.35,angle:0}
- useInventoryStore.setState({snapshot:{catalog:[],items:[{id:'fixture',name:'Test',weaponKey:'stock:ak47',imagePath:'fixture.png',appliedAt:'2026-11-04T00:00:00Z',projection}]}})
+ useInventoryStore.setState({snapshot:{catalog:[],items:[{id:'fixture',gameVersion:'cs16',name:'Test',weaponKey:'stock:ak47',imagePath:'fixture.png',appliedAt:'2026-11-04T00:00:00Z',projection}]}})
  const baked=await previewAppliedStickers(original.slice().buffer,'stock:ak47')
  const other=await previewAppliedStickers(original.slice().buffer,'skin:other')
  window.result={bakedSize:baked.byteLength,originalSize:original.length,otherUnchanged:new Uint8Array(other).every((b,i)=>b===original[i]),sourceUnchanged:original.every((b,i)=>b===bytes[i])}
@@ -154,13 +154,13 @@ app.whenReady().then(async()=>{
  const pixels=capture.toBitmap();let whitePixels=0
  for(let i=0;i<pixels.length;i+=4)if(pixels[i]>240&&pixels[i+1]>240&&pixels[i+2]>240)whitePixels++
  assert.ok(whitePixels>100, 'Saved white sticker must be visible in the rendered viewmodel')
- writeFileSync('/tmp/16c-loadout-sticker-preview.png',capture.toPNG())
+ writeFileSync(${JSON.stringify(join(tmpdir(), '16c-loadout-sticker-preview.png'))},capture.toPNG())
  await w.webContents.executeJavaScript('mountExperimental()')
  await new Promise(r=>setTimeout(r,1500))
  assert.equal(await w.webContents.executeJavaScript('document.querySelectorAll("canvas").length'),1)
  assert.deepEqual(errors,[])
  const inspection=await w.webContents.capturePage()
- writeFileSync('/tmp/16c-experimental-preview.png',inspection.toPNG())
+ writeFileSync(${JSON.stringify(join(tmpdir(), '16c-experimental-preview.png'))},inspection.toPNG())
  const inspectionPixels=inspection.toBitmap();let stickerPixels=0
  for(let i=0;i<inspectionPixels.length;i+=4)if(inspectionPixels[i]>240&&inspectionPixels[i+1]>240&&inspectionPixels[i+2]>240)stickerPixels++
  assert.ok(stickerPixels>100,'Experimental preview must show the saved sticker')
@@ -174,9 +174,9 @@ app.whenReady().then(async()=>{
  await w.webContents.executeJavaScript('mountThumbnail()')
  await new Promise(r=>setTimeout(r,1500))
  assert.equal(await w.webContents.executeJavaScript('document.querySelectorAll("img").length'),1)
- assert.ok(await w.webContents.executeJavaScript('thumbnailReads.every(key=>key.startsWith("viewmodel-inspection-v7:"))'))
+ assert.ok(await w.webContents.executeJavaScript('thumbnailReads.every(key=>key.startsWith("viewmodel-inspection-v8:"))'))
  assert.equal(await w.webContents.executeJavaScript('thumbnailCache.size'),2)
- const thumbnailSize=await w.webContents.executeJavaScript('(async()=>{const entry=[...thumbnailCache.entries()].find(([key])=>key.startsWith("viewmodel-inspection-v7:"));const image=await createImageBitmap(new Blob([entry[1]],{type:"image/png"}));return [image.width,image.height]})()')
+ const thumbnailSize=await w.webContents.executeJavaScript('(async()=>{const entry=[...thumbnailCache.entries()].find(([key])=>key.startsWith("viewmodel-inspection-v8:"));const image=await createImageBitmap(new Blob([entry[1]],{type:"image/png"}));return [image.width,image.height]})()')
  assert.deepEqual(thumbnailSize,[512,256],'Cached thumbnails must use a fixed aspect ratio regardless of card dimensions')
  await w.webContents.executeJavaScript('mountHeld('+JSON.stringify([...readFileSync(${JSON.stringify(model.replace('v_ak47.mdl', 'p_ak47.mdl'))})])+')')
  await new Promise(r=>setTimeout(r,200))

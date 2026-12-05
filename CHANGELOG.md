@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.20
+
+- Equipped holo, foil and glitter stickers catch the light on weapon models. Your launcher rebuilds saved sticker placements the next time it prepares your loadout.
+
 ## v2026.1205.19
 
 - Preview sticker capsules in the store and inventory. Opening a capsule goes straight to the sticker reel.

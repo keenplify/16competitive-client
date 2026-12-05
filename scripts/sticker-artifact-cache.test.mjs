@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
-import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
@@ -56,6 +56,13 @@ test('verified sticker artifacts survive reconnects, coalesce misses and rebuild
     }
     const { cachedStickerArtifact } = await import(pathToFileURL(file))
     const directory = join(dir, 'artifacts')
+    await mkdir(directory)
+    // A verified model from the previous baker must miss, even with the same recipe.
+    await writeFile(join(directory, hash(bytes).slice(0, 32) + '.mdl'), bytes)
+    await writeFile(join(directory, hash(textureBytes).slice(0, 32) + '.rgba'), textureBytes)
+    await writeFile(join(directory, 'recipe-' + recipe.id + '-rgba4-v2.json'), JSON.stringify({
+      recipeId: recipe.id, revision: 'rgba4-v2', sha256: hash(bytes), textureSha256: hash(textureBytes)
+    }))
     const first = await Promise.all(
       Array.from({ length: 5 }, () => cachedStickerArtifact(directory, recipe, source, produce))
     )

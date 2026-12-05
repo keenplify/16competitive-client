@@ -62,7 +62,11 @@ export function bake(
       image.rgba.byteLength !== image.width * image.height * 4
     )
       throw new Error('Invalid sticker image')
-    return { projection: item.projection, sticker: { ...image, rgba: new Uint8Array(image.rgba) } }
+    return {
+      imagePath: item.imagePath,
+      projection: item.projection,
+      sticker: { ...image, rgba: new Uint8Array(image.rgba) }
+    }
   })
   const atlas = prepareStickerAtlas(
     new Uint8Array(source),

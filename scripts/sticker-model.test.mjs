@@ -6,7 +6,7 @@ import { build } from 'esbuild'
 import { mkdtemp, rm, readFile, mkdir, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   isHandTexture,
   modelTextures,
@@ -19,7 +19,7 @@ const temp = await mkdtemp(path.join(os.tmpdir(), 'sticker-tests-'))
 after(() => rm(temp, { recursive: true, force: true }))
 const contractsPath = path.join(temp, 'contracts.mjs')
 await build({
-  entryPoints: [new URL('../src/shared/stickers.ts', import.meta.url).pathname],
+  entryPoints: [fileURLToPath(new URL('../src/shared/stickers.ts', import.meta.url))],
   outfile: contractsPath,
   bundle: true,
   platform: 'node',
@@ -32,7 +32,7 @@ const { parseStickerSnapshot, parseStickerProjection } = await import(
 const modulePath = path.join(temp, 'atlas.mjs')
 await build({
   entryPoints: [
-    new URL('../src/renderer/src/libs/web-hlmv/lib/sticker-atlas.ts', import.meta.url).pathname
+    fileURLToPath(new URL('../src/renderer/src/libs/web-hlmv/lib/sticker-atlas.ts', import.meta.url))
   ],
   outfile: modulePath,
   bundle: true,
@@ -394,7 +394,7 @@ test(
   async () => {
     const artifactModule = path.join(temp, 'bake.mjs')
     await build({
-      entryPoints: [new URL('../src/main/game/sticker-bake.ts', import.meta.url).pathname],
+      entryPoints: [fileURLToPath(new URL('../src/main/game/sticker-bake.ts', import.meta.url))],
       outfile: artifactModule,
       bundle: true,
       platform: 'node',
@@ -529,7 +529,7 @@ test(
     const { STOCK_STICKER_MODELS } = await import('../src/shared/stock-sticker-models.ts')
     const recipePath = path.join(temp, 'recipes.mjs')
     await build({
-      entryPoints: [new URL('../src/shared/sticker-recipes.ts', import.meta.url).pathname],
+      entryPoints: [fileURLToPath(new URL('../src/shared/sticker-recipes.ts', import.meta.url))],
       outfile: recipePath,
       bundle: true,
       platform: 'node',
@@ -590,7 +590,7 @@ test(
   async () => {
     const bakePath = path.join(temp, 'custom-bake.mjs')
     await build({
-      entryPoints: [new URL('../src/main/game/sticker-bake.ts', import.meta.url).pathname],
+      entryPoints: [fileURLToPath(new URL('../src/main/game/sticker-bake.ts', import.meta.url))],
       outfile: bakePath,
       bundle: true,
       platform: 'node',

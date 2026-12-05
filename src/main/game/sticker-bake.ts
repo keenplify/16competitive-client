@@ -38,6 +38,7 @@ export async function bakeStickerRecipe(
   )
     throw new Error('STICKER_MODEL_UNSUPPORTED')
   const placements: {
+    imagePath: string
     sticker: StickerPixels
     projection: StickerRecipe['stickers'][number]['projection']
   }[] = []
@@ -48,7 +49,11 @@ export async function bakeStickerRecipe(
       createHash('sha256').update(bytes).digest('hex') !== item.imagePath.split('/')[3]
     )
       throw new Error('STICKER_IMAGE_INVALID')
-    placements.push({ sticker: await decodeImage(bytes), projection: item.projection })
+    placements.push({
+      imagePath: item.imagePath,
+      sticker: await decodeImage(bytes),
+      projection: item.projection
+    })
   }
   const atlas = prepareStickerAtlas(
     source,

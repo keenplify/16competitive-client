@@ -480,6 +480,7 @@ export async function previewAppliedStickers(
     const atlas = prepareStickerAtlas(new Uint8Array(bytes), weaponKey.startsWith('skin:'))
     const layers = await Promise.all(
       applied.map(async (item) => ({
+        imagePath: item.imagePath,
         sticker: (await imageData(item.imagePath)).pixels,
         projection: item.projection!
       }))
