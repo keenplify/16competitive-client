@@ -1,6 +1,6 @@
 # Changelog
 
-## v2026.1205.18
+## v2026.1205.19
 
 - Preview sticker capsules in the store and inventory. Opening a capsule goes straight to the sticker reel.
 - The first three locked capsules show their matching key. Other capsules open directly.

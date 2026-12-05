@@ -1,5 +1,5 @@
 import { ensureStickerArtwork, useInventoryStore } from '../inventory/inventory.store'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { CaseKind, CaseListing } from '../../../../shared/cases'
 import caseImage from './media/case-preview.png'
 import keyImage from './media/case-key.png'
@@ -32,6 +32,14 @@ export function CaseIcon({
   const artwork = kind === 'CASE' ? item.caseIcon : item.keyIcon
   const capsule = kind === 'CASE' && item.capsule
   const emblem = capsule && item.emblemIcon !== failed ? item.emblemIcon : undefined
+  const emblemImage = useRef<SVGImageElement>(null)
+  useEffect(() => {
+    const image = emblemImage.current
+    if (!image || !emblem) return
+    const onError = () => setFailed(emblem)
+    image.addEventListener('error', onError)
+    return () => image.removeEventListener('error', onError)
+  }, [emblem, artwork, failed])
   const coverPath = capsule
     ? emblem
       ? undefined
@@ -73,7 +81,7 @@ export function CaseIcon({
                 href={emblem || cover}
                 width={paperStrips.length}
                 height={paperStrips.length}
-                onError={() => setFailed(emblem)}
+                ref={emblemImage}
               />
             </defs>
             {paperStrips.map((matrix, i) => (
