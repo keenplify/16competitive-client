@@ -1278,12 +1278,6 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         .stdout(Stdio::null())
         .stderr(Stdio::null());
     let prepared_child = (|| -> Result<std::process::Child, String> {
-        if let Some((_, session)) = &native {
-            stickers::prepare(&game_dir, &session.directory, api, token, &connection.match_id).map_err(|error| {
-                let code = desktop_session::failure_code(&error);
-                if code == "PREPARATION_FAILED" { "STICKER_PREPARATION_FAILED" } else { code }
-            })?;
-        }
         desktop_session::report_progress("starting", 0, 0);
         #[cfg(windows)]
         if connection.game() == "cs13" {
@@ -1299,6 +1293,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     })();
     let mut child = prepared_child?;
     if let Some((_, session)) = native.as_mut() {
+        session.start_stickers(&game_dir, api, token, &connection.match_id);
         session.start_music(&game_dir, api, token, &connection.match_id);
     }
     let _activity = presence::GameLease::start(

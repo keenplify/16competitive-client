@@ -111,7 +111,16 @@ interface MacHudContext {
 }
 
 export class ScoreboardOverlaySession {
-  stickersReady = true
+  private prepareStickers?: () => Promise<boolean>
+
+  private stickerTask?: Promise<boolean>
+
+  async prepareGameStickers(): Promise<boolean> {
+    const prepare = this.prepareStickers
+    this.prepareStickers = undefined
+    if (!this.stopped && prepare) this.stickerTask = prepare()
+    return this.stickerTask ?? true
+  }
   private joinRecoveryTask: Promise<void> | null = null
   /** Backend-issued match credential only; the account bearer stays in main. */
   async updateJoinRecovery(joinToken: string, identityMatchId = this.matchId): Promise<void> {
@@ -474,6 +483,8 @@ export class ScoreboardOverlaySession {
         [
           'native-scoreboard.tsv',
           'native-scoreboard.tmp',
+          'stickers.tsv',
+          'sticker-textures.tsv',
           'overlay.png',
           'round-accolade.state',
           'round-accolade.support',
@@ -484,16 +495,17 @@ export class ScoreboardOverlaySession {
       await writeFile(join(directory, 'manifest.json'), JSON.stringify({ matchId }), {
         mode: 0o600
       })
-      let stickersReady = true
+      let prepareStickers: (() => Promise<boolean>) | undefined
       if (gameRoot && !partnerUi && (!compatibility || compatibility.gameDirectory === 'cstrike')) {
         const token = mac ? mac.token() : getSessionToken()
         if (token)
-          stickersReady = await stageMatchStickers({
+          prepareStickers = () => stageMatchStickers({
             matchId,
             apiUrl,
             token,
             gameRoot,
             session: directory,
+            isActive: () => !createdSession.stopped,
             stockRoot: mac?.settings.cs16FolderPath
               ? join(mac.settings.cs16FolderPath, 'cstrike')
               : undefined,
@@ -587,7 +599,7 @@ export class ScoreboardOverlaySession {
         windowsInstallation,
         mac
       )
-      createdSession.stickersReady = stickersReady
+      createdSession.prepareStickers = prepareStickers
       startupLease = createdSession.lease
       createdSession.killCardsEnabled = mac?.settings.killCardsEnabled ?? false
       let partnerScoreboardAllowed = Boolean(partnerUi) && !mac
@@ -1231,6 +1243,7 @@ export class ScoreboardOverlaySession {
         this.cardStateTask,
         this.eventReadTask,
         this.joinRecoveryTask,
+        this.stickerTask,
         watchdogTask,
         partnerTask
       ])

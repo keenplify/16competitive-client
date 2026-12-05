@@ -136,7 +136,6 @@ export async function launchMacMatch(
       console.warn('[MacCosmetics] Managed enhancements unavailable; starting stock CS 1.6.')
       return undefined
     })
-    if (!cosmetics?.stickersReady) onStickersUnavailable?.()
     if (process.platform === 'win32' && !cosmetics) throw new Error('NATIVE_HELPER_REQUIRED')
     await launchMacGame(
       settings,
@@ -149,6 +148,11 @@ export async function launchMacMatch(
       assertCurrent,
       cosmetics
     )
+    if (cosmetics) {
+      void cosmetics.prepareGameStickers().then((ready) => {
+        if (!ready && ownsMacGame(matchId)) onStickersUnavailable?.()
+      })
+    }
   } catch (error) {
     await cleanup()
     throw error

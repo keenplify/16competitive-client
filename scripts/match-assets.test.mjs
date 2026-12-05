@@ -212,17 +212,17 @@ test('Mac browser handoff preloads the match with its own account token', async 
   }
 })
 
-test('Match Found preload downloads targeted sticker artwork before reporting readiness', async () => {
+test('Match Found preload completes without preparing stickers', async () => {
   const artwork = `media/16competitive/stickers/${'a'.repeat(64)}/image.png`
   const h = await harness([], sprite, [], [], [artwork])
   try {
     await h.api.startMatchAssetPreload(matchId, 'https://backend.example.test', (progress) =>
       h.progress.push(progress)
     )
-    assert.ok(h.requests.some((url) => url.pathname === `/fastdl/${artwork}`))
+    assert.ok(!h.requests.some((url) => url.pathname === `/fastdl/${artwork}`))
     assert.equal(h.progress.at(-1).status, 'ready')
-    assert.equal(h.progress.at(-1).completedFiles, 1)
-    assert.equal(h.progress.at(-1).totalFiles, 1)
+    assert.equal(h.progress.at(-1).completedFiles, 0)
+    assert.equal(h.progress.at(-1).totalFiles, 0)
   } finally {
     await h.cleanup()
   }

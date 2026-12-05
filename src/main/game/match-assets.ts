@@ -1,5 +1,4 @@
 import { cachedStickerImage } from './sticker-image-cache'
-import { matchStickerArtwork } from './match-sticker-preload'
 import { matchMusicAssets, preloadMatchMusic } from './match-music-preload'
 import { stickerImagePath } from '../../shared/stickers'
 import { createHash, randomUUID } from 'node:crypto'
@@ -772,15 +771,6 @@ const preload = async (
     }
   }
   // Match Found starts this preload; overlap the recipe request with model work.
-  // Optional artwork failures are retried and reported by the native launch path.
-  const artworkTask =
-    game === 'cs16'
-      ? matchStickerArtwork(apiUrl, matchId, token, signal).catch(() => {
-          console.warn('[MatchAssets] early sticker lookup unavailable', { matchId })
-          return []
-        })
-      : Promise.resolve([])
-
   const uniqueAssets = new Map<string, MatchAsset>()
   for (const asset of payload.assets) {
     if (asset.mapResource && game !== 'cs13')
@@ -814,7 +804,7 @@ const preload = async (
   if (game === 'cs16') fastDlEligibleMatches.add(matchId)
   console.info('[MatchAssets] preparing match assets', { matchId, count: uniqueAssets.size })
   let completedFiles = 0
-  let totalFiles = uniqueAssets.size
+  const totalFiles = uniqueAssets.size
   let activeTransfers = 0
   const reportProgress = (): void => {
     if (!signal.aborted)
@@ -882,43 +872,19 @@ const preload = async (
     totalFiles
   })
   reportProgress()
-  await Promise.all([
-    runWithConcurrency(
-      [...uniqueAssets.values()].map((asset) => async () => {
-        await downloadAsset(apiUrl, matchId, asset, token, storage, signal, onTransfer)
-        completedFiles += 1
-        console.info('[MatchAssets] match asset progress', {
-          matchId,
-          path: asset.path,
-          completedFiles,
-          totalFiles
-        })
-        reportProgress()
+  await runWithConcurrency(
+    [...uniqueAssets.values()].map((asset) => async () => {
+      await downloadAsset(apiUrl, matchId, asset, token, storage, signal, onTransfer)
+      completedFiles += 1
+      console.info('[MatchAssets] match asset progress', {
+        matchId,
+        path: asset.path,
+        completedFiles,
+        totalFiles
       })
-    ),
-    artworkTask.then(async (artwork) => {
-      signal.throwIfAborted()
-      totalFiles += artwork.length
       reportProgress()
-      await runWithConcurrency(
-        artwork.map((path) => async () => {
-          signal.throwIfAborted()
-          try {
-            await cachedStickerImage(path, apiUrl.origin, onTransfer)
-          } catch {
-            console.warn('[MatchAssets] early sticker download unavailable', { matchId })
-            totalFiles -= 1
-            signal.throwIfAborted()
-            reportProgress()
-            return
-          }
-          signal.throwIfAborted()
-          completedFiles += 1
-          reportProgress()
-        })
-      )
     })
-  ])
+  )
   console.info('[MatchAssets] match assets ready', { matchId, count: uniqueAssets.size })
   onProgress?.({ status: 'ready', completedFiles: totalFiles, totalFiles })
 }

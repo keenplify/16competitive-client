@@ -6,6 +6,7 @@ use std::{
     fs,
     io::{Read, Write},
     path::Path,
+    sync::{Arc, atomic::{AtomicBool, Ordering}},
     time::{Duration, Instant},
 };
 
@@ -75,11 +76,11 @@ fn native_composite<'js>(
     ArrayBuffer::new(ctx, output)
 }
 
-fn engine(deadline: Instant) -> Result<(Runtime, Context), String> {
+fn engine(deadline: Instant, stop: Option<Arc<AtomicBool>>) -> Result<(Runtime, Context), String> {
     let runtime = Runtime::new().map_err(|_| "Sticker engine unavailable")?;
     runtime.set_memory_limit(1536 * 1024 * 1024);
     runtime.set_max_stack_size(1024 * 1024);
-    runtime.set_interrupt_handler(Some(Box::new(move || Instant::now() >= deadline)));
+    runtime.set_interrupt_handler(Some(Box::new(move || Instant::now() >= deadline || stop.as_ref().is_some_and(|s| s.load(Ordering::Acquire)))));
     let context = Context::full(&runtime).map_err(|_| "Sticker engine unavailable")?;
     context
         .with(|ctx| -> rquickjs::Result<()> {
@@ -104,7 +105,7 @@ fn engine(deadline: Instant) -> Result<(Runtime, Context), String> {
 
 fn recipes(bytes: &[u8]) -> Result<Vec<Recipe>, String> {
     let text = std::str::from_utf8(bytes).map_err(|_| "Invalid sticker recipes")?;
-    let (_runtime, context) = engine(Instant::now() + Duration::from_secs(90))?;
+    let (_runtime, context) = engine(Instant::now() + Duration::from_secs(90), None)?;
     let normalized: String = context
         .with(|ctx| -> rquickjs::Result<String> {
             let baker: Object = ctx.globals().get("StickerBaker")?;
@@ -161,9 +162,11 @@ fn bake(
     recipe: &Recipe,
     source: Vec<u8>,
     images: Vec<Pixels>,
+    stop: Arc<AtomicBool>,
 ) -> Result<(Vec<u8>, Vec<u8>), String> {
-    let deadline = Instant::now() + Duration::from_secs(90);
-    let (_runtime, context) = engine(deadline)?;
+    // Background bakes on slower machines can exceed the old launch-time budget.
+    let deadline = Instant::now() + Duration::from_secs(300);
+    let (_runtime, context) = engine(deadline, Some(stop))?;
     context
         .with(|ctx| -> rquickjs::Result<_> {
             let baker: Object = ctx.globals().get("StickerBaker")?;
@@ -319,14 +322,47 @@ fn early_artwork_at(home: &Path, path: &str) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
+fn prepare_model(root: &Path, recipe: &Recipe, agent: &ureq::Agent, api: &str, token: &str, stop: &Arc<AtomicBool>) -> Result<(String, String), String> {
+    let source = read(
+        &crate::assets::game_destination(root, &recipe.source_path)
+            .map_err(|_| "STICKER_SOURCE_FAILED")?,
+        MODEL_LIMIT,
+    ).map_err(|error| crate::desktop_session::preparation_error(&error, "STICKER_SOURCE_FAILED"))?;
+    if hash(&source) != recipe.source_sha256 {
+        return Err("Sticker source hash mismatch".into());
+    }
+    let (model_hash,texture_hash) = if let Some(saved) = cached_recipe(root,recipe) {
+        saved
+    } else {
+        let mut images = Vec::new();
+        for artwork in &recipe.stickers {
+            let bytes = if let Some(bytes) = early_artwork(&artwork.image_path) {
+                bytes
+            } else {
+                crate::assets::request(agent,&format!("{api}/fastdl/{}",artwork.image_path),token,2_000_000)
+                    .map_err(|_| "STICKER_ARTWORK_REQUEST_FAILED")?
+            };
+            if Some(hash(&bytes).as_str()) != artwork.image_path.split('/').nth(3) { return Err("Sticker artwork hash mismatch".into()); }
+            images.push(pixels(&bytes).map_err(|_| "STICKER_IMAGE_INVALID")?);
+        }
+        let (model,textures)=bake(recipe,source,images,stop.clone())
+            .map_err(|error| crate::desktop_session::preparation_error(&error, "STICKER_BAKE_FAILED"))?;
+        let model_hash=immutable(root,&model,"mdl").map_err(|_| "STICKER_CACHE_FAILED")?;
+        let texture_hash=immutable(root,&textures,"rgba").map_err(|_| "STICKER_CACHE_FAILED")?;
+        save_recipe(root,recipe,&model_hash,&texture_hash).map_err(|_| "STICKER_CACHE_FAILED")?;
+        (model_hash,texture_hash)
+    };
+    Ok((model_hash, texture_hash))
+}
+
 pub fn prepare(
     root: &Path,
     session: &Path,
     api: &str,
     token: &str,
     match_id: &str,
+    stop: &Arc<AtomicBool>,
 ) -> Result<(), String> {
-    crate::desktop_session::report_progress("stickers", 0, 0);
     let agent = crate::assets::api(api, token)?;
     let bytes = crate::assets::request(
         &agent,
@@ -345,43 +381,14 @@ pub fn prepare(
         .ok_or("STICKER_SOURCE_FAILED")?;
     let mut rows = format!("16c-stickers-v2\n{root_text}\n");
     let mut texture_rows = "16c-sticker-textures-v1\n".to_string();
-    let deadline = Instant::now() + Duration::from_secs(120);
-    let total = recipes.len();
-    for (index, recipe) in recipes.into_iter().enumerate() {
-        crate::desktop_session::report_progress("stickers", index, total);
-        if Instant::now() >= deadline {
-            return Err("STICKER_TIMEOUT".into());
-        }
-        let source = read(
-            &crate::assets::game_destination(root, &recipe.source_path)
-                .map_err(|_| "STICKER_SOURCE_FAILED")?,
-            MODEL_LIMIT,
-        ).map_err(|error| crate::desktop_session::preparation_error(&error, "STICKER_SOURCE_FAILED"))?;
-        if hash(&source) != recipe.source_sha256 {
-            return Err("Sticker source hash mismatch".into());
-        }
-        let (model_hash,texture_hash) = if let Some(saved) = cached_recipe(root,&recipe) {
-            saved
-        } else {
-            let mut images = Vec::new();
-            for artwork in &recipe.stickers {
-                let bytes = if let Some(bytes) = early_artwork(&artwork.image_path) {
-                    bytes
-                } else {
-                    crate::desktop_session::report_progress("sticker_download", index, total);
-                    crate::assets::request(&agent,&format!("{api}/fastdl/{}",artwork.image_path),token,2_000_000)
-                        .map_err(|_| "STICKER_ARTWORK_REQUEST_FAILED")?
-                };
-                if Some(hash(&bytes).as_str()) != artwork.image_path.split('/').nth(3) { return Err("Sticker artwork hash mismatch".into()); }
-                images.push(pixels(&bytes).map_err(|_| "STICKER_IMAGE_INVALID")?);
+    for recipe in recipes {
+        if stop.load(Ordering::Acquire) { return Ok(()); }
+        let (model_hash, texture_hash) = match prepare_model(root, &recipe, &agent, api, token, stop) {
+            Ok(result) => result,
+            Err(error) => {
+                eprintln!("[Stickers] Skipping unavailable recipe {}: {}", recipe.id, crate::desktop_session::failure_code(&error));
+                continue;
             }
-            crate::desktop_session::report_progress("sticker_bake", index, total);
-            let (model,textures)=bake(&recipe,source,images)
-                .map_err(|error| crate::desktop_session::preparation_error(&error, "STICKER_BAKE_FAILED"))?;
-            let model_hash=immutable(root,&model,"mdl").map_err(|_| "STICKER_CACHE_FAILED")?;
-            let texture_hash=immutable(root,&textures,"rgba").map_err(|_| "STICKER_CACHE_FAILED")?;
-            save_recipe(root,&recipe,&model_hash,&texture_hash).map_err(|_| "STICKER_CACHE_FAILED")?;
-            (model_hash,texture_hash)
         };
         rows.push_str(&format!(
             "{}\t{model_hash}\t{}\t{}\n",
@@ -389,12 +396,11 @@ pub fn prepare(
         ));
         texture_rows.push_str(&format!("{}\t{model_hash}\t{texture_hash}\n", recipe.id));
     }
-    crate::native_session::owned_write(&session.join("stickers.tsv"), rows.as_bytes())
+    if stop.load(Ordering::Acquire) { return Ok(()); }
+    crate::native_session::owned_write(&session.join("sticker-textures.tsv"), texture_rows.as_bytes())
         .map_err(|_| "STICKER_SESSION_WRITE_FAILED")?;
-    crate::native_session::owned_write(
-        &session.join("sticker-textures.tsv"),
-        texture_rows.as_bytes(),
-    ).map_err(|_| "STICKER_SESSION_WRITE_FAILED".into())
+    crate::native_session::owned_write(&session.join("stickers.tsv"), rows.as_bytes())
+        .map_err(|_| "STICKER_SESSION_WRITE_FAILED".into())
 }
 
 #[cfg(test)]
@@ -419,7 +425,7 @@ mod tests {
     }
     #[test]
     fn native_compositor_matches_browser_pixels_for_every_alpha() {
-        let (_runtime, context) = engine(Instant::now() + Duration::from_secs(10)).unwrap();
+        let (_runtime, context) = engine(Instant::now() + Duration::from_secs(10), None).unwrap();
         for scale in [1, 4] {
             let source: Vec<u8> = (0..16*16*4).map(|i| (i * 73) as u8).collect();
             let overlay: Vec<u8> = (0..16*16*scale*scale).flat_map(|i| [((i*19)%256) as u8, 127, 255, (i%256) as u8]).collect();
@@ -515,14 +521,14 @@ mod tests {
             height: 4,
             rgba: [230, 40, 20, 255].repeat(16),
         };
-        let (model, textures) = bake(&recipe, source.clone(), vec![image()]).unwrap();
+        let (model, textures) = bake(&recipe, source.clone(), vec![image()], Arc::default()).unwrap();
         assert_eq!(&model[..4], b"IDST");
         assert_eq!(&textures[..8], b"16CRGBA1");
         assert!(u32::from_le_bytes(textures[8..12].try_into().unwrap()) > 0);
         assert_eq!(u32::from_le_bytes(textures[16..20].try_into().unwrap()), 2048);
         assert_eq!(u32::from_le_bytes(textures[20..24].try_into().unwrap()), 2048);
         assert_ne!(model, source);
-        let again = bake(&recipe, source, vec![image()]).unwrap();
+        let again = bake(&recipe, source, vec![image()], Arc::default()).unwrap();
         assert_eq!(model, again.0);
         assert_eq!(textures, again.1);
         if let Some(directory) = std::env::var_os("STICKER_TEST_OUTPUT_DIR") {

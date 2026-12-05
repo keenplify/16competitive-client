@@ -115,6 +115,7 @@ export async function stageMatchStickers(options: {
   gameRoot: string
   stockRoot?: string
   session: string
+  isActive?: () => boolean
   wine?: boolean
 }): Promise<boolean> {
   const { matchId, apiUrl, token, gameRoot, session } = options
@@ -150,9 +151,8 @@ export async function stageMatchStickers(options: {
   const imageCache = new Map<string, { path: string; bytes: Uint8Array; pixels: StickerPixels }>()
   const rows: string[] = []
   const textureRows: string[] = []
-  const deadline = Date.now() + 60000
   for (const recipe of recipes) {
-    if (Date.now() >= deadline) break
+    if (options.isActive?.() === false) break
     try {
       const sourceRoot = options.stockRoot && !recipe.sourcePath.startsWith('models/16competitive/')
         ? await realpath(options.stockRoot)
@@ -193,13 +193,12 @@ export async function stageMatchStickers(options: {
       })
     }
   }
-  if (!rows.length) return false
+  if (options.isActive?.() === false || !rows.length) return false
   await writeFile(
     join(session, 'stickers.tsv.tmp'),
     `16c-stickers-v2\n${options.wine ? toWinePath(root) : root}\n${rows.join('\n')}\n`,
     { mode: 0o600 }
   )
-  await rename(join(session, 'stickers.tsv.tmp'), join(session, 'stickers.tsv'))
   if (textureRows.length) {
     await writeFile(
       join(session, 'sticker-textures.tsv.tmp'),
@@ -208,5 +207,7 @@ export async function stageMatchStickers(options: {
     )
     await rename(join(session, 'sticker-textures.tsv.tmp'), join(session, 'sticker-textures.tsv'))
   }
+  if (options.isActive?.() === false) return false
+  await rename(join(session, 'stickers.tsv.tmp'), join(session, 'stickers.tsv'))
   return rows.length === recipes.length
 }

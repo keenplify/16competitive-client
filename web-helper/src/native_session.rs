@@ -408,6 +408,18 @@ impl NativeSession {
         })
     }
 
+    pub fn start_stickers(&mut self, root: &Path, api: &str, token: &str, match_id: &str) {
+        let root = root.to_owned();
+        let session = self.directory.clone();
+        let (api, token, match_id) = (api.to_owned(), token.to_owned(), match_id.to_owned());
+        let stop = self.stop.clone();
+        self.workers.push(std::thread::spawn(move || {
+            if let Err(error) = crate::stickers::prepare(&root, &session, &api, &token, &match_id, &stop) {
+                eprintln!("[Stickers] Optional preparation failed: {}", crate::desktop_session::failure_code(&error));
+            }
+        }));
+    }
+
     pub fn start_music(&mut self, root: &Path, api: &str, token: &str, match_id: &str) {
         self.workers.push(crate::music::start(
             root.to_path_buf(),
@@ -496,6 +508,34 @@ mod tests {
 
     use competitive16_web_helper::Connection;
     use std::net::TcpListener;
+
+    #[test]
+    fn stickers_do_not_hold_up_game_start_when_the_recipe_service_fails() {
+        use std::io::Write;
+        use std::time::{Duration, Instant};
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let api = format!("http://{}", listener.local_addr().unwrap());
+        let directory = std::env::temp_dir().join(Uuid::new_v4().to_string());
+        let mut session = NativeSession {
+            directory: directory.clone(), workers: Vec::new(), stop: Arc::default(),
+        };
+        session.start_stickers(&directory, &api, "token", "test-match");
+        // The launch thread can continue while the worker still awaits a response.
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut socket = loop {
+            match listener.accept() {
+                Ok((socket, _)) => break socket,
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < deadline =>
+                    std::thread::sleep(Duration::from_millis(10)),
+                Err(e) => panic!("Sticker worker did not request recipes: {e}"),
+            }
+        };
+        socket.write_all(b"HTTP/1.1 503 Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+        drop(socket);
+        session.stop();
+        assert!(!directory.exists());
+    }
 
     #[test]
     fn only_supported_platform_matches_select_vgui() {

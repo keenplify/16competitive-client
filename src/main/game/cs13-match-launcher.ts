@@ -289,6 +289,7 @@ export async function launchCs13Match(
         voice,
         cleanupAuth: removeAuthFile
       }
+      void overlay?.prepareGameStickers()
       controls.start()
       child.once('exit', (code, signal) => {
         console.info('[CS13] Game process exited', { matchId: connection.matchId, code, signal })
