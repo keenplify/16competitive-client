@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.1206.4
+
+- Sticker models now prepare in the background after Counter-Strike opens. You can join while stickers load.
+
 ## v2026.1206.2
 
 - Stickers look sharper on older weapon models and wrap across narrow edges like the P228 slide. Existing sticker placements rebuild with the update.
