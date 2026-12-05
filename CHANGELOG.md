@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1206.2
+
+- Stickers look sharper on older weapon models and wrap across narrow edges like the P228 slide. Existing sticker placements rebuild with the update.
+
 ## v2026.1206.1
 
 - Stickers can now be placed on Soundings, Whitecap, Undertow, and Storm Buoy.
