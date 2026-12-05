@@ -205,6 +205,7 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
       model: undefined,
       atlas: undefined,
       sticker: undefined,
+      stickerImagePath: undefined,
       projection: undefined,
       applied: [],
       placed: false
@@ -256,6 +257,7 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
         const applied = await Promise.all(
           attached.map(async (item) => ({
             sticker: (await imageData(item.imagePath)).pixels,
+            imagePath: item.imagePath,
             projection: item.projection!
           }))
         )
@@ -264,6 +266,7 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
           model: atlas.model,
           atlas,
           sticker,
+          stickerImagePath: selectedSticker.imagePath,
           applied,
           placed: false,
           projection: undefined,
@@ -420,6 +423,7 @@ useAuthStore.subscribe((state, previous) => {
     atlas: undefined,
     applied: [],
     sticker: undefined,
+      stickerImagePath: undefined,
     projection: undefined,
     placed: false,
     busy: false

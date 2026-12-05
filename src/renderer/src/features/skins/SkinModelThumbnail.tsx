@@ -287,7 +287,7 @@ function SkinModelThumbnailContent({
 }
 
 // Bump this namespace whenever the rendered weapon presentation changes.
-const WEAPON_PREVIEW_VERSION = 'viewmodel-inspection-v8'
+const WEAPON_PREVIEW_VERSION = 'viewmodel-inspection-v9'
 function WeaponThumbnail(props: SkinModelThumbnailProps): JSX.Element {
   const game = useLoadoutGameStore((s) => s.game)
   const target = props.skinId ? `skin:${props.skinId}` : `stock:${props.weaponKey}`

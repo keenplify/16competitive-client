@@ -1,3 +1,4 @@
+import { PlacementFinishPreview } from './placement-finish-preview'
 import { tintInspectionSide } from '../../libs/web-hlmv/lib/inspection-side-tint'
 import { viewmodelNeedsMirror } from '../skins/viewmodel-presentation'
 import { readFacesData } from '../../libs/web-hlmv/lib/geometryBuilder'
@@ -312,19 +313,18 @@ export function StickerViewport({
       const baseMaps = flat.map((mesh) => (mesh.material as THREE.MeshBasicMaterial).map!)
       baseMaps.forEach((map) => ownedMaps.add(map))
       const previewMaps = new Map<number, THREE.DataTexture>()
+      const finishes = readOnly ? undefined : new PlacementFinishPreview(flat)
+      resources.push(() => finishes?.dispose())
       const update = () => {
         const state = useStickerEditor.getState()
         element.style.cursor = 'grab'
+        const placements = [...state.applied]
+        if (state.projection && state.sticker)
+          placements.push({ sticker: state.sticker, projection: state.projection, imagePath: state.stickerImagePath })
+        if (finishes && state.atlas) finishes.update(state.atlas, placements)
         const overrides = readOnly
           ? fullColorPreviewTextures.get(previewModel!)
-          : state.atlas
-            ? fullColorStickerTextures(state.atlas, [
-                ...state.applied,
-                ...(state.projection && state.sticker
-                  ? [{ sticker: state.sticker, projection: state.projection }]
-                  : [])
-              ])
-            : undefined
+          : state.atlas ? fullColorStickerTextures(state.atlas, placements) : undefined
         const active = new Set<number>()
         for (const override of overrides ?? []) {
           active.add(override.texture)
@@ -360,6 +360,7 @@ export function StickerViewport({
               state.placement === previous.placement &&
               state.projection === previous.projection &&
               state.sticker === previous.sticker &&
+              state.stickerImagePath === previous.stickerImagePath &&
               state.applied === previous.applied
             )
               return
@@ -377,7 +378,7 @@ export function StickerViewport({
           ),
           camera
         )
-        const hit = raycaster.intersectObjects(flat.filter((m) => m.visible))[0]
+        const hit = raycaster.intersectObjects(flat.filter((m) => m.visible), false)[0]
         if (!hit?.uv) return
         const texture = hit.object.userData.texture as number
         if (

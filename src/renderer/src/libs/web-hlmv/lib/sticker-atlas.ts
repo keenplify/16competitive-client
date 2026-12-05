@@ -515,7 +515,7 @@ export function bakeProjectedSticker(
 }
 
 /** Composite in application order, then quantize each texture exactly once. */
-function projectedStickerLayers(
+export function projectedStickerLayers(
   atlas: StickerAtlas,
   placements: readonly {
     sticker: StickerPixels

@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.1205.22
+
+- Holo stickers show their colors as you rotate the weapon during placement. Equipped weapons rebuild with the corrected holo colors on the next loadout preparation.
+
 ## v2026.1205.21
 
 - Loadout now retries interrupted inventory reads and shows a Retry button if the connection stays unavailable.

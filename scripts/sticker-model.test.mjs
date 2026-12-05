@@ -15,6 +15,19 @@ import {
   texturePixels
 } from '../src/shared/sticker-model.ts'
 
+test('holo spectrum lookup tables retain visible RGB independently of texture alpha', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../src/renderer/src/libs/web-hlmv/lib/native-sticker-finishes.json', import.meta.url), 'utf8'))
+  let sampled = 0
+  for (const [image, profile] of Object.entries(catalog)) {
+    const [style, , , ramp] = profile.split(':')
+    if (style !== 'h' || !ramp) continue
+    assert.match(ramp, /^[a-f0-9]{96}$/)
+    assert.ok(/[1-9a-f]/.test(ramp), 'Black holo spectrum for ' + image)
+    sampled++
+  }
+  assert.ok(sampled > 0)
+})
+
 const temp = await mkdtemp(path.join(os.tmpdir(), 'sticker-tests-'))
 after(() => rm(temp, { recursive: true, force: true }))
 const contractsPath = path.join(temp, 'contracts.mjs')

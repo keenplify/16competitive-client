@@ -43,7 +43,7 @@ function clip(poly: Point[], axis: 'u' | 'v', edge: number, sign: number) {
   }
   return out
 }
-function chromeTexture(key: string) {
+export function chromeTexture(key: string) {
   const [style, ramp] = key.split(':')
   const raw = new Uint8Array(64 * 64 + 768)
   for (let y = 0; y < 64; y++)

@@ -11,7 +11,8 @@ declare global {
 type State = {
   viewportFailed: boolean
   model?: Uint8Array
-  applied: { sticker: StickerPixels; projection: Projection }[]
+  stickerImagePath?: string
+  applied: { imagePath?: string; sticker: StickerPixels; projection: Projection }[]
   atlas?: StickerAtlas
   projection?: Projection
   setProjection: (projection: Projection, texture: number) => void
@@ -66,13 +67,14 @@ export const useStickerEditor = create<State>((set, get) => ({
             model: new Uint8Array(loaded.value.atlas.model),
             atlas: loaded.value.atlas,
             sticker: loaded.value.sticker,
+            stickerImagePath: undefined,
             placed: false,
             projection: undefined
           })
       } else if (action === 'importSticker') {
         const imported = await api.importSticker()
         result = imported
-        if (imported.ok) set({ sticker: imported.value })
+        if (imported.ok) set({ sticker: imported.value, stickerImagePath: undefined })
       } else {
         const saved = await api[action](get().projection!)
         result = saved
