@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026.1206.4
+## v2026.1206.5
 
 - Sticker models now prepare in the background after Counter-Strike opens. You can join while stickers load.
 
