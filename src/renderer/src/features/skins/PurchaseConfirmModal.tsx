@@ -14,6 +14,7 @@ export function PurchaseConfirmModal({
   name,
   options,
   description,
+  maxQuantity = 1,
   busy = false,
   retrying = false,
   onClose,
@@ -22,21 +23,27 @@ export function PurchaseConfirmModal({
 }: {
   name: string
   options: { currency: SkinCurrency; amount: number; balance?: number }[]
+  maxQuantity?: number
   description?: ReactNode
   error?: string
   retrying?: boolean
   busy?: boolean
   onClose: () => void
-  onConfirm: (currency: SkinCurrency) => void
+  onConfirm: (currency: SkinCurrency, quantity: number) => void
 }): JSX.Element {
   const { language } = useTranslation()
   const labels = copy[language]
   const inventory = useInventoryText()
   const vgui = useEffectiveLauncherTheme() === 'vgui2'
   const [currency, setCurrency] = useState<SkinCurrency>(options[0]?.currency ?? 'POINTS')
+  const [requestedQuantity, setQuantity] = useState(1)
   const selected = options.find((option) => option.currency === currency) ?? options[0]
+  const limit = selected?.balance !== undefined && selected.amount > 0
+    ? Math.min(maxQuantity, Math.floor(selected.balance / selected.amount))
+    : maxQuantity
+  const quantity = Math.max(1, Math.min(requestedQuantity, limit))
   const canAfford = Boolean(
-    selected && (retrying || selected.balance === undefined || selected.balance >= selected.amount)
+    selected && (retrying || selected.balance === undefined || selected.balance >= selected.amount * quantity)
   )
 
   return (
@@ -73,9 +80,21 @@ export function PurchaseConfirmModal({
         <div className="p-5">
           <p className="text-sm leading-6 text-neutral-300">{description ?? labels.question}</p>
 
+          {maxQuantity > 1 && (
+            <label className="mt-4 flex items-center justify-between text-sm">
+              {labels.quantity}
+              <select value={quantity} disabled={busy || limit < 2}
+                onChange={(event) => setQuantity(Number(event.target.value))}
+                className="w-20 border border-white/25 bg-neutral-900 px-2 py-1 text-white">
+                {Array.from({ length: Math.max(1, limit) }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>{i + 1}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="mt-5 space-y-2">
             {options.map((option) => {
-              const affordable = option.balance === undefined || option.balance >= option.amount
+              const affordable = option.balance === undefined || option.balance >= option.amount * quantity
               const active = option.currency === currency
               return (
                 <button
@@ -94,7 +113,7 @@ export function PurchaseConfirmModal({
                 >
                   <CurrencyAmount
                     currency={option.currency}
-                    amount={option.amount}
+                    amount={option.amount * quantity}
                     className="text-base font-bold text-white"
                     iconClassName="size-7"
                   />
@@ -128,7 +147,7 @@ export function PurchaseConfirmModal({
             data-confirm-purchase
             variant="primary"
             disabled={busy || !selected || !canAfford}
-            onClick={() => selected && onConfirm(selected.currency)}
+            onClick={() => selected && onConfirm(selected.currency, quantity)}
           >
             <ShoppingCart className="mr-2 size-4" aria-hidden="true" />
             {busy ? inventory('pending') : labels.purchase}

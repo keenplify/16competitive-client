@@ -1,47 +1,55 @@
 {
   "en": {
+    "quantity": "Quantity",
     "title": "Purchase {{name}}?",
     "question": "Are you sure you want to purchase this item?",
     "balance": "Balance",
     "purchase": "Purchase"
   },
   "ru": {
+    "quantity": "Количество",
     "title": "Купить {{name}}?",
     "question": "Подтвердите покупку предмета.",
     "balance": "Баланс",
     "purchase": "Купить"
   },
   "tl": {
+    "quantity": "Dami",
     "title": "Bilhin ang {{name}}?",
     "question": "Sigurado ka bang bibilhin mo ito?",
     "balance": "Balanse",
     "purchase": "Bilhin"
   },
   "th": {
+    "quantity": "จำนวน",
     "title": "ซื้อ {{name}} หรือไม่",
     "question": "ยืนยันการซื้อไอเทมนี้หรือไม่",
     "balance": "ยอดคงเหลือ",
     "purchase": "ซื้อ"
   },
   "id": {
+    "quantity": "Jumlah",
     "title": "Beli {{name}}?",
     "question": "Yakin ingin membeli item ini?",
     "balance": "Saldo",
     "purchase": "Beli"
   },
   "hi": {
+    "quantity": "मात्रा",
     "title": "{{name}} खरीदें?",
     "question": "क्या आप यह आइटम खरीदना चाहते हैं?",
     "balance": "शेष राशि",
     "purchase": "खरीदें"
   },
   "pt": {
+    "quantity": "Quantidade",
     "title": "Comprar {{name}}?",
     "question": "Tem certeza de que deseja comprar este item?",
     "balance": "Saldo",
     "purchase": "Comprar"
   },
   "ja": {
+    "quantity": "数量",
     "title": "{{name}}を購入しますか？",
     "question": "このアイテムを購入しますか？",
     "balance": "残高",

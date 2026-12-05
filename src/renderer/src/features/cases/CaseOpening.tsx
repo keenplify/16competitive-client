@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   type ReactNode,
   type CSSProperties
 } from 'react'
@@ -20,11 +21,11 @@ import { SkinModelThumbnail } from '../skins/SkinModelThumbnail'
 import { bundledWeaponPreview } from '../skins/bundled-weapon-previews'
 import { ensureStickerArtwork, useInventoryStore } from '../inventory/inventory.store'
 import { skinRarity, skinRarityOrder } from '../skins/skin-rarity'
-import type { CaseSkin, CasePrize } from '../../../../shared/cases'
+import type { CaseSkin, CasePrize, CaseSticker } from '../../../../shared/cases'
 import type { CaseStore } from './case-store'
 import strings from './text.json'
 import { rewardRarity, rewardRarityColors } from '../rewards/reward-rarity'
-import { useNavigationStore } from '../navigation/navigation.store'
+import { StickerInspectDialog } from './StickerInspectDialog'
 import { CaseScene } from './CaseScene'
 import { launcherAudio } from '../audio/audio.manager'
 import { openingDuration } from './dust-opening'
@@ -103,7 +104,7 @@ export function CaseTiles({
     </div>
   ))
 }
-function SkinCard({ skin }: { skin: CaseSkin }) {
+function SkinCard({ skin, quantity }: { skin: CaseSkin; quantity?: number }) {
   const stock = bundledWeaponPreview(skin.weaponKey)
   const fallback = stock ? (
     <img src={stock} alt="" className="h-full w-full object-contain" />
@@ -113,8 +114,10 @@ function SkinCard({ skin }: { skin: CaseSkin }) {
   return (
     <div
       className="case-skin"
+      data-owned={skin.owned || undefined}
       data-tier={skinRarity({ ...skin, pricePCash: null, pointsEnabled: true })}
     >
+      {quantity && <span className="case-owned-count">×{quantity}</span>}
       <div className="case-skin-art">
         <SkinModelThumbnail
           cacheKey={'case:' + skin.id}
@@ -129,24 +132,38 @@ function SkinCard({ skin }: { skin: CaseSkin }) {
     </div>
   )
 }
-function PrizeCard({ prize }: { prize: CasePrize }) {
+function PrizeCard({
+  prize,
+  onInspect,
+  selected
+}: {
+  prize: CasePrize
+  onInspect?: (sticker: CaseSticker) => void
+  selected?: boolean
+}) {
   const path = 'imagePath' in prize ? prize.imagePath : undefined
   const image = useInventoryStore((state) => (path ? state.images[path] : undefined))
   useEffect(() => {
     if (path) void ensureStickerArtwork(path).catch(() => undefined)
   }, [path])
-  if (!('stickerTier' in prize)) return <SkinCard skin={prize} />
+  if (!('stickerTier' in prize)) return <SkinCard skin={prize} quantity={onInspect && prize.owned ? 1 : undefined} />
+  const Tile = onInspect ? 'button' : 'div'
   return (
-    <div
+    <Tile
+      type={onInspect ? 'button' : undefined}
+      onClick={onInspect ? () => onInspect(prize) : undefined}
+      aria-pressed={onInspect ? selected : undefined}
       className="case-skin"
+      data-owned={prize.owned || undefined}
       data-tier={skinRarityOrder[prize.stickerTier]}
       style={{ borderColor: rewardRarityColors[skinRarityOrder[prize.stickerTier]] }}
     >
+      {onInspect && (prize.ownedCount ?? 0) > 0 && <span className="case-owned-count">×{prize.ownedCount}</span>}
       <div className="case-skin-art case-sticker-art">
         {image ? <img src={image} alt="" /> : <PackageOpen aria-hidden />}
       </div>
       <strong title={prize.name}>{prize.name}</strong>
-    </div>
+    </Tile>
   )
 }
 export function CaseOpening({
@@ -164,6 +181,14 @@ export function CaseOpening({
   const nextCase = useStore(cases.store, cases.nextCase)
   const stage = v.stage
   const item = v.item
+  const contents = useMemo(
+    () => [...item.pool.filter((prize) => !prize.owned), ...item.pool.filter((prize) => prize.owned)],
+    [item.pool]
+  )
+  const hasOpeningItems = Boolean(item.instanceId && (isKeylessCapsule(item) || (item.matchingKeys ?? item.keys) > 0))
+  const [selection, setSelection] = useState<{ caseId: string; sticker: CaseSticker } | null>(null)
+  const sticker =
+    stage === 'inspect' && selection?.caseId === item.id ? selection.sticker : undefined
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const preview = useRef<HTMLDivElement>(null)
@@ -261,18 +286,30 @@ export function CaseOpening({
             pricePoints: reward.pricePoints ?? 0
           }
     const pool = item.pool.length ? item.pool : [winner]
-    return Array.from({ length: winnerIndex + 8 }, (_, i) =>
+    const cards = Array.from({ length: winnerIndex + 8 }, (_, i) =>
       i === winnerIndex ? winner : pool[(i * 7 + Math.floor(i / 3)) % pool.length]
     )
+    // Keep the visual sequence stable if the same opening is rendered again.
+    const roll = Number.parseInt(reward.id.slice(-8), 16)
+    if ('stickerTier' in winner && roll % 4 === 0) {
+      const upgrades = pool.filter((prize): prize is CaseSticker =>
+        'stickerTier' in prize && prize.stickerTier > winner.stickerTier
+      )
+      const highestTier = Math.max(...upgrades.map((prize) => prize.stickerTier))
+      const rare = upgrades.filter((prize) => prize.stickerTier === highestTier)
+      if (rare.length) {
+        const offset = (roll & 4) === 0 ? -1 : 1
+        cards[winnerIndex + offset] = rare[(roll >>> 3) % rare.length]
+      }
+    }
+    return cards
   }, [item, v.reward])
-  const action = (save: boolean, repeat = false, viewSkinId?: string) => {
+  const action = (save: boolean, repeat = false) => {
     const id = toast.loading(save && !repeat ? t.saving : t.opening)
-    void (save ? cases.acknowledge(repeat) : cases.open())
+    void (save ? cases.acknowledge(repeat, Boolean(item.capsule)) : cases.open())
       .then(() => {
         if (cases.store.getState().view?.reward?.type === 'STICKER' && (!save || repeat))
           void useInventoryStore.getState().load()
-        if (viewSkinId)
-          useNavigationStore.getState().openPurchasedItem({ kind: 'skin', id: viewSkinId })
         toast.update(id, {
           render: save && !repeat ? t.saved : t.opened,
           type: 'success',
@@ -298,128 +335,153 @@ export function CaseOpening({
       })
   }
   return (
-    <ModalDialog
-      open
-      vguiTitlebar={false}
-      label={item.name}
-      onClose={() => {
-        if (stage === 'inspect') cases.close()
-      }}
-      className="case-inspection-dialog"
-    >
-      <section data-case-opening className="case-view" aria-label={item.name}>
-        <header>
-          <h2>{item.name}</h2>
-          <Button
-            autoFocus
-            variant="ghost"
-            aria-label={inventoryText('close')}
-            disabled={stage !== 'inspect'}
-            onClick={cases.close}
-          >
-            <X size={18} />
-          </Button>
-        </header>
-        <div ref={preview} className="case-stage">
-          {!presenting && <CaseScene item={item} pose="closed" reduced={reduced} />}
-        </div>
-        <dialog
-          ref={cinema}
-          className="case-cinema"
-          data-stage={stage}
+    <>
+      <ModalDialog
+        open
+        vguiTitlebar={false}
+        label={item.name}
+        onClose={() => {
+          if (stage === 'inspect') cases.close()
+        }}
+        className="case-inspection-dialog"
+      >
+        <section
+          data-case-opening
+          className="case-view"
+          data-capsule={item.capsule || undefined}
           aria-label={item.name}
-          onCancel={(event) => event.preventDefault()}
         >
-          {presenting && (
-            <CaseScene
-              item={item}
-              reduced={reduced}
-              glowColor={v.reward ? rewardRarityColors[rewardRarity(v.reward)] : undefined}
-              pose={stage === 'request' ? 'closed' : stage === 'unlock' ? 'unlock' : 'open'}
+          <header>
+            <h2>{item.name}</h2>
+            <Button
+              autoFocus
+              variant="ghost"
+              aria-label={inventoryText('close')}
+              disabled={stage !== 'inspect'}
+              onClick={cases.close}
+            >
+              <X size={18} />
+            </Button>
+          </header>
+          <div ref={preview} className="case-stage">
+            {!presenting && <CaseScene item={item} pose="closed" reduced={reduced} />}
+          </div>
+
+          <dialog
+            ref={cinema}
+            className="case-cinema"
+            data-stage={stage}
+            aria-label={item.name}
+            onCancel={(event) => event.preventDefault()}
+          >
+            {presenting && (
+              <CaseScene
+                item={item}
+                reduced={reduced}
+                glowColor={v.reward ? rewardRarityColors[rewardRarity(v.reward)] : undefined}
+                pose={stage === 'request' ? 'closed' : stage === 'unlock' ? 'unlock' : 'open'}
+              />
+            )}
+            {stage === 'roulette' && (
+              <div className="case-reel" aria-label={t.revealing}>
+                <div
+                  ref={track}
+                  className="case-track"
+                  style={
+                    {
+                      '--winner': winnerIndex,
+                      '--spin-duration': spinDuration + 'ms'
+                    } as CSSProperties
+                  }
+                >
+                  {strip.map((s, i) => (
+                    <PrizeCard key={i} prize={s} />
+                  ))}
+                </div>
+                <i />
+              </div>
+            )}
+          </dialog>
+          <footer>
+            {!isKeylessCapsule(item) && (
+              <div className="case-key-label">
+                <CaseIcon kind="KEY" item={item} />
+                <div>
+                  <strong>{item.keyName}</strong>
+                  <small>
+                    {!item.instanceId
+                      ? t.needCase
+                      : (item.matchingKeys ?? item.keys)
+                        ? '×' + (item.matchingKeys ?? item.keys)
+                        : t.needKey}
+                  </small>
+                </div>
+              </div>
+            )}
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+              {stage === 'inspect' && !hasOpeningItems ? checkout : (
+              <Button
+                disabled={
+                  buying ||
+                  stage !== 'inspect' ||
+                  !hasOpeningItems ||
+                  !item.pool.length
+                }
+                onClick={() => action(false)}
+              >
+                {isKeylessCapsule(item) ? <PackageOpen size={16} /> : <KeyRound size={16} />}
+                {stage === 'roulette'
+                  ? t.revealing
+                  : stage === 'inspect'
+                    ? isKeylessCapsule(item)
+                      ? t.openCapsule
+                      : t.open
+                    : t.opening}
+              </Button>
+              )}
+            </div>
+          </footer>
+          <h3>{t.contents}</h3>
+          {!item.pool.length && <p className="px-4 pb-3 text-sm">{t.emptyPool}</p>}
+          <div className="case-pool">
+            {contents.map((s) => (
+              <PrizeCard
+                key={s.id}
+                prize={s}
+                selected={sticker?.id === s.id}
+                onInspect={
+                  stage === 'inspect'
+                    ? (next) =>
+                        setSelection(
+                          sticker?.id === next.id ? null : { caseId: item.id, sticker: next }
+                        )
+                    : undefined
+                }
+              />
+            ))}
+          </div>
+          {(stage === 'reward' || stage === 'saving') && v.reward && (
+            <RewardReveal
+              caseReward
+              repeatAction={
+                nextCase ? { label: t.again, run: () => action(true, true) } : undefined
+              }
+              receipts={[v.reward]}
+              busy={stage === 'saving'}
+              onContinue={() => {
+                if (stage === 'reward') action(true)
+              }}
             />
           )}
-          {stage === 'roulette' && (
-            <div className="case-reel" aria-label={t.revealing}>
-              <div
-                ref={track}
-                className="case-track"
-                style={
-                  {
-                    '--winner': winnerIndex,
-                    '--spin-duration': spinDuration + 'ms'
-                  } as CSSProperties
-                }
-              >
-                {strip.map((s, i) => (
-                  <PrizeCard key={i} prize={s} />
-                ))}
-              </div>
-              <i />
-            </div>
-          )}
-        </dialog>
-        <footer>
-          {!isKeylessCapsule(item) && (
-            <div className="case-key-label">
-              <CaseIcon kind="KEY" item={item} />
-              <div>
-                <strong>{item.keyName}</strong>
-                <small>
-                  {!item.instanceId
-                    ? t.needCase
-                    : (item.matchingKeys ?? item.keys)
-                      ? '×' + (item.matchingKeys ?? item.keys)
-                      : t.needKey}
-                </small>
-              </div>
-            </div>
-          )}
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            {stage === 'inspect' && checkout}
-            <Button
-              disabled={
-                buying ||
-                stage !== 'inspect' ||
-                !item.instanceId ||
-                (!isKeylessCapsule(item) && !(item.matchingKeys ?? item.keys)) ||
-                !item.pool.length
-              }
-              onClick={() => action(false)}
-            >
-              {isKeylessCapsule(item) ? <PackageOpen size={16} /> : <KeyRound size={16} />}
-              {stage === 'roulette'
-                ? t.revealing
-                : stage === 'inspect'
-                  ? isKeylessCapsule(item)
-                    ? t.openCapsule
-                    : t.open
-                  : t.opening}
-            </Button>
-          </div>
-        </footer>
-        <h3>{t.contents}</h3>
-        {!item.pool.length && <p className="px-4 pb-3 text-sm">{t.emptyPool}</p>}
-        <div className="case-pool">
-          {item.pool.map((s) => (
-            <PrizeCard key={s.id} prize={s} />
-          ))}
-        </div>
-        {(stage === 'reward' || stage === 'saving') && v.reward && (
-          <RewardReveal
-            loadoutAction={
-              v.reward.type === 'SKIN'
-                ? { label: t.viewLoadout, run: () => action(true, false, v.reward!.itemId) }
-                : undefined
-            }
-            repeatAction={nextCase ? { label: t.again, run: () => action(true, true) } : undefined}
-            receipts={[v.reward]}
-            busy={stage === 'saving'}
-            onContinue={() => {
-              if (stage === 'reward') action(true)
-            }}
-          />
-        )}
-      </section>
-    </ModalDialog>
+        </section>
+      </ModalDialog>
+      {sticker && (
+        <StickerInspectDialog
+          key={sticker.id}
+          sticker={sticker}
+          onClose={() => setSelection(null)}
+        />
+      )}
+    </>
   )
 }

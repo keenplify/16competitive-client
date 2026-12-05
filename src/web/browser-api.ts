@@ -1167,7 +1167,7 @@ const api: Window['api'] = {
   },
   dailyQuests: {
     get(): Promise<DailyQuestSnapshot> {
-      return authenticatedGet('/daily-quests')
+      return authenticatedGet('/daily-quests?capsuleRewards=1')
     }
   },
 

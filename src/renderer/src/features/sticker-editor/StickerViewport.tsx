@@ -29,12 +29,14 @@ export function StickerViewport({
   presentationRotation,
   hiddenTextures,
   weaponKey,
+  fitPreview = false,
   firstPerson = false,
   highlightInspectionSide = false,
   onFirstFrame,
   onError
 }: {
   label: string
+  fitPreview?: boolean
   firstPerson?: boolean
   highlightInspectionSide?: boolean
   previewModel?: ArrayBuffer
@@ -247,6 +249,18 @@ export function StickerViewport({
       controls.maxDistance = size.length() * 2
       controls.target.copy(center)
       controls.update()
+      // Measure the initial pose at unit aspect so resizing preserves the player's orbit and zoom.
+      let fitWidth = 0, fitHeight = 0
+      if (fitPreview && !bounds.isEmpty()) {
+        camera.updateMatrixWorld(true)
+        for (const x of [bounds.min.x, bounds.max.x])
+          for (const y of [bounds.min.y, bounds.max.y])
+            for (const z of [bounds.min.z, bounds.max.z]) {
+              const corner = new THREE.Vector3(x, y, z).project(camera)
+              fitWidth = Math.max(fitWidth, Math.abs(corner.x))
+              fitHeight = Math.max(fitHeight, Math.abs(corner.y))
+            }
+      }
       // Allow a close inspection without orbiting to the non-player-facing side.
       const azimuth = controls.getAzimuthalAngle()
       const polar = controls.getPolarAngle()
@@ -294,6 +308,7 @@ export function StickerViewport({
         const rect = element.parentElement!.getBoundingClientRect()
         renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height))
         camera.aspect = Math.max(1, rect.width) / Math.max(1, rect.height)
+        if (fitPreview) camera.zoom = 1 / Math.max(1, fitHeight / 0.9, fitWidth / (camera.aspect * 0.9))
         camera.updateProjectionMatrix()
         dirty = true
       }
@@ -522,6 +537,7 @@ export function StickerViewport({
     onFirstFrame,
     onError,
     firstPerson,
+    fitPreview,
     highlightInspectionSide
   ])
   return (

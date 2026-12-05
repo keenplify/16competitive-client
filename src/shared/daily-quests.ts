@@ -16,6 +16,7 @@ export type DailyQuestReward =
       previewRotation: [number, number, number]
       previewHiddenTextures: string[]
     }
+  | { type: 'RANDOM_STICKER_CAPSULE'; amount: 1 }
   | { type: 'STICKER'; amount: number; stickerId: string; name: string; imagePath: string }
 
 export function isDailyQuestReward(value: unknown): value is DailyQuestReward {
@@ -23,6 +24,7 @@ export function isDailyQuestReward(value: unknown): value is DailyQuestReward {
   const row = value as Record<string, unknown>
   if (!Number.isInteger(row.amount) || Number(row.amount) < 1 || Number(row.amount) > 1000000)
     return false
+  if (row.type === 'RANDOM_STICKER_CAPSULE') return row.amount === 1
   if (row.type === 'POINTS' || row.type === 'P_CASH') return true
   if (typeof row.name !== 'string' || row.name.length > 200) return false
   if (row.type === 'SKIN')

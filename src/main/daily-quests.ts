@@ -42,7 +42,7 @@ export const getDailyQuests = async (): Promise<DailyQuestSnapshot> => {
 
   const baseUrl =
     matchmakingConnection.getActiveApiUrl() ?? (await resolvePreferredMatchmakingApiUrl())
-  const response = await fetch(new URL('/daily-quests', `${baseUrl.replace(/\/$/, '')}/`), {
+  const response = await fetch(new URL('/daily-quests?capsuleRewards=1', `${baseUrl.replace(/\/$/, '')}/`), {
     headers: { authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(10_000)
   }).catch(() => {

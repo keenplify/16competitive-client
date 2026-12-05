@@ -91,6 +91,20 @@
 .reward-art > :last-child {
   z-index: 1;
 }
+.reward-art .sticker-inspect-stage {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+.reward-case-preview .reward-prizes[data-single='true'] .reward-prize {
+  max-width: 40rem;
+}
+.reward-case-preview .reward-prizes { max-height: none; }
+.reward-case-preview .reward-prizes[data-single='true'] .reward-prize[data-weapon-preview='true'] {
+  max-width: 100%;
+}
+.reward-case-preview .reward-art { height: clamp(10rem, 44dvh, 26rem); }
+.reward-case-preview .sticker-inspect-sheet { width: min(90%, 40dvh, 24rem); }
 .reward-halo {
   position: absolute;
   width: 170px;
@@ -355,6 +369,9 @@
 }
 .reward-reveal-vgui2 .reward-footer > p {
   color: #d0d6c3;
+}
+.reward-case-preview .reward-footer[data-weapon-reveal] {
+  padding-block: .25rem clamp(2rem, 5dvh, 3rem);
 }
 :root[data-launcher-theme='vgui2'] .reward-reveal-vgui2 .reward-continue {
   width: 200px;

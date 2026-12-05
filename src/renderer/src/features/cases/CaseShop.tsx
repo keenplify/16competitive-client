@@ -1,4 +1,4 @@
-import { isKeylessCapsule } from '../../../../shared/cases'
+import { MAX_CASE_QUANTITY, isKeylessCapsule } from '../../../../shared/cases'
 import { useStore } from 'zustand'
 import { createCaseStore } from './case-store'
 import { CaseOpening } from './CaseOpening'
@@ -49,18 +49,18 @@ export function CaseShop({
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const requests = useRef(new Map<string, string>())
-  async function buy(row: CaseListing, kind: ShopCaseItem['kind'], price: number) {
+  async function buy(row: CaseListing, kind: ShopCaseItem['kind'], price: number, quantity: number) {
     if (pending.current) return
     pending.current = true
     setBusy(true)
     const originalView = cases.store.getState().view
     const owner = useAuthStore.getState().session?.player.id
-    const key = [row.id, kind, price].join('/')
+    const key = [owner, row.id, kind, price, quantity].join('/')
     const id = requests.current.get(key) ?? crypto.randomUUID()
     requests.current.set(key, id)
     const feedback = toast.loading(t('pending'))
     try {
-      const points = await window.api.cases.buy(row.id, { id, kind, price })
+      const points = await window.api.cases.buy(row.id, { id, kind, price: price * quantity, quantity })
       requests.current.delete(key)
       setConfirmation(null)
       if (owner === useAuthStore.getState().session?.player.id)
@@ -111,8 +111,14 @@ export function CaseShop({
         disabled={busy}
         onClick={() => void inspect(row.id)}
       />
-      <div className="relative mb-4 grid h-40 place-items-center border border-white/10 bg-[radial-gradient(circle_at_center,_rgba(14,116,144,0.18),_transparent_72%)]">
-        <div className="relative grid h-32 w-44 max-w-full place-items-center">
+      <div className="relative mb-4 grid h-48 place-items-center border border-white/10 bg-[radial-gradient(circle_at_center,_rgba(14,116,144,0.18),_transparent_72%)] p-2">
+        <div
+          className={
+            row.capsule && kind !== 'KEY'
+              ? 'relative size-40 max-w-full'
+              : 'relative grid h-40 w-56 max-w-full place-items-center'
+          }
+        >
           <CaseIcon
             kind={kind === 'KEY' ? 'KEY' : 'CASE'}
             item={row}
@@ -122,7 +128,11 @@ export function CaseShop({
             <CaseIcon
               kind="KEY"
               item={row}
-              className="absolute -right-1 bottom-0 h-14 w-16 object-contain drop-shadow-md"
+              className={
+                row.capsule
+                  ? 'absolute right-0 bottom-1 size-10 object-contain drop-shadow-md'
+                  : 'absolute right-0 bottom-0 h-14 w-16 object-contain drop-shadow-md'
+              }
             />
           )}
         </div>
@@ -133,20 +143,7 @@ export function CaseShop({
           />
         )}
       </div>
-      <p className="text-xs font-bold tracking-[0.16em] text-sky-400 uppercase">
-        {kind === 'BUNDLE' ? labels.bundle : t(kind === 'CASE' ? 'cases' : 'keys')}
-      </p>
-      <h3 className="mt-2 text-xl font-semibold">{name}</h3>
-      <p className="mt-3 flex-1 text-sm text-neutral-400">
-        {(isKeylessCapsule(row)
-          ? labels.noKey
-          : kind === 'BUNDLE'
-            ? labels.includesKey
-            : kind === 'CASE'
-              ? labels.matchingKey
-              : labels.matchingCase
-        ).replace('{{name}}', kind === 'KEY' ? row.name : row.keyName)}
-      </p>
+      <h3 className="flex-1 text-xl font-semibold">{name}</h3>
       <div className="mt-5 flex items-end justify-between gap-3">
         <CurrencyAmount
           currency="POINTS"
@@ -188,8 +185,10 @@ export function CaseShop({
       onClick={() => setConfirmation(offer)}
     >
       <ShoppingCart size={16} aria-hidden />
-      {offer.kind === 'BUNDLE' ? labels.buyBundle : t('buy') + ' · ' + offer.name}
-      <CurrencyAmount currency="POINTS" amount={offer.price} iconClassName="size-4" />
+      <span className="sr-only">
+        {offer.kind === 'BUNDLE' ? labels.buyBundle : t('buy') + ' · ' + offer.name}
+      </span>
+      <CurrencyAmount currency="POINTS" amount={offer.price} iconClassName="size-4 brightness-0" />
     </Button>
   )
   if (!failed && !cards.length && !view) return null
@@ -199,6 +198,7 @@ export function CaseShop({
       {confirmation && (
         <PurchaseConfirmModal
           name={confirmation.name}
+          maxQuantity={confirmation.row.capsule && confirmation.kind !== 'KEY' ? MAX_CASE_QUANTITY : 1}
           description={
             confirmation.kind === 'BUNDLE'
               ? labels.includesKey.replace('{{name}}', confirmation.row.keyName)
@@ -209,7 +209,7 @@ export function CaseShop({
           onClose={() => {
             if (!pending.current) setConfirmation(null)
           }}
-          onConfirm={() => void buy(confirmation.row, confirmation.kind, confirmation.price)}
+          onConfirm={(_, quantity) => void buy(confirmation.row, confirmation.kind, confirmation.price, quantity)}
         />
       )}
       <h2 className="mb-3 text-lg font-semibold">

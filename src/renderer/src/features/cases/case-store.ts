@@ -63,17 +63,27 @@ export function createCaseStore() {
         i.pool.length > 0
     )
   }
-  async function acknowledge(repeat = false) {
+  async function acknowledge(repeat = false, returnToPreview = false) {
     const v = store.getState().view
     if (v?.stage !== 'reward' || !v.reward) return
     advance('reward', 'saving')
     try {
+      let preview: InventoryCase | null = null
+      if (returnToPreview && !repeat) {
+        try {
+          preview = await window.api.cases.preview(v.item.id)
+        } catch (error) {
+          // The last copy of an unlisted capsule no longer has a preview.
+          if (!String(error).includes('CASE_MISSING')) throw error
+        }
+      }
       await window.api.rewards.consume([v.reward.id])
       const next = repeat && nextCase(store.getState())
       if (next) {
         inspect(next)
         await open()
-      } else store.setState({ view: null })
+      } else if (preview) inspect(preview)
+      else store.setState({ view: null })
     } catch (e) {
       advance('saving', 'reward')
       throw e

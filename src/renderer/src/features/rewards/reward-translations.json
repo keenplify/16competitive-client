@@ -10,7 +10,8 @@
     "P_CASH": "P Cash",
     "SKIN": "Skin",
     "STICKER": "Sticker",
-    "SHOWCASE": "Showcase"
+    "SHOWCASE": "Showcase",
+    "weaponControls": "Right-drag to rotate · Scroll to zoom"
   },
   "ru": {
     "title": "Награды получены",
@@ -23,7 +24,8 @@
     "P_CASH": "P Cash",
     "SKIN": "Скин",
     "STICKER": "Наклейка",
-    "SHOWCASE": "Витрина"
+    "SHOWCASE": "Витрина",
+    "weaponControls": "Вращение — правой кнопкой мыши · Масштаб — колёсиком"
   },
   "tl": {
     "title": "Natanggap na rewards",
@@ -36,7 +38,8 @@
     "P_CASH": "P Cash",
     "SKIN": "Skin",
     "STICKER": "Sticker",
-    "SHOWCASE": "Showcase"
+    "SHOWCASE": "Showcase",
+    "weaponControls": "Right-drag para iikot · Mag-scroll para mag-zoom"
   },
   "th": {
     "title": "ได้รับรางวัลแล้ว",
@@ -49,7 +52,8 @@
     "P_CASH": "P Cash",
     "SKIN": "สกิน",
     "STICKER": "สติกเกอร์",
-    "SHOWCASE": "ของสะสม"
+    "SHOWCASE": "ของสะสม",
+    "weaponControls": "ลากด้วยปุ่มขวาเพื่อหมุน · เลื่อนล้อเมาส์เพื่อซูม"
   },
   "id": {
     "title": "Hadiah diterima",
@@ -62,7 +66,8 @@
     "P_CASH": "P Cash",
     "SKIN": "Skin",
     "STICKER": "Stiker",
-    "SHOWCASE": "Koleksi"
+    "SHOWCASE": "Koleksi",
+    "weaponControls": "Seret dengan tombol kanan untuk memutar · Gulir untuk memperbesar atau memperkecil"
   },
   "hi": {
     "title": "पुरस्कार मिले",
@@ -75,7 +80,8 @@
     "P_CASH": "P Cash",
     "SKIN": "स्किन",
     "STICKER": "स्टिकर",
-    "SHOWCASE": "शोकेस"
+    "SHOWCASE": "शोकेस",
+    "weaponControls": "घुमाने के लिए दायाँ बटन दबाकर खींचें · ज़ूम के लिए स्क्रॉल करें"
   },
   "pt": {
     "title": "Recompensas recebidas",
@@ -88,7 +94,8 @@
     "P_CASH": "P Cash",
     "SKIN": "Skin",
     "STICKER": "Adesivo",
-    "SHOWCASE": "Coleção"
+    "SHOWCASE": "Coleção",
+    "weaponControls": "Arraste com o botão direito para girar · Role para ajustar o zoom"
   },
   "ja": {
     "title": "報酬を獲得",
@@ -101,6 +108,7 @@
     "P_CASH": "P Cash",
     "SKIN": "スキン",
     "STICKER": "ステッカー",
-    "SHOWCASE": "ショーケース"
+    "SHOWCASE": "ショーケース",
+    "weaponControls": "右ドラッグで回転 · スクロールでズーム"
   }
 }

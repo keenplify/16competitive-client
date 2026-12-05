@@ -2,6 +2,7 @@ export const dailyMissionTranslations = {
   en: {
     'mission.title': 'Daily missions',
     'mission.progress': 'Progress',
+    'mission.randomCapsule': 'Random sticker capsule',
     'mission.points': 'Points',
     'mission.pcash': 'P Cash',
     'mission.complete': 'Complete',
@@ -20,6 +21,7 @@ export const dailyMissionTranslations = {
   ru: {
     'mission.title': 'Ежедневные задания',
     'mission.progress': 'Прогресс',
+    'mission.randomCapsule': 'Случайная капсула с наклейками',
     'mission.points': 'Очки',
     'mission.pcash': 'P Cash',
     'mission.complete': 'Выполнено',
@@ -38,6 +40,7 @@ export const dailyMissionTranslations = {
   tl: {
     'mission.title': 'Daily missions',
     'mission.progress': 'Progress',
+    'mission.randomCapsule': 'Random na sticker capsule',
     'mission.points': 'Points',
     'mission.pcash': 'P Cash',
     'mission.complete': 'Tapos na',
@@ -56,6 +59,7 @@ export const dailyMissionTranslations = {
   th: {
     'mission.title': 'ภารกิจรายวัน',
     'mission.progress': 'ความคืบหน้า',
+    'mission.randomCapsule': 'แคปซูลสติกเกอร์แบบสุ่ม',
     'mission.points': 'แต้ม',
     'mission.pcash': 'P Cash',
     'mission.complete': 'สำเร็จ',
@@ -74,6 +78,7 @@ export const dailyMissionTranslations = {
   id: {
     'mission.title': 'Misi harian',
     'mission.progress': 'Progres',
+    'mission.randomCapsule': 'Kapsul stiker acak',
     'mission.points': 'Poin',
     'mission.pcash': 'P Cash',
     'mission.complete': 'Selesai',
@@ -92,6 +97,7 @@ export const dailyMissionTranslations = {
   pt: {
     'mission.title': 'Missões diárias',
     'mission.progress': 'Progresso',
+    'mission.randomCapsule': 'Cápsula de adesivos aleatória',
     'mission.points': 'Pontos',
     'mission.pcash': 'P Cash',
     'mission.complete': 'Concluída',
@@ -111,6 +117,7 @@ export const dailyMissionTranslations = {
   ja: {
     'mission.title': 'デイリーミッション',
     'mission.progress': '進捗',
+    'mission.randomCapsule': 'ランダムなステッカーカプセル',
     'mission.points': 'ポイント',
     'mission.pcash': 'P Cash',
     'mission.complete': '完了',
@@ -129,6 +136,7 @@ export const dailyMissionTranslations = {
   hi: {
     'mission.title': 'दैनिक मिशन',
     'mission.progress': 'प्रगति',
+    'mission.randomCapsule': 'रैंडम स्टिकर कैप्सूल',
     'mission.points': 'अंक',
     'mission.pcash': 'P Cash',
     'mission.complete': 'पूरा',

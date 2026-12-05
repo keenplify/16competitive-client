@@ -1,12 +1,15 @@
 import { stickerImagePath } from './stickers'
 import { parseRewardInbox, validStickerTier, type RewardReceipt } from './reward-inbox'
 export interface CaseSkin {
+  owned?: boolean
   id: string
   name: string
   weaponKey: string
   pricePoints: number
 }
 export interface CaseSticker {
+  ownedCount?: number
+  owned?: boolean
   id: string
   name: string
   imagePath: string
@@ -93,16 +96,22 @@ export function parseCases(v: unknown, origin?: string): InventoryCase[] {
       cases: c.cases,
       instanceId: c.instanceId === null ? null : caseId(c.instanceId),
       pool: c.pool.map((s: unknown) => {
+        if (obj(s) && s.owned !== undefined && typeof s.owned !== 'boolean')
+          throw Error('INVALID_CASE_PRIZE')
+        const ownership = obj(s) && s.owned === true ? { owned: true } : {}
         if (obj(s) && s.type === 'STICKER') {
           if (
             typeof s.id !== 'string' ||
             !/^[a-z0-9][a-z0-9_-]{0,47}$/.test(s.id) ||
             !label(s.name) ||
-            !validStickerTier(s.stickerTier)
+            !validStickerTier(s.stickerTier) ||
+            (s.ownedCount !== undefined && !count(s.ownedCount))
           )
             throw Error('INVALID_CASE_STICKER')
           return {
             id: s.id,
+            ...ownership,
+            ...(s.ownedCount !== undefined && { ownedCount: s.ownedCount, owned: s.ownedCount > 0 }),
             name: s.name,
             imagePath: stickerImagePath(s.imagePath),
             stickerTier: s.stickerTier
@@ -118,6 +127,7 @@ export function parseCases(v: unknown, origin?: string): InventoryCase[] {
           throw Error('INVALID_CASE_SKIN')
         return {
           id: caseId(s.id),
+          ...ownership,
           name: s.name,
           weaponKey: s.weaponKey,
           pricePoints: s.pricePoints
@@ -161,7 +171,9 @@ export interface CaseListing {
   casePoints: number | null
   keyPoints: number | null
 }
+export const MAX_CASE_QUANTITY = 100
 export interface CasePurchase {
+  quantity?: number
   id: string
   kind: CaseKind | 'BUNDLE'
   price: number
@@ -202,12 +214,14 @@ export function parseCasePurchase(v: unknown): CasePurchase {
   if (
     !obj(v) ||
     (v.kind !== 'CASE' && v.kind !== 'KEY' && v.kind !== 'BUNDLE') ||
+    (v.quantity !== undefined && (!count(v.quantity) || v.quantity < 1 || v.quantity > MAX_CASE_QUANTITY)) ||
     !validPrice(v.price)
   )
     throw Error('INVALID_CASE_PURCHASE')
   return {
     id: caseId(v.id),
     kind: v.kind,
+    ...(v.quantity === undefined ? {} : { quantity: v.quantity }),
     price: v.price
   }
 }

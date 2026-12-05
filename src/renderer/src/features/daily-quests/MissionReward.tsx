@@ -38,7 +38,7 @@ export function MissionReward({
       )
     )
   }, [imagePath, image])
-  const label =
+  const label = reward.type === 'RANDOM_STICKER_CAPSULE' ? t('mission.randomCapsule') :
     reward.type === 'SKIN' || reward.type === 'STICKER'
       ? `${reward.amount} × ${reward.name}`
       : reward.type === 'P_CASH'
@@ -69,7 +69,7 @@ export function MissionReward({
           <Gift className="size-10 text-amber-200" />
         )}
       </div>
-      <span className="whitespace-nowrap text-xs font-semibold leading-4 text-amber-200">
+      <span className="text-xs font-semibold leading-4 text-amber-200">
         {displayLabel}
       </span>
     </>
