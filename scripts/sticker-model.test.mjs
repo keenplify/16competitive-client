@@ -75,6 +75,27 @@ const {
   fullColorStickerTextures
 } = await import(pathToFileURL(modulePath).href)
 
+test('a sticker spanning a page-sized bevel on the stock TMP can be previewed', {
+  skip: !process.env.STICKER_TEST_MODEL
+}, async () => {
+  const model = await readFile(path.join(path.dirname(process.env.STICKER_TEST_MODEL), 'v_tmp.mdl'))
+  const layers = [{
+    sticker: { width: 1, height: 1, rgba: new Uint8Array([255, 128, 64, 255]) },
+    projection: {
+      center: [18.226486905357522, -7.007419342404647, 4.204447750282712],
+      normal: [-0.2946830767293611, 0.9555054993894592, 0.013081472616553205],
+      right: [0.9555872652875971, 0.2947082937756787, 2.1319155266340732e-16],
+      up: [0.0038552184748974552, -0.012500488643586726, 0.9999144338763104],
+      size: 0.18, angle: 0
+    }
+  }]
+  const atlas = preparePaintedAtlas(new Uint8Array(model), false, layers)
+  const baked = bakeProjectedStickers(atlas, layers)
+  validateStudioTextureLayout(baked)
+  validateStudioNormalLayout(baked)
+  assert.ok(fullColorStickerTextures(atlas, layers, 4).length > 0)
+})
+
 test('GoldSrc split meshes consume their shared normal array once, not once per texture page', () => {
   const bytes = new Uint8Array(1024),
     view = new DataView(bytes.buffer)

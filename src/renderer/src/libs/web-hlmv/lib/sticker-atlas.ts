@@ -436,8 +436,9 @@ function buildStickerAtlas(
             // and map sampling/triangle UVs through the same scale.
             const tileDensity = enhanced ? density * boost : density
             const scale = Math.min(tileDensity, (PAGE - PAD * 2 - 1) / Math.max(1, spanX, spanY))
-            const width = Math.ceil(spanX * scale) + 1 + PAD * 2,
-              height = Math.ceil(spanY * scale) + 1 + PAD * 2
+            // At the page limit the product can round a fraction above the fitted span.
+            const width = Math.min(PAGE, Math.ceil(spanX * scale) + 1 + PAD * 2),
+              height = Math.min(PAGE, Math.ceil(spanY * scale) + 1 + PAD * 2)
             const slot = allocate(original, width, height),
               page = pages[slot.page]
             for (let y = 0; y < height; y++)
