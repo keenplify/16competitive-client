@@ -183,10 +183,14 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
     'server_ready'
   ].includes(queueStatus)
 
-  const refresh = (showLoading = true): void => {
+  const pendingRefresh = useRef<symbol | null>(null)
+  const refresh = (showLoading = true, manual = false): void => {
+    if (pendingRefresh.current) return
+    const request = Symbol()
+    pendingRefresh.current = request
     if (showLoading) setStatus('loading')
     const getLobbyLoadout = window.api.skins.getLobbyLoadout
-    void Promise.all([
+    const load = Promise.all([
       window.api.skins.mine(game),
       getLobbyLoadout?.() ??
         Promise.resolve({
@@ -197,8 +201,18 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
           weaponKey: 'ak47',
           weaponModelPath: null
         })
-    ]).then(
+    ])
+    if (manual) {
+      void toast.promise(load, {
+        pending: inventoryText('pending'),
+        success: inventoryText('done'),
+        error: inventoryText('loadoutUnavailable')
+      }).catch(() => {})
+    }
+    void load.then(
       ([inventory, lobbyLoadout]) => {
+        if (pendingRefresh.current !== request) return
+        pendingRefresh.current = null
         useCharacterLoadoutStore
           .getState()
           .setStock(lobbyLoadout.ctCharacter, lobbyLoadout.tCharacter)
@@ -212,18 +226,25 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
         )
         setStatus('ready')
       },
-      (reason: unknown) => {
-        toast.error(errorText(reason))
-        if (showLoading) setStatus('error')
+      () => {
+        if (pendingRefresh.current !== request) return
+        pendingRefresh.current = null
+        setStatus(previous => previous === 'ready' && !showLoading ? 'ready' : 'error')
+        if (!showLoading) toast.error(inventoryText('loadoutUnavailable'), { toastId: 'loadout-refresh' })
       }
     )
   }
 
   useEffect(() => {
-    void Promise.resolve().then(() => refresh())
+    let mounted = true
+    void Promise.resolve().then(() => { if (mounted) refresh() })
     const onFocus = (): void => refresh(false)
     window.addEventListener('focus', onFocus)
-    return () => window.removeEventListener('focus', onFocus)
+    return () => {
+      mounted = false
+      pendingRefresh.current = null
+      window.removeEventListener('focus', onFocus)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playerId, game])
 
@@ -463,9 +484,10 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
 
   if (status === 'error')
     return (
-      <Button className="mt-6" variant="ghost" onClick={() => refresh()}>
-        Retry inventory
-      </Button>
+      <div className="flex min-h-72 flex-col items-center justify-center gap-3">
+        <p role="alert">{inventoryText('loadoutUnavailable')}</p>
+        <Button variant="ghost" onClick={() => refresh(true, true)}>{inventoryText('retry')}</Button>
+      </div>
     )
   const previewCharacter =
     previewSkin && ['player_ct', 'player_t'].includes(previewSkin.weaponKey)

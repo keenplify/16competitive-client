@@ -157,13 +157,22 @@ const isOwnedSkin = (value: unknown): value is OwnedSkin => {
 const playerRequest = async (path: string, init: RequestInit = {}): Promise<unknown> => {
   const token = getSessionToken()
   if (!token) throw makeError('Sign in to manage skins.', 'UNAUTHORIZED')
-  const response = await fetch(await skinApiUrl(path), {
-    ...init,
-    headers: { authorization: `Bearer ${token}`, ...init.headers },
-    signal: init.signal ?? AbortSignal.timeout(10_000)
-  }).catch(() => {
-    throw makeError('Could not reach the shop server.')
-  })
+  const request = (url: string): Promise<Response> =>
+    fetch(url, {
+      ...init,
+      headers: { authorization: `Bearer ${token}`, ...init.headers },
+      signal: init.signal ?? AbortSignal.timeout(10_000)
+    })
+  const url = await skinApiUrl(path)
+  const loadoutRead = !init.method && (path.startsWith('/skins/mine?') || path === '/skins/lobby-loadout')
+  let response = await request(url).catch(() => null)
+  if (loadoutRead && (!response || [502, 503, 504].includes(response.status))) {
+    await response?.body?.cancel()
+    const origin = await resolvePreferredMatchmakingApiUrl(new URL(url).origin)
+    if (getSessionToken() !== token) throw makeError('Sign in to manage skins.', 'UNAUTHORIZED')
+    response = await request(new URL(path, origin).href).catch(() => null)
+  }
+  if (!response) throw makeError('Could not reach the shop server.')
   const body: unknown = await response.json().catch(() => null)
   if (response.status === 401) {
     clearSessionToken()
@@ -279,8 +288,20 @@ export const refreshPayment = async (id: unknown, provider?: unknown) =>
     )
   )
 
+const pendingInventories = new Map<string, Promise<OwnedSkin[]>>()
+
 export const getOwnedSkins = async (gameVersion: unknown = 'cs16'): Promise<OwnedSkin[]> => {
-  const data = await playerRequest(`/skins/mine?gameVersion=${parseGameVersion(gameVersion)}`)
+  const game = parseGameVersion(gameVersion)
+  const key = JSON.stringify([getSessionToken(), game])
+  const pending = pendingInventories.get(key)
+  if (pending) return pending
+  const request = fetchOwnedSkins(game).finally(() => pendingInventories.delete(key))
+  pendingInventories.set(key, request)
+  return request
+}
+
+const fetchOwnedSkins = async (game: string): Promise<OwnedSkin[]> => {
+  const data = await playerRequest(`/skins/mine?gameVersion=${game}`)
   if (!Array.isArray(data) || !data.every(isOwnedSkin))
     throw new Error('The server returned an invalid inventory.')
   for (const { skin } of data) {

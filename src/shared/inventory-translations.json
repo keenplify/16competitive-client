@@ -1,5 +1,6 @@
 {
   "en": {
+    "loadoutUnavailable": "Could not load your loadout. Check your connection and try again.",
     "inventory": "Inventory",
     "all": "All",
     "weapons": "Weapons",
@@ -51,6 +52,7 @@
     "keys": "Keys"
   },
   "ru": {
+    "loadoutUnavailable": "Не удалось загрузить снаряжение. Проверьте подключение и попробуйте снова.",
     "inventory": "Инвентарь",
     "all": "Все",
     "weapons": "Оружие",
@@ -102,6 +104,7 @@
     "keys": "Ключи"
   },
   "tl": {
+    "loadoutUnavailable": "Hindi ma-load ang loadout mo. Tingnan ang koneksyon at subukan ulit.",
     "inventory": "Inventory",
     "all": "Lahat",
     "weapons": "Mga armas",
@@ -153,6 +156,7 @@
     "keys": "Mga susi"
   },
   "th": {
+    "loadoutUnavailable": "โหลดอุปกรณ์ไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "inventory": "คลังไอเทม",
     "all": "ทั้งหมด",
     "weapons": "อาวุธ",
@@ -204,6 +208,7 @@
     "keys": "กุญแจ"
   },
   "id": {
+    "loadoutUnavailable": "Loadout gagal dimuat. Periksa koneksi lalu coba lagi.",
     "inventory": "Inventaris",
     "all": "Semua",
     "weapons": "Senjata",
@@ -255,6 +260,7 @@
     "keys": "Kunci"
   },
   "hi": {
+    "loadoutUnavailable": "आपका लोडआउट लोड नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।",
     "inventory": "इन्वेंटरी",
     "all": "सभी",
     "weapons": "हथियार",
@@ -306,6 +312,7 @@
     "keys": "चाबियाँ"
   },
   "pt": {
+    "loadoutUnavailable": "Não foi possível carregar seu equipamento. Verifique a conexão e tente novamente.",
     "inventory": "Inventário",
     "all": "Todos",
     "weapons": "Armas",
@@ -357,6 +364,7 @@
     "keys": "Chaves"
   },
   "ja": {
+    "loadoutUnavailable": "ロードアウトを読み込めませんでした。接続を確認して、もう一度お試しください。",
     "inventory": "インベントリ",
     "all": "すべて",
     "weapons": "武器",

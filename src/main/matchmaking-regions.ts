@@ -417,13 +417,13 @@ const checkServiceEndpoint = async (origin: string): Promise<boolean> => {
   }
 }
 
-export const resolvePreferredMatchmakingApiUrl = async (): Promise<string> => {
+export const resolvePreferredMatchmakingApiUrl = async (failedOrigin?: string): Promise<string> => {
   let nodes: MatchmakingNode[] = []
   const preferences = await getMatchmakingPreferences()
   try {
     nodes = await getMatchmakingNodes()
     const selected = await selectMatchmakingApiUrl(nodes, preferences.selectedNodeId)
-    if (selected && (LOCAL_DEVELOPMENT || await checkServiceEndpoint(selected))) {
+    if (selected && selected !== failedOrigin && (LOCAL_DEVELOPMENT || await checkServiceEndpoint(selected))) {
       lastWorkingServiceApi = selected
       console.info('[RegionRouting] selected', { origin: selected, reason: 'regional-selection' })
       return selected
@@ -445,7 +445,7 @@ export const resolvePreferredMatchmakingApiUrl = async (): Promise<string> => {
   ]
   // Probe the actual HTTPS service twice; UDP loss alone is not an outage.
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const healthy = await Promise.all(candidates.map(checkServiceEndpoint))
+    const healthy = await Promise.all(candidates.map(origin => origin !== failedOrigin && checkServiceEndpoint(origin)))
     const recovered = candidates.find((_, index) => healthy[index])
     if (recovered) {
       lastWorkingServiceApi = recovered
@@ -457,6 +457,7 @@ export const resolvePreferredMatchmakingApiUrl = async (): Promise<string> => {
       return recovered
     }
   }
+  if (failedOrigin && await checkServiceEndpoint(failedOrigin)) return failedOrigin
   if (await checkServiceEndpoint(API_BASE_URL)) {
     console.warn('[RegionRouting] selected', {
       origin: API_BASE_URL,

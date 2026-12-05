@@ -261,6 +261,15 @@ test('an unreachable selected HTTPS API falls back to healthy SEA despite a work
   assert.equal(regions.saved().selectedNodeId, 'ph')
 })
 
+test('a failed loadout origin is skipped even when its discovery route still works', async () => {
+  const regions = await loadRegionsModule({
+    selectedNodeId: 'ph',
+    nodes: [udpNode('ph', 10), { ...udpNode('sea', 45), publicApiUrl: 'https://bootstrap.example' }]
+  })
+  assert.equal(await regions.resolvePreferredMatchmakingApiUrl('https://ph.example'), 'https://bootstrap.example')
+  assert.equal(regions.saved().selectedNodeId, 'ph')
+})
+
 test('activity counts use the selected regional service instead of bootstrap', async () => {
   const requests = []
   const regions = await loadRegionsModule({
