@@ -1,3 +1,4 @@
+import { isKeylessCapsule } from '../../../../shared/cases'
 import {
   useEffect,
   useLayoutEffect,
@@ -168,7 +169,7 @@ export function CaseOpening({
   const preview = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const cinema = useRef<HTMLDialogElement>(null)
-  const presenting = stage !== 'inspect'
+  const presenting = stage !== 'inspect' && (!item.capsule || stage !== 'request')
   useLayoutEffect(() => {
     const dialog = cinema.current
     const origin = preview.current
@@ -177,26 +178,27 @@ export function CaseOpening({
     dialog.showModal()
     const releaseToasts = registerToastDialog(dialog)
     const target = dialog.getBoundingClientRect()
-    const zoom = reduced
-      ? null
-      : dialog.animate(
-          [
-            {
-              top: rect.top + 'px',
-              left: rect.left + 'px',
-              width: rect.width + 'px',
-              height: rect.height + 'px'
-            },
-            { top: '0px', left: '0px', width: target.width + 'px', height: target.height + 'px' }
-          ],
-          { duration: 550, easing: 'cubic-bezier(.22,.72,.2,1)' }
-        )
+    const zoom =
+      reduced || item.capsule
+        ? null
+        : dialog.animate(
+            [
+              {
+                top: rect.top + 'px',
+                left: rect.left + 'px',
+                width: rect.width + 'px',
+                height: rect.height + 'px'
+              },
+              { top: '0px', left: '0px', width: target.width + 'px', height: target.height + 'px' }
+            ],
+            { duration: 550, easing: 'cubic-bezier(.22,.72,.2,1)' }
+          )
     return () => {
       zoom?.cancel()
       releaseToasts()
       dialog.close()
     }
-  }, [presenting, reduced])
+  }, [presenting, reduced, item.capsule])
   useEffect(() => {
     if (stage !== 'unlock' && stage !== 'roulette') return
     const next = stage === 'unlock' ? 'roulette' : 'reward'
@@ -357,25 +359,41 @@ export function CaseOpening({
           )}
         </dialog>
         <footer>
-          <div className="case-key-label">
-            <CaseIcon kind="KEY" item={item} />
-            <div>
-              <strong>{item.keyName}</strong>
-              <small>
-                {!item.instanceId ? t.needCase : item.keys ? '×' + item.keys : t.needKey}
-              </small>
+          {!isKeylessCapsule(item) && (
+            <div className="case-key-label">
+              <CaseIcon kind="KEY" item={item} />
+              <div>
+                <strong>{item.keyName}</strong>
+                <small>
+                  {!item.instanceId
+                    ? t.needCase
+                    : (item.matchingKeys ?? item.keys)
+                      ? '×' + (item.matchingKeys ?? item.keys)
+                      : t.needKey}
+                </small>
+              </div>
             </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          )}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {stage === 'inspect' && checkout}
             <Button
               disabled={
-                buying || stage !== 'inspect' || !item.instanceId || !item.keys || !item.pool.length
+                buying ||
+                stage !== 'inspect' ||
+                !item.instanceId ||
+                (!isKeylessCapsule(item) && !(item.matchingKeys ?? item.keys)) ||
+                !item.pool.length
               }
               onClick={() => action(false)}
             >
-              <KeyRound size={16} />
-              {stage === 'roulette' ? t.revealing : stage === 'inspect' ? t.open : t.opening}
+              {isKeylessCapsule(item) ? <PackageOpen size={16} /> : <KeyRound size={16} />}
+              {stage === 'roulette'
+                ? t.revealing
+                : stage === 'inspect'
+                  ? isKeylessCapsule(item)
+                    ? t.openCapsule
+                    : t.open
+                  : t.opening}
             </Button>
           </div>
         </footer>

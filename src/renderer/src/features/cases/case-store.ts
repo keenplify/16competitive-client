@@ -1,3 +1,4 @@
+import { isKeylessCapsule } from '../../../../shared/cases'
 import { createStore } from 'zustand/vanilla'
 import type { InventoryCase } from '../../../../shared/cases'
 import type { RewardReceipt } from '../../../../shared/reward-inbox'
@@ -31,11 +32,16 @@ export function createCaseStore() {
   }
   async function open() {
     const v = store.getState().view
-    if (v?.stage !== 'inspect' || !v.item.instanceId || !v.item.keys) return
+    if (
+      v?.stage !== 'inspect' ||
+      !v.item.instanceId ||
+      (!isKeylessCapsule(v.item) && !(v.item.matchingKeys ?? v.item.keys))
+    )
+      return
     advance('inspect', 'request')
     try {
       const reward = await window.api.cases.open(v.item.instanceId)
-      store.setState({ view: { ...v, stage: 'unlock', reward } })
+      store.setState({ view: { ...v, stage: v.item.capsule ? 'roulette' : 'unlock', reward } })
       void load()
     } catch (e) {
       if (/KEY_MISSING|CASE_MISSING/.test(String(e))) {
@@ -53,7 +59,7 @@ export function createCaseStore() {
         i.id === current.id &&
         i.instanceId &&
         i.instanceId !== current.instanceId &&
-        i.keys > 0 &&
+        (isKeylessCapsule(i) || (i.matchingKeys ?? i.keys) > 0) &&
         i.pool.length > 0
     )
   }

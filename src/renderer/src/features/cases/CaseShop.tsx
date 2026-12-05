@@ -1,3 +1,4 @@
+import { isKeylessCapsule } from '../../../../shared/cases'
 import { useStore } from 'zustand'
 import { createCaseStore } from './case-store'
 import { CaseOpening } from './CaseOpening'
@@ -127,7 +128,7 @@ export function CaseShop({
         </div>
         {kind !== 'KEY' && (
           <LockKeyhole
-            aria-label={labels.open}
+            aria-label={isKeylessCapsule(row) ? labels.openCapsule : labels.open}
             className="absolute right-3 top-3 size-6 bg-black/65 p-1 text-neutral-200"
           />
         )}
@@ -137,11 +138,13 @@ export function CaseShop({
       </p>
       <h3 className="mt-2 text-xl font-semibold">{name}</h3>
       <p className="mt-3 flex-1 text-sm text-neutral-400">
-        {(kind === 'BUNDLE'
-          ? labels.includesKey
-          : kind === 'CASE'
-            ? labels.matchingKey
-            : labels.matchingCase
+        {(isKeylessCapsule(row)
+          ? labels.noKey
+          : kind === 'BUNDLE'
+            ? labels.includesKey
+            : kind === 'CASE'
+              ? labels.matchingKey
+              : labels.matchingCase
         ).replace('{{name}}', kind === 'KEY' ? row.name : row.keyName)}
       </p>
       <div className="mt-5 flex items-end justify-between gap-3">
@@ -164,11 +167,24 @@ export function CaseShop({
       </div>
     </StoreItemCard>
   ))
-  const offer = view && items.find((item) => item.row.id === view.item.id)
-  const checkout = offer && (
+  let offer = view && items.find((item) => item.row.id === view.item.id)
+  if (view && offer?.kind === 'BUNDLE' && view.item.capsuleLocked) {
+    const { row } = offer
+    const hasKey = (view.item.matchingKeys ?? view.item.keys) > 0
+    if (view.item.instanceId && !hasKey && row.keyPoints !== null)
+      offer = { row, kind: 'KEY', name: row.keyName, price: row.keyPoints }
+    else if (!view.item.instanceId && hasKey && row.casePoints !== null)
+      offer = { row, kind: 'CASE', name: row.name, price: row.casePoints }
+  }
+  const checkout = view && offer && (
     <Button
       disabled={busy}
-      variant={view.item.instanceId && view.item.keys ? 'secondary' : 'primary'}
+      variant={
+        view.item.instanceId &&
+        (isKeylessCapsule(view.item) || (view.item.matchingKeys ?? view.item.keys))
+          ? 'secondary'
+          : 'primary'
+      }
       onClick={() => setConfirmation(offer)}
     >
       <ShoppingCart size={16} aria-hidden />

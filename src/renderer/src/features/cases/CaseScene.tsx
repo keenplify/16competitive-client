@@ -40,17 +40,20 @@ async function keyEmblem(url: string) {
   ctx.putImageData(result, 0, 0)
   return canvas
 }
-export function CaseScene({
-  item,
-  pose,
-  reduced,
-  glowColor
-}: {
-  item: InventoryCase
-  pose: Pose
-  reduced: boolean
-  glowColor?: string
-}) {
+type SceneProps = { item: InventoryCase; pose: Pose; reduced: boolean; glowColor?: string }
+
+export function CaseScene(props: SceneProps) {
+  if (props.item.capsule) {
+    return (
+      <div className="case-world" role="img" aria-label={props.item.name}>
+        <CaseIcon kind="CASE" item={props.item} />
+      </div>
+    )
+  }
+  return <CrateScene {...props} />
+}
+
+function CrateScene({ item, pose, reduced, glowColor }: SceneProps) {
   const host = useRef<HTMLDivElement>(null)
   const update = useRef<((pose: Pose, color?: string) => void) | undefined>(undefined)
   useEffect(() => {

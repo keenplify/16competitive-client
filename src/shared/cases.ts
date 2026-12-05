@@ -14,6 +14,9 @@ export interface CaseSticker {
 }
 export type CasePrize = CaseSkin | CaseSticker
 export interface InventoryCase {
+  capsuleShell?: string
+  capsuleLocked?: boolean
+  capsule?: boolean
   id: string
   name: string
   keyName: string
@@ -21,6 +24,7 @@ export interface InventoryCase {
   stickerCover?: string
   caseIcon?: string
   keyIcon?: string
+  matchingKeys?: number
   instanceId: string | null
   cases: number
   keys: number
@@ -62,22 +66,30 @@ export function parseCases(v: unknown, origin?: string): InventoryCase[] {
       !obj(c) ||
       !label(c.name) ||
       !label(c.keyName) ||
+      (c.capsuleLocked !== undefined && typeof c.capsuleLocked !== 'boolean') ||
+      (c.capsule !== undefined && typeof c.capsule !== 'boolean') ||
       !count(c.keys) ||
+      (c.matchingKeys !== undefined && !count(c.matchingKeys)) ||
       !count(c.cases) ||
       !Array.isArray(c.pool) ||
-      c.pool.length > 32 ||
+      c.pool.length > (c.capsule === true ? 128 : 32) ||
       (c.cases === 0) !== (c.instanceId === null)
     )
       throw Error('INVALID_CASE')
     return {
       id: caseId(c.id),
+      capsule:
+        c.capsule ?? (c.pool.length > 0 && c.pool.every((s) => obj(s) && s.type === 'STICKER')),
       name: c.name,
       keyName: c.keyName,
       stickerCover: c.stickerCover == null ? undefined : stickerImagePath(c.stickerCover),
+      capsuleLocked: c.capsuleLocked === true,
+      capsuleShell: iconUrl(c.capsuleShell, origin),
       emblemIcon: iconUrl(c.emblemIcon, origin),
       caseIcon: iconUrl(c.caseIcon, origin),
       keyIcon: iconUrl(c.keyIcon, origin),
       keys: c.keys,
+      matchingKeys: c.matchingKeys ?? c.keys,
       cases: c.cases,
       instanceId: c.instanceId === null ? null : caseId(c.instanceId),
       pool: c.pool.map((s: unknown) => {
@@ -135,6 +147,9 @@ export function parseCaseReward(v: unknown): RewardReceipt {
 }
 export type CaseKind = 'CASE' | 'KEY'
 export interface CaseListing {
+  capsuleShell?: string
+  capsuleLocked?: boolean
+  capsule?: boolean
   stickerCase?: boolean
   id: string
   name: string
@@ -159,6 +174,8 @@ export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
       !obj(v) ||
       !label(v.name) ||
       !label(v.keyName) ||
+      (v.capsuleLocked !== undefined && typeof v.capsuleLocked !== 'boolean') ||
+      (v.capsule !== undefined && typeof v.capsule !== 'boolean') ||
       (v.stickerCase !== undefined && typeof v.stickerCase !== 'boolean') ||
       !(v.casePoints === null || validPrice(v.casePoints)) ||
       !(v.keyPoints === null || validPrice(v.keyPoints))
@@ -166,9 +183,12 @@ export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
       throw Error('INVALID_CASE_LISTING')
     return {
       id: caseId(v.id),
+      capsule: v.capsule ?? (v.stickerCase === true && v.stickerCover != null),
       name: v.name,
       keyName: v.keyName,
       stickerCover: v.stickerCover == null ? undefined : stickerImagePath(v.stickerCover),
+      capsuleLocked: v.capsuleLocked === true,
+      capsuleShell: iconUrl(v.capsuleShell, origin),
       emblemIcon: iconUrl(v.emblemIcon, origin),
       caseIcon: iconUrl(v.caseIcon, origin),
       keyIcon: iconUrl(v.keyIcon, origin),
@@ -185,9 +205,17 @@ export function parseCasePurchase(v: unknown): CasePurchase {
     !validPrice(v.price)
   )
     throw Error('INVALID_CASE_PURCHASE')
-  return { id: caseId(v.id), kind: v.kind, price: v.price }
+  return {
+    id: caseId(v.id),
+    kind: v.kind,
+    price: v.price
+  }
 }
 export function parseCaseBalance(v: unknown): number {
   if (!obj(v) || !count(v.points)) throw Error('INVALID_CASE_BALANCE')
   return v.points
+}
+
+export function isKeylessCapsule(item: { capsule?: boolean; capsuleLocked?: boolean }) {
+  return item.capsule === true && item.capsuleLocked !== true
 }

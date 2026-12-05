@@ -1,5 +1,7 @@
 {
   "en": {
+    "openCapsule": "Open capsule",
+    "noKey": "Opens without a key.",
     "view": "View case",
     "open": "Open with key",
     "contents": "Possible contents",
@@ -28,6 +30,8 @@
     "buyBundle": "Buy case + key"
   },
   "ru": {
+    "openCapsule": "Открыть капсулу",
+    "noKey": "Открывается без ключа.",
     "view": "Осмотреть кейс",
     "open": "Открыть ключом",
     "contents": "Содержимое кейса",
@@ -56,6 +60,8 @@
     "buyBundle": "Купить кейс и ключ"
   },
   "tl": {
+    "openCapsule": "Buksan ang kapsula",
+    "noKey": "Mabubuksan nang walang susi.",
     "view": "Tingnan ang case",
     "open": "Buksan gamit ang susi",
     "contents": "Posibleng laman",
@@ -84,6 +90,8 @@
     "buyBundle": "Bilhin ang case at susi"
   },
   "th": {
+    "openCapsule": "เปิดแคปซูล",
+    "noKey": "เปิดได้โดยไม่ต้องใช้กุญแจ",
     "view": "ดูกล่อง",
     "open": "เปิดด้วยกุญแจ",
     "contents": "ไอเทมที่อาจได้รับ",
@@ -112,6 +120,8 @@
     "buyBundle": "ซื้อกล่องพร้อมกุญแจ"
   },
   "id": {
+    "openCapsule": "Buka kapsul",
+    "noKey": "Dapat dibuka tanpa kunci.",
     "view": "Lihat peti",
     "open": "Buka dengan kunci",
     "contents": "Kemungkinan isi",
@@ -140,6 +150,8 @@
     "buyBundle": "Beli peti dan kunci"
   },
   "hi": {
+    "openCapsule": "कैप्सूल खोलें",
+    "noKey": "चाबी के बिना खुलता है।",
     "view": "केस देखें",
     "open": "चाबी से खोलें",
     "contents": "संभावित आइटम",
@@ -168,6 +180,8 @@
     "buyBundle": "केस और चाबी खरीदें"
   },
   "pt": {
+    "openCapsule": "Abrir cápsula",
+    "noKey": "Abre sem chave.",
     "view": "Ver caixa",
     "open": "Abrir com chave",
     "contents": "Conteúdo possível",
@@ -196,6 +210,8 @@
     "buyBundle": "Comprar caixa e chave"
   },
   "ja": {
+    "openCapsule": "カプセルを開ける",
+    "noKey": "鍵を使わずに開けられます。",
     "view": "ケースを見る",
     "open": "鍵で開ける",
     "contents": "入手可能なアイテム",
