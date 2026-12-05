@@ -1,5 +1,10 @@
 # Changelog
 
+## v2026.1206.1
+
+- Stickers can now be placed on Soundings, Whitecap, Undertow, and Storm Buoy.
+- Custom holo and foil stickers use the finish supplied by their creator.
+
 ## v2026.1205.22
 
 - Holo stickers show their colors as you rotate the weapon during placement. Equipped weapons rebuild with the corrected holo colors on the next loadout preparation.
