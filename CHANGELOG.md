@@ -1,5 +1,10 @@
 # Changelog
 
+## v2026.1205.18
+
+- Preview sticker capsules in the store and inventory. Opening a capsule goes straight to the sticker reel.
+- The first three locked capsules show their matching key. Other capsules open directly.
+
 ## v2026.1205.16
 
 - Redeem codes can grant cases, matching keys, or both. The redemption confirmation shows exactly what was added.
