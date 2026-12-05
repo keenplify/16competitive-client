@@ -5583,3 +5583,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Updated pGuard to version 0.1.114.
 - Helper uninstall now waits for idle browser connections to close cleanly.
+
+## v2026.1206.3 — 2026-12-05
+
+### Preview Fixes
+
+- Fixed stickered stock TMP previews at the sticker atlas page limit.
