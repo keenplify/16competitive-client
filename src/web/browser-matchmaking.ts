@@ -17,7 +17,7 @@ import {
   onWebSessionChange,
   requestJson
 } from './browser-session'
-import { browserCardWidth, webSteamLaunchUrl } from './steam-launch'
+import { webSteamLaunchUrl } from './steam-launch'
 import {
   nativeHelperReadiness,
   isNativeCompetitiveReady,
@@ -682,8 +682,10 @@ export const browserMatchmakingApi: MatchmakingApi = {
       throw new Error('This match is no longer available.')
     }
     const connection = await getManualConnection(matchId)
-    const width = manualConnectionMode?.startsWith('cs13_') ? null : browserCardWidth()
-    const layout = width ? `setinfo "_kcw" "${width}"; ` : ''
+    // A separately opened game can be smaller than the browser's monitor.
+    // Clear any stale monitor hint. The server honors the game's own preference first.
+    const legacy = connection && typeof connection === 'object' && 'game' in connection && connection.game === 'cs13'
+    const layout = legacy ? '' : 'setinfo "_kcw" ""; '
     await navigator.clipboard.writeText(layout + manualConnectionCommand(connection))
   },
 

@@ -39,6 +39,7 @@ async function harness(requestJson = async () => connection, hosted = false, hel
     }
   }
   const stored = new Map()
+  const copied = []
   const launches = []
   let reloads = 0
   const location = {
@@ -58,7 +59,7 @@ async function harness(requestJson = async () => connection, hosted = false, hel
       clearInterval: () => {}
     },
     WebSocket: FakeSocket,
-    navigator: { language: 'en', platform },
+    navigator: { language: 'en', platform, clipboard: { writeText: async text => copied.push(text) } },
     document: {
       querySelector: (selector) =>
         hosted && selector.includes('16c-api-origin')
@@ -177,6 +178,7 @@ async function harness(requestJson = async () => connection, hosted = false, hel
     api: module.namespace,
     location,
     stored,
+    copied,
     launches,
     sockets,
     changeSession: (next) => {
@@ -186,6 +188,14 @@ async function harness(requestJson = async () => connection, hosted = false, hel
     reloads: () => reloads
   }
 }
+
+test('copying a CS 1.6 connection clears the previous monitor width hint', async () => {
+  const { api, copied } = await harness(undefined, false, false, 'Windows', {
+    screen: { width: 1920 }, devicePixelRatio: 1
+  })
+  await api.browserMatchmakingApi.copyConnection(matchId)
+  assert.deepEqual(copied, [`setinfo "_kcw" ""; setinfo "_16c" "${connection.manualToken}"; password "${connection.password}"; connect ${connection.host}:${connection.port}`])
+})
 
 function commands(uri) {
   assert.ok(uri.startsWith('steam://run/10//'))
