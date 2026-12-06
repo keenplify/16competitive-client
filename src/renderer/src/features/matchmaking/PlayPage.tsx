@@ -342,9 +342,11 @@ export function PlayPage({
     ? Math.max(0, Math.ceil((matchReadyAt + 10_000 - clockNow) / 1_000))
     : 10
   const retryWindowOpen = copyWaitSeconds === 0
-  const copyAvailable = retryWindowOpen || (webRuntime && !nativeHelperReady && !!match && gameForMode(match.mode) === 'cs16')
+  const legacyCustomWeb = webRuntime && !!match && gameForMode(match.mode) === 'cs13' &&
+    currentCustomRoom?.matchId === match.matchId
+  const copyAvailable = legacyCustomWeb || retryWindowOpen || (webRuntime && !nativeHelperReady && !!match && gameForMode(match.mode) === 'cs16')
   const manualConnectionAllowed =
-    allowsManualMatchConnection(match?.mode) ||
+    allowsManualMatchConnection(match?.mode, legacyCustomWeb) ||
     (isCs16RankedMode(match?.mode) && maps.some((map) => map.webModes.includes(match.mode)))
   const webLaunchAllowed = manualConnectionAllowed || nativeCompetitiveReady
   const activeFfaTab =
@@ -512,7 +514,7 @@ export function PlayPage({
                     {t('ffa.leave')}
                   </Button>
                 )}
-              {(!hideDesktopOnlyFeatures || webLaunchAllowed) && (
+              {(!legacyCustomWeb || nativeHelperReady) && (!hideDesktopOnlyFeatures || webLaunchAllowed) && (
                 <FindMatchButton
                   className="h-11 w-full min-w-0 px-4 text-sm font-semibold tracking-normal normal-case"
                   disabled={
@@ -580,7 +582,7 @@ export function PlayPage({
                   </span>
                 </div>
               )}
-              {webRuntime && manualConnectionAllowed && (
+              {webRuntime && !legacyCustomWeb && manualConnectionAllowed && (
                 <p className="text-xs leading-5 text-neutral-300">
                   {t('webHelper.steamLaunchHint')}
                 </p>

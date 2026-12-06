@@ -32,6 +32,7 @@ import { useAuthStore } from '../auth/auth.store'
 import { usePartyStore } from '../party/party.store'
 import { translate, useLanguageStore } from '../i18n/i18n'
 import type { AssetPreparation } from './MatchAssetPreparation'
+import { useCustomGamesStore } from './custom-games.store'
 import { isWebRuntime } from '../../web-runtime'
 import { readMatchmakingPreferences, saveMatchmakingPreferences } from './matchmaking-preferences'
 
@@ -1390,7 +1391,10 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
       const matchMode = get().match?.mode
       const rankedWebEnabled =
         isCs16RankedMode(matchMode) && get().maps.some((map) => map.webModes.includes(matchMode))
-      if (!allowsManualMatchConnection(matchMode) && !rankedWebEnabled) {
+      const match = get().match
+      const customWebMatch = isWebRuntime() && !!match &&
+        useCustomGamesStore.getState().currentRoom?.matchId === match.matchId
+      if (!allowsManualMatchConnection(matchMode, customWebMatch) && !rankedWebEnabled) {
         set({ error: 'Ranked matches require the desktop launcher.', copyConnectionStatus: 'idle' })
         return
       }

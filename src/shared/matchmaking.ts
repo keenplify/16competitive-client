@@ -105,7 +105,8 @@ export const isRankedBotSessionMode = (warmupMode: unknown, queuedMode?: unknown
 export const getMatchmakingModeLabel = (mode: string): string =>
   isMatchmakingMode(mode) ? MATCHMAKING_MODE_LABELS[mode] : mode
 
-export const allowsManualMatchConnection = (mode: unknown): boolean =>
+export const allowsManualMatchConnection = (mode: unknown, customRoom = false): boolean =>
+  (customRoom && (mode === 'cs13_3v3' || mode === 'cs13_1v1')) ||
   mode === '3v3' ||
   mode === 'unrated' ||
   mode === 'legacy' ||
@@ -141,6 +142,15 @@ export function parseManualConnectionDetails(value: unknown): ManualConnectionDe
 }
 
 export function manualConnectionCommand(value: unknown): string {
+  if (value && typeof value === 'object' && 'game' in value && value.game === 'cs13') {
+    const { host, port, password, authAlias, authProof } = value as Record<string, unknown>
+    if (typeof host !== 'string' || !/^(?:[A-Za-z0-9][A-Za-z0-9.-]*|\[[0-9a-fA-F:]+\])$/.test(host) || host.length > 253 ||
+        typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65535 ||
+        typeof password !== 'string' || !/^[a-f0-9]{24}$/.test(password) ||
+        typeof authAlias !== 'string' || !/^16c13_[a-f0-9]{16}$/.test(authAlias) ||
+        typeof authProof !== 'string' || !/^[a-f0-9]{32}$/.test(authProof)) throw new Error('Invalid manual connection response')
+    return `alias ${authAlias} "cmd 16c13_auth ${authProof}"; password "${password}"; connect ${host}:${port}`
+  }
   const { host, port, password, manualToken } = parseManualConnectionDetails(value)
   return `setinfo "_16c" "${manualToken}"; password "${password}"; connect ${host}:${port}`
 }

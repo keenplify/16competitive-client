@@ -682,7 +682,7 @@ export const browserMatchmakingApi: MatchmakingApi = {
       throw new Error('This match is no longer available.')
     }
     const connection = await getManualConnection(matchId)
-    const width = browserCardWidth()
+    const width = manualConnectionMode?.startsWith('cs13_') ? null : browserCardWidth()
     const layout = width ? `setinfo "_kcw" "${width}"; ` : ''
     await navigator.clipboard.writeText(layout + manualConnectionCommand(connection))
   },
