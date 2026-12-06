@@ -840,6 +840,10 @@ fn cs16_startup_file(
         "{identity}{waits}{identity}{crosshair_commands}connect {}:{}\n",
         connection.host, connection.port
     );
+    write_session_config(path, contents)
+}
+
+fn write_session_config(path: PathBuf, contents: String) -> Result<(PathBuf, String), String> {
     if path.exists() {
         if fs::symlink_metadata(&path)
             .map_err(|e| e.to_string())?
@@ -847,7 +851,7 @@ fn cs16_startup_file(
             .is_symlink()
             || fs::read_to_string(&path).map_err(|e| e.to_string())? != contents
         {
-            return Err("Unrecognized CS 1.6 session file".into());
+            return Err("Unrecognized game session file".into());
         }
     } else {
         let mut options = OpenOptions::new();
@@ -863,6 +867,13 @@ fn cs16_startup_file(
         file.sync_all().map_err(|e| e.to_string())?;
     }
     Ok((path, contents))
+}
+
+fn won_video_flags(configured: &[String], recovery: bool) -> Vec<&str> {
+    if recovery && cfg!(windows) {
+        return vec!["-soft", "-windowed", "-nosierra"];
+    }
+    configured.iter().map(String::as_str).collect()
 }
 
 fn cleanup_owned_file(file: Option<(PathBuf, String)>) -> Result<(), String> {
@@ -1190,9 +1201,13 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         crosshair_commands.push_str(&format!("\nsetinfo _wf {stamp}\n"));
     }
     #[cfg(windows)]
-    if wrapper_engine.is_some() { crosshair_commands.push_str(&goldsrc_cvars::config_commands(&cvar_args)); }
+    if wrapper_engine.is_some() || connection.game() == "cs13" { crosshair_commands.push_str(&goldsrc_cvars::config_commands(&cvar_args)); }
     startup = if connection.game() == "cs16" && !next_client {
         Some(cs16_startup_file(&game_dir, connection, &crosshair_commands).map_err(|_| "STARTUP_CONFIG_FAILED")?)
+    } else if cfg!(windows) && connection.game() == "cs13" && !crosshair_commands.is_empty() {
+        // Keep the WON command line short even with a full player preference profile.
+        let path = game_dir.join(format!("16p{}.cfg", &uuid::Uuid::new_v4().simple().to_string()[..8]));
+        Some(write_session_config(path, crosshair_commands).map_err(|_| "STARTUP_CONFIG_FAILED")?)
     } else {
         None
     };
@@ -1204,7 +1219,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         } else {
             Command::new(&exe)
         };
-    command.args(cvar_args);
+    if !cfg!(windows) || connection.game() != "cs13" { command.args(cvar_args); }
     command.current_dir(&root);
     #[cfg(target_os = "linux")]
     {
@@ -1269,7 +1284,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
             );
         }
     }
-    if next_client || connection.game() == "cs13" {
+    if next_client || (!cfg!(windows) && connection.game() == "cs13") {
         if let Some(cards) = &stock_cards { command.args(["+alias", "_16c_cardpref", &cards.command()]); }
     }
     if next_client {
@@ -1277,7 +1292,10 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     }
     if connection.game() == "cs13" {
         command.arg("-condebug");
-        command.args(game_pattern.windows_flags.as_deref().unwrap_or_default());
+        command.args(won_video_flags(game_pattern.windows_flags.as_deref().unwrap_or_default(), _retry));
+        if let Some((path, _)) = &startup {
+            command.arg("+exec").arg(path.file_name().ok_or("Missing CS 1.3 preferences filename")?);
+        }
         command.args([
             &game_pattern.password_argument,
             &connection.password,
@@ -1636,6 +1654,14 @@ fn main() {
 
 #[cfg(test)]
 mod launch_tests {
+    #[test]
+    #[cfg(windows)]
+    fn won_recovery_uses_software_rendering_without_forcing_opengl() {
+        let flags = super::launch_pattern().cs13.windows_flags.unwrap();
+        assert!(super::won_video_flags(&flags, false).contains(&"-gl"));
+        assert_eq!(super::won_video_flags(&flags, true), ["-soft", "-windowed", "-nosierra"]);
+    }
+
     #[test]
     fn match_connection_retries_transient_http_failures_but_preserves_terminal_reasons() {
         use std::{io::{Read, Write}, net::TcpListener};
