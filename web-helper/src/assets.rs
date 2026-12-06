@@ -610,14 +610,18 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
 // The stock HUD precaches every width, even when the player hides cards.
 // Keep this versioned pack inside the signed helper so WON never has to fetch
 // its hundreds of small descriptors over the game connection.
-fn install_stock_cards(root: &Path) -> Result<(), String> {
-    const PACK: &[u8] = include_bytes!("../assets/stock-cards-kc1.tar.gz");
-    let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(PACK));
+fn install_stock_cards(root: &Path, game: &str) -> Result<(), String> {
+    let (directory, pack): (&str, &[u8]) = match game {
+        "cs13" => ("kc13", include_bytes!("../assets/stock-cards-kc13.tar.gz")),
+        "cs16" => ("kc1", include_bytes!("../assets/stock-cards-kc1.tar.gz")),
+        _ => return Err("Unsupported kill-card game".into()),
+    };
+    let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(pack));
     for entry in archive.entries().map_err(|e| e.to_string())? {
         let mut entry = entry.map_err(|e| e.to_string())?;
         let name = entry.path().map_err(|e| e.to_string())?;
         let name = name.to_str().ok_or("Invalid bundled card name")?;
-        let target = game_destination(root, &format!("sprites/16competitive/kc1/{name}"))?;
+        let target = game_destination(root, &format!("sprites/16competitive/{directory}/{name}"))?;
         let mut expected = Vec::new();
         entry.read_to_end(&mut expected).map_err(|e| e.to_string())?;
         match fs::symlink_metadata(&target) {
@@ -642,7 +646,7 @@ fn stock_cards_install_every_definition_and_repair_partial_installs() {
     let root = std::env::temp_dir().join(format!("16c-card-pack-{}", uuid::Uuid::new_v4()));
     fs::create_dir(&root).unwrap();
     let dir = root.join("sprites/16competitive/kc1");
-    install_stock_cards(&root).unwrap();
+    install_stock_cards(&root, "cs16").unwrap();
     assert_eq!(fs::read_dir(&dir).unwrap().count(), 333);
     for row in 0..37 {
         assert!(fs::read(dir.join(format!("c{row}.spr"))).unwrap().starts_with(b"IDSP"));
@@ -655,9 +659,24 @@ fn stock_cards_install_every_definition_and_repair_partial_installs() {
     let original = fs::read(&sprite).unwrap();
     fs::write(&sprite, vec![0; original.len()]).unwrap();
     fs::remove_file(dir.join("w1920s36.txt")).unwrap();
-    install_stock_cards(&root).unwrap();
+    install_stock_cards(&root, "cs16").unwrap();
     assert_eq!(fs::read(sprite).unwrap(), original);
     assert!(dir.join("w1920s36.txt").is_file());
+    install_stock_cards(&root, "cs13").unwrap();
+    let legacy = root.join("sprites/16competitive/kc13");
+    assert_eq!(fs::read_dir(&legacy).unwrap().count(), 407);
+    // The native timer's top edge is at frame row 87 (320 HUD) or 124
+    // (640 HUD). Reserve a clear band even for the largest stack.
+    for row in 0..37 {
+        for (prefix, width, safe_rows) in [("s", 112, 71), ("c", 160, 105), ("n", 256, 109)] {
+            let sprite = fs::read(legacy.join(format!("{prefix}{row}.spr"))).unwrap();
+            let pixels = &sprite[830..];
+            assert_eq!(pixels.len(), width * 128);
+            assert!(pixels[safe_rows * width..].iter().all(|pixel| *pixel == 255));
+        }
+    }
+    assert!(fs::read_to_string(legacy.join("w400s36.txt")).unwrap().contains("/s36 0 0 256 "));
+    assert!(fs::read_to_string(legacy.join("w800s36.txt")).unwrap().contains("/c36 0 0 480 "));
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -667,7 +686,7 @@ pub fn prepare_match(
     origin: &str,
     token: &str,
 ) -> Result<(), String> {
-    if connection.stock_kill_cards { install_stock_cards(root)?; }
+    if connection.stock_kill_cards { install_stock_cards(root, connection.game())?; }
     sync(root, origin, token, Some(&connection.match_id), true)
 }
 fn catalog_destinations(prefs: &crate::Preferences, game: Option<&str>, policy: Option<&crate::managed_installations::Policy>) -> Result<Vec<PathBuf>, String> {

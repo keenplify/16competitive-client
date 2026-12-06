@@ -165,6 +165,8 @@ fn helper_fingerprint() -> String {
         include_bytes!("native_preferences.rs").as_slice(),
         include_bytes!("session_authorization.rs").as_slice(),
         include_bytes!("stock_cards.rs").as_slice(),
+        include_bytes!("../assets/stock-cards-kc1.tar.gz").as_slice(),
+        include_bytes!("../assets/stock-cards-kc13.tar.gz").as_slice(),
         include_bytes!("session_cleanup.rs").as_slice(),
         include_bytes!("launch_diagnostics.rs").as_slice(),
         include_bytes!("inspector.rs").as_slice(),
@@ -1361,7 +1363,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
                 next_card_check = now + Duration::from_secs(2);
                 if let Some(cards) = stock_cards.as_mut() {
                     if let Ok(current) = settings_bridge::load() {
-                        let width = stock_cards::viewport_width(owned_game.as_ref().unwrap().pid);
+                        let width = stock_cards::viewport_width(owned_game.as_ref().unwrap().pid, connection.game());
                         if let Err(error) = cards.refresh(&current.settings, width) {
                             eprintln!("Could not refresh kill-card preference: {error}");
                         }
