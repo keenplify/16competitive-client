@@ -73,6 +73,7 @@ pub(crate) fn refresh(directory: &Path, settings: &NativePreferences) -> Result<
             "kill-cards.enabled",
             settings.enhancements_enabled
                 && settings.kill_cards_enabled
+                && !directory.join("stock-kill-cards.enabled").is_file()
                 && crate::native_bundle::supports_papamovgui2(),
         ),
         // Native sessions always own the HUD; launcher visibility is independent.

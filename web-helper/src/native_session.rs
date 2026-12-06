@@ -579,7 +579,7 @@ mod tests {
                 thread::sleep(Duration::from_millis(10));
             }
         });
-        let connection = Connection {
+        let connection = Connection { stock_kill_cards: false,
             match_id: Uuid::new_v4().to_string(),
             mode: "5v5".into(),
             host: "127.0.0.1".into(),
