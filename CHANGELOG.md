@@ -5635,3 +5635,19 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Team markers are negotiated during match preloading.
 - Versioned team ping sprites are supported.
+
+## v2026.1207.4 — 2026-12-06
+
+### Launching
+
+- Helper launch errors now preserve partner identity details.
+- Legacy WON sessions can recover with stock rendering.
+
+### Custom Matches
+
+- Custom match controls remain available after restoring a roster.
+- Browser Legacy custom matches now include Copy connection.
+
+### Connections
+
+- Copying a CS 1.6 connection no longer carries over stale monitor-width settings.
