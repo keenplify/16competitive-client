@@ -286,6 +286,10 @@ impl Drop for Lease {
 mod tests {
     use super::*;
     #[test]
+    fn partner_dialog_title_keeps_the_helper_suffix() {
+        assert_eq!(branded_text("1.6 Competitive Helper", "OlagueR.GeyminG"), "OlagueR.GeyminG Helper");
+    }
+    #[test]
     fn game_branding_takes_precedence_and_expires_back_to_browser() {
         let dir = env::temp_dir().join(format!("branding-test-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&dir).unwrap();
@@ -332,6 +336,9 @@ mod tests {
     }
 }
 
+fn branded_text(value: &str, name: &str) -> String {
+    value.replace("1.6 Competitive", name)
+}
 pub fn text(value: &str) -> String {
-    current().map(|b|value.replace("1.6 Competitive Helper",&b.name).replace("1.6 Competitive",&b.name)).unwrap_or_else(||value.into())
+    current().map(|b| branded_text(value, &b.name)).unwrap_or_else(||value.into())
 }

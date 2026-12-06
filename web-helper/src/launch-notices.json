@@ -1,47 +1,55 @@
 {
   "en": {
+    "gameExited": "Counter-Strike closed unexpectedly during the match launch. Return to the lobby to retry or report the issue.",
     "elevation": "Windows could not start the game with administrator permission. Retry from the lobby and approve the Windows permission prompt. If it still fails, submit an issue report.",
     "voice": "Could not take ownership of game voice. Another game or helper action may still be running. Close it, wait a moment, then retry. If this continues, restart the helper and submit an issue report.",
     "cancelled": "Administrator permission was cancelled. Retry from the lobby and approve the Windows permission prompt to launch the game.",
     "adminFailed": "Could not restart the game helper with administrator permission. Retry from the lobby. If it still fails, submit an issue report."
   },
   "tl": {
+    "gameExited": "Biglang nagsara ang Counter-Strike habang binubuksan ang laban. Bumalik sa lobby para subukan muli o iulat ang problema.",
     "elevation": "Hindi masimulan ng Windows ang laro gamit ang administrator permission. Subukan muli mula sa lobby at aprubahan ang Windows permission prompt. Kung ayaw pa rin, magsumite ng issue report.",
     "voice": "Hindi makuha ang kontrol sa game voice. Maaaring may ibang laro o helper action na tumatakbo pa. Isara ito, maghintay sandali, at subukan muli. Kung nagpapatuloy, i-restart ang helper at magsumite ng issue report.",
     "cancelled": "Kinansela ang administrator permission. Subukan muli mula sa lobby at aprubahan ang Windows permission prompt para simulan ang laro.",
     "adminFailed": "Hindi ma-restart ang game helper gamit ang administrator permission. Subukan muli mula sa lobby. Kung ayaw pa rin, magsumite ng issue report."
   },
   "ru": {
+    "gameExited": "Counter-Strike неожиданно закрылся при запуске матча. Вернитесь в лобби, чтобы повторить попытку или сообщить о проблеме.",
     "elevation": "Windows не удалось запустить игру с правами администратора. Повторите запуск из лобби и подтвердите запрос Windows. Если ошибка повторится, отправьте отчёт.",
     "voice": "Не удалось получить управление голосовой связью игры. Возможно, ещё работает другая игра или задача помощника. Закройте её, немного подождите и повторите. Если ошибка остаётся, перезапустите помощник и отправьте отчёт.",
     "cancelled": "Запрос прав администратора отменён. Повторите запуск из лобби и подтвердите запрос Windows.",
     "adminFailed": "Не удалось перезапустить помощник с правами администратора. Повторите запуск из лобби. Если ошибка повторится, отправьте отчёт."
   },
   "th": {
+    "gameExited": "Counter-Strike ปิดลงกะทันหันขณะเริ่มแมตช์ กลับไปที่ล็อบบี้เพื่อลองอีกครั้งหรือรายงานปัญหา",
     "elevation": "Windows ไม่สามารถเริ่มเกมด้วยสิทธิ์ผู้ดูแลระบบได้ ลองใหม่จากล็อบบี้และอนุมัติคำขอสิทธิ์ของ Windows หากยังไม่สำเร็จ ให้ส่งรายงานปัญหา",
     "voice": "ไม่สามารถควบคุมเสียงสนทนาในเกมได้ อาจมีเกมหรืองานของตัวช่วยอื่นทำงานอยู่ ให้ปิด รอสักครู่ แล้วลองใหม่ หากยังเกิดปัญหา ให้เริ่มตัวช่วยใหม่และส่งรายงานปัญหา",
     "cancelled": "คำขอสิทธิ์ผู้ดูแลระบบถูกยกเลิก ลองใหม่จากล็อบบี้และอนุมัติคำขอสิทธิ์ของ Windows เพื่อเริ่มเกม",
     "adminFailed": "ไม่สามารถเริ่มตัวช่วยเกมใหม่ด้วยสิทธิ์ผู้ดูแลระบบได้ ลองใหม่จากล็อบบี้ หากยังไม่สำเร็จ ให้ส่งรายงานปัญหา"
   },
   "id": {
+    "gameExited": "Counter-Strike tiba-tiba tertutup saat pertandingan dimulai. Kembali ke lobi untuk mencoba lagi atau melaporkan masalah.",
     "elevation": "Windows tidak dapat memulai game dengan izin administrator. Coba lagi dari lobi dan setujui permintaan izin Windows. Jika masih gagal, kirim laporan masalah.",
     "voice": "Tidak dapat mengambil kendali suara game. Game atau tugas helper lain mungkin masih berjalan. Tutup, tunggu sebentar, lalu coba lagi. Jika berlanjut, mulai ulang helper dan kirim laporan masalah.",
     "cancelled": "Izin administrator dibatalkan. Coba lagi dari lobi dan setujui permintaan izin Windows untuk memulai game.",
     "adminFailed": "Tidak dapat memulai ulang helper game dengan izin administrator. Coba lagi dari lobi. Jika masih gagal, kirim laporan masalah."
   },
   "pt": {
+    "gameExited": "O Counter-Strike fechou inesperadamente ao iniciar a partida. Volte ao lobby para tentar novamente ou relatar o problema.",
     "elevation": "O Windows não conseguiu iniciar o jogo com permissão de administrador. Tente novamente pelo lobby e aceite a solicitação do Windows. Se persistir, envie um relatório.",
     "voice": "Não foi possível assumir o controle da voz do jogo. Outro jogo ou tarefa do assistente pode estar em execução. Feche, aguarde e tente novamente. Se persistir, reinicie o assistente e envie um relatório.",
     "cancelled": "A permissão de administrador foi cancelada. Tente novamente pelo lobby e aceite a solicitação do Windows para iniciar o jogo.",
     "adminFailed": "Não foi possível reiniciar o assistente com permissão de administrador. Tente novamente pelo lobby. Se persistir, envie um relatório."
   },
   "ja": {
+    "gameExited": "試合の起動中に Counter-Strike が予期せず終了しました。ロビーに戻って再試行するか、問題を報告してください。",
     "elevation": "管理者権限でゲームを起動できませんでした。ロビーから再試行し、Windows の権限要求を承認してください。解決しない場合は問題を報告してください。",
     "voice": "ゲーム音声の制御を取得できませんでした。別のゲームやヘルパー処理が実行中の可能性があります。終了して少し待ち、再試行してください。続く場合はヘルパーを再起動し、問題を報告してください。",
     "cancelled": "管理者権限の要求がキャンセルされました。ロビーから再試行し、Windows の権限要求を承認してゲームを起動してください。",
     "adminFailed": "管理者権限でゲームヘルパーを再起動できませんでした。ロビーから再試行してください。解決しない場合は問題を報告してください。"
   },
   "hi": {
+    "gameExited": "मैच शुरू करते समय Counter-Strike अचानक बंद हो गया। दोबारा कोशिश करने या समस्या की रिपोर्ट करने के लिए लॉबी में लौटें।",
     "elevation": "Windows प्रशासक अनुमति के साथ गेम शुरू नहीं कर सका। लॉबी से फिर कोशिश करें और Windows की अनुमति स्वीकार करें। फिर भी विफल हो तो समस्या रिपोर्ट भेजें।",
     "voice": "गेम वॉइस का नियंत्रण नहीं मिल सका। कोई दूसरा गेम या हेल्पर कार्य चल रहा हो सकता है। उसे बंद करें, थोड़ी देर रुकें और फिर कोशिश करें। समस्या जारी रहे तो हेल्पर पुनः शुरू करें और समस्या रिपोर्ट भेजें।",
     "cancelled": "प्रशासक अनुमति रद्द कर दी गई। लॉबी से फिर कोशिश करें और गेम शुरू करने के लिए Windows की अनुमति स्वीकार करें।",

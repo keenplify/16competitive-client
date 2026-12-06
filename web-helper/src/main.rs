@@ -924,8 +924,12 @@ fn launch_native_match(initial: &Connection, api: &str, token: &str,
         if !announced { ready()?; announced = true; }
         Ok(())
     };
+    let mut attempted = false;
     let result = match_recovery::run(initial,
-        |current| launch_native_match_attempt(current, api, token, &mut ready_once),
+        |current| {
+            let retry = std::mem::replace(&mut attempted, true);
+            launch_native_match_attempt(current, api, token, &mut ready_once, retry)
+        },
         || connection(api, token, &initial.match_id),
         desktop_session::stop_requested);
     if let Err(error) = &result {
@@ -942,7 +946,7 @@ fn launch_native_match(initial: &Connection, api: &str, token: &str,
 }
 
 fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
-    ready: &mut dyn FnMut() -> Result<(), String>) -> Result<(), String> {
+    ready: &mut dyn FnMut() -> Result<(), String>, _retry: bool) -> Result<(), String> {
     let pattern = launch_pattern();
     let game_pattern = if connection.game() == "cs13" {
         &pattern.cs13
@@ -1119,7 +1123,8 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         }
     }
     #[cfg(windows)]
-    if won_enhanced {
+    // After a crash and verified restoration, retry WON with its original renderer.
+    if won_enhanced && !_retry {
         auth = Some(cs13_auth_file(&game_dir, connection)?);
         let installation = won_native::WonInstall::install(&root, &mod_dir, &scanner_bundle, auth.as_ref().unwrap())?;
         won_install = Some(installation);
@@ -1444,7 +1449,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     session_cleanup::finish(session_authorization::finish_session(wait_result), &cleanup)
 }
 
-fn run() -> Result<(), String> {
+fn run(game_branding: &mut Option<branding::Lease>) -> Result<(), String> {
     let mut args: Vec<String> = env::args().skip(1).collect();
     #[cfg(target_os = "linux")]
     if args.as_slice() == ["--steam-readiness-probe"] {
@@ -1480,6 +1485,7 @@ fn run() -> Result<(), String> {
         let launch = parse_launch_link(&args[1], cfg!(debug_assertions))
             .ok_or("Invalid 1.6 Competitive link")?;
         let token = session(&launch.api_origin, &launch.handoff)?;
+        *game_branding = Some(branding::Lease::start_game(&launch.api_origin, &token));
         let connection = connection(&launch.api_origin, &token, &launch.match_id)?;
         return launch_match(&connection, &launch.api_origin, &token);
     }
@@ -1573,6 +1579,7 @@ fn run() -> Result<(), String> {
     #[cfg(target_os = "linux")]
     if linux_emulation::dispatch_web_match(&exe, &link)? { return Ok(()); }
     let token = session(&launch.api_origin, &launch.handoff)?;
+    *game_branding = Some(branding::Lease::start_game(&launch.api_origin, &token));
     let connection = connection(&launch.api_origin, &token, &launch.match_id)?;
     let result = launch_match(&connection, &launch.api_origin, &token);
     #[cfg(windows)]
@@ -1585,7 +1592,8 @@ fn run() -> Result<(), String> {
 }
 
 fn main() {
-    if let Err(error) = run() {
+    let mut game_branding = None;
+    if let Err(error) = run(&mut game_branding) {
         // The local bridge is spawned by a protocol check. Its failures are
         // reported to the web page; a native dialog on every check can spam.
         if matches!(env::args().nth(1).as_deref(), Some("--desktop-session" | "--compatibility-session" | "--request-admin-restart")) {
@@ -1615,12 +1623,13 @@ fn main() {
         } else {
             if error == "GAME_SPAWN_FAILED" {
                 notice(&desktop_session::failure_notice(&error, &sys_locale::get_locale().unwrap_or_default()));
-            } else if matches!(error.as_str(), "VOICE_OWNERSHIP_FAILED" | "ADMIN_RESTART_CANCELLED" | "ADMIN_RESTART_FAILED") {
+            } else if matches!(error.as_str(), match_recovery::REQUIRED | "VOICE_OWNERSHIP_FAILED" | "ADMIN_RESTART_CANCELLED" | "ADMIN_RESTART_FAILED") {
                 notice(&desktop_session::failure_notice(&error, &sys_locale::get_locale().unwrap_or_default()));
             } else {
                 notice(&error);
             }
         }
+        drop(game_branding);
         std::process::exit(1);
     }
 }

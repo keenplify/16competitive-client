@@ -285,6 +285,7 @@ pub(crate) fn failure_snapshot(error: &str) -> serde_json::Value {
 pub(crate) fn failure_notice(error: &str, locale: &str) -> String {
     let frame = failure_snapshot(error);
     let key = if (error == "GAME_SPAWN_FAILED" && frame["osError"] == 740) || matches!(error, "WON_REPAIR_ELEVATION_REQUIRED" | "NATIVE_REPAIR_ELEVATION_REQUIRED") { "elevation" }
+        else if error == crate::match_recovery::REQUIRED { "gameExited" }
         else if error == "ADMIN_RESTART_CANCELLED" { "cancelled" }
         else if error == "ADMIN_RESTART_FAILED" { "adminFailed" }
         else if error == "VOICE_OWNERSHIP_FAILED" { "voice" }
@@ -547,14 +548,14 @@ mod tests {
             let message = failure_notice(&error, locale);
             assert!(message.contains("740"));
             assert!(message.len() > failure_snapshot(&error).to_string().len());
-            for code in ["VOICE_OWNERSHIP_FAILED", "ADMIN_RESTART_CANCELLED", "ADMIN_RESTART_FAILED"] {
+            for code in ["VOICE_OWNERSHIP_FAILED", "ADMIN_RESTART_CANCELLED", "ADMIN_RESTART_FAILED", crate::match_recovery::REQUIRED] {
                 let notice = failure_notice(code, locale);
                 assert!(notice.contains(code));
                 assert!(notice.len() > failure_snapshot(code).to_string().len());
             }
             let language = if locale == "fil-PH" { "tl" } else { locale };
             let catalog: serde_json::Value = serde_json::from_str(include_str!("launch-notices.json")).unwrap();
-            for key in ["elevation", "voice", "cancelled", "adminFailed"] {
+            for key in ["elevation", "voice", "cancelled", "adminFailed", "gameExited"] {
                 assert!(!catalog[language][key].as_str().unwrap().is_empty());
             }
         }
