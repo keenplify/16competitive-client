@@ -27,6 +27,11 @@ const versionedPaths = [
 ]
 
 export const versionedGameAssetHash = (path: string): string | null => {
+  // Winter loadouts use named models with the first eight digest digits in the filename.
+  const winterModel = /^models\/16competitive\/winter\/([a-f0-9]{16})\/(?:plain|snow|fl|sh|[pw]|v2_(?:rc|ps|cm))_([a-f0-9]{8})\.mdl$/.exec(path)
+  if (winterModel && winterModel[1].startsWith(winterModel[2])) return winterModel[1]
+  const winterSplat = /^models\/16competitive\/winter\/([a-f0-9]{16})\/splat\.mdl$/.exec(path)
+  if (winterSplat) return winterSplat[1]
   for (const pattern of versionedPaths) {
     const match = pattern.exec(path)
     if (match) return match[1]

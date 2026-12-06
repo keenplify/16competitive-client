@@ -591,3 +591,12 @@ test('teammate tag sprite paths are accepted and nothing beside them', () => {
   ])
     assert.equal(isTeammateTagAssetPath(path), false, path)
 })
+
+test('Glacier accepts named Winter FFA models only under their matching digest', () => {
+  const root = 'models/16competitive/winter/5a67015729612668/'
+  assert.equal(versionedGameAssetHash(root + 'plain_5a670157.mdl'), '5a67015729612668')
+  assert.equal(versionedGameAssetHash(root + 'splat.mdl'), '5a67015729612668')
+  for (const name of ['plain_deadbeef.mdl', '../plain_5a670157.mdl', 'plain_5a670157.dll']) {
+    assert.equal(versionedGameAssetHash(root + name), null)
+  }
+})

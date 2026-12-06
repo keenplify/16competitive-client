@@ -1890,7 +1890,6 @@ class MatchmakingConnection {
           this.notify(parsed)
           return
         }
-        const isRecoveredConnection = this.recoveryStatusPending
         this.recoveryStatusPending = false
         this.lastConnection = parsed
         this.traceDiagnostic('auto_launch_waiting', {
@@ -1898,9 +1897,9 @@ class MatchmakingConnection {
           matchId: parsed.matchId,
           reason: 'WAITING_FOR_ASSETS'
         })
-        const assetsReady = isRecoveredConnection
-          ? this.prepareMatchAssets(parsed.matchId)
-          : waitForMatchAssetPreload(parsed.matchId)
+        // Joining an existing FFA can deliver a roster and connect without match_found.
+        // Preparation reuses any in-flight or completed preload for this match.
+        const assetsReady = this.prepareMatchAssets(parsed.matchId)
         void this.waitForMatchAssetsOrFastDl(parsed.matchId, assetsReady)
           .then(async () => {
             if (

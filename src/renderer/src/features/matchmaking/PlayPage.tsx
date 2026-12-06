@@ -447,7 +447,7 @@ export function PlayPage({
             </p>
             <h1 className="mt-2 text-3xl font-semibold">
               {match
-                ? `${maps.find((map) => map.id === match.mapId)?.displayName ?? match.mapId} · ${getMatchmakingModeLabel(match.mode)}`
+                ? `${maps.find((map) => map.id === match.mapId)?.displayName ?? match.mapId} · ${match.mode === 'ffa' ? t(customModeLabel(ffaPool(match.mapId))) : getMatchmakingModeLabel(match.mode)}`
                 : 'Match in progress'}
             </h1>
             <RankedWarmupNotice
