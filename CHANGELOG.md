@@ -5598,3 +5598,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Preview Fixes
 
 - Fixed stickered stock TMP previews at the sticker atlas page limit.
+
+## v2026.1206.8 — 2026-12-06
+
+### Kill Cards
+
+- Stock kill-card preferences are now included in the web helper.
+- Your preferences are sent with your game session on a per-player basis.
