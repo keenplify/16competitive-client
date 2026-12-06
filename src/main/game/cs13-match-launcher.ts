@@ -1,4 +1,5 @@
 import { loadGoldsrcLaunchArgs } from './goldsrc-cvars'
+import type { GameSettings } from '../../shared/game-settings'
 import type { CrosshairProfile } from '../../shared/crosshair'
 import { launchStandaloneSession, standaloneSupportsCs13 } from './standalone-session'
 import { createCs13AuthFile, cs13AuthContents } from './cs13-auth-file'
@@ -49,6 +50,10 @@ export const getActiveCs13ScoreboardDirectory = (): string | null =>
 
 export async function updateCs13Crosshair(profile: CrosshairProfile): Promise<void> {
   await running?.overlay?.updateCrosshair(profile)
+}
+
+export async function updateCs13HudPreferences(settings: GameSettings): Promise<void> {
+  await running?.overlay?.updateHudPreferences(settings)
 }
 
 export async function shutdownCs13Game(matchId?: string): Promise<void> {

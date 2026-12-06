@@ -764,9 +764,6 @@ export function SettingsPage(): JSX.Element {
                       <span className="sr-only">Enable in-game enhancements</span>
                     </label>
                   </div>
-                  <KillCardsSetting className="mt-5" />
-                  <LightweightHudSetting className="mt-5 mb-0" />
-                  <CustomScoreboardSetting className="mt-5 mb-0" />
                 </div>
               )}
             </section>
@@ -782,7 +779,13 @@ export function SettingsPage(): JSX.Element {
                   </p>
                   <h2 className="mt-2 text-2xl font-semibold">HUD and crosshair</h2>
                 </div>
-                {webRuntime && (macWeb || nativeHelperReady) && <CustomScoreboardSetting />}
+                {(!webRuntime || macWeb || nativeHelperReady) && (
+                  <ul className="mb-5 bg-neutral-900/90">
+                    {!webRuntime && <KillCardsSetting />}
+                    {!webRuntime && <LightweightHudSetting />}
+                    <CustomScoreboardSetting />
+                  </ul>
+                )}
                 {nextClientDetected ? (
                   <CrosshairSettings macWeb={macWeb} />
                 ) : !CUSTOM_HUD_ENABLED ? (

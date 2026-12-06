@@ -2,7 +2,7 @@ export const lightweightHudTranslations = {
   en: {
     'settings.killCards': 'Animated kill cards',
     'settings.killCardsDescription':
-      'Show animated kill-spree cards with PAPAMOVGUI2 in supported platform matches. Requires in-game enhancements and an updated helper. Applies to the next game.',
+      'Show animated kill-spree cards with PAPAMOVGUI2 in supported platform matches. Requires in-game enhancements and an updated helper.',
     'settings.killCardsSaving': 'Saving kill-card settings…',
     'settings.killCardsSaved': 'Kill-card settings saved.',
     'settings.killCardsError': 'Could not save kill-card settings. Try again.',
@@ -18,7 +18,7 @@ export const lightweightHudTranslations = {
   ru: {
     'settings.killCards': 'Анимированные карты убийств',
     'settings.killCardsDescription':
-      'Показывать карты серий убийств PAPAMOVGUI2 в поддерживаемых матчах платформы. Нужны игровые улучшения и обновлённый помощник. Применяется к следующей игре.',
+      'Показывать карты серий убийств PAPAMOVGUI2 в поддерживаемых матчах платформы. Нужны игровые улучшения и обновлённый помощник.',
     'settings.killCardsSaving': 'Сохранение настроек карт…',
     'settings.killCardsSaved': 'Настройки карт сохранены.',
     'settings.killCardsError': 'Не удалось сохранить настройки карт. Повторите попытку.',
@@ -34,7 +34,7 @@ export const lightweightHudTranslations = {
   tl: {
     'settings.killCards': 'Mga animated na kill card',
     'settings.killCardsDescription':
-      'Ipakita ang mga animated kill-spree card gamit ang PAPAMOVGUI2 sa suportadong platform matches. Kailangan ang in-game enhancements at updated na helper. Sa susunod na laro ilalapat.',
+      'Ipakita ang mga animated kill-spree card gamit ang PAPAMOVGUI2 sa suportadong platform matches. Kailangan ang in-game enhancements at updated na helper.',
     'settings.killCardsSaving': 'Sine-save ang kill-card settings…',
     'settings.killCardsSaved': 'Na-save ang kill-card settings.',
     'settings.killCardsError': 'Hindi ma-save ang kill-card settings. Subukan muli.',
@@ -50,7 +50,7 @@ export const lightweightHudTranslations = {
   th: {
     'settings.killCards': 'การ์ดสังหารแบบเคลื่อนไหว',
     'settings.killCardsDescription':
-      'แสดงการ์ดสังหารต่อเนื่องด้วย PAPAMOVGUI2 ในแมตช์ของแพลตฟอร์มที่รองรับ ต้องเปิดการปรับปรุงในเกมและอัปเดตตัวช่วย มีผลในเกมถัดไป',
+      'แสดงการ์ดสังหารต่อเนื่องด้วย PAPAMOVGUI2 ในแมตช์ของแพลตฟอร์มที่รองรับ ต้องเปิดการปรับปรุงในเกมและอัปเดตตัวช่วย',
     'settings.killCardsSaving': 'กำลังบันทึกการตั้งค่าการ์ด…',
     'settings.killCardsSaved': 'บันทึกการตั้งค่าการ์ดแล้ว',
     'settings.killCardsError': 'บันทึกการตั้งค่าการ์ดไม่สำเร็จ โปรดลองอีกครั้ง',
@@ -66,7 +66,7 @@ export const lightweightHudTranslations = {
   id: {
     'settings.killCards': 'Kartu kill animasi',
     'settings.killCardsDescription':
-      'Tampilkan kartu kill-spree animasi dengan PAPAMOVGUI2 dalam pertandingan platform yang didukung. Memerlukan peningkatan dalam game dan helper terbaru. Berlaku pada game berikutnya.',
+      'Tampilkan kartu kill-spree animasi dengan PAPAMOVGUI2 dalam pertandingan platform yang didukung. Memerlukan peningkatan dalam game dan helper terbaru.',
     'settings.killCardsSaving': 'Menyimpan pengaturan kartu kill…',
     'settings.killCardsSaved': 'Pengaturan kartu kill disimpan.',
     'settings.killCardsError': 'Gagal menyimpan pengaturan kartu kill. Coba lagi.',
@@ -82,7 +82,7 @@ export const lightweightHudTranslations = {
   pt: {
     'settings.killCards': 'Cartas de eliminações animadas',
     'settings.killCardsDescription':
-      'Exibe cartas animadas de sequências de eliminações com PAPAMOVGUI2 nas partidas compatíveis da plataforma. Requer melhorias no jogo e auxiliar atualizado. Aplica-se ao próximo jogo.',
+      'Exibe cartas animadas de sequências de eliminações com PAPAMOVGUI2 nas partidas compatíveis da plataforma. Requer melhorias no jogo e auxiliar atualizado.',
     'settings.killCardsSaving': 'Salvando configurações das cartas…',
     'settings.killCardsSaved': 'Configurações das cartas salvas.',
     'settings.killCardsError':
@@ -99,7 +99,7 @@ export const lightweightHudTranslations = {
   ja: {
     'settings.killCards': 'キルカードのアニメーション',
     'settings.killCardsDescription':
-      '対応するプラットフォームの試合でPAPAMOVGUI2の連続キルカードを表示します。ゲーム内拡張機能と更新済みヘルパーが必要です。次のゲームから適用されます。',
+      '対応するプラットフォームの試合でPAPAMOVGUI2の連続キルカードを表示します。ゲーム内拡張機能と更新済みヘルパーが必要です。',
     'settings.killCardsSaving': 'キルカードの設定を保存中…',
     'settings.killCardsSaved': 'キルカードの設定を保存しました。',
     'settings.killCardsError': 'キルカードの設定を保存できませんでした。もう一度お試しください。',
@@ -115,7 +115,7 @@ export const lightweightHudTranslations = {
   hi: {
     'settings.killCards': 'एनिमेटेड किल कार्ड',
     'settings.killCardsDescription':
-      'समर्थित प्लेटफ़ॉर्म मैचों में PAPAMOVGUI2 से एनिमेटेड किल-स्प्री कार्ड दिखाएँ। इन-गेम सुधार और अपडेट किया हुआ हेल्पर आवश्यक है। अगले गेम से लागू होगा।',
+      'समर्थित प्लेटफ़ॉर्म मैचों में PAPAMOVGUI2 से एनिमेटेड किल-स्प्री कार्ड दिखाएँ। इन-गेम सुधार और अपडेट किया हुआ हेल्पर आवश्यक है।',
     'settings.killCardsSaving': 'किल-कार्ड सेटिंग सहेजी जा रही है…',
     'settings.killCardsSaved': 'किल-कार्ड सेटिंग सहेजी गई।',
     'settings.killCardsError': 'किल-कार्ड सेटिंग सहेजी नहीं जा सकी। फिर कोशिश करें।',

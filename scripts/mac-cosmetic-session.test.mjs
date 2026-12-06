@@ -39,7 +39,7 @@ for (const windows of [false, true])
     const methods = overlay.members.filter(
       (node) =>
         ts.isMethodDeclaration(node) &&
-        ['updateMacHud', 'updateCrosshair'].includes(node.name.getText(ast))
+        ['updateMacHud', 'updateHudPreferences', 'updateCrosshair'].includes(node.name.getText(ast))
     )
     const writer = ast.statements.find(
       (node) =>
@@ -161,7 +161,8 @@ for (const windows of [false, true])
             return Object.assign(new hud(), {
               directory,
               mac: args.at(-1),
-              updateKillCards: async () => {},
+              readSnapshot: () => ({}),
+              syncKillCards: async () => {},
               stop: () => {
                 stopped++
               }
@@ -243,6 +244,7 @@ for (const windows of [false, true])
     const settings = {
       crosshair: { ...DEFAULT_CROSSHAIR, shareCode: undefined, color: '#123456' },
       customScoreboardEnabled: true,
+      nextClientIntegrationEnabled: true,
       killCardsEnabled: true
     }
     const beforeEdit = structuredClone(settings.crosshair)
@@ -251,6 +253,9 @@ for (const windows of [false, true])
     assert.equal(await fs.readFile(profile, 'utf8'), serializeCrosshairConfig(beforeEdit))
     assert.deepEqual(settings.crosshair, beforeEdit)
     assert.equal(await fs.readFile(join(directory, 'scoreboard.disabled'), 'utf8'), '1\n')
+    assert.equal(await fs.readFile(join(directory, 'kill-cards.enabled'), 'utf8'), '1\n')
+    await session.updateHud({ ...settings, killCardsEnabled: false })
+    assert.equal(await fs.readFile(join(directory, 'kill-cards.enabled'), 'utf8'), '0\n')
     member = false
     nextCheck()
     await new Promise((resolve) => setImmediate(resolve))

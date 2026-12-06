@@ -3,7 +3,7 @@ import { CASE_CHANNELS } from '../shared/cases'
 import { previewCase, shopCases, purchaseCase, inventoryCases, unlockCase } from './cases'
 import { REWARD_CHANNELS } from '../shared/reward-inbox'
 import { pendingRewards, consumeRewards } from './reward-inbox'
-import { updateCs13Crosshair } from './game/cs13-match-launcher'
+import { updateCs13Crosshair, updateCs13HudPreferences } from './game/cs13-match-launcher'
 import { parseGameVersion, type GameVersion } from '../shared/game-version'
 import { previewCompatibilityFiles } from './diagnostic-logs'
 import { matchmakingDiagnostics } from './matchmaking-diagnostics'
@@ -1461,7 +1461,8 @@ app.whenReady().then(async () => {
   )
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setCustomScoreboard, async (_, enabled: unknown) => {
     const settings = await saveCustomScoreboard(enabled)
-    await updateMacHudSettings(settings)
+    await Promise.all([updateMacHudSettings(settings), updateCs13HudPreferences(settings)])
+    updateStandaloneSettings(settings)
     return settings
   })
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setLightweightHud, (_, enabled: unknown) =>
@@ -1469,7 +1470,7 @@ app.whenReady().then(async () => {
   )
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setKillCards, async (_, enabled: unknown) => {
     const settings = await saveKillCards(enabled)
-    await updateMacHudSettings(settings)
+    await Promise.all([updateMacHudSettings(settings), updateCs13HudPreferences(settings)])
     updateStandaloneSettings(settings)
     return settings
   })

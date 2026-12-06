@@ -31,7 +31,8 @@ import { LegacyGameService } from './game/legacy-game-service'
 import {
   launchCs13Match,
   getActiveCs13ScoreboardDirectory,
-  updateCs13Crosshair
+  updateCs13Crosshair,
+  updateCs13HudPreferences
 } from './game/cs13-match-launcher'
 import {
   detectNextClientFolder,
@@ -192,7 +193,7 @@ async function syncPreferences(initial = false): Promise<void> {
   // Account restoration uses the existing parser and sync, including account
   // switching. A previous player's local profile cannot replace this account.
   const synced = await getGameSettings(true)
-  await updateCs13Crosshair(synced.crosshair)
+  await Promise.all([updateCs13Crosshair(synced.crosshair), updateCs13HudPreferences(synced)])
   await writeLiveSessionFile(
     appliedPath,
     JSON.stringify({ enhancementsEnabled: s.enhancementsEnabled })

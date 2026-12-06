@@ -229,19 +229,21 @@ export class ScoreboardOverlaySession {
   async updateMacHud(settings: GameSettings): Promise<void> {
     if (this.stopped || this.terminalMatch || !this.mac?.token()) return
     this.mac.settings = settings
-    this.customScoreboardEnabled = settings.customScoreboardEnabled
-    await Promise.all([
-      this.updateCrosshair(settings.crosshair),
-      writeLiveSessionFile(join(this.directory, 'scoreboard.disabled'),
-        this.scoreboardPermitted && settings.customScoreboardEnabled !== false ? '0\n' : '1\n'),
-      writeLiveSessionFile(join(this.directory, 'kill-cards.enabled'), settings.killCardsEnabled ? '1\n' : '0\n'),
-      this.updateKillCards()
-    ])
+    await Promise.all([this.updateCrosshair(settings.crosshair), this.updateHudPreferences(settings)])
   }
 
-  async updateKillCards(): Promise<void> {
-    this.killCardsEnabled = this.mac?.settings.killCardsEnabled ?? false
-    await this.syncKillCards(this.readSnapshot(this.directory))
+  async updateHudPreferences(settings: GameSettings): Promise<void> {
+    if (this.stopped || this.terminalMatch) return
+    this.killCardsEnabled = settings.nextClientIntegrationEnabled && settings.killCardsEnabled
+    this.customScoreboardEnabled = settings.customScoreboardEnabled
+    const showScoreboard = this.mac
+      ? this.scoreboardPermitted && this.customScoreboardEnabled !== false
+      : (this.customScoreboardEnabled ?? this.scoreboardPermitted)
+    await Promise.all([
+      writeLiveSessionFile(join(this.directory, 'scoreboard.disabled'), showScoreboard ? '0\n' : '1\n'),
+      writeLiveSessionFile(join(this.directory, 'kill-cards.enabled'), this.killCardsEnabled ? '1\n' : '0\n'),
+      this.syncKillCards(this.readSnapshot(this.directory))
+    ])
   }
 
   private paintCardsFor(milliseconds: number): void {
@@ -601,7 +603,12 @@ export class ScoreboardOverlaySession {
       )
       createdSession.prepareStickers = prepareStickers
       startupLease = createdSession.lease
-      createdSession.killCardsEnabled = mac?.settings.killCardsEnabled ?? false
+      createdSession.killCardsEnabled =
+        gameSettings.nextClientIntegrationEnabled && gameSettings.killCardsEnabled
+      await writeLiveSessionFile(
+        join(directory, 'kill-cards.enabled'),
+        createdSession.killCardsEnabled ? '1\n' : '0\n'
+      )
       let partnerScoreboardAllowed = Boolean(partnerUi) && !mac
       if (partnerUi) {
         const token = getSessionToken()
