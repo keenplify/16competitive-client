@@ -44,6 +44,7 @@ await build({
    export const redactReportLogs=s=>s;
    export const readMatchLaunchDiagnostics=async()=>{throw Error('no match context should be read')};
    export const postDiagnosticReport=async(api,token,body)=>{globalThis.submittedReport=body;return {ok:true,json:async()=>({id:'report',createdAt:'now'})}};
+   export const collectHelperConsoleLogs=async()=>'';
    export const musicDeliveryReport=async()=>'';
    export const nativeLaunchReport=async()=> '[Native helper launch failure] GAME_SPAWN_FAILED osError=740';
    export const matchmakingDiagnostics={
