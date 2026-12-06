@@ -242,10 +242,10 @@ export function PlayPage({
   }
 
   const handleLeaveCustomMatch = async (): Promise<void> => {
-    if (!currentCustomRoom?.matchId || leavingCustomMatch) return
+    if (!match || leavingCustomMatch) return
     setLeavingCustomMatch(true)
     try {
-      await leaveCustomRoom()
+      await leaveCustomRoom(match)
     } finally {
       setLeavingCustomMatch(false)
     }
@@ -342,8 +342,8 @@ export function PlayPage({
     ? Math.max(0, Math.ceil((matchReadyAt + 10_000 - clockNow) / 1_000))
     : 10
   const retryWindowOpen = copyWaitSeconds === 0
-  const legacyCustomWeb = webRuntime && !!match && gameForMode(match.mode) === 'cs13' &&
-    currentCustomRoom?.matchId === match.matchId
+  const customMatch = !!match && (match.isCustomRoom === true || currentCustomRoom?.matchId === match.matchId)
+  const legacyCustomWeb = webRuntime && customMatch && gameForMode(match.mode) === 'cs13'
   const copyAvailable = legacyCustomWeb || retryWindowOpen || (webRuntime && !nativeHelperReady && !!match && gameForMode(match.mode) === 'cs16')
   const manualConnectionAllowed =
     allowsManualMatchConnection(match?.mode, legacyCustomWeb) ||
@@ -587,7 +587,7 @@ export function PlayPage({
                   {t('webHelper.steamLaunchHint')}
                 </p>
               )}
-              {currentCustomRoom?.matchId === match?.matchId && (
+              {customMatch && (
                 <div className="mt-1 border-t border-white/10 pt-3 text-center">
                   <Button
                     className="w-full gap-2 border-red-400/35 text-red-200 hover:border-red-300/60 hover:bg-red-500/10"

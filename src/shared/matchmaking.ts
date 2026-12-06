@@ -368,6 +368,7 @@ export type MatchmakingServerMessage = { whileQueued?: boolean } & (
   | GlobalChatMessageDeleted
   | {
       type: 'match_found'
+      isCustomRoom?: boolean
       matchId: string
       mode: MatchmakingMode
       mapId: string
@@ -377,6 +378,7 @@ export type MatchmakingServerMessage = { whileQueued?: boolean } & (
     }
   | {
       type: 'match_roster'
+      isCustomRoom?: boolean
       warmupPhase?: 'WARMUP' | 'STARTING' | 'LIVE'
       ratingMultiplier?: 0.5 | 1
       matchId: string

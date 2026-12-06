@@ -117,6 +117,7 @@ type QueueStatus =
   | 'server_ready'
 
 interface FoundMatch {
+  isCustomRoom?: boolean
   warmupPhase?: 'WARMUP' | 'STARTING' | 'LIVE'
   ratingMultiplier?: 0.5 | 1
   matchId: string
@@ -462,6 +463,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
                 selectedMode: event.mode,
                 selectedMapIds: [event.mapId],
                 match: {
+                  isCustomRoom: event.isCustomRoom,
                   matchId: event.matchId,
                   mode: event.mode,
                   mapId: event.mapId,
@@ -492,6 +494,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         set({
           match: {
             matchId: event.matchId,
+            isCustomRoom: event.isCustomRoom,
             warmupPhase: event.warmupPhase,
             ratingMultiplier: event.ratingMultiplier,
             mode: event.mode,
@@ -1393,7 +1396,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         isCs16RankedMode(matchMode) && get().maps.some((map) => map.webModes.includes(matchMode))
       const match = get().match
       const customWebMatch = isWebRuntime() && !!match &&
-        useCustomGamesStore.getState().currentRoom?.matchId === match.matchId
+        (match.isCustomRoom === true || useCustomGamesStore.getState().currentRoom?.matchId === match.matchId)
       if (!allowsManualMatchConnection(matchMode, customWebMatch) && !rankedWebEnabled) {
         set({ error: 'Ranked matches require the desktop launcher.', copyConnectionStatus: 'idle' })
         return

@@ -58,7 +58,7 @@ interface CustomGamesState {
   createRoom: (settings: CustomGameSettings) => Promise<boolean>
   updateRoom: (settings: CustomGameSettingsUpdate) => Promise<boolean>
   joinRoom: (roomId: string, password?: string, hostApiUrl?: string) => Promise<boolean>
-  leaveRoom: () => Promise<void>
+  leaveRoom: (match?: { matchId: string; hostApiUrl: string; isCustomRoom?: boolean }) => Promise<void>
   startRoom: () => Promise<void>
   addBot: (team?: 1 | 2) => Promise<void>
   setTeamCapacity: (team: 1 | 2, capacity: number) => Promise<void>
@@ -413,13 +413,16 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
       return false
     }
   },
-  leaveRoom: async () => {
+  leaveRoom: async (match) => {
     const room = get().currentRoom
-    if (!room) return
+    const target = match && room?.matchId !== match.matchId
+      ? (match.isCustomRoom ? { id: match.matchId, matchId: match.matchId, hostApiUrl: match.hostApiUrl } : null)
+      : room
+    if (!target) return
     set({ error: null })
     try {
-      await window.api.customGames.leave(room.id, room.hostApiUrl)
-      if (room.matchId) useMatchmakingStore.getState().exitCustomMatch(room.matchId)
+      await window.api.customGames.leave(target.id, target.hostApiUrl)
+      if (target.matchId) useMatchmakingStore.getState().exitCustomMatch(target.matchId)
       set({ currentRoom: null, settingsModalOpen: false })
       await get().refresh()
     } catch (error) {
