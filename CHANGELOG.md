@@ -1,6 +1,6 @@
 # Changelog
 
-## v2026.1206.6
+## v2026.1206.7
 
 - Animated kill cards, Close launcher while playing, and Custom scoreboard now sit together under In-game appearance. Hover over the question mark beside kill cards or the scoreboard to see a preview.
 - Supported CS 1.3 sessions respect your HUD preferences and pick up scoreboard and kill-card changes during play.
