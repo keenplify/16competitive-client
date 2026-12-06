@@ -694,6 +694,7 @@ const loadManifest = async (
       const response = await fetch(manifestUrl, {
         headers: {
           authorization: `Bearer ${token}`,
+          'X-16C-Ping-Sprites': 'v3',
           ...(localMusic ? { 'X-16C-Local-Music': 'v1' } : { 'X-16C-Map-Resources': 'v1' })
         },
         redirect: 'error',
