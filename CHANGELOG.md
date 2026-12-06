@@ -5651,3 +5651,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Connections
 
 - Copying a CS 1.6 connection no longer carries over stale monitor-width settings.
+
+## v2026.1207.5 — 2026-12-06
+
+### Launch reliability
+
+- Keeps WON launch arguments short.
+- Uses software video during crash recovery.
