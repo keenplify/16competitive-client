@@ -5,7 +5,7 @@ import { beginGamePerformance, captureGamePerformance } from './game-performance
 import { createStandaloneRestartHandoff } from './standalone-restart'
 import { createHash, randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
-import { constants, watch, type FSWatcher } from 'node:fs'
+import { watch, type FSWatcher } from 'node:fs'
 import {
   lstat,
   mkdir,
@@ -145,7 +145,6 @@ export class ScoreboardOverlaySession {
   private frameRequestedAt: number | null = null
   private customScoreboardEnabled?: boolean
   private scoreboardPermitted = false
-  private lightweightHud = false
   private eventWatcher: FSWatcher | null = null
   private readonly window: BrowserWindow
   private partnerRenderer: PartnerHtmlRenderer | null = null
@@ -491,7 +490,6 @@ export class ScoreboardOverlaySession {
           : '1\n',
         { mode: 0o600 }
       )
-      createdSession.lightweightHud = gameSettings.lightweightHud
       await writeLiveSessionFile(
         join(directory, 'hud-lightweight.enabled'),
         gameSettings.lightweightHud ? '1\n' : '0\n'
