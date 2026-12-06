@@ -607,12 +607,67 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
     }
     result
 }
+// The stock HUD precaches every width, even when the player hides cards.
+// Keep this versioned pack inside the signed helper so WON never has to fetch
+// its hundreds of small descriptors over the game connection.
+fn install_stock_cards(root: &Path) -> Result<(), String> {
+    const PACK: &[u8] = include_bytes!("../assets/stock-cards-kc1.tar.gz");
+    let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(PACK));
+    for entry in archive.entries().map_err(|e| e.to_string())? {
+        let mut entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.path().map_err(|e| e.to_string())?;
+        let name = name.to_str().ok_or("Invalid bundled card name")?;
+        let target = game_destination(root, &format!("sprites/16competitive/kc1/{name}"))?;
+        let mut expected = Vec::new();
+        entry.read_to_end(&mut expected).map_err(|e| e.to_string())?;
+        match fs::symlink_metadata(&target) {
+            Ok(meta) if !meta.is_file() => return Err("Invalid card asset destination".into()),
+            Ok(meta) if meta.len() == expected.len() as u64 => {
+                let mut bytes = Vec::new();
+                checked_file(&target)?.take(meta.len() + 1).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+                if bytes == expected { continue; }
+            }
+            Ok(_) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e.to_string()),
+        }
+        crate::native_session::owned_write(&target, &expected)?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[test]
+fn stock_cards_install_every_definition_and_repair_partial_installs() {
+    let root = std::env::temp_dir().join(format!("16c-card-pack-{}", uuid::Uuid::new_v4()));
+    fs::create_dir(&root).unwrap();
+    let dir = root.join("sprites/16competitive/kc1");
+    install_stock_cards(&root).unwrap();
+    assert_eq!(fs::read_dir(&dir).unwrap().count(), 333);
+    for row in 0..37 {
+        assert!(fs::read(dir.join(format!("c{row}.spr"))).unwrap().starts_with(b"IDSP"));
+        for width in [640, 800, 1024, 1152, 1280, 1600, 1680, 1920] {
+            let text = fs::read_to_string(dir.join(format!("w{width}s{row}.txt"))).unwrap();
+            assert!(text.contains(&format!("16competitive/kc1/c{row} ")));
+        }
+    }
+    let sprite = dir.join("c0.spr");
+    let original = fs::read(&sprite).unwrap();
+    fs::write(&sprite, vec![0; original.len()]).unwrap();
+    fs::remove_file(dir.join("w1920s36.txt")).unwrap();
+    install_stock_cards(&root).unwrap();
+    assert_eq!(fs::read(sprite).unwrap(), original);
+    assert!(dir.join("w1920s36.txt").is_file());
+    fs::remove_dir_all(root).unwrap();
+}
+
 pub fn prepare_match(
     root: &Path,
     connection: &Connection,
     origin: &str,
     token: &str,
 ) -> Result<(), String> {
+    if connection.stock_kill_cards { install_stock_cards(root)?; }
     sync(root, origin, token, Some(&connection.match_id), true)
 }
 fn catalog_destinations(prefs: &crate::Preferences, game: Option<&str>, policy: Option<&crate::managed_installations::Policy>) -> Result<Vec<PathBuf>, String> {
