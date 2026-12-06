@@ -13,7 +13,7 @@ const connection = {
 }
 const matchId = '426aaf31-e665-4cee-8bd5-56475ea5db38'
 
-async function harness(requestJson = async () => connection, hosted = false, helper = false, platform = 'Linux') {
+async function harness(requestJson = async () => connection, hosted = false, helper = false, platform = 'Linux', display = {}) {
   let token = 'test-session'
   const sessionListeners = new Set()
   const sockets = []
@@ -50,6 +50,7 @@ async function harness(requestJson = async () => connection, hosted = false, hel
   }
   const context = vm.createContext({
     window: {
+      ...display,
       location,
       setTimeout: () => 1,
       clearTimeout: () => {},
@@ -233,6 +234,14 @@ test('Web Play preserves current credentials through Steam GoldSrc startup parsi
     } else assert.fail(`Unexpected game command: ${name}`)
   }
   assert.equal(connects, 1)
+})
+
+test('manual Steam launch supplies the physical display width for a maximized game', async () => {
+  const { api, location } = await harness(undefined, false, false, 'Windows', {
+    screen: { width: 1536 }, devicePixelRatio: 1.25
+  })
+  await api.launchBrowserMatch()
+  assert.ok(commands(location.href).includes('setinfo _kcw 1920'))
 })
 
 test('hyphenated live credentials never produce a truncated Steam connection', async () => {
