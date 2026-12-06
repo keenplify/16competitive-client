@@ -5618,3 +5618,15 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Web Helper
 
 - Stock card packs are now included in web helper detection.
+
+## v2026.1207.2 — 2026-12-06
+
+### Match Preparation
+
+- Missing match assets are now prepared before joining.
+- Winter FFA loadouts with versioned assets are supported.
+
+### Match Visuals
+
+- Team markers are negotiated during match preloading.
+- Versioned team ping sprites are supported.
