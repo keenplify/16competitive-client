@@ -150,6 +150,8 @@ test('device, membership and asset failures cannot launch either adapter', async
 test('CS13 preferences use the saved 1.3 folder without requiring a 1.6 installation', async () => {
   const selected = []
   const crosshairs = []
+  const hudPreferences = []
+  const saved = { crosshair: { fixture: true }, killCardsEnabled: false, customScoreboardEnabled: true }
   const preferences = JSON.stringify({
     cs13: '/games/cs13',
     settings: { enhancementsEnabled: true }
@@ -175,7 +177,8 @@ test('CS13 preferences use the saved 1.3 folder without requiring a 1.6 installa
     saveGameSettings: async () => {
       throw new Error('must not configure CS16')
     },
-    getGameSettings: async () => ({ crosshair: { fixture: true } }),
+    getGameSettings: async () => saved,
+    updateCs13HudPreferences: async (settings) => hudPreferences.push(settings),
     updateCs13Crosshair: async (profile) => crosshairs.push(profile),
     saveNextClientIntegration: async () => undefined,
     saveFastSwitch: async () => undefined,
@@ -191,4 +194,5 @@ test('CS13 preferences use the saved 1.3 folder without requiring a 1.6 installa
   await context.sync(true)
   assert.deepEqual(selected, ['/games/cs13'])
   assert.deepEqual(crosshairs, [{ fixture: true }])
+  assert.deepEqual(hudPreferences, [saved])
 })
