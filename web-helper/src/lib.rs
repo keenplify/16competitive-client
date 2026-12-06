@@ -124,6 +124,8 @@ pub struct SessionPlayer { pub id: String }
 pub struct Connection {
     #[serde(default)]
     pub stock_kill_cards: bool,
+    #[serde(default)]
+    pub identity_match_id: Option<String>,
     pub match_id: String,
     pub mode: String,
     pub host: String,
@@ -134,8 +136,10 @@ pub struct Connection {
 }
 
 impl Connection {
+    pub fn join_identity(&self) -> &str { self.identity_match_id.as_deref().unwrap_or(&self.match_id) }
+
     pub fn validate(&self, expected_match_id: &str) -> Result<(), &'static str> {
-        if self.match_id != expected_match_id || self.port == 0 ||
+        if self.identity_match_id.as_ref().is_some_and(|id| uuid::Uuid::parse_str(id).is_err()) || self.match_id != expected_match_id || self.port == 0 ||
             !matches!(self.mode.as_str(), "cs13_3v3" | "cs13_1v1" | "5v5" | "3v3" | "unrated" | "legacy" | "legacy_3v3" | "ffa" | "arena") ||
             self.host.is_empty() || self.host.len() > 253 ||
             !self.host.bytes().all(|ch| ch.is_ascii_alphanumeric() || ch == b'.' || ch == b'-') ||
@@ -164,7 +168,7 @@ mod tests {
 
     #[test]
     fn cs13_duel_uses_the_legacy_game_and_rejects_modern_credentials() {
-        let mut connection = Connection { stock_kill_cards: false, match_id: "duel".into(), mode: "cs13_1v1".into(), host: "127.0.0.1".into(), port: 27015, password: "a".repeat(24), join_token: "b".repeat(32), player_name: "DuelPlayer".into() };
+        let mut connection = Connection { stock_kill_cards: false, identity_match_id: None, match_id: "duel".into(), mode: "cs13_1v1".into(), host: "127.0.0.1".into(), port: 27015, password: "a".repeat(24), join_token: "b".repeat(32), player_name: "DuelPlayer".into() };
         assert_eq!(connection.game(), "cs13");
         assert!(connection.validate("duel").is_ok());
         connection.password = "short".into();

@@ -60,7 +60,7 @@ mod tests {
         let owner = uuid::Uuid::new_v4().to_string();
         set_owner(Some(&owner));
         set_executable(Some("hl.exe"));
-        let connection = Connection { stock_kill_cards: false,match_id:uuid::Uuid::new_v4().to_string(),mode:"cs13_3v3".into(),
+        let connection = Connection { stock_kill_cards: false, identity_match_id: None,match_id:uuid::Uuid::new_v4().to_string(),mode:"cs13_3v3".into(),
             host:"private-host".into(),port:27015,password:"secret-password".into(),join_token:"secret-token".into(),player_name:"private-name".into()};
         let code = crate::desktop_session::game_spawn_failure(std::io::Error::from_raw_os_error(740));
         record(&dir, &connection, &crate::desktop_session::failure_snapshot(&code)).unwrap();
@@ -165,7 +165,7 @@ mod automatic_tests {
     use std::{io::{Read, Write}, net::TcpListener};
     #[test]
     fn unsupported_install_is_reported_with_safe_evidence_and_stable_deduplication() {
-        let connection = Connection { stock_kill_cards: false,match_id:uuid::Uuid::new_v4().to_string(), mode:"5v5".into(),
+        let connection = Connection { stock_kill_cards: false, identity_match_id: None,match_id:uuid::Uuid::new_v4().to_string(), mode:"5v5".into(),
             host:"private-host".into(),port:27015,password:"secret-password".into(),join_token:"secret-token".into(),player_name:"private-name".into()};
         install_check("unrecognized_client_exports", Some(b"client fixture"));
         let failure = json!({"code":"NATIVE_INSTALL_UNSUPPORTED"});

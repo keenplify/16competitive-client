@@ -812,6 +812,8 @@ fn cs16_startup_file(
     let pattern = launch_pattern();
     let id = format!("{:x}", Sha256::digest(connection.match_id.as_bytes()));
     let short_id = &id[..16];
+    let identity = format!("{:x}", Sha256::digest(connection.join_identity().as_bytes()));
+    let key_suffix = &identity[..16];
     let prefix = pattern
         .cs16
         .startup_config_prefix
@@ -823,9 +825,9 @@ fn cs16_startup_file(
         .as_deref()
         .ok_or("Missing CS 1.6 join prefix")?;
     let path = game_dir.join(format!("{prefix}{short_id}.cfg"));
-    let cleanup = join_info::cleanup_commands(game_dir, &format!("{key}{short_id}"))?;
+    let cleanup = join_info::cleanup_commands(game_dir, &format!("{key}{key_suffix}"))?;
     let identity = format!(
-        "{cleanup}name \"{}\"\nsetinfo \"{key}{short_id}\" \"{}\"\npassword \"{}\"\n",
+        "{cleanup}name \"{}\"\nsetinfo \"{key}{key_suffix}\" \"{}\"\npassword \"{}\"\n",
         connection.player_name, connection.join_token, connection.password
     );
     let waits = "wait\n".repeat(
@@ -1135,7 +1137,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
                 .join_info_prefix
                 .as_deref()
                 .ok_or("Missing CS 1.6 join prefix")?,
-            &format!("{:x}", Sha256::digest(connection.match_id.as_bytes()))[..16]
+            &format!("{:x}", Sha256::digest(connection.join_identity().as_bytes()))[..16]
         );
         if let Err(error) = session.1.write_nextclient_handoff(connection, &key) {
             return Err(desktop_session::preparation_error(&error, "NATIVE_HANDOFF_FAILED"));
@@ -1678,13 +1680,13 @@ mod launch_tests {
         let root = env::temp_dir().join(format!("16c-config-identity-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&root).unwrap();
         let connection = Connection {
-            stock_kill_cards: false,
+            stock_kill_cards: false, identity_match_id: Some(uuid::Uuid::new_v4().to_string()),
             match_id: uuid::Uuid::new_v4().to_string(), mode: "5v5".into(),
             host: "127.0.0.1".into(), port: 27015, password: "legacy-password".into(),
             join_token: "legacy-token-with-hyphens-12345678".into(), player_name: "TestPlayer".into(),
         };
         let startup = cs16_startup_file(&root, &connection, "").unwrap();
-        let expected = format!("setinfo \"_16c_{}\" \"{}\"", &format!("{:x}", Sha256::digest(connection.match_id.as_bytes()))[..16], connection.join_token);
+        let expected = format!("setinfo \"_16c_{}\" \"{}\"", &format!("{:x}", Sha256::digest(connection.identity_match_id.as_ref().unwrap().as_bytes()))[..16], connection.join_token);
         assert_eq!(startup.1.matches(&expected).count(), 2);
         assert!(startup.1.ends_with("connect 127.0.0.1:27015\n"));
         assert!(startup.1.contains("password \"legacy-password\""));
