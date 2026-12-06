@@ -2,7 +2,7 @@
 
 ## v2026.1206.7
 
-- Animated kill cards, Close launcher while playing, and Custom scoreboard now sit together under In-game appearance. Hover over the question mark beside kill cards or the scoreboard to see a preview.
+- Kill cards, Close launcher while playing, and Custom scoreboard now sit together under In-game appearance. Hover over the question mark beside kill cards or the scoreboard to see a preview.
 - Supported CS 1.3 sessions respect your HUD preferences and pick up scoreboard and kill-card changes during play.
 
 ## v2026.1206.5
@@ -3550,7 +3550,7 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 ### Native helper
 
-- Counter-Strike 1.6 browser launches now use the launcher’s existing scoreboards, crosshair profiles, animated kill cards, native pings, and managed game recovery.
+- Counter-Strike 1.6 browser launches now use the launcher’s existing scoreboards, crosshair profiles, native pings, and managed game recovery.
 - Added Discord activity and party joins through the tray. In-game activity continues after closing the browser.
 - Added native NextClient setup and detection, local folder settings, and verified asset download and repair.
 - Competitive browser play checks the native runtime, device status, and selected installation before enabling native capabilities.
@@ -3565,7 +3565,7 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 ### Native helper
 
-- Counter-Strike 1.6 browser launches now use the launcher’s existing scoreboards, crosshair profiles, animated kill cards, native pings, and managed game recovery.
+- Counter-Strike 1.6 browser launches now use the launcher’s existing scoreboards, crosshair profiles, native pings, and managed game recovery.
 - Added Discord activity and party joins through the tray. In-game activity continues after closing the browser.
 - Added native NextClient setup and detection, local folder settings, and verified asset download and repair.
 - Competitive browser play checks the native runtime, device status, and selected installation before enabling native capabilities.

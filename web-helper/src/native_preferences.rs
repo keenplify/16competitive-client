@@ -67,15 +67,9 @@ pub(crate) fn initialize(directory: &Path, settings: &NativePreferences) -> Resu
 /// Only files that the native worker reloads belong here. Validation precedes writes.
 pub(crate) fn refresh(directory: &Path, settings: &NativePreferences) -> Result<(), String> {
     settings.validate()?;
+    remove(&directory.join("kill-cards.enabled"))?;
     for (name, enabled) in [
         ("overlay.enabled", settings.enhancements_enabled),
-        (
-            "kill-cards.enabled",
-            settings.enhancements_enabled
-                && settings.kill_cards_enabled
-                && !directory.join("stock-kill-cards.enabled").is_file()
-                && crate::native_bundle::supports_papamovgui2(),
-        ),
         // Native sessions always own the HUD; launcher visibility is independent.
         ("hud-lightweight.enabled", true),
     ] {

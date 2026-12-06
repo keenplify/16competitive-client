@@ -35,8 +35,6 @@ import type { ScoreboardHealth } from './scoreboard-watchdog'
 import { createScoreboardReporter } from './scoreboard-report'
 import type { ScoreboardIncident } from './scoreboard-report'
 import { reportDiagnosticIssue } from '../diagnostic-logs'
-import { KillCardTracker, type KillCardView } from './kill-card-tracker'
-import { KillCardPrediction, parseLocalDeathNotices } from './kill-card-prediction'
 import { writeLiveSessionFile } from './live-session-file'
 import { matchJoinInfoKey } from './match-join-info-key'
 import { decodeScoreboardDelta } from './scoreboard-transport'
@@ -50,8 +48,6 @@ const MAX_FEED_BYTES = 8192
 const MAX_FRAME_BYTES = 512 * 1024
 const FRAME_WIDTH = 1104
 const FRAME_HEIGHT = 720
-const CARD_WIDTH = 480
-const CARD_HEIGHT = 280
 const INTERVAL_MS = 500
 const cleanupQueue = new ScoreboardCleanupQueue()
 
@@ -145,25 +141,13 @@ export class ScoreboardOverlaySession {
   readonly steamWrapperPath: string
   readonly usesNextClientHost: boolean
   private readonly feedPath: string
-  private readonly killCardTracker = new KillCardTracker()
-  private readonly killCardPrediction = new KillCardPrediction()
   private boardVisible = false
   private frameRequestedAt: number | null = null
   private customScoreboardEnabled?: boolean
   private scoreboardPermitted = false
   private lightweightHud = false
-  private cardPaintTimer: ReturnType<typeof setTimeout> | null = null
-  private killCardsEnabled = false
-  private lastKillCardState: string | null = null
-  private lastKillCardKinds = ''
-  private lastCardFrameAt = 0
-  private lastCardPng: Buffer | null = null
-  private cardStateTask: Promise<void> = Promise.resolve()
   private eventWatcher: FSWatcher | null = null
-  private eventReadTask: Promise<void> | null = null
-  private eventOffset = 0
   private readonly window: BrowserWindow
-  private readonly cardsWindow: BrowserWindow
   private partnerRenderer: PartnerHtmlRenderer | null = null
   private readonly readSnapshot: (directory: string) => Snapshot
   private timer: NodeJS.Timeout | null = null
@@ -178,7 +162,6 @@ export class ScoreboardOverlaySession {
   private busy = false
   private refreshTask: Promise<void> | null = null
   private frameTask: Promise<void> | null = null
-  private cardFrameTask: Promise<void> | null = null
   private watchdog: ScoreboardWatchdog | null = null
   private rendererCrashed = false
   private rendererExitReason: string | null = null
@@ -186,7 +169,6 @@ export class ScoreboardOverlaySession {
   private lastFeedAt: number | null = null
   private readonly requests = new AbortController()
   private frameWriting = false
-  private cardFrameWriting = false
   private stopped = false
   private terminalMatch = false
   private readonly lease: SessionLease
@@ -204,7 +186,6 @@ export class ScoreboardOverlaySession {
     directory: string,
     modulePath: string,
     window: BrowserWindow,
-    cardsWindow: BrowserWindow,
     readSnapshot: (directory: string) => Snapshot,
     private readonly parseSnapshot: (feed: string) => Snapshot,
     windowsInstallation: WindowsCosmeticInstallation | WindowsNextClientInstallation | null,
@@ -215,7 +196,6 @@ export class ScoreboardOverlaySession {
     this.modulePath = modulePath
     this.steamWrapperPath = join(app.getPath('userData'), 'scoreboard-steam-wrapper.sh')
     this.window = window
-    this.cardsWindow = cardsWindow
     this.readSnapshot = readSnapshot
     this.windowsInstallation = windowsInstallation
     this.usesNextClientHost = windowsInstallation instanceof WindowsNextClientInstallation
@@ -234,120 +214,13 @@ export class ScoreboardOverlaySession {
 
   async updateHudPreferences(settings: GameSettings): Promise<void> {
     if (this.stopped || this.terminalMatch) return
-    this.killCardsEnabled = settings.nextClientIntegrationEnabled && settings.killCardsEnabled
     this.customScoreboardEnabled = settings.customScoreboardEnabled
     const showScoreboard = this.mac
       ? this.scoreboardPermitted && this.customScoreboardEnabled !== false
       : (this.customScoreboardEnabled ?? this.scoreboardPermitted)
     await Promise.all([
       writeLiveSessionFile(join(this.directory, 'scoreboard.disabled'), showScoreboard ? '0\n' : '1\n'),
-      writeLiveSessionFile(join(this.directory, 'kill-cards.enabled'), this.killCardsEnabled ? '1\n' : '0\n'),
-      this.syncKillCards(this.readSnapshot(this.directory))
     ])
-  }
-
-  private paintCardsFor(milliseconds: number): void {
-    if (this.stopped || this.cardsWindow.isDestroyed()) return
-    if (this.cardPaintTimer) clearTimeout(this.cardPaintTimer)
-    this.cardsWindow.webContents.startPainting()
-    this.cardsWindow.webContents.invalidate()
-    this.cardPaintTimer = setTimeout(() => {
-      this.cardPaintTimer = null
-      if (!this.cardsWindow.isDestroyed()) this.cardsWindow.webContents.stopPainting()
-    }, milliseconds)
-  }
-
-  private async syncKillCards(snapshot: Snapshot): Promise<void> {
-    const username = this.mac?.username ?? getSessionUsername()
-    const authoritative = this.killCardTracker.update(snapshot, username)
-    const cards = this.killCardPrediction.updateAuthoritative(
-      authoritative,
-      snapshot,
-      username,
-      Date.now()
-    )
-    await this.queueKillCardDisplay(cards)
-  }
-
-  private queueKillCardDisplay(cards: KillCardView | null): Promise<void> {
-    const task = this.cardStateTask.then(() => this.writeKillCardDisplay(cards))
-    this.cardStateTask = task.catch((error: unknown) =>
-      console.warn('[Scoreboard] kill card state write failed', error)
-    )
-    return task
-  }
-
-  private async writeKillCardDisplay(cards: KillCardView | null): Promise<void> {
-    if (this.stopped) return
-    const state =
-      this.killCardsEnabled && cards
-        ? `${cards.mode} ${cards.count} ${cards.aceAt ?? 0} ${cards.side}\n`
-        : null
-    const kinds = this.killCardsEnabled ? (cards?.kinds ?? []).join(',') : ''
-    if (state === this.lastKillCardState && kinds === this.lastKillCardKinds) return
-    this.lastCardPng = null
-    if (!this.cardsWindow.isDestroyed())
-      this.cardsWindow.webContents.send(
-        'kill-cards-count',
-        this.killCardsEnabled ? (cards?.count ?? 0) : 0,
-        cards?.mode ?? 'C',
-        this.killCardsEnabled ? (cards?.aceAt ?? null) : null,
-        cards?.side ?? 'T',
-        this.killCardsEnabled ? (cards?.kinds ?? []) : [],
-        this.lightweightHud
-      )
-    const destination = join(this.directory, 'kill-cards.state')
-    if (state === null) {
-      await unlink(destination).catch(() => undefined)
-      await unlink(join(this.directory, 'kill-cards.png')).catch(() => undefined)
-    } else {
-      await writeLiveSessionFile(destination, state)
-    }
-    this.lastKillCardState = state
-    this.lastKillCardKinds = kinds
-    if (!this.cardsWindow.isDestroyed()) {
-      if (state !== null && (cards?.count ?? 0) > 0) {
-        this.paintCardsFor(this.lightweightHud ? 500 : Math.min(cards!.count, 16) * 280 + 1100)
-      } else {
-        if (this.cardPaintTimer) clearTimeout(this.cardPaintTimer)
-        this.cardPaintTimer = null
-        this.cardsWindow.webContents.stopPainting()
-      }
-    }
-  }
-
-  private scheduleLocalDeathRead(): void {
-    if (this.stopped || this.eventReadTask) return
-    this.eventReadTask = this.readLocalDeathEvents()
-      .catch((error: unknown) => console.warn('[Scoreboard] local death notice read failed', error))
-      .finally(() => {
-        this.eventReadTask = null
-      })
-  }
-
-  private async readLocalDeathEvents(): Promise<void> {
-    const path = join(this.directory, 'kill-cards.events')
-    const info = await lstat(path).catch(() => null)
-    if (!info?.isFile() || info.size > 64 * 1024) return
-    const file = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
-    let bytes: Buffer
-    try {
-      const opened = await file.stat()
-      if (!opened.isFile() || opened.size > 64 * 1024) return
-      bytes = await file.readFile()
-    } finally {
-      await file.close()
-    }
-    if (this.stopped || bytes.length > 64 * 1024) return
-    if (bytes.length < this.eventOffset) this.eventOffset = 0
-    const end = bytes.lastIndexOf(10)
-    if (end < this.eventOffset) return
-    const lines = bytes.subarray(this.eventOffset, end + 1).toString('utf8')
-    this.eventOffset = end + 1
-    if (!this.killCardsEnabled || !this.feedAvailable) return
-    const now = Date.now()
-    for (const notice of parseLocalDeathNotices(lines)) this.killCardPrediction.predict(notice, now)
-    await this.queueKillCardDisplay(this.killCardPrediction.view(now))
   }
 
   static async start(
@@ -476,7 +349,6 @@ export class ScoreboardOverlaySession {
       windowsInstallation?.sessionDirectory ??
       (await mkdtemp(join(app.getPath('userData'), `scoreboard-${randomUUID()}-`)))
     let window: BrowserWindow | null = null
-    let cardsWindow: BrowserWindow | null = null
     let eventWatcher: FSWatcher | null = null
     let startupLease: SessionLease | null = null
     try {
@@ -571,31 +443,12 @@ export class ScoreboardOverlaySession {
               backgroundThrottling: false
             }
           })
-      cardsWindow = partnerUi
-        ? window
-        : new BrowserWindow({
-            width: CARD_WIDTH,
-            height: CARD_HEIGHT,
-            frame: false,
-            transparent: true,
-            show: false,
-            focusable: false,
-            webPreferences: {
-              offscreen: true,
-              preload: join(assets, 'preload.cjs'),
-              contextIsolation: true,
-              nodeIntegration: false,
-              sandbox: true,
-              backgroundThrottling: false
-            }
-          })
       const createdSession = new ScoreboardOverlaySession(
         matchId,
         backend,
         directory,
         modulePath,
         window,
-        cardsWindow,
         readSnapshot,
         parseSnapshot,
         windowsInstallation,
@@ -603,12 +456,6 @@ export class ScoreboardOverlaySession {
       )
       createdSession.prepareStickers = prepareStickers
       startupLease = createdSession.lease
-      createdSession.killCardsEnabled =
-        gameSettings.nextClientIntegrationEnabled && gameSettings.killCardsEnabled
-      await writeLiveSessionFile(
-        join(directory, 'kill-cards.enabled'),
-        createdSession.killCardsEnabled ? '1\n' : '0\n'
-      )
       let partnerScoreboardAllowed = Boolean(partnerUi) && !mac
       if (partnerUi) {
         const token = getSessionToken()
@@ -650,38 +497,6 @@ export class ScoreboardOverlaySession {
         gameSettings.lightweightHud ? '1\n' : '0\n'
       )
       if (!partnerUi) {
-        cardsWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-        cardsWindow.webContents.on('will-navigate', (event) => event.preventDefault())
-        cardsWindow.webContents.setFrameRate(gameSettings.lightweightHud ? 4 : 30)
-        cardsWindow.webContents.on('paint', (_event, _dirty, image) => {
-          if (
-            createdSession.stopped ||
-            createdSession.cardFrameWriting ||
-            !createdSession.killCardsEnabled ||
-            !createdSession.feedAvailable
-          )
-            return
-          if (
-            createdSession.lastKillCardState === null ||
-            /^. 0 /.test(createdSession.lastKillCardState)
-          )
-            return
-          const png = encodeHudFrame(image, CARD_WIDTH, CARD_HEIGHT, 128 * 1024)
-          if (!png) return
-          createdSession.lastCardPng = png
-          const destination = join(directory, 'kill-cards.png')
-          createdSession.cardFrameWriting = true
-          createdSession.cardFrameTask = writeLiveSessionFile(destination, png)
-            .then(() => {
-              createdSession.lastCardFrameAt = Date.now()
-            })
-            .catch((error: unknown) =>
-              console.warn('[Scoreboard] kill card frame write failed', error)
-            )
-            .finally(() => {
-              createdSession.cardFrameWriting = false
-            })
-        })
         window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
         window.webContents.on('will-navigate', (event) => event.preventDefault())
         window.webContents.setFrameRate(4)
@@ -713,13 +528,6 @@ export class ScoreboardOverlaySession {
             })
         })
         await window.loadFile(join(assets, 'index.html'))
-        await cardsWindow.loadFile(join(assets, 'index.html'), {
-          query: {
-            overlay: 'kill-cards',
-            gameVersion: compatibility?.gameDirectory === 'cstrk13' ? '1.3' : '1.6'
-          }
-        })
-        cardsWindow.webContents.stopPainting()
       }
       const handleStandaloneRestart = createStandaloneRestartHandoff(async () => {
         await lstat(join(directory, 'restart.requested')).then(async () => {
@@ -759,7 +567,6 @@ export class ScoreboardOverlaySession {
           void createdSession
             .present()
             .catch((error: unknown) => console.warn('[Scoreboard] visibility update failed', error))
-        if (filename?.toString() === 'kill-cards.events') createdSession.scheduleLocalDeathRead()
         if (filename?.toString() === 'restart.requested') {
           void handleStandaloneRestart().catch((error: unknown) => {
             console.error('[Scoreboard] standalone restart handoff failed', error)
@@ -868,7 +675,6 @@ export class ScoreboardOverlaySession {
         )
       eventWatcher?.close()
       if (window && !window.isDestroyed()) window.close()
-      if (cardsWindow && !cardsWindow.isDestroyed()) cardsWindow.close()
       await rm(directory, { recursive: true, force: true })
       await windowsInstallation?.restore().catch(() => undefined)
       throw error
@@ -1156,15 +962,12 @@ export class ScoreboardOverlaySession {
       this.lastFeedAt = Date.now()
       this.reportedUnavailable = false
       this.feedOutageAt = null
-      await this.syncKillCards(snapshot)
-      this.scheduleLocalDeathRead()
     } catch (error) {
       if (this.stopped) return
       this.transportRevision = null
       // The server may be replacing its snapshot during a kill. Keep the last
       // authenticated frame through one short read gap instead of flashing off.
       if (this.feedAvailable && this.lastFeedAt !== null && Date.now() - this.lastFeedAt < 1000) {
-        await this.queueKillCardDisplay(this.killCardPrediction.view(Date.now()))
         return
       }
       this.feedOutageAt ??= Date.now()
@@ -1189,42 +992,16 @@ export class ScoreboardOverlaySession {
       this.feedAvailable = false
       // Retain the last match-scoped file without refreshing its timestamp.
       // Native live features still expire; Tab can display the previous board.
-      await this.syncKillCards(null)
     } finally {
       if (!this.stopped) await captureGamePerformance(this.directory)
       this.busy = false
       await this.present()
-      if (
-        !this.stopped &&
-        this.lastKillCardState !== null &&
-        !/^. 0 /.test(this.lastKillCardState) &&
-        this.cardPaintTimer === null &&
-        Date.now() - this.lastCardFrameAt >= 1500 &&
-        !this.cardsWindow.isDestroyed()
-      ) {
-        if (this.lastCardPng && !this.cardFrameWriting) {
-          // Retain the native freshness limit without waking Chromium to repaint.
-          this.cardFrameWriting = true
-          this.cardFrameTask = writeLiveSessionFile(
-            join(this.directory, 'kill-cards.png'),
-            this.lastCardPng
-          )
-            .then(() => {
-              this.lastCardFrameAt = Date.now()
-            })
-            .catch((error: unknown) => console.warn('[Scoreboard] card heartbeat failed', error))
-            .finally(() => {
-              this.cardFrameWriting = false
-            })
-        } else if (!this.lastCardPng) this.paintCardsFor(500)
-      }
     }
   }
 
   stop(): void {
     if (this.stopped) return
     this.stopped = true
-    if (this.cardPaintTimer) clearTimeout(this.cardPaintTimer)
     const leaseCleanup = this.lease
       .stop()
       .catch((error: unknown) => console.error('[Scoreboard] launcher lease cleanup failed', error))
@@ -1238,7 +1015,6 @@ export class ScoreboardOverlaySession {
     if (this.presentationTimer) clearInterval(this.presentationTimer)
     this.presentationTimer = null
     if (!this.window.isDestroyed()) this.window.destroy()
-    if (!this.cardsWindow.isDestroyed()) this.cardsWindow.destroy()
     const finalPerformance = captureGamePerformance(this.directory, true)
     cleanupQueue.enqueue(async () => {
       await Promise.allSettled([
@@ -1246,9 +1022,6 @@ export class ScoreboardOverlaySession {
         leaseCleanup,
         this.refreshTask,
         this.frameTask,
-        this.cardFrameTask,
-        this.cardStateTask,
-        this.eventReadTask,
         this.joinRecoveryTask,
         this.stickerTask,
         watchdogTask,

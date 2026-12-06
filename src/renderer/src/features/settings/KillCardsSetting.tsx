@@ -8,14 +8,13 @@ export function KillCardsSetting(): JSX.Element {
   const { t } = useTranslation()
   const enabled = useGameSettingsStore((state) => state.killCardsEnabled)
   const saving = useGameSettingsStore((state) => state.killCardsSaving)
-  const enhancements = useGameSettingsStore((state) => state.nextClientIntegrationEnabled)
   const save = useGameSettingsStore((state) => state.setKillCards)
   return (
     <AppearanceSettingRow
       label={t('settings.killCards')}
       preview={preview}
       checked={enabled}
-      disabled={saving || !enhancements}
+      disabled={saving}
       onChange={(value) => void save(value)}
     />
   )

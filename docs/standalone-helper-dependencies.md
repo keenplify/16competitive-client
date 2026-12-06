@@ -19,7 +19,6 @@ not Lightweight mode.
 | Match authorization | Electron runtime checks helper-connection every 15 seconds | Native session now performs the same check and revokes ownership on explicit denial; outages do not become bans or renewed tickets |
 | Anti-cheat | Private Rust inspector scans/uploads; Rust now supervises the direct launch path | Startup timeout, bounded IPC, PID attachment, heartbeat checks, one restart, local integrity/approval rechecks and shutdown are implemented. Native screenshot collection still needs parity. Steam/bootstrap ownership uses retained OS handles; Proton delegates to the Windows Rust supervisor. |
 | Scoreboard | Electron offscreen BrowserWindow paints rich Tab scoreboard | Native path currently retains stock Tab and native ally tags; native tactical parity needs review |
-| Kill cards | Native path has a basic feed-derived counter; Electron has richer prediction and rendering | Preserve supported events/settings without an offscreen browser |
 | Partner UI | Electron `PartnerHtmlRenderer` renders arbitrary partner HTML | CS1.6 always uses native HUD presentation. Keeping the launcher open does not enable arbitrary partner HTML. |
 | In-game DMs/announcements | Managed game-server AMXX/backend bridge | Does not require Electron for in-game delivery; client voice/signaling and presence still need independent session ownership |
 | Presence | Rust local activity broker exists; authenticated account presence is separate | Own backend connection/reconnect and logout/session revocation in the supervisor |

@@ -8,7 +8,6 @@ const catalogs: Partial<Record<SupportedLanguageCode, Record<string, string>>> =
     '1.6 Competitive settings': 'Настройки 1.6 Competitive',
     'Enable the competitive HUD, cosmetics, and fast weapon switching. Personal settings stay untouched.':
       'Включить соревновательный HUD, косметику и быстрое переключение оружия. Личные настройки остаются без изменений.',
-    'Animated kill cards': 'Анимированные карты убийств',
     'Apply code': 'Применить код',
     'Applying referral code…': 'Применение реферального кода…',
     'Assets & previews': 'Ресурсы и превью',
@@ -171,7 +170,6 @@ const catalogs: Partial<Record<SupportedLanguageCode, Record<string, string>>> =
     '1.6 Competitive settings': 'Mga setting ng 1.6 Competitive',
     'Enable the competitive HUD, cosmetics, and fast weapon switching. Personal settings stay untouched.':
       'Paganahin ang competitive HUD, cosmetics, at mabilis na pagpapalit ng armas. Hindi gagalawin ang personal na settings.',
-    'Animated kill cards': 'Mga animated na kill card',
     'Apply code': 'Ilapat ang code',
     'Applying referral code…': 'Inilalapat ang referral code…',
     'Assets & previews': 'Mga asset at preview',
@@ -367,7 +365,6 @@ const catalogs: Partial<Record<SupportedLanguageCode, Record<string, string>>> =
     '1.6 Competitive settings': 'การตั้งค่า 1.6 Competitive',
     'Enable the competitive HUD, cosmetics, and fast weapon switching. Personal settings stay untouched.':
       'เปิดใช้ HUD การแข่งขัน ของตกแต่ง และการสลับอาวุธอย่างรวดเร็ว โดยไม่เปลี่ยนการตั้งค่าส่วนตัว',
-    'Animated kill cards': 'การ์ดสังหารแบบเคลื่อนไหว',
     'Apply code': 'ใส่โค้ด',
     'Applying referral code…': 'กำลังใช้รหัสอ้างอิง...',
     'Assets & previews': 'เนื้อหาและตัวอย่าง',
@@ -553,7 +550,6 @@ const catalogs: Partial<Record<SupportedLanguageCode, Record<string, string>>> =
     '1.6 Competitive settings': 'Pengaturan 1.6 Competitive',
     'Enable the competitive HUD, cosmetics, and fast weapon switching. Personal settings stay untouched.':
       'Aktifkan HUD kompetitif, kosmetik, dan pergantian senjata cepat. Pengaturan pribadi tidak diubah.',
-    'Animated kill cards': 'Kartu pembunuhan animasi',
     'Apply code': 'Terapkan kode',
     'Applying referral code…': 'Menerapkan kode referensi…',
     'Assets & previews': 'Aset & pratinjau',
@@ -742,7 +738,6 @@ const catalogs: Partial<Record<SupportedLanguageCode, Record<string, string>>> =
     '1.6 Competitive settings': '1.6 Competitive सेटिंग्स',
     'Enable the competitive HUD, cosmetics, and fast weapon switching. Personal settings stay untouched.':
       'प्रतिस्पर्धी HUD, कॉस्मेटिक्स और तेज़ हथियार स्विचिंग सक्षम करें। निजी सेटिंग्स अपरिवर्तित रहेंगी।',
-    'Animated kill cards': 'एनिमेटेड किल कार्ड',
     'Apply code': 'कोड लागू करें',
     'Applying referral code…': 'रेफरल कोड लागू किया जा रहा है...',
     'Assets & previews': 'संपत्ति और पूर्वावलोकन',
@@ -938,7 +933,6 @@ const catalogs: Partial<Record<SupportedLanguageCode, Record<string, string>>> =
     '1.6 Competitive settings': 'Configurações do 1.6 Competitive',
     'Enable the competitive HUD, cosmetics, and fast weapon switching. Personal settings stay untouched.':
       'Ative o HUD competitivo, os cosméticos e a troca rápida de armas. As configurações pessoais permanecem intactas.',
-    'Animated kill cards': 'Cartões de morte animados',
     'Apply code': 'Aplicar código',
     'Applying referral code…': 'Aplicando código de referência…',
     'Assets & previews': 'Recursos e visualizações',
@@ -1125,7 +1119,6 @@ const catalogs: Partial<Record<SupportedLanguageCode, Record<string, string>>> =
     '1.6 Competitive settings': '1.6 Competitive の設定',
     'Enable the competitive HUD, cosmetics, and fast weapon switching. Personal settings stay untouched.':
       '対戦用HUD、コスメティック、素早い武器切り替えを有効にします。個人設定は変更しません。',
-    'Animated kill cards': 'アニメーションキルカード',
     'Apply code': 'コードを適用する',
     'Applying referral code…': '紹介コードを適用中…',
     'Assets & previews': 'アセットとプレビュー',

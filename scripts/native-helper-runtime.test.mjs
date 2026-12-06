@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import net from 'node:net'
 import { randomBytes, createHash } from 'node:crypto'
 import { spawn } from 'node:child_process'
-import { mkdtemp, writeFile, readdir, rm, readFile, copyFile, readlink } from 'node:fs/promises'
+import { mkdtemp, writeFile, readdir, rm, readFile, readlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
@@ -259,9 +259,7 @@ test(
           assert.ok((await readFile(join(session, 'crosshair.conf'))).length > 10)
           kills = 1
           await new Promise((r) => setTimeout(r, 2000))
-          const cards = await readFile(join(session, 'kill-cards.png'))
-          assert.equal(cards.subarray(1, 4).toString(), 'PNG')
-          await copyFile(join(session, 'kill-cards.png'), resolve('kill-cards-proof.png'))
+          await assert.rejects(readFile(join(session, 'kill-cards.png')), { code: 'ENOENT' })
           for (let i = 0; i < 20; i++) {
             await writeFile(join(session, 'scoreboard.visible'), '1\n')
             await new Promise((r) => setTimeout(r, 100))
@@ -278,7 +276,7 @@ test(
           )
           await writeFile(resolve('scoreboard-proof.png'), frame)
           console.log(
-            'Existing scoreboard and kill-card PNGs generated; native crosshair profile present.'
+            'Scoreboard PNG generated; native crosshair profile present.'
           )
         }
         // Leave the game visible briefly for VM screenshots and Tab inspection.

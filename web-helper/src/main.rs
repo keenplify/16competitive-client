@@ -1170,15 +1170,9 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
             }
         }
     } else { None };
-    let mut stock_cards = if connection.game() == "cs16" && connection.stock_kill_cards {
-        stock_cards::StockCards::create(&game_dir, &preferences).map_err(|e| eprintln!("Stock kill cards unavailable: {e}")).ok()
+    let mut stock_cards = if connection.stock_kill_cards {
+        stock_cards::StockCards::create(&game_dir, connection.game(), &preferences).map_err(|e| eprintln!("Stock kill cards unavailable: {e}")).ok()
     } else { None };
-    if stock_cards.is_some() {
-        if let Some((_, session)) = &native {
-            native_session::owned_write(&session.directory.join("stock-kill-cards.enabled"), b"1\n")?;
-            native_preferences::refresh(&session.directory, &preferences)?;
-        }
-    }
     let mut crosshair_commands = crosshair_commands;
     if let Some(cards) = &stock_cards {
         crosshair_commands.push_str(&format!("\nalias _16c_cardpref \"{}\"\n", cards.command()));
@@ -1266,8 +1260,10 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
             );
         }
     }
-    if next_client {
+    if next_client || connection.game() == "cs13" {
         if let Some(cards) = &stock_cards { command.args(["+alias", "_16c_cardpref", &cards.command()]); }
+    }
+    if next_client {
         if let Some(stamp) = &winter_stamp { command.args(["+setinfo", "_wf", stamp]); }
     }
     if connection.game() == "cs13" {

@@ -332,11 +332,6 @@ export async function prepareMacCosmetics(
       writeFile(join(overlay.directory, 'player-ping.key'), settings.playerPingKey + '\n', {
         mode: 0o600
       }),
-      writeFile(
-        join(overlay.directory, 'kill-cards.enabled'),
-        settings.killCardsEnabled ? '1\n' : '0\n',
-        { mode: 0o600 }
-      )
     ])
     await checkMembership()
     if (!partner)
