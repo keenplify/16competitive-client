@@ -1,5 +1,6 @@
 // Match assets remain confined to versioned, launcher-owned game directories.
 export const BUNDLED_PING_ASSET_PATHS = [
+  'sprites/16competitive/ping/v3/markers.spr',
   'models/16competitive/ping/v2/ef_gundrop.mdl',
   'models/16competitive/ping/v2/ef_gundrop_red.mdl',
   'sound/16competitive/ping/v1/ping.wav',
