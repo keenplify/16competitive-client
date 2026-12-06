@@ -25,17 +25,17 @@ fn prepare_preference(root: &Path, game: &str, width: u32) -> Result<String, Str
     let legacy = game == "cs13";
     let widths = if legacy { [400, 512, 640, 800, 1024, 1152, 1280, 1600] }
                  else { [640, 800, 1024, 1152, 1280, 1600, 1680, 1920] };
-    if width == 0 || widths.contains(&width) {
-        return Ok(format!("16c_card_reply {width}\n"));
-    }
+    if width == 0 { return Ok("16c_card_reply 0\n".into()); }
     if !(320..=16384).contains(&width) { return Err("Invalid HUD width".into()); }
-    let (art, directory, half) = match (legacy, width) {
-        (true, 0..640) => ("kc13/s", "kcl13", 56),
-        (true, 640..1024) => ("kc13/c", "kcl13", 80),
-        (true, _) => ("kc13/n", "kcl13", 128),
-        (false, _) => ("kc1/c", "kcl", 128),
+    let (art, directory, prefix, half) = match (legacy, width) {
+        (true, 0..640) => ("kc13/s", "kcl13", 's', 56),
+        (true, 640..1024) => ("kc13/c", "kcl13", 'c', 80),
+        (true, _) => ("kc13/n", "kcl13", 'n', 128),
+        (false, _) => ("kc1/c", "kcl", 'c', 128),
     };
-    for row in 0..37 {
+    crate::assets::install_stock_cards(root, game, width, prefix)?;
+    if widths.contains(&width) { return Ok(format!("16c_card_reply {width}\n")); }
+    for row in (0..16).chain(32..37) {
         let rect = format!("16competitive/{art}{row} 0 0 {} 128", width / 2 + half);
         let contents = format!("2\nweapon 320 {rect}\nweapon 640 {rect}\n");
         let name = format!("sprites/16competitive/{directory}/w{width}s{row}.txt");
@@ -57,7 +57,8 @@ impl StockCards {
     pub(crate) fn create(root: &Path, game: &'static str, settings: &NativePreferences) -> Result<Self, String> {
         let name = format!("16c_kc_{}.cfg", uuid::Uuid::new_v4().simple());
         let path = root.join(&name);
-        let width = preferred_width(game, settings, None)?;
+        // Windows can open WON at a different width than the requested mode.
+        let width = if cfg!(windows) { 0 } else { preferred_width(game, settings, None)? };
         let contents = prepare_preference(root, game, width)?;
         let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&path)
             .map_err(|e| e.to_string())?;
@@ -72,6 +73,7 @@ impl StockCards {
     pub(crate) fn command(&self) -> String { format!("exec {}", self.name) }
 
     pub(crate) fn refresh(&mut self, settings: &NativePreferences, viewport_width: Option<u32>) -> Result<(), String> {
+        if cfg!(windows) && settings.kill_cards_enabled && viewport_width.is_none() { return Ok(()); }
         let width = preferred_width(self.game, settings, viewport_width)?;
         if self.width == width { return Ok(()); }
         let contents = prepare_preference(self.path.parent().ok_or("Missing game directory")?, self.game, width)?;
@@ -140,7 +142,9 @@ mod tests {
     fn stock_cards_use_the_viewport_width_and_correct_hud_class() {
         let root = std::env::temp_dir().join(format!("16c-card-width-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&root).unwrap();
-        for width in [0, 400, 512, 640, 800, 1600] {
+        assert_eq!(prepare_preference(&root, "cs13", 0).unwrap(), "16c_card_reply 0\n");
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
+        for width in [400, 512, 640, 800, 1600] {
             assert_eq!(prepare_preference(&root, "cs13", width).unwrap(), format!("16c_card_reply {width}\n"));
         }
         for (game, width, folder, art, rect) in [

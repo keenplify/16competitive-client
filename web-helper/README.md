@@ -60,4 +60,4 @@ both valid saved game roots, sharing the hash-verified download cache.
 
 ### Stock kill-card assets
 
-For a CS 1.3 or CS 1.6 match advertising stock kill cards, the helper installs the bundled sprites (`kc13` for CS 1.3 and `kc1` for CS 1.6) and all eight widths of HUD descriptors in the selected game folder before starting the engine. GoldSrc precaches the entire set even with kill cards turned off. Existing files are compared with the bundle and only missing or changed files are written. The player's setting controls display.
+For a match advertising stock kill cards, the signed helper prepares 21 regular and team-wipe sprites and their HUD definitions for the selected width. A viewport change selects the corresponding layout. Turning cards off skips preparation. The game server sends a HUD message on a kill, with no card files in its map precache. Direct clients need the matching HUD files installed locally to display cards.
