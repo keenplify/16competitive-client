@@ -60,4 +60,4 @@ both valid saved game roots, sharing the hash-verified download cache.
 
 ### Stock kill-card assets
 
-For a match advertising stock kill cards, the signed helper prepares 21 regular and team-wipe sprites and their HUD definitions for the selected width. A viewport change selects the corresponding layout. Turning cards off skips preparation. CS 1.3 uses client-local art and zero card precache slots. CS 1.6 servers also advertise the 21 sprites and all eight width layouts for clean direct joins (189 generic resources per map). Stock clients can type /cards to choose their width or turn cards off.
+For a match advertising stock kill cards, the signed helper prepares 21 regular and team-wipe sprites and their HUD definitions for the selected width. A viewport change selects the corresponding layout. Turning cards off skips preparation. CS 1.3 uses client-local art and zero card precache slots. CS 1.6 servers also advertise the 21 sprites and all eight width layouts for clean direct joins (189 generic resources per map).
