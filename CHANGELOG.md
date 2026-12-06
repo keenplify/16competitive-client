@@ -5605,3 +5605,16 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Stock kill-card preferences are now included in the web helper.
 - Your preferences are sent with your game session on a per-player basis.
+
+## v2026.1207.1 — 2026-12-06
+
+### Kill Cards
+
+- Kill cards now use stock HUD visuals.
+- Resolution-specific HUD sprites are selected automatically.
+- Kill cards are prepared for the active HUD width before joining.
+- Removed the unrequested kill-card chat menu.
+
+### Web Helper
+
+- Stock card packs are now included in web helper detection.
