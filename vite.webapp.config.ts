@@ -34,6 +34,8 @@ for (const source of [
   'web-helper/src/native_preferences.rs',
   'web-helper/src/session_authorization.rs',
   'web-helper/src/stock_cards.rs',
+  'web-helper/assets/stock-cards-kc1.tar.gz',
+  'web-helper/assets/stock-cards-kc13.tar.gz',
   'web-helper/src/session_cleanup.rs',
   'web-helper/src/launch_diagnostics.rs',
   'web-helper/src/inspector.rs',
