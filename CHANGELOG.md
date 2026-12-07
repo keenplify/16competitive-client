@@ -5738,3 +5738,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Removed the redundant PCash label from localized bet controls.
 - Updated localized betting text for clearer currency display.
+
+## v2026.1208.4 — 2026-12-07
+
+### Matchmaking
+
+- Removed unused values from the custom stake input.
