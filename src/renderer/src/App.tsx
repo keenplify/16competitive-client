@@ -20,6 +20,7 @@ import { ConnectionBanner } from './features/matchmaking/ConnectionBanner'
 import { MatchAbandonNotice } from './features/matchmaking/MatchAbandonNotice'
 import { UpdateBanner } from './features/updates/UpdateBanner'
 import { SkinAssetSyncIndicator } from './features/skins/SkinAssetSyncIndicator'
+import { AssetDownloadWait } from './features/skins/AssetDownloadWait'
 import { ThumbnailWarmup } from './features/skins/ThumbnailWarmup'
 import { SkinGiftOverlay } from './features/skins/SkinGiftOverlay'
 import { VoiceChatDock } from './features/voice/VoiceChatDock'
@@ -58,6 +59,7 @@ function App({ preserveMusic = false, partnerSignInOnly = false }: {
         <MatchAbandonNotice />
         <ReadyCheckWarning />
         <SkinAssetSyncIndicator />
+        <AssetDownloadWait />
         <ThumbnailWarmup />
         <MatchAssetPreparation />
         <QueueWarmupNotice />

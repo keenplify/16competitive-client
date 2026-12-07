@@ -33,6 +33,7 @@ import { usePartyStore } from '../party/party.store'
 import { translate, useLanguageStore } from '../i18n/i18n'
 import type { AssetPreparation } from './MatchAssetPreparation'
 import { useCustomGamesStore } from './custom-games.store'
+import { blockForAssetDownload } from '../skins/asset-download-gate'
 import { isWebRuntime } from '../../web-runtime'
 import { readMatchmakingPreferences, saveMatchmakingPreferences } from './matchmaking-preferences'
 
@@ -1163,7 +1164,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     },
 
     playWithBots: async () => {
-      if (get().botMatchPending) return
+      if (get().botMatchPending || blockForAssetDownload()) return
       set({ botMatchPending: true })
       const language = useLanguageStore.getState().language
       const feedback = toast.loading(translate(language, 'activity.playBotsPending'))
@@ -1249,6 +1250,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
 
     joinQueue: async (options) => {
       if (get().showReadyWarning()) return
+      if (blockForAssetDownload()) return
       const {
         connectionStatus,
         maps,

@@ -1,5 +1,9 @@
 export const matchAssetTranslations = {
   en: {
+    'assets.wait.title': 'Still downloading game files',
+    'assets.wait.description':
+      'Wait for the download to finish before you queue or enter a custom room. This window closes when it is done.',
+    'assets.wait.close': 'Close',
     'assets.sync.authFailed': 'Sign in again, then retry downloading game assets.',
     'assets.sync.networkFailed':
       'Could not reach the asset server. Check your connection and retry.',
@@ -30,6 +34,10 @@ export const matchAssetTranslations = {
     'match.launch.requested': 'Counter-Strike launch requested.'
   },
   ru: {
+    'assets.wait.title': 'Файлы игры ещё загружаются',
+    'assets.wait.description':
+      'Дождитесь окончания загрузки, прежде чем искать матч или входить в пользовательскую комнату. Это окно закроется само.',
+    'assets.wait.close': 'Закрыть',
     'assets.sync.authFailed': 'Войдите снова и повторите загрузку файлов игры.',
     'assets.sync.networkFailed':
       'Сервер ресурсов недоступен. Проверьте подключение и повторите попытку.',
@@ -60,6 +68,10 @@ export const matchAssetTranslations = {
     'match.launch.requested': 'Запуск Counter-Strike запрошен.'
   },
   tl: {
+    'assets.wait.title': 'Dina-download pa ang game files',
+    'assets.wait.description':
+      'Hintaying matapos ang download bago mag-queue o pumasok sa custom room. Kusang magsasara ang window na ito kapag tapos na.',
+    'assets.wait.close': 'Isara',
     'assets.sync.authFailed': 'Mag-sign in muli, saka subukang i-download ulit ang game assets.',
     'assets.sync.networkFailed':
       'Hindi makakonekta sa asset server. Tingnan ang koneksyon at subukan muli.',
@@ -90,6 +102,10 @@ export const matchAssetTranslations = {
     'match.launch.requested': 'Hiniling ang pagbukas ng Counter-Strike.'
   },
   th: {
+    'assets.wait.title': 'กำลังดาวน์โหลดไฟล์เกมอยู่',
+    'assets.wait.description':
+      'รอให้ดาวน์โหลดเสร็จก่อนเข้าคิวหรือเข้าห้องกำหนดเอง หน้าต่างนี้จะปิดเองเมื่อเสร็จ',
+    'assets.wait.close': 'ปิด',
     'assets.sync.authFailed': 'เข้าสู่ระบบอีกครั้งแล้วลองดาวน์โหลดไฟล์เกมใหม่',
     'assets.sync.networkFailed': 'เชื่อมต่อเซิร์ฟเวอร์ไฟล์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่',
     'assets.sync.serviceFailed':
@@ -119,6 +135,10 @@ export const matchAssetTranslations = {
     'match.launch.requested': 'ส่งคำขอเปิด Counter-Strike แล้ว'
   },
   id: {
+    'assets.wait.title': 'File game masih diunduh',
+    'assets.wait.description':
+      'Tunggu unduhan selesai sebelum masuk antrean atau ruang kustom. Jendela ini akan tertutup sendiri setelah selesai.',
+    'assets.wait.close': 'Tutup',
     'assets.sync.authFailed': 'Masuk kembali, lalu coba unduh aset game lagi.',
     'assets.sync.networkFailed':
       'Tidak dapat menghubungi server aset. Periksa koneksi dan coba lagi.',
@@ -149,6 +169,10 @@ export const matchAssetTranslations = {
     'match.launch.requested': 'Peluncuran Counter-Strike telah diminta.'
   },
   hi: {
+    'assets.wait.title': 'गेम फ़ाइलें अभी डाउनलोड हो रही हैं',
+    'assets.wait.description':
+      'क्यू में जाने या कस्टम रूम में प्रवेश करने से पहले डाउनलोड पूरा होने दें। पूरा होने पर यह विंडो अपने आप बंद हो जाएगी।',
+    'assets.wait.close': 'बंद करें',
     'assets.sync.authFailed': 'फिर से साइन इन करें और गेम फ़ाइलें दोबारा डाउनलोड करें।',
     'assets.sync.networkFailed':
       'फ़ाइल सर्वर से संपर्क नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।',
@@ -179,6 +203,10 @@ export const matchAssetTranslations = {
     'match.launch.requested': 'Counter-Strike शुरू करने का अनुरोध भेजा गया।'
   },
   pt: {
+    'assets.wait.title': 'Os arquivos do jogo ainda estão baixando',
+    'assets.wait.description':
+      'Aguarde o download terminar antes de entrar na fila ou em uma sala personalizada. Esta janela fecha sozinha ao concluir.',
+    'assets.wait.close': 'Fechar',
     'assets.sync.authFailed': 'Entre novamente e tente baixar os arquivos do jogo.',
     'assets.sync.networkFailed':
       'Não foi possível acessar o servidor de arquivos. Verifique a conexão e tente novamente.',
@@ -209,6 +237,10 @@ export const matchAssetTranslations = {
     'match.launch.requested': 'Inicialização do Counter-Strike solicitada.'
   },
   ja: {
+    'assets.wait.title': 'ゲームファイルをダウンロード中です',
+    'assets.wait.description':
+      'ダウンロードが終わってから、マッチ検索やカスタムルームへの参加を行ってください。完了するとこのウィンドウは自動で閉じます。',
+    'assets.wait.close': '閉じる',
     'assets.sync.authFailed':
       '再度ログインしてからゲームファイルのダウンロードを再試行してください。',
     'assets.sync.networkFailed':
