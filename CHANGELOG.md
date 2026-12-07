@@ -5718,3 +5718,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Asset Downloads
 
 - Added clear download-wait status before matchmaking actions continue.
+
+## v2026.1208.1 — 2026-12-07
+
+### Matchmaking
+
+- Rejoin a public FFA session after the server cancels it.
