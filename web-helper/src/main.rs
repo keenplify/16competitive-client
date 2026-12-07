@@ -871,7 +871,7 @@ fn write_session_config(path: PathBuf, contents: String) -> Result<(PathBuf, Str
 
 fn won_video_flags(configured: &[String], recovery: bool) -> Vec<&str> {
     if recovery && cfg!(windows) {
-        return vec!["-soft", "-windowed", "-nosierra"];
+        return vec!["-soft", "-nosierra"];
     }
     configured.iter().map(String::as_str).collect()
 }
@@ -1656,10 +1656,10 @@ fn main() {
 mod launch_tests {
     #[test]
     #[cfg(windows)]
-    fn won_recovery_uses_software_rendering_without_forcing_opengl() {
+    fn won_recovery_uses_software_rendering_and_preserves_display_mode() {
         let flags = super::launch_pattern().cs13.windows_flags.unwrap();
         assert!(super::won_video_flags(&flags, false).contains(&"-gl"));
-        assert_eq!(super::won_video_flags(&flags, true), ["-soft", "-windowed", "-nosierra"]);
+        assert_eq!(super::won_video_flags(&flags, true), ["-soft", "-nosierra"]);
     }
 
     #[test]
