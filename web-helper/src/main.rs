@@ -870,8 +870,10 @@ fn write_session_config(path: PathBuf, contents: String) -> Result<(PathBuf, Str
 const WON_CONSOLE_FLAGS: [&str; 2] = ["-console", "-condebug"];
 
 fn won_video_flags(configured: &[String], recovery: bool) -> Vec<&str> {
+    // Recovery drops the forced OpenGL renderer and leaves the engine on the
+    // player's own video mode; it never forces software rendering.
     if recovery && cfg!(windows) {
-        return vec!["-soft", "-nosierra"];
+        return vec!["-nosierra"];
     }
     configured.iter().map(String::as_str).collect()
 }
@@ -1657,10 +1659,10 @@ mod launch_tests {
 
     #[test]
     #[cfg(windows)]
-    fn won_recovery_uses_software_rendering_and_preserves_display_mode() {
+    fn won_recovery_never_forces_a_renderer() {
         let flags = super::launch_pattern().cs13.windows_flags.unwrap();
         assert!(super::won_video_flags(&flags, false).contains(&"-gl"));
-        assert_eq!(super::won_video_flags(&flags, true), ["-soft", "-nosierra"]);
+        assert_eq!(super::won_video_flags(&flags, true), ["-nosierra"]);
     }
 
     #[test]
