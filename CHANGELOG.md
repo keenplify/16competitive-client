@@ -5707,3 +5707,14 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### CS 1.3 Matches
 
 - Join CS 1.3 matches from your `cstrike` installation when the server advertises CS 1.3.
+
+## v2026.1207.12 — 2026-12-07
+
+### Matchmaking
+
+- Queueing now waits until required asset downloads finish.
+- Custom rooms now wait until required asset downloads finish.
+
+### Asset Downloads
+
+- Added clear download-wait status before matchmaking actions continue.
