@@ -17,7 +17,7 @@ import {
   onWebSessionChange,
   requestJson
 } from './browser-session'
-import { browserCardWidth, webSteamLaunchUrl } from './steam-launch'
+import { webSteamLaunchUrl } from './steam-launch'
 import {
   nativeHelperReadiness,
   isNativeCompetitiveReady,
@@ -682,7 +682,7 @@ export const browserMatchmakingApi: MatchmakingApi = {
       throw new Error('This match is no longer available.')
     }
     const connection = await getManualConnection(matchId)
-    await navigator.clipboard.writeText(manualConnectionCommand(connection, browserCardWidth()))
+    await navigator.clipboard.writeText(manualConnectionCommand(connection))
   },
 
   async reportPlayer(matchId, targetPlayerId, reason, description) {

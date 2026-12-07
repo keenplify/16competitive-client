@@ -123,8 +123,6 @@ pub struct SessionPlayer { pub id: String }
 #[serde(rename_all = "camelCase")]
 pub struct Connection {
     #[serde(default)]
-    pub stock_kill_cards: bool,
-    #[serde(default)]
     pub identity_match_id: Option<String>,
     pub match_id: String,
     pub mode: String,
@@ -168,7 +166,7 @@ mod tests {
 
     #[test]
     fn cs13_duel_uses_the_legacy_game_and_rejects_modern_credentials() {
-        let mut connection = Connection { stock_kill_cards: false, identity_match_id: None, match_id: "duel".into(), mode: "cs13_1v1".into(), host: "127.0.0.1".into(), port: 27015, password: "a".repeat(24), join_token: "b".repeat(32), player_name: "DuelPlayer".into() };
+        let mut connection = Connection { identity_match_id: None, match_id: "duel".into(), mode: "cs13_1v1".into(), host: "127.0.0.1".into(), port: 27015, password: "a".repeat(24), join_token: "b".repeat(32), player_name: "DuelPlayer".into() };
         assert_eq!(connection.game(), "cs13");
         assert!(connection.validate("duel").is_ok());
         connection.password = "short".into();

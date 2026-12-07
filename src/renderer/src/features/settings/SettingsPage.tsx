@@ -11,7 +11,6 @@ import { WebHelperSetup } from '../matchmaking/WebHelperSetup'
 import { MatchNotificationSettings } from './MatchNotificationSettings'
 import { LauncherThemeSetting } from './LauncherThemeSetting'
 import { CommunitySettings } from '../partner-branding/CommunitySettings'
-import { KillCardsSetting } from './KillCardsSetting'
 import { LightweightHudSetting } from './LightweightHudSetting'
 import { LegacyGameSettings } from './LegacyGameSettings'
 import { PlayerPingSetting } from './PlayerPingSetting'
@@ -781,7 +780,6 @@ export function SettingsPage(): JSX.Element {
                 </div>
                 {(!webRuntime || macWeb || nativeHelperReady) && (
                   <ul className="mb-5 bg-neutral-900/90">
-                    {!webRuntime && <KillCardsSetting />}
                     {!webRuntime && <LightweightHudSetting />}
                     <CustomScoreboardSetting />
                   </ul>

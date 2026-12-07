@@ -37,7 +37,6 @@ mod persistent_native;
 mod native_preferences;
 mod legacy_crosshair;
 mod session_authorization;
-mod stock_cards;
 mod session_cleanup;
 mod launch_diagnostics;
 mod notice_throttle;
@@ -164,9 +163,6 @@ fn helper_fingerprint() -> String {
         include_bytes!("music.rs").as_slice(),
         include_bytes!("native_preferences.rs").as_slice(),
         include_bytes!("session_authorization.rs").as_slice(),
-        include_bytes!("stock_cards.rs").as_slice(),
-        include_bytes!("../assets/stock-cards-kc1.tar.gz").as_slice(),
-        include_bytes!("../assets/stock-cards-kc13.tar.gz").as_slice(),
         include_bytes!("session_cleanup.rs").as_slice(),
         include_bytes!("launch_diagnostics.rs").as_slice(),
         include_bytes!("inspector.rs").as_slice(),
@@ -1190,13 +1186,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
             }
         }
     } else { None };
-    let mut stock_cards = if connection.stock_kill_cards {
-        stock_cards::StockCards::create(&game_dir, connection.game(), &preferences).map_err(|e| eprintln!("Stock kill cards unavailable: {e}")).ok()
-    } else { None };
     let mut crosshair_commands = crosshair_commands;
-    if let Some(cards) = &stock_cards {
-        crosshair_commands.push_str(&format!("\nalias _16c_cardpref \"{}\"\n", cards.command()));
-    }
     if let Some(stamp) = &winter_stamp {
         crosshair_commands.push_str(&format!("\nsetinfo _wf {stamp}\n"));
     }
@@ -1285,7 +1275,6 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         }
     }
     if next_client || (!cfg!(windows) && connection.game() == "cs13") {
-        if let Some(cards) = &stock_cards { command.args(["+alias", "_16c_cardpref", &cards.command()]); }
     }
     if next_client {
         if let Some(stamp) = &winter_stamp { command.args(["+setinfo", "_wf", stamp]); }
@@ -1364,7 +1353,6 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
                 native_voice::Context { kind: "match".into(), id: connection.match_id.clone() })
         }).transpose()?;
         let expires = std::time::Instant::now() + Duration::from_secs(2 * 60 * 60);
-        let mut next_card_check = std::time::Instant::now();
         let mut next_authorization = std::time::Instant::now() + Duration::from_secs(15);
         loop {
             if owned_game.as_ref().unwrap().exited()? {
@@ -1384,17 +1372,6 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
                 return Ok(());
             }
             let now = std::time::Instant::now();
-            if now >= next_card_check {
-                next_card_check = now + Duration::from_secs(2);
-                if let Some(cards) = stock_cards.as_mut() {
-                    if let Ok(current) = settings_bridge::load() {
-                        let width = stock_cards::viewport_width(owned_game.as_ref().unwrap().pid, connection.game());
-                        if let Err(error) = cards.refresh(&current.settings, width) {
-                            eprintln!("Could not refresh kill-card preference: {error}");
-                        }
-                    }
-                }
-            }
             if now >= expires {
                 return Err("Managed game session expired".into());
             }
@@ -1715,7 +1692,7 @@ mod launch_tests {
         let root = env::temp_dir().join(format!("16c-config-identity-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&root).unwrap();
         let connection = Connection {
-            stock_kill_cards: false, identity_match_id: Some(uuid::Uuid::new_v4().to_string()),
+            identity_match_id: Some(uuid::Uuid::new_v4().to_string()),
             match_id: uuid::Uuid::new_v4().to_string(), mode: "5v5".into(),
             host: "127.0.0.1".into(), port: 27015, password: "legacy-password".into(),
             join_token: "legacy-token-with-hyphens-12345678".into(), player_name: "TestPlayer".into(),

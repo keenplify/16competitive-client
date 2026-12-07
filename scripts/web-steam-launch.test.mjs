@@ -189,13 +189,13 @@ async function harness(requestJson = async () => connection, hosted = false, hel
   }
 }
 
-test('copied CS 1.6 commands include the physical display width as a stock-client fallback', async () => {
+test('copied CS 1.6 commands contain only connection credentials regardless of display width', async () => {
   for (const width of [1600, 1660]) {
     const { api, copied } = await harness(undefined, false, false, 'Windows', {
       screen: { width: width / 1.25 }, devicePixelRatio: 1.25
     })
     await api.browserMatchmakingApi.copyConnection(matchId)
-    assert.deepEqual(copied, [`setinfo "_kcw" "${width}"; setinfo "_16c" "${connection.manualToken}"; password "${connection.password}"; connect ${connection.host}:${connection.port}`])
+    assert.deepEqual(copied, [`setinfo "_16c" "${connection.manualToken}"; password "${connection.password}"; connect ${connection.host}:${connection.port}`])
   }
 })
 
@@ -248,12 +248,12 @@ test('Web Play preserves current credentials through Steam GoldSrc startup parsi
   assert.equal(connects, 1)
 })
 
-test('manual Steam launch supplies the physical display width for a maximized game', async () => {
+test('manual Steam launch omits the retired card layout hint', async () => {
   const { api, location } = await harness(undefined, false, false, 'Windows', {
     screen: { width: 1536 }, devicePixelRatio: 1.25
   })
   await api.launchBrowserMatch()
-  assert.ok(commands(location.href).includes('setinfo _kcw 1920'))
+  assert.ok(!commands(location.href).some(command => command.includes('_kcw')))
 })
 
 test('hyphenated live credentials never produce a truncated Steam connection', async () => {

@@ -804,7 +804,7 @@ mod tests {
         fs::write(client_dir.join("client.dll"), &original).unwrap();
         let cache = std::env::temp_dir().join(format!("16c-web-cache-{}", Uuid::new_v4()));
         let bundle = crate::native_bundle::prepare(&cache).unwrap();
-        let connection = Connection { stock_kill_cards: false, identity_match_id: None,
+        let connection = Connection { identity_match_id: None,
             match_id: Uuid::new_v4().to_string(),
             mode: "5v5".into(),
             host: "127.0.0.1".into(),
@@ -909,7 +909,7 @@ mod tests {
         let original = fs::read(client_dir.join("client_mini.dll")).unwrap();
         let cache = std::env::temp_dir().join(format!("16c-web-cache-{}", Uuid::new_v4()));
         let bundle = crate::native_bundle::prepare(&cache).unwrap();
-        let connection = Connection { stock_kill_cards: false, identity_match_id: None,
+        let connection = Connection { identity_match_id: None,
             match_id: Uuid::new_v4().to_string(),
             mode: "5v5".into(),
             host: "127.0.0.1".into(),
