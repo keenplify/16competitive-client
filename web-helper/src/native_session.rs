@@ -1,4 +1,5 @@
 use competitive16_web_helper::Connection;
+use sha2::{Digest, Sha256};
 use std::{
     fs::{self, OpenOptions},
     io::{Read, Write},
@@ -147,6 +148,7 @@ impl NativeSession {
             api,
             token,
             preferences,
+            (connection.game() == "cs16").then_some(connection),
             None,
         )
     }
@@ -167,6 +169,7 @@ impl NativeSession {
             api,
             token,
             preferences,
+            None,
             Some(server.connection_id.clone()),
         )
     }
@@ -180,6 +183,7 @@ impl NativeSession {
         api: &str,
         token: &str,
         preferences: &crate::settings_bridge::NativePreferences,
+        recovery: Option<&Connection>,
         partner_connection: Option<Option<String>>,
     ) -> Result<Self, String> {
         let id = Uuid::new_v4().to_string();
@@ -230,6 +234,11 @@ impl NativeSession {
                     crate::native_bundle::supports_vgui_scoreboard(),
                 ),
             )?;
+            if let Some(connection) = recovery {
+                let digest = format!("{:x}", Sha256::digest(connection.join_identity().as_bytes()));
+                let state = format!("_16c_{}\n{}\n", &digest[..16], connection.join_token);
+                owned_write(&directory.join("join-recovery.state"), state.as_bytes())?;
+            }
             if partner_connection.is_none() {
                 owned_write(&directory.join("match-recovery.policy"), b"v1\n")?;
             }
@@ -579,7 +588,7 @@ mod tests {
                 thread::sleep(Duration::from_millis(10));
             }
         });
-        let connection = Connection { stock_kill_cards: false, identity_match_id: None,
+        let connection = Connection { stock_kill_cards: false, identity_match_id: Some(Uuid::new_v4().to_string()),
             match_id: Uuid::new_v4().to_string(),
             mode: "5v5".into(),
             host: "127.0.0.1".into(),
@@ -601,6 +610,9 @@ mod tests {
             fs::read(directory.join("overlay.mode")).unwrap(),
             overlay_mode(false, crate::native_bundle::supports_vgui_scoreboard())
         );
+        let digest = format!("{:x}", Sha256::digest(connection.join_identity().as_bytes()));
+        assert_eq!(fs::read_to_string(directory.join("join-recovery.state")).unwrap(),
+            format!("_16c_{}\n{}\n", &digest[..16], connection.join_token));
         let ticket = fs::read_to_string(directory.join("session.ticket")).unwrap();
         let fields: Vec<_> = ticket.lines().collect();
         assert_eq!(fields[0], "v1");
