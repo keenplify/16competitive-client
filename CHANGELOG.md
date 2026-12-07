@@ -5684,3 +5684,13 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Display
 
 - Preserved the saved WON window mode during software-renderer recovery.
+
+## v2026.1207.9 — 2026-12-07
+
+### Match Feedback
+
+- Kill streak announcements now appear as text instead of sprite cards.
+
+### Settings
+
+- Removed the kill-card preview setting.
