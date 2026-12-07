@@ -34,29 +34,16 @@ function CustomStakeInput({
   snapshot,
   disabled,
   busy,
-  onAmount,
-  language
+  onAmount
 }: {
   snapshot: PCashBetSnapshot
   disabled: boolean
   busy: boolean
   onAmount: (value: string) => void
-  language: string
 }): React.JSX.Element {
   const { t } = useTranslation()
   const currency = snapshot.currency
   const [text, setText] = useState('')
-  const minor = Math.round(Number(text) * 100)
-  const pcash =
-    Number.isFinite(minor) && minor >= 1 && currency
-      ? localMinorToPcash(minor, currency.localPerPcashMicros)
-      : 0
-  const valid =
-    !!currency &&
-    pcash >= 1 &&
-    pcash <= 1_000_000 &&
-    pcash <= snapshot.balance &&
-    Number.isFinite(minor)
   if (!currency) return <></>
   return (
     <label className="flex flex-wrap items-center gap-2 text-xs text-neutral-200">
@@ -253,7 +240,6 @@ export function PCashStakeView({
                 disabled={disabled}
                 busy={busy}
                 onAmount={onAmount}
-                language={language}
               />
             )}
             {snapshot.open && !snapshot.bet && <TopUpNow />}
