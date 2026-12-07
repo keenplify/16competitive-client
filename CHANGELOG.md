@@ -5724,3 +5724,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Matchmaking
 
 - Rejoin a public FFA session after the server cancels it.
+
+## v2026.1208.2 — 2026-12-07
+
+### CS 1.3
+
+- Recovery launches no longer force software rendering.
+- The console now opens when the helper launches CS 1.3.
