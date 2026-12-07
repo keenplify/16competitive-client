@@ -5658,3 +5658,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Keeps WON launch arguments short.
 - Uses software video during crash recovery.
+
+## v2026.1207.6 — 2026-12-07
+
+### Match joining
+
+- Improved recovery when joining an assigned CS 1.6 match.
