@@ -5694,3 +5694,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Settings
 
 - Removed the kill-card preview setting.
+
+## v2026.1207.10 — 2026-12-07
+
+### Match Connections
+
+- Winner showcase assets are preloaded before connecting.
+- Required WON map resources are prepared before joining a match.
