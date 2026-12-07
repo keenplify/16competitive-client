@@ -515,11 +515,14 @@ impl WindowsInstall {
                 return Err("Original native client backup changed".into());
             }
             let module = read_limited(&bundle.module, 32 * 1024 * 1024)?;
-            replace_owned(
-                &root.join("cstrike/cl_dlls/client.dll"),
-                &journal.module_sha256,
-                &module,
-            )?;
+            let client = root.join("cstrike/cl_dlls/client.dll");
+            // A game update can restore the byte-identical original at the managed path.
+            // Only resume a fully journaled installation with no pending first-install swap.
+            let expected = if read_limited(&client, 128 * 1024 * 1024)? == backup
+                && recovery_path(root).is_file()
+                && !root.join("cstrike/cl_dlls/client.dll.16competitive.tmp").exists()
+            { &journal.original_sha256 } else { &journal.module_sha256 };
+            replace_owned(&client, expected, &module)?;
             journal.module_sha256 = digest(&module);
             replace_metadata(
                 &proxy,
@@ -836,6 +839,12 @@ mod tests {
         );
         assert!(root.join("16competitive/cosmetic-install.json").exists());
         assert!(WindowsInstall::install(&root, &bundle).unwrap().is_some());
+        fs::write(client_dir.join("client.dll"), &original).unwrap();
+        assert!(WindowsInstall::install(&root, &bundle).unwrap().is_some());
+        assert_eq!(fs::read(client_dir.join("client.dll")).unwrap(), fs::read(&bundle.module).unwrap());
+        fs::write(client_dir.join("client.dll"), b"unrecognized update").unwrap();
+        assert!(WindowsInstall::install(&root, &bundle).is_err());
+        assert_eq!(fs::read(client_dir.join("client.dll")).unwrap(), b"unrecognized update");
         fs::remove_dir_all(root).unwrap();
         let _ = fs::remove_dir_all(cache);
     }
