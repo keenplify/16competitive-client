@@ -5701,3 +5701,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Winner showcase assets are preloaded before connecting.
 - Required WON map resources are prepared before joining a match.
+
+## v2026.1207.11 — 2026-12-07
+
+### CS 1.3 Matches
+
+- Join CS 1.3 matches from your `cstrike` installation when the server advertises CS 1.3.
