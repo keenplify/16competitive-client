@@ -865,6 +865,10 @@ fn write_session_config(path: PathBuf, contents: String) -> Result<(PathBuf, Str
     Ok((path, contents))
 }
 
+// The WON engine keeps the developer console disabled unless it is asked for
+// at startup; a toggleconsole bind alone does nothing.
+const WON_CONSOLE_FLAGS: [&str; 2] = ["-console", "-condebug"];
+
 fn won_video_flags(configured: &[String], recovery: bool) -> Vec<&str> {
     if recovery && cfg!(windows) {
         return vec!["-soft", "-nosierra"];
@@ -1294,7 +1298,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         if let Some(stamp) = &winter_stamp { command.args(["+setinfo", "_wf", stamp]); }
     }
     if connection.game() == "cs13" {
-        command.arg("-condebug");
+        command.args(WON_CONSOLE_FLAGS);
         command.args(won_video_flags(game_pattern.windows_flags.as_deref().unwrap_or_default(), _retry));
         if let Some((path, _)) = &startup {
             command.arg("+exec").arg(path.file_name().ok_or("Missing CS 1.3 preferences filename")?);
@@ -1645,6 +1649,12 @@ fn main() {
 
 #[cfg(test)]
 mod launch_tests {
+    #[test]
+    fn won_launch_enables_the_console() {
+        assert!(super::WON_CONSOLE_FLAGS.contains(&"-console"));
+        assert!(super::WON_CONSOLE_FLAGS.contains(&"-condebug"));
+    }
+
     #[test]
     #[cfg(windows)]
     fn won_recovery_uses_software_rendering_and_preserves_display_mode() {
