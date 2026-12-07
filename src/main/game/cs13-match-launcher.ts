@@ -9,7 +9,7 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { MatchmakingServerMessage } from '../../shared/matchmaking'
-import { cs13Adapter, cs13ConnectionArgs } from './adapters/cs13'
+import { cs13Adapter, cs13ConnectionArgs, cs13ServerModDirectory } from './adapters/cs13'
 import { lookup } from 'node:dns/promises'
 import { LegacyGameService } from './legacy-game-service'
 import {
@@ -125,7 +125,22 @@ export async function launchCs13Match(
       installation.modDirectory,
       installation.runtime
     )
-    installation = await prepareCs13MatchInstallation(installation, process.platform)
+    // A server that advertises the stock folder is joined from the player's own
+    // cstrike as it is: nothing is copied and no cstrk13 folder is created.
+    const stock =
+      cs13ServerModDirectory(connection.gameDirectory) === 'cstrike'
+        ? await cs13Adapter
+            .validateInstallation(join(installation.folderPath, 'cstrike'), process.platform)
+            .catch(() => null)
+        : null
+    if (stock && stock.modDirectory !== installation.modDirectory)
+      await WindowsCosmeticInstallation.restorePreviousInstall(
+        stock.folderPath,
+        stock.modDirectory,
+        stock.runtime
+      )
+    installation =
+      stock ?? (await prepareCs13MatchInstallation(installation, process.platform))
     if (
       process.platform === 'win32' &&
       !process.argv.includes('--native-helper-runtime') &&

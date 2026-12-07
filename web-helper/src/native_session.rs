@@ -588,7 +588,7 @@ mod tests {
                 thread::sleep(Duration::from_millis(10));
             }
         });
-        let connection = Connection { identity_match_id: Some(Uuid::new_v4().to_string()),
+        let connection = Connection { game_directory: None, identity_match_id: Some(Uuid::new_v4().to_string()),
             match_id: Uuid::new_v4().to_string(),
             mode: "5v5".into(),
             host: "127.0.0.1".into(),

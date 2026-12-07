@@ -67,7 +67,8 @@ async function loadModule(entry) {
   return result.namespace
 }
 
-const { cs13Adapter, hasCs13VersionMetadata, cs13ConnectionArgs } = await loadModule(
+const { cs13Adapter, hasCs13VersionMetadata, cs13ConnectionArgs, cs13ServerModDirectory } =
+  await loadModule(
   'src/main/game/adapters/cs13.ts'
 )
 const { LegacyGameService } = await loadModule('src/main/game/legacy-game-service.ts')
@@ -292,6 +293,13 @@ test(
     assert.equal(found.folderPath, installation.folderPath)
   }
 )
+
+test('a match is joined from cstrike only when the server names that folder', () => {
+  assert.equal(cs13ServerModDirectory('cstrike'), 'cstrike')
+  // Older servers send nothing and advertise the community folder name.
+  for (const advertised of [undefined, null, '', 'cstrk13', 'CSTRIKE', 'valve', '../cstrike', 1])
+    assert.equal(cs13ServerModDirectory(advertised), 'cstrk13')
+})
 
 test('version evidence excludes 1.6, missing, commented and conflicting versions', () => {
   assert.equal(hasCs13VersionMetadata('version "1.3" // retail\r\n'), true)

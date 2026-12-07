@@ -129,6 +129,16 @@ fn seed_autoexec(root: &Path) -> Result<(), String> {
         Err(e) => Err(e.to_string()),
     }
 }
+/// A WON client (engine 1.1.0.x) reloads into the folder name its server reports
+/// during signon. Older match servers advertise `cstrk13` and say nothing; a
+/// server that names the stock `cstrike` is joined from that folder directly
+/// when it holds a CS 1.3 client. Any other value keeps the prepared `cstrk13`.
+pub fn runs_from_stock(root: &Path, advertised: Option<&str>) -> bool {
+    advertised == Some("cstrike")
+        && crate::installation_version::matches(root, "cstrike", "cs13")
+        && fs::symlink_metadata(root.join("cstrike/cl_dlls/client.dll"))
+            .is_ok_and(|info| info.is_file() && !info.file_type().is_symlink())
+}
 pub fn prepare(root: &Path, game: &str) -> Result<String, String> {
     if game == "cstrk13" {
         seed_autoexec(root)?;
@@ -217,6 +227,26 @@ mod tests {
         );
         fs::write(root.join("cstrk13/liblist.gam"), b"version \"1.6\"\n").unwrap();
         assert!(prepare(&root, "cstrike").is_err());
+        fs::remove_dir_all(folder).unwrap();
+    }
+    #[test]
+    fn joins_from_the_stock_folder_only_when_the_server_names_it() {
+        let folder =
+            std::env::temp_dir().join(format!("16c-cs13-stock-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(folder.join("cstrike/cl_dlls")).unwrap();
+        let root = folder.canonicalize().unwrap();
+        fs::write(root.join("cstrike/liblist.gam"), b"version \"1.3\"\n").unwrap();
+        // No client library yet: the folder cannot run a match.
+        assert!(!runs_from_stock(&root, Some("cstrike")));
+        fs::write(root.join("cstrike/cl_dlls/client.dll"), b"client").unwrap();
+        assert!(runs_from_stock(&root, Some("cstrike")));
+        for advertised in [None, Some("cstrk13"), Some("CSTRIKE"), Some("valve"), Some("")] {
+            assert!(!runs_from_stock(&root, advertised));
+        }
+        // Nothing is created or copied by the check itself.
+        assert!(!root.join("cstrk13").exists());
+        fs::write(root.join("cstrike/liblist.gam"), b"version \"1.6\"\n").unwrap();
+        assert!(!runs_from_stock(&root, Some("cstrike")));
         fs::remove_dir_all(folder).unwrap();
     }
     #[test]

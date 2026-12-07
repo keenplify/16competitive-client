@@ -131,6 +131,10 @@ pub struct Connection {
     pub password: String,
     pub join_token: String,
     pub player_name: String,
+    /// CS 1.3 only: the folder name the match server advertises to WON clients.
+    /// Absent from older servers; only the exact value "cstrike" is ever acted on.
+    #[serde(default)]
+    pub game_directory: Option<String>,
 }
 
 impl Connection {
@@ -166,7 +170,7 @@ mod tests {
 
     #[test]
     fn cs13_duel_uses_the_legacy_game_and_rejects_modern_credentials() {
-        let mut connection = Connection { identity_match_id: None, match_id: "duel".into(), mode: "cs13_1v1".into(), host: "127.0.0.1".into(), port: 27015, password: "a".repeat(24), join_token: "b".repeat(32), player_name: "DuelPlayer".into() };
+        let mut connection = Connection { game_directory: None, identity_match_id: None, match_id: "duel".into(), mode: "cs13_1v1".into(), host: "127.0.0.1".into(), port: 27015, password: "a".repeat(24), join_token: "b".repeat(32), player_name: "DuelPlayer".into() };
         assert_eq!(connection.game(), "cs13");
         assert!(connection.validate("duel").is_ok());
         connection.password = "short".into();

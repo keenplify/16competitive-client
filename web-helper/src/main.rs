@@ -987,13 +987,20 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     }
     #[cfg(windows)]
     if connection.game() == "cs16" { windows_native::prepare_permissions(&root)?; }
+    // A server that advertises the stock folder is joined from the player's own
+    // cstrike as it is: nothing is copied and no cstrk13 folder is created.
+    let stock_mod = connection.game() == "cs13"
+        && cs13_installation::runs_from_stock(&root, connection.game_directory.as_deref());
+    if stock_mod { mod_dir = "cstrike".into(); }
     #[cfg(windows)]
     let won_enhanced = if connection.game() == "cs13" {
         let mode = won_native::prepare_launch(&root, &mod_dir)?;
         let source_mod = mod_dir.clone();
-        mod_dir = cs13_installation::prepare(&root, &mod_dir).map_err(|error| {
-            if error.contains("(os error 5)") { "WON_REPAIR_ELEVATION_REQUIRED".into() } else { error }
-        })?;
+        if !stock_mod {
+            mod_dir = cs13_installation::prepare(&root, &mod_dir).map_err(|error| {
+                if error.contains("(os error 5)") { "WON_REPAIR_ELEVATION_REQUIRED".into() } else { error }
+            })?;
+        }
         // Preparation can select/create the server's cstrk13 directory.
         let final_mode = if source_mod == mod_dir { mode } else { won_native::prepare_launch(&root, &mod_dir)? };
         mode == won_native::LaunchMode::Enhanced && final_mode == won_native::LaunchMode::Enhanced
@@ -1699,6 +1706,7 @@ mod launch_tests {
         let root = env::temp_dir().join(format!("16c-config-identity-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&root).unwrap();
         let connection = Connection {
+            game_directory: None,
             identity_match_id: Some(uuid::Uuid::new_v4().to_string()),
             match_id: uuid::Uuid::new_v4().to_string(), mode: "5v5".into(),
             host: "127.0.0.1".into(), port: 27015, password: "legacy-password".into(),

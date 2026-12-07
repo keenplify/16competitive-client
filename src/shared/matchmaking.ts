@@ -412,6 +412,8 @@ export type MatchmakingServerMessage = { whileQueued?: boolean } & (
       host: string
       port: number
       password: string
+      /** CS 1.3 only: the folder name the match server advertises to WON clients. */
+      gameDirectory?: 'cstrike' | 'cstrk13'
       joinToken: string
     }
   | {

@@ -392,7 +392,8 @@ async function run(input: unknown): Promise<void> {
             : c.host,
         port: c.port,
         password: c.password,
-        joinToken: c.joinToken
+        joinToken: c.joinToken,
+        ...(c.gameDirectory === 'cstrike' ? { gameDirectory: 'cstrike' as const } : {})
       },
       () => {
         void stop()

@@ -40,6 +40,14 @@ export const cs13ConnectionArgs = (input: {
   ]
 }
 
+/**
+ * A WON client (engine 1.1.0.x) reloads into the folder name its server reports
+ * during signon. Older match servers advertise the community name `cstrk13` and
+ * say nothing; newer ones name the stock `cstrike` folder explicitly.
+ */
+export const cs13ServerModDirectory = (advertised: unknown): 'cstrike' | 'cstrk13' =>
+  advertised === 'cstrike' ? 'cstrike' : 'cstrk13'
+
 const containedFile = async (root: string, path: string): Promise<string> => {
   const resolved = await realpath(path)
   const child = relative(root, resolved)
