@@ -5731,3 +5731,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Recovery launches no longer force software rendering.
 - The console now opens when the helper launches CS 1.3.
+
+## v2026.1208.3 — 2026-12-07
+
+### Betting UI
+
+- Removed the redundant PCash label from localized bet controls.
+- Updated localized betting text for clearer currency display.
