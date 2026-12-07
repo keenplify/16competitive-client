@@ -5678,3 +5678,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Kill cards
 
 - Updated the preview for the current kill-card sprite.
+
+## v2026.1207.8 — 2026-12-07
+
+### Display
+
+- Preserved the saved WON window mode during software-renderer recovery.
