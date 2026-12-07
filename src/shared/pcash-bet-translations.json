@@ -47,8 +47,8 @@
     "bet.customAmount": "Custom amount",
     "bet.customPlaceholder": "e.g. 20",
     "bet.pcashValue": "{{amount}} PCash",
-    "bet.balanceLocal": "Balance: {{local}} ({{pcash}} PCash)",
-    "bet.payoutLocal": "Win return: {{local}} ({{pcash}} PCash)"
+    "bet.balanceLocal": "Balance: {{local}}",
+    "bet.payoutLocal": "Win return: {{local}}"
   },
   "ru": {
     "bet.title": "Ставка PCash",
@@ -98,8 +98,8 @@
     "bet.customAmount": "Своя сумма",
     "bet.customPlaceholder": "напр. 20",
     "bet.pcashValue": "{{amount}} PCash",
-    "bet.balanceLocal": "Баланс: {{local}} ({{pcash}} PCash)",
-    "bet.payoutLocal": "Выплата при победе: {{local}} ({{pcash}} PCash)"
+    "bet.balanceLocal": "Баланс: {{local}}",
+    "bet.payoutLocal": "Выплата при победе: {{local}}"
   },
   "tl": {
     "bet.title": "Taya sa PCash",
@@ -149,8 +149,8 @@
     "bet.customAmount": "Custom na halaga",
     "bet.customPlaceholder": "hal. 20",
     "bet.pcashValue": "{{amount}} PCash",
-    "bet.balanceLocal": "Balanse: {{local}} ({{pcash}} PCash)",
-    "bet.payoutLocal": "Matatanggap sa panalo: {{local}} ({{pcash}} PCash)"
+    "bet.balanceLocal": "Balanse: {{local}}",
+    "bet.payoutLocal": "Matatanggap sa panalo: {{local}}"
   },
   "th": {
     "bet.title": "เดิมพัน PCash",
@@ -200,8 +200,8 @@
     "bet.customAmount": "จำนวนกำหนดเอง",
     "bet.customPlaceholder": "เช่น 20",
     "bet.pcashValue": "{{amount}} PCash",
-    "bet.balanceLocal": "ยอดคงเหลือ: {{local}} ({{pcash}} PCash)",
-    "bet.payoutLocal": "รับเมื่อชนะ: {{local}} ({{pcash}} PCash)"
+    "bet.balanceLocal": "ยอดคงเหลือ: {{local}}",
+    "bet.payoutLocal": "รับเมื่อชนะ: {{local}}"
   },
   "id": {
     "bet.title": "Taruhan PCash",
@@ -251,8 +251,8 @@
     "bet.customAmount": "Jumlah kustom",
     "bet.customPlaceholder": "mis. 20",
     "bet.pcashValue": "{{amount}} PCash",
-    "bet.balanceLocal": "Saldo: {{local}} ({{pcash}} PCash)",
-    "bet.payoutLocal": "Diterima jika menang: {{local}} ({{pcash}} PCash)"
+    "bet.balanceLocal": "Saldo: {{local}}",
+    "bet.payoutLocal": "Diterima jika menang: {{local}}"
   },
   "pt": {
     "bet.title": "Aposta em PCash",
@@ -302,8 +302,8 @@
     "bet.customAmount": "Valor personalizado",
     "bet.customPlaceholder": "ex.: 20",
     "bet.pcashValue": "{{amount}} PCash",
-    "bet.balanceLocal": "Saldo: {{local}} ({{pcash}} PCash)",
-    "bet.payoutLocal": "Retorno na vitória: {{local}} ({{pcash}} PCash)"
+    "bet.balanceLocal": "Saldo: {{local}}",
+    "bet.payoutLocal": "Retorno na vitória: {{local}}"
   },
   "ja": {
     "bet.title": "PCashベット",
@@ -353,8 +353,8 @@
     "bet.customAmount": "任意の金額",
     "bet.customPlaceholder": "例: 20",
     "bet.pcashValue": "{{amount}} PCash",
-    "bet.balanceLocal": "残高：{{local}}（{{pcash}} PCash）",
-    "bet.payoutLocal": "勝利時の受取額：{{local}}（{{pcash}} PCash）"
+    "bet.balanceLocal": "残高：{{local}}",
+    "bet.payoutLocal": "勝利時の受取額：{{local}}"
   },
   "hi": {
     "bet.title": "PCash दाँव",
@@ -404,7 +404,7 @@
     "bet.customAmount": "मनचाही राशि",
     "bet.customPlaceholder": "जैसे 20",
     "bet.pcashValue": "{{amount}} PCash",
-    "bet.balanceLocal": "शेष: {{local}} ({{pcash}} PCash)",
-    "bet.payoutLocal": "जीतने पर वापसी: {{local}} ({{pcash}} PCash)"
+    "bet.balanceLocal": "शेष: {{local}}",
+    "bet.payoutLocal": "जीतने पर वापसी: {{local}}"
   }
 }

@@ -26,7 +26,6 @@ import {
 } from '../../../../shared/custom-games'
 import {
   formatLocalMinor,
-  formatPCash,
   localMinorToPcash
 } from '../../../../shared/community-currency'
 import type { MatchmakingMap } from '../../../../shared/matchmaking'
@@ -453,11 +452,7 @@ export function RoomSettingsModal({
                     <span className="text-sm font-semibold leading-none">
                       {formatLocalMinor(preset.localMinor, betting.currency.symbol, language)}
                     </span>
-                    <span className="text-[10px] text-neutral-300">
-                      {t('customRoom.betPcashValue', {
-                        amount: formatPCash(preset.pcash, language)
-                      })}
-                    </span>
+
                   </button>
                 ))}
               </div>
@@ -488,18 +483,7 @@ export function RoomSettingsModal({
                       aria-label={t('customRoom.betCustom')}
                     />
                   </span>
-                  {customBetText && betMinor !== null ? (
-                    <span className="tabular-nums text-neutral-300">
-                      {t('customRoom.betPcashValue', {
-                        amount: formatPCash(
-                          localMinorToPcash(betMinor, betting.currency.localPerPcashMicros),
-                          language
-                        )
-                      })}
-                    </span>
-                  ) : (
-                    <span className="tabular-nums text-neutral-400">—</span>
-                  )}
+
                 </label>
               )}
             </div>

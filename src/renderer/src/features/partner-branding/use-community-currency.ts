@@ -17,6 +17,6 @@ export function formatPCashText(
   locale?: string
 ): string {
   if (!currency?.prioritizeLocal) return pcash.toLocaleString(locale)
-  const { primary, secondary } = formatPCashPair(pcash, currency, locale)
-  return `${primary} (${secondary})`
+  const { primary } = formatPCashPair(pcash, currency, locale)
+  return primary
 }

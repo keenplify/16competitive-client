@@ -11,7 +11,6 @@ import {
 } from '../../../../shared/pcash-bets'
 import {
   formatLocalMinor,
-  formatPCash,
   formatPCashPair,
   localMinorToPcash
 } from '../../../../shared/community-currency'
@@ -58,7 +57,6 @@ function CustomStakeInput({
     pcash <= 1_000_000 &&
     pcash <= snapshot.balance &&
     Number.isFinite(minor)
-  const preview = valid && currency ? formatPCashPair(pcash, currency, language) : null
   if (!currency) return <></>
   return (
     <label className="flex flex-wrap items-center gap-2 text-xs text-neutral-200">
@@ -90,9 +88,6 @@ function CustomStakeInput({
           className="h-8 w-28 border border-white/30 bg-black/40 px-2 text-sm tabular-nums text-white outline-none focus:border-amber-200"
           aria-label={t('bet.customAmount')}
         />
-      </span>
-      <span className="tabular-nums text-neutral-300">
-        {preview ? t('bet.pcashValue', { amount: formatPCash(pcash, language) }) : '—'}
       </span>
     </label>
   )
@@ -147,10 +142,7 @@ export function PCashStakeView({
         <span className="text-xs tabular-nums text-neutral-200">
           {snapshot
             ? balanceText
-              ? t('bet.balanceLocal', {
-                  local: balanceText.primary,
-                  pcash: formatPCash(snapshot.balance, language)
-                })
+              ? t('bet.balanceLocal', { local: balanceText.primary })
               : t('bet.balance', { amount: snapshot.balance.toLocaleString(language) })
             : t('bet.loading')}
         </span>
@@ -203,9 +195,7 @@ export function PCashStakeView({
                         >
                           {formatLocalMinor(preset.localMinor, currency.symbol, language)}
                         </span>
-                        <span className="text-[10px] font-normal text-neutral-300">
-                          {t('bet.pcashValue', { amount: preset.pcash.toLocaleString(language) })}
-                        </span>
+
                       </span>
                       {busy && stake === preset.pcash && (
                         <LoaderCircle
@@ -274,10 +264,7 @@ export function PCashStakeView({
               : stake === 0
                 ? t('bet.noBet')
                 : payoutText
-                  ? t('bet.payoutLocal', {
-                      local: payoutText.primary,
-                      pcash: formatPCash(payout ?? 0, language)
-                    })
+                  ? t('bet.payoutLocal', { local: payoutText.primary })
                   : t('bet.payout', {
                       amount: payout === null ? '—' : payout.toLocaleString(language)
                     })}
