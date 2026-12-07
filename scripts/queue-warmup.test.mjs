@@ -253,6 +253,44 @@ for (const mode of ['ffa', 'arena'])
       h.connection.shutdown()
     }
   })
+for (const mode of ['ffa', 'arena'])
+  test(`${mode} can be rejoined after the server cancels the public session`, async () => {
+    const h = await harness()
+    const matchId = '1fb9da55-bb6b-47f0-a42c-1b537c1e72cf'
+    const matchFound = {
+      type: 'match_found',
+      matchId,
+      mode,
+      mapId: 'de_dust2',
+      region: 'eu',
+      hostApiUrl: 'https://eu.invalid',
+      teams: { teamA: [], teamB: [] }
+    }
+    try {
+      await h.connection.createSocket('test-token', 'https://eu.invalid')
+      const emit = (message) =>
+        h.sockets[0].listeners.get('message')({ data: JSON.stringify(message) })
+      const foundCount = () =>
+        h.events.filter((event) => event.type === 'match_found' && event.matchId === matchId)
+          .length
+      emit(matchFound)
+      assert.equal(foundCount(), 1)
+      emit({
+        type: 'match_cancelled',
+        matchId,
+        reason: 'PLAYER_DECLINED',
+        message: 'A player declined.'
+      })
+      // The public session keeps its ID, so the next join announces it again.
+      emit(matchFound)
+      assert.equal(foundCount(), 1)
+      h.connection.joinQueue(mode, ['de_dust2'], false, 'eu', ['eu'])
+      emit(matchFound)
+      assert.equal(foundCount(), 2)
+    } finally {
+      h.connection.shutdown()
+    }
+  })
 const found = {
   type: 'match_found',
   matchId: 'warmup',

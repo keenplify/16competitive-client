@@ -1953,6 +1953,9 @@ class MatchmakingConnection {
         discordPresence.finishMatch()
         const firstCancellation = !this.cancelledMatchIds.has(parsed.matchId)
         this.cancelledMatchIds.add(parsed.matchId)
+        // A public FFA or arena session keeps its ID for as long as the server
+        // runs. Mark it rejoinable, or the next join drops its Match Found.
+        if (this.ffaMatchIds.has(parsed.matchId)) this.leftFfaMatchIds.add(parsed.matchId)
         this.fastDlMatchIds.delete(parsed.matchId)
         this.lastConnection = null
         this.manualConnectionMatchId = null
