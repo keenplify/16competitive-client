@@ -231,6 +231,7 @@ async function harness() {
       allowsManualMatchConnection: () => false
     },
     '../auth/auth.store': { useAuthStore: { getState: () => ({}), subscribe: () => () => {} } },
+    './custom-games.store': { useCustomGamesStore: { getState: () => ({ currentRoom: null }) } },
     '../../web-runtime': { isWebRuntime: () => false }
   }
   const module = new vm.SourceTextModule(source, { context })
@@ -379,8 +380,12 @@ test('a replayed warmup ready check preserves the accepted player’s server cou
   store.setState({ match: { matchId: 'bot-match', mode: 'cs13_3v3' }, readyResponse: 'accepted' })
   emit({ type: 'match_countdown', matchId: 'bot-match', secondsRemaining: 0 })
   emit({
-    type: 'match_ready_check', matchId: 'bot-match', acceptedPlayerIds: ['me'], playersRequired: 6,
-    deadline: new Date(Date.now() + 120_000).toISOString(), serverNow: new Date().toISOString()
+    type: 'match_ready_check',
+    matchId: 'bot-match',
+    acceptedPlayerIds: ['me'],
+    playersRequired: 6,
+    deadline: new Date(Date.now() + 120_000).toISOString(),
+    serverNow: new Date().toISOString()
   })
   assert.equal(store.getState().queueStatus, 'countdown')
   assert.equal(store.getState().countdown, 0)

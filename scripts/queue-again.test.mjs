@@ -51,7 +51,10 @@ test('ranked bot admission keeps the queue until a separate ranked invitation ar
   h.store.setState({ queueStatus: 'queued', queueStartedAt: 123, selectedMode: '3v3', match: null })
   const pending = h.store.getState().playWithBots()
   const found = {
-    type: 'match_found', mode: '3v3', mapId: 'de_dust2', teams: { teamA: [], teamB: [] }
+    type: 'match_found',
+    mode: '3v3',
+    mapId: 'de_dust2',
+    teams: { teamA: [], teamB: [] }
   }
   h.emit({ ...found, matchId: 'bot-session', whileQueued: true })
   await pending
@@ -196,6 +199,7 @@ async function harness({
       translate: (_lang, key) => key,
       useLanguageStore: { getState: () => ({ language: 'en' }) }
     },
+    './custom-games.store': { useCustomGamesStore: { getState: () => ({ currentRoom: null }) } },
     '../../web-runtime': { isWebRuntime: () => web },
     './winter-ffa-label': winterModes,
     './matchmaking-preferences': {
@@ -519,7 +523,11 @@ test('automatic queue excludes distant regions even with an old expansion opt-ou
     ]
   })
   assert.equal(await h.store.getState().queueAgain(), true)
-  assert.deepEqual(JSON.parse(JSON.stringify(h.requests[0])).slice(2), [true, 'sea', ['sea', 'europe-east']])
+  assert.deepEqual(JSON.parse(JSON.stringify(h.requests[0])).slice(2), [
+    true,
+    'sea',
+    ['sea', 'europe-east']
+  ])
 })
 
 test('MR8 settlement updates authoritative MMR once without resetting ranked search', async () => {
