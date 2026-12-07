@@ -29,6 +29,8 @@ pub struct Progress {
 struct Asset {
     path: String,
     sha256: Option<String>,
+    #[serde(default, rename = "mapResource")]
+    map_resource: bool,
 }
 #[derive(Deserialize)]
 struct Manifest {
@@ -51,6 +53,10 @@ static CATALOG: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?:models|sound|sprites)/16competitive/[a-zA-Z0-9_/-]+\.(?:mdl|wav|spr)$")
         .unwrap()
 });
+static MAP_RESOURCE: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+    r"^(?:maps/[a-zA-Z0-9_./-]+\.(?:txt|res)|models/[a-zA-Z0-9_./-]+\.mdl|sound/[a-zA-Z0-9_./-]+\.(?:wav|mp3)|sprites/[a-zA-Z0-9_./-]+\.(?:spr|txt)|gfx/[a-zA-Z0-9_./-]+\.(?:tga|bmp)|overviews/[a-zA-Z0-9_./-]+\.(?:txt|bmp|tga)|resource/[a-zA-Z0-9_./-]+\.(?:txt|res|bmp|tga)|events/[a-zA-Z0-9_./-]+\.sc|media/[a-zA-Z0-9_./-]+\.(?:wav|mp3|png|jpg|webp|gif|mp4|webm)|[a-zA-Z0-9_.-]+\.wad)$"
+).unwrap());
+static RESERVED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)").unwrap());
 static MAP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^maps/[a-z0-9_]{1,64}\.bsp$").unwrap());
 const PING: &[&str] = &[
     "models/16competitive/ping/v2/ef_gundrop.mdl",
@@ -71,7 +77,12 @@ fn hash_for(asset: &Asset, catalog: bool) -> Result<String, String> {
     let path_hash = [&*MODEL, &*AUDIO, &*SPRITE]
         .into_iter()
         .find_map(|r| r.captures(&asset.path).map(|v| v[1].to_owned()));
-    if !(if catalog {
+    if asset.map_resource {
+        if catalog || asset.sha256.is_none() || asset.path.contains("..") || asset.path.contains("/16competitive/")
+            || !MAP_RESOURCE.is_match(&asset.path) || asset.path.split('/').any(|p| p.ends_with('.') || RESERVED.is_match(p)) {
+            return Err("Invalid map resource path".into());
+        }
+    } else if !(if catalog {
         CATALOG.is_match(&asset.path)
     } else {
         CATALOG.is_match(&asset.path) || PING.contains(&asset.path.as_str()) || MAP.is_match(&asset.path)
@@ -104,6 +115,11 @@ fn limit(path: &str) -> u64 {
     }
 }
 fn valid_header(path: &str, head: &[u8]) -> bool {
+    if MAP_RESOURCE.is_match(path) && !path.contains("/16competitive/") {
+        if path.ends_with(".wad") { return head.starts_with(b"WAD2") || head.starts_with(b"WAD3"); }
+        if path.ends_with(".bmp") { return head.starts_with(b"BM"); }
+        if !path.ends_with(".mdl") && !path.ends_with(".wav") && !path.ends_with(".spr") { return !head.is_empty(); }
+    }
     if head.len() < 16 {
         return false;
     }
@@ -140,17 +156,18 @@ fn matches(path: &Path, asset: &Asset, expected: &str) -> bool {
     let Ok(metadata) = file.metadata() else {
         return false;
     };
-    if metadata.len() < 16 || metadata.len() > limit(&asset.path) {
+    if metadata.len() == 0 || metadata.len() > limit(&asset.path) {
         return false;
     }
     let mut header = [0; 16];
-    if file.read_exact(&mut header).is_err() || !valid_header(&asset.path, &header) {
+    let header = &mut header[..metadata.len().min(16) as usize];
+    if file.read_exact(header).is_err() || !valid_header(&asset.path, header) {
         return false;
     }
     let mut hash = Sha256::new();
-    hash.update(header);
+    hash.update(&*header);
     let mut buffer = [0; 65536];
-    let mut size = 16;
+    let mut size = header.len() as u64;
     loop {
         match file.read(&mut buffer) {
             Ok(0) => break,
@@ -428,6 +445,9 @@ pub(crate) fn request(agent: &ureq::Agent, url: &str, token: &str, max: u64) -> 
     let reply = agent
         .get(url)
         .set("Authorization", &format!("Bearer {token}"))
+        .set("X-16C-Finish-Assets", "v1")
+        .set("X-16C-Map-Resources", "v1")
+        .set("X-16C-Ping-Sprites", "v3")
         .call()
         .map_err(|error| match error {
             ureq::Error::Status(401 | 403, _) => "ASSET_AUTH_FAILED",
@@ -520,6 +540,7 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
         let mut seen = HashSet::new();
         // Validate the complete manifest before creating any game destinations.
         for asset in &manifest.assets {
+            if asset.map_resource && match_id.is_none() { return Err("Invalid catalog map resource".into()); }
             hash_for(asset, match_id.is_none())?;
             if !seen.insert(asset.path.clone()) {
                 return Err("Duplicate managed asset destination".into());
@@ -583,7 +604,17 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
                     let _ = fs::remove_file(temp);
                     return Err("Asset changed during installation".into());
                 }
-                fs::rename(temp, target).map_err(|e| e.to_string())?;
+                if asset.map_resource {
+                    let result = fs::hard_link(&temp, &target);
+                    fs::remove_file(&temp).map_err(|e| e.to_string())?;
+                    if let Err(e) = result {
+                        if e.kind() != std::io::ErrorKind::AlreadyExists || !matches(&target, asset, &expected) {
+                            return Err("Conflicting local map resource".into());
+                        }
+                    }
+                } else {
+                    fs::rename(temp, target).map_err(|e| e.to_string())?;
+                }
             }
             write_progress(&Progress {
                 status: "syncing".into(),
@@ -807,7 +838,7 @@ mod tests {
         bytes[..4].copy_from_slice(b"IDST");
         bytes[4..8].copy_from_slice(&10i32.to_le_bytes());
         let hash = format!("{:x}", Sha256::digest(&bytes));
-        let asset = Asset { path: path.into(), sha256: Some(hash.clone()) };
+        let asset = Asset { map_resource: false, path: path.into(), sha256: Some(hash.clone()) };
         for game in ["cstrike", "cstrk13"] {
             let game = root.join(game);
             fs::create_dir_all(game.join("models")).unwrap();
@@ -988,6 +1019,7 @@ mod tests {
         ] {
             assert!(hash_for(
                 &Asset {
+                    map_resource: false,
                     path: path.into(),
                     sha256: Some("a".repeat(64))
                 },
@@ -996,6 +1028,7 @@ mod tests {
             .is_err());
         }
         let valid = Asset {
+            map_resource: false,
             path: format!("models/16competitive/knife/{}/v.mdl", "a".repeat(16)),
             sha256: Some("a".repeat(64)),
         };

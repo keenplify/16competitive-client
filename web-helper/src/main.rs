@@ -1192,9 +1192,16 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     }
     #[cfg(windows)]
     if wrapper_engine.is_some() || connection.game() == "cs13" { crosshair_commands.push_str(&goldsrc_cvars::config_commands(&cvar_args)); }
+    // WON servers also challenge the session alias. Define it before connect so
+    // authentication survives a mod-directory switch during sign-on.
+    if let Some((path, contents)) = &auth {
+        let alias = path.file_stem().and_then(|stem| stem.to_str()).ok_or("Invalid CS 1.3 auth filename")?;
+        let proof = contents.lines().find(|line| line.starts_with("cmd ")).ok_or("Invalid CS 1.3 auth file")?;
+        crosshair_commands.push_str(&format!("\nalias {alias} \"{proof}\"\n"));
+    }
     startup = if connection.game() == "cs16" && !next_client {
         Some(cs16_startup_file(&game_dir, connection, &crosshair_commands).map_err(|_| "STARTUP_CONFIG_FAILED")?)
-    } else if cfg!(windows) && connection.game() == "cs13" && !crosshair_commands.is_empty() {
+    } else if connection.game() == "cs13" && !crosshair_commands.is_empty() {
         // Keep the WON command line short even with a full player preference profile.
         let path = game_dir.join(format!("16p{}.cfg", &uuid::Uuid::new_v4().simple().to_string()[..8]));
         Some(write_session_config(path, crosshair_commands).map_err(|_| "STARTUP_CONFIG_FAILED")?)

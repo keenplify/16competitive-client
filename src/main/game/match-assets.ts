@@ -8,6 +8,7 @@ import { getSessionToken } from '../auth'
 import { prepareSkinStorage } from './shared-skin-storage'
 import {
   isBundledPingAssetPath,
+  isFinishAssetPath,
   isTeammateTagAssetPath,
   versionedGameAssetHash
 } from '../../shared/game-asset-path'
@@ -137,6 +138,7 @@ const destinationFor = async (storage: AssetStorage, asset: MatchAsset): Promise
     !versionedGameAssetHash(assetPath) &&
     !MAP_BSP_PATH.test(assetPath) &&
     !isBundledPingAssetPath(assetPath) &&
+    !isFinishAssetPath(assetPath) &&
     !isTeammateTagAssetPath(assetPath) &&
     !asset.mapResource
   )
@@ -154,6 +156,7 @@ const expectedHashFor = (asset: MatchAsset): string => {
   if (
     asset.mapResource ||
     isBundledPingAssetPath(asset.path) ||
+    isFinishAssetPath(asset.path) ||
     isTeammateTagAssetPath(asset.path)
   ) {
     if (!asset.sha256) throw new NonRetryableAssetError('Match asset manifest is invalid.')
@@ -695,6 +698,7 @@ const loadManifest = async (
         headers: {
           authorization: `Bearer ${token}`,
           'X-16C-Ping-Sprites': 'v3',
+          'X-16C-Finish-Assets': 'v1',
           ...(localMusic ? { 'X-16C-Local-Music': 'v1' } : { 'X-16C-Map-Resources': 'v1' })
         },
         redirect: 'error',

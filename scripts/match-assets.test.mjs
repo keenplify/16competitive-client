@@ -9,6 +9,7 @@ import vm from 'node:vm'
 import ts from 'typescript'
 import {
   isBundledPingAssetPath,
+  isFinishAssetPath,
   isTeammateTagAssetPath,
   BUNDLED_PING_ASSET_PATHS,
   versionedGameAssetHash
@@ -92,7 +93,8 @@ async function harness(
     },
     '../../shared/game-asset-path': {
       isBundledPingAssetPath,
-      isTeammateTagAssetPath,
+      isFinishAssetPath,
+  isTeammateTagAssetPath,
       versionedGameAssetHash
     }
   }
@@ -363,10 +365,10 @@ test('match preparation installs default and custom smoke sprites, verifies hash
   }
 })
 
-test('all bundled ping resources are verified and cached before legacy match readiness', async () => {
-  for (const key of BUNDLED_PING_ASSET_PATHS) {
+test('ping and winner showcase resources are verified and cached before match readiness', async () => {
+  for (const key of [...BUNDLED_PING_ASSET_PATHS, 'models/16competitive/finish/v2/gait.mdl', 'sprites/16competitive/finish/v1/compactplate.spr']) {
     const bytes = Buffer.alloc(64)
-    bytes.write(key.endsWith('.mdl') ? 'IDST' : 'RIFF')
+    bytes.write(key.endsWith('.mdl') ? 'IDST' : key.endsWith('.spr') ? 'IDSP' : 'RIFF')
     if (key.endsWith('.wav')) bytes.write('WAVE', 8)
     const hash = crypto.createHash('sha256').update(bytes).digest('hex')
     const h = await harness([{ path: key, sha256: hash }], bytes)

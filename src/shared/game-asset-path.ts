@@ -19,6 +19,11 @@ const TEAMMATE_TAG_ASSET_PATH =
 export const isTeammateTagAssetPath = (path: string): boolean =>
   TEAMMATE_TAG_ASSET_PATH.test(path)
 
+// Fixed winner showcase resources require the full digest from the match manifest.
+export const isFinishAssetPath = (path: string): boolean =>
+  path === 'models/16competitive/finish/v2/gait.mdl' ||
+  /^sprites\/16competitive\/finish\/v1\/(?:type|victoryspaced|defeatspaced|awardplate|compactplate|accolades2|accolades3)\.spr$/.test(path)
+
 const versionedPaths = [
   /^models\/16competitive\/[a-z0-9_]+\/([a-f0-9]{16,64})\/(?:view|player|world|v|p|w)\.mdl$/,
   /^sound\/16competitive\/[a-z0-9_]+\/([a-f0-9]{16,64})\/action\.wav$/,
