@@ -2,6 +2,7 @@ import { isStandaloneHandoffCommitted, isStandaloneLauncherRetained } from './ga
 import { isChatAnnouncement } from '../shared/friends'
 import { matchNotificationCopy } from '../shared/match-notification-copy'
 import { Notification } from 'electron'
+import { currentGameDisplayResolution } from './game/game-display'
 import { isCs13ActiveForMatch, launchCs13Match, shutdownCs13Game } from './game/cs13-match-launcher'
 import { noteHelperServerUpdate } from './anticheat/helper-verification-retry'
 import { ANTI_CHEAT_CANCELLED_MESSAGE, ANTI_CHEAT_NOTICE_GRACE_MS } from '../shared/anti-cheat'
@@ -1266,7 +1267,7 @@ class MatchmakingConnection {
     if (!response.ok) throw new Error('Could not activate manual connection. Please retry.')
     const value: unknown = await response.json()
     // This token only works after the server has added it to its match-local allowlist.
-    clipboard.writeText(manualConnectionCommand(value))
+    clipboard.writeText(manualConnectionCommand(value, currentGameDisplayResolution().width))
   }
 
   async reportPlayer(

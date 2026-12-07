@@ -189,12 +189,14 @@ async function harness(requestJson = async () => connection, hosted = false, hel
   }
 }
 
-test('copying a CS 1.6 connection clears the previous monitor width hint', async () => {
-  const { api, copied } = await harness(undefined, false, false, 'Windows', {
-    screen: { width: 1920 }, devicePixelRatio: 1
-  })
-  await api.browserMatchmakingApi.copyConnection(matchId)
-  assert.deepEqual(copied, [`setinfo "_kcw" ""; setinfo "_16c" "${connection.manualToken}"; password "${connection.password}"; connect ${connection.host}:${connection.port}`])
+test('copied CS 1.6 commands include the physical display width as a stock-client fallback', async () => {
+  for (const width of [1600, 1660]) {
+    const { api, copied } = await harness(undefined, false, false, 'Windows', {
+      screen: { width: width / 1.25 }, devicePixelRatio: 1.25
+    })
+    await api.browserMatchmakingApi.copyConnection(matchId)
+    assert.deepEqual(copied, [`setinfo "_kcw" "${width}"; setinfo "_16c" "${connection.manualToken}"; password "${connection.password}"; connect ${connection.host}:${connection.port}`])
+  }
 })
 
 function commands(uri) {

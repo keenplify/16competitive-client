@@ -141,7 +141,7 @@ export function parseManualConnectionDetails(value: unknown): ManualConnectionDe
   return { host, port: port as number, password, manualToken }
 }
 
-export function manualConnectionCommand(value: unknown): string {
+export function manualConnectionCommand(value: unknown, displayWidth?: number): string {
   if (value && typeof value === 'object' && 'game' in value && value.game === 'cs13') {
     const { host, port, password, authAlias, authProof } = value as Record<string, unknown>
     if (typeof host !== 'string' || !/^(?:[A-Za-z0-9][A-Za-z0-9.-]*|\[[0-9a-fA-F:]+\])$/.test(host) || host.length > 253 ||
@@ -152,7 +152,9 @@ export function manualConnectionCommand(value: unknown): string {
     return `alias ${authAlias} "cmd 16c13_auth ${authProof}"; password "${password}"; connect ${host}:${port}`
   }
   const { host, port, password, manualToken } = parseManualConnectionDetails(value)
-  return `setinfo "_16c" "${manualToken}"; password "${password}"; connect ${host}:${port}`
+  const layout = displayWidth !== undefined && Number.isInteger(displayWidth) && displayWidth >= 320 && displayWidth <= 16384
+    ? `setinfo "_kcw" "${displayWidth}"; ` : ''
+  return `${layout}setinfo "_16c" "${manualToken}"; password "${password}"; connect ${host}:${port}`
 }
 
 export interface QueuedPlayer {

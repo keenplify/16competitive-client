@@ -151,6 +151,7 @@ mod tests {
             ("cs13", 601, "kcl13", "kc13/s", 356),
             ("cs13", 900, "kcl13", "kc13/c", 530),
             ("cs13", 1366, "kcl13", "kc13/n", 811),
+            ("cs16", 1660, "kcl", "kc1/c", 958),
             ("cs16", 2560, "kcl", "kc1/c", 1408),
         ] {
             assert_eq!(prepare_preference(&root, game, width).unwrap(), format!("16c_cards {width}\n16c_card_reply {width} 1\n"));
