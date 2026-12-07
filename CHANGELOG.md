@@ -5664,3 +5664,17 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Match joining
 
 - Improved recovery when joining an assigned CS 1.6 match.
+
+## v2026.1207.7 — 2026-12-07
+
+### Game compatibility
+
+- Improved recovery when a GoldClient installation’s original DLL returns.
+
+### Matchmaking
+
+- Added clearer hints when copying match joins.
+
+### Kill cards
+
+- Updated the preview for the current kill-card sprite.
