@@ -138,6 +138,12 @@ test('manual transfers validate persistent QR images, exact quotes and server-co
     createdAt: order.createdAt
   }
   assert.equal(parseManualOrder(manual).transferMinor, 29000)
+  assert.equal(parseManualOrder(manual).method.autoApprove, undefined)
+  assert.equal(
+    parseManualOrder({ ...manual, method: { ...manual.method, autoApprove: true } }).method
+      .autoApprove,
+    true
+  )
   assert.equal(
     parseManualSnapshot({ methods: [{ id: order.id, ...method }], orders: [manual] }).methods[0]
       .qrImage,

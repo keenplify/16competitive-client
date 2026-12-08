@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import { useEffect, type JSX } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
@@ -12,6 +12,14 @@ export function ManualTransferPopup({ order }: { order: ManualOrder }): JSX.Elem
   const { t, language } = useTranslation()
   const { busy, error, senderName, reference, setTransferDetails, manualAction, closeDetails } =
     usePaymentsStore()
+  const load = usePaymentsStore((state) => state.load)
+  // Such a transfer is credited without a review, so watch for it quietly.
+  const crediting = order.status === 'SUBMITTED' && order.method.autoApprove === true
+  useEffect(() => {
+    if (!crediting) return
+    const timer = setInterval(() => void load(), 10_000)
+    return () => clearInterval(timer)
+  }, [crediting, load])
   const amount = new Intl.NumberFormat(language, {
     style: 'currency',
     currency: order.method.currency
@@ -137,7 +145,11 @@ export function ManualTransferPopup({ order }: { order: ManualOrder }): JSX.Elem
                 </form>
               ) : (
                 <div role="status" className="space-y-3 text-sm">
-                  <p>{t(`payments.manual.${order.status}`)}</p>
+                  <p>
+                    {crediting
+                      ? t('payments.manual.autoCredit')
+                      : t(`payments.manual.${order.status}`)}
+                  </p>
                   {order.reference && (
                     <p className="break-all">
                       {t('payments.reference')}: {order.reference}

@@ -218,6 +218,8 @@ export interface ManualMethod {
   accountNumber: string
   instructions: string
   qrImage: string | null
+  /** The recipient credits submitted transfers by itself after a short delay. */
+  autoApprove?: boolean
 }
 export interface ManualOrder {
   id: string
@@ -263,6 +265,7 @@ const instructions = (value: unknown): Omit<ManualMethod, 'id'> => {
   }
   return {
     ...(typeof m.paymentUrl === 'string' ? {paymentUrl:m.paymentUrl} : {}),
+    ...(m.autoApprove === true ? { autoApprove: true } : {}),
     name: text(m.name, 60),
     currency: String(m.currency),
     minorPerUsd: integer(m.minorPerUsd, 100000),
