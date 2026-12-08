@@ -5744,3 +5744,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Matchmaking
 
 - Removed unused values from the custom stake input.
+
+## v2026.1208.5 — 2026-12-08
+
+### Community shops
+
+- Added support for P Cash-only community shops in the Case Shop.
+- Community shops are now available in Collections.
