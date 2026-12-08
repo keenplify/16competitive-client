@@ -5771,3 +5771,14 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Payments
 
 - Community GCash top-ups now show an automatic credit wait while payment confirmation is pending.
+
+## v2026.1209.2 — 2026-12-08
+
+### Custom games
+
+- Bot difficulty settings are now hidden in custom games with a bet.
+
+### Room settings
+
+- Room settings now fit on one screen.
+- The Save button stays pinned for easier access.
