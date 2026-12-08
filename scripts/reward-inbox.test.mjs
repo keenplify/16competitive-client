@@ -213,3 +213,27 @@ test('sticker cases validate catalog artwork, weighted tiers and the returned co
   assert.equal(rewardRarity(parseCaseReward(result)), 'NEON')
   assert.throws(() => parseCaseReward({ ...result, stickerTier: 7 }))
 })
+
+test('case shop reads P Cash prices for a P Cash-only community', async () => {
+  const { parseCaseShop, parseCasePurchase, parseCaseBalance, casePrices } = await bundled(
+    'src/shared/cases.ts',
+    'case-pcash'
+  )
+  const base = { id: '11111111-1111-4111-8111-111111111111', name: 'Case', keyName: 'Key' }
+  const [points] = parseCaseShop([{ ...base, casePoints: 400, keyPoints: 100 }])
+  assert.deepEqual(casePrices(points), { currency: 'POINTS', casePrice: 400, keyPrice: 100 })
+  const [cash] = parseCaseShop([
+    { ...base, casePoints: null, keyPoints: null, casePCash: 4, keyPCash: 1 }
+  ])
+  assert.deepEqual(casePrices(cash), { currency: 'P_CASH', casePrice: 4, keyPrice: 1 })
+  assert.throws(() => parseCaseShop([{ ...base, casePoints: null, keyPoints: null, casePCash: -1 }]))
+  assert.equal(
+    parseCasePurchase({ id: base.id, kind: 'BUNDLE', price: 5, currency: 'P_CASH' }).currency,
+    'P_CASH'
+  )
+  assert.equal('currency' in parseCasePurchase({ id: base.id, kind: 'CASE', price: 5 }), false)
+  assert.throws(() => parseCasePurchase({ id: base.id, kind: 'CASE', price: 5, currency: 'USD' }))
+  assert.deepEqual(parseCaseBalance({ points: 10 }), { points: 10 })
+  assert.deepEqual(parseCaseBalance({ points: 10, pCash: 3 }), { points: 10, pCash: 3 })
+  assert.throws(() => parseCaseBalance({ points: 10, pCash: 'x' }))
+})

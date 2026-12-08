@@ -3,13 +3,14 @@ import { Check, ChevronDown } from 'lucide-react'
 import { twMerge } from 'tailwind-merge'
 import { CurrencyIcon, type CurrencyKind } from './CurrencyIcon'
 
-const currencies: CurrencyKind[] = ['P_CASH', 'POINTS']
+const allCurrencies: CurrencyKind[] = ['P_CASH', 'POINTS']
 
 export function CurrencySelect({
   value,
   onChange,
   label,
   labels,
+  currencies = allCurrencies,
   disabled = false,
   className
 }: {
@@ -17,6 +18,8 @@ export function CurrencySelect({
   onChange: (currency: CurrencyKind) => void
   label: string
   labels: Record<CurrencyKind, string>
+  /** Currencies offered, in order. Defaults to both. */
+  currencies?: CurrencyKind[]
   disabled?: boolean
   className?: string
 }) {
@@ -77,12 +80,12 @@ export function CurrencySelect({
             setOpen(true)
             setActive(
               key === 'Home'
-                ? 'P_CASH'
+                ? currencies[0]
                 : key === 'End'
-                  ? 'POINTS'
+                  ? currencies[currencies.length - 1]
                   : !expanded
                     ? value
-                    : currencies[(currencies.indexOf(active) + 1) % 2]
+                    : currencies[(currencies.indexOf(active) + 1) % currencies.length]
             )
           } else {
             const match = currencies.find((currency) =>

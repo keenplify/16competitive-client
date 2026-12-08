@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { PurchaseConfirmModal } from './PurchaseConfirmModal'
 import { useAuthStore } from '../auth/auth.store'
 import { usePaymentsStore } from './payments.store'
+import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 import { CurrencyAmount } from '../../components/CurrencyIcon'
 import { CurrencySelect } from '../../components/CurrencySelect'
 import { SkinCardPreview, SkinPreview } from './ShopPage'
@@ -86,6 +87,7 @@ export function CollectionPage() {
   const collection = state.detail?.collection
   const points = useAuthStore((s) => s.session?.player.points)
   const cash = usePaymentsStore((s) => s.snapshot?.pCash)
+  const pcashOnly = usePartnerBrandingStore((s) => s.shop?.pcashOnly === true)
   const currency = item?.currency ?? state.quote?.currency
   const amount = item
     ? item.currency === 'POINTS'
@@ -155,6 +157,7 @@ export function CollectionPage() {
                     value={state.currency}
                     label={t('currency')}
                     labels={{ P_CASH: t('pCash'), POINTS: t('points') }}
+                    currencies={pcashOnly ? ['P_CASH'] : undefined}
                     disabled={state.buying || Boolean(state.request)}
                     onChange={(currency) => void state.setCurrency(currency)}
                   />

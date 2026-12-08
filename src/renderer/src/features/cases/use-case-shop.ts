@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import type { CaseKind, CaseListing } from '../../../../shared/cases'
+import { casePrices, type CaseCurrency, type CaseKind, type CaseListing } from '../../../../shared/cases'
 
 export type ShopCaseItem = {
   row: CaseListing
   kind: CaseKind | 'BUNDLE'
   name: string
   price: number
+  currency: CaseCurrency
 }
 
 export function useCaseShop(owner: string | null) {
@@ -23,19 +24,21 @@ export function useCaseShop(owner: string | null) {
       .then((rows) => {
         const items = rows.flatMap((row) => {
           const entries: ShopCaseItem[] = []
-          if (row.casePoints !== null && row.keyPoints !== null) {
+          const { currency, casePrice, keyPrice } = casePrices(row)
+          if (casePrice !== null && keyPrice !== null) {
             entries.push({
               row,
               kind: 'BUNDLE',
               name: row.name,
-              price: row.casePoints + row.keyPoints
+              price: casePrice + keyPrice,
+              currency
             })
             return entries
           }
-          if (row.casePoints !== null)
-            entries.push({ row, kind: 'CASE', name: row.name, price: row.casePoints })
-          if (row.keyPoints !== null)
-            entries.push({ row, kind: 'KEY', name: row.keyName, price: row.keyPoints })
+          if (casePrice !== null)
+            entries.push({ row, kind: 'CASE', name: row.name, price: casePrice, currency })
+          if (keyPrice !== null)
+            entries.push({ row, kind: 'KEY', name: row.keyName, price: keyPrice, currency })
           return entries
         })
         if (active) setCatalog({ owner, items, failed: false })

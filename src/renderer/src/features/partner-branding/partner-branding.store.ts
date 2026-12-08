@@ -1,5 +1,9 @@
 import { create } from 'zustand'
-import type { PartnerBranding, PartnerVipView } from '../../../../shared/partner-branding'
+import type {
+  CommunityShop,
+  PartnerBranding,
+  PartnerVipView
+} from '../../../../shared/partner-branding'
 import type { CommunityCurrency } from '../../../../shared/community-currency'
 
 const preferenceKey = '16competitive.partner-theme-enabled'
@@ -18,6 +22,8 @@ interface PartnerBrandingState {
   joinedBranding: PartnerBranding | null
   /** Community currency peg for the signed-in account (member-only). */
   currency: CommunityCurrency | null
+  /** Shop policy for the signed-in account's community (member-only). */
+  shop: CommunityShop | null
   /** VIP membership for the signed-in account (member-only). */
   vip: PartnerVipView | null
   vipResolved: boolean
@@ -35,6 +41,7 @@ export const usePartnerBrandingStore = create<PartnerBrandingState>((set) => ({
   branding: null,
   joinedBranding: null,
   currency: null,
+  shop: null,
   vip: null,
   vipResolved: false,
   resolved: false,
@@ -44,7 +51,7 @@ export const usePartnerBrandingStore = create<PartnerBrandingState>((set) => ({
     set((state) =>
       state.accountId === accountId
         ? state
-        : { accountId, branding: null, joinedBranding: null, currency: null, vip: null, vipResolved: false, resolved: false }
+        : { accountId, branding: null, joinedBranding: null, currency: null, shop: null, vip: null, vipResolved: false, resolved: false }
     )
     try {
       const joinedRequest =
@@ -58,6 +65,7 @@ export const usePartnerBrandingStore = create<PartnerBrandingState>((set) => ({
           accountId,
           branding: result.branding,
           currency: result.currency ?? null,
+          shop: result.shop ?? null,
           ...(joined ? { vip: joined.vip ?? null, vipResolved: true } : { vipResolved: false }),
           ...(joined ? { joinedBranding: joined.branding } : {}),
           resolved: true
@@ -70,7 +78,7 @@ export const usePartnerBrandingStore = create<PartnerBrandingState>((set) => ({
   },
   clear: () => {
     requestSerial++
-    set({ accountId: null, branding: null, joinedBranding: null, currency: null, vip: null, vipResolved: false, resolved: false })
+    set({ accountId: null, branding: null, joinedBranding: null, currency: null, shop: null, vip: null, vipResolved: false, resolved: false })
   },
   setEnabled: (enabled) => {
     try {

@@ -20,7 +20,7 @@ const source = compile(
     "'./community-currency'",
     JSON.stringify(new URL('../src/shared/community-currency.ts', import.meta.url).href)
   )
-const { parsePartnerBranding } = await import(
+const { parsePartnerBranding, parseCommunityShop } = await import(
   'data:text/javascript;base64,' + Buffer.from(source).toString('base64')
 )
 
@@ -74,11 +74,13 @@ test('accepts a verified palette and same-origin media URL', () => {
   assert.deepEqual(parsePartnerBranding({ branding }, origin), {
     branding,
     currency: null,
+    shop: null,
     vip: null
   })
   assert.deepEqual(parsePartnerBranding({ branding: null }, origin), {
     branding: null,
     currency: null,
+    shop: null,
     vip: null
   })
 })
@@ -172,6 +174,7 @@ test('login backgrounds have an independent kind and approved endpoint', () => {
   assert.deepEqual(parsePartnerBranding({ branding: separate }, origin), {
     branding: separate,
     currency: null,
+    shop: null,
     vip: null
   })
   for (const bad of [
@@ -304,4 +307,14 @@ test('scoreboard preference accepts booleans and keeps old communities enabled',
     assert.throws(() =>
       parsePartnerBranding({ branding: { ...branding, customScoreboardEnabled: value } }, origin)
     )
+})
+
+test('reads the member shop policy and rejects a malformed one', () => {
+  assert.equal(parseCommunityShop(null), null)
+  assert.deepEqual(parseCommunityShop({ pcashOnly: true, pointsPerPcash: 100, extra: 1 }), {
+    pcashOnly: true,
+    pointsPerPcash: 100
+  })
+  assert.throws(() => parseCommunityShop({ pcashOnly: true, pointsPerPcash: 0 }))
+  assert.throws(() => parseCommunityShop({ pcashOnly: 'yes', pointsPerPcash: 100 }))
 })

@@ -36,7 +36,7 @@ export interface InventoryCase {
 export interface CasesApi {
   preview(id: string): Promise<InventoryCase>
   shop(): Promise<CaseListing[]>
-  buy(caseId: string, purchase: CasePurchase): Promise<number>
+  buy(caseId: string, purchase: CasePurchase): Promise<CaseBalance>
   inventory(): Promise<InventoryCase[]>
   open(id: string): Promise<RewardReceipt>
 }
@@ -170,6 +170,15 @@ export interface CaseListing {
   keyIcon?: string
   casePoints: number | null
   keyPoints: number | null
+  /** P Cash prices, set instead of Points in a P Cash-only community shop. */
+  casePCash: number | null
+  keyPCash: number | null
+}
+export type CaseCurrency = 'POINTS' | 'P_CASH'
+export interface CaseBalance {
+  points: number
+  /** Present after a P Cash purchase. */
+  pCash?: number
 }
 export const MAX_CASE_QUANTITY = 100
 export interface CasePurchase {
@@ -177,6 +186,7 @@ export interface CasePurchase {
   id: string
   kind: CaseKind | 'BUNDLE'
   price: number
+  currency?: CaseCurrency
 }
 const validPrice = (p: unknown): p is number => count(p) && p <= 2147483647
 export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
@@ -190,7 +200,9 @@ export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
       (v.capsule !== undefined && typeof v.capsule !== 'boolean') ||
       (v.stickerCase !== undefined && typeof v.stickerCase !== 'boolean') ||
       !(v.casePoints === null || validPrice(v.casePoints)) ||
-      !(v.keyPoints === null || validPrice(v.keyPoints))
+      !(v.keyPoints === null || validPrice(v.keyPoints)) ||
+      !(v.casePCash == null || validPrice(v.casePCash)) ||
+      !(v.keyPCash == null || validPrice(v.keyPCash))
     )
       throw Error('INVALID_CASE_LISTING')
     return {
@@ -206,7 +218,9 @@ export function parseCaseShop(value: unknown, origin?: string): CaseListing[] {
       keyIcon: iconUrl(v.keyIcon, origin),
       stickerCase: v.stickerCase === true,
       casePoints: v.casePoints,
-      keyPoints: v.keyPoints
+      keyPoints: v.keyPoints,
+      casePCash: v.casePCash ?? null,
+      keyPCash: v.keyPCash ?? null
     }
   })
 }
@@ -215,19 +229,40 @@ export function parseCasePurchase(v: unknown): CasePurchase {
     !obj(v) ||
     (v.kind !== 'CASE' && v.kind !== 'KEY' && v.kind !== 'BUNDLE') ||
     (v.quantity !== undefined && (!count(v.quantity) || v.quantity < 1 || v.quantity > MAX_CASE_QUANTITY)) ||
-    !validPrice(v.price)
+    !validPrice(v.price) ||
+    (v.currency !== undefined && v.currency !== 'POINTS' && v.currency !== 'P_CASH')
   )
     throw Error('INVALID_CASE_PURCHASE')
   return {
     id: caseId(v.id),
     kind: v.kind,
     ...(v.quantity === undefined ? {} : { quantity: v.quantity }),
-    price: v.price
+    price: v.price,
+    ...(v.currency === undefined ? {} : { currency: v.currency })
   }
 }
-export function parseCaseBalance(v: unknown): number {
-  if (!obj(v) || !count(v.points)) throw Error('INVALID_CASE_BALANCE')
-  return v.points
+export function parseCaseBalance(v: unknown): CaseBalance {
+  if (!obj(v) || !count(v.points) || (v.pCash !== undefined && !count(v.pCash)))
+    throw Error('INVALID_CASE_BALANCE')
+  return { points: v.points, ...(v.pCash === undefined ? {} : { pCash: v.pCash }) }
+}
+
+/**
+ * The prices a listing is sold at. A P Cash-only community shop sends P Cash
+ * prices and no Points prices; everyone else gets Points.
+ */
+export function casePrices(row: CaseListing): {
+  currency: CaseCurrency
+  casePrice: number | null
+  keyPrice: number | null
+} {
+  const pCash =
+    row.casePoints === null &&
+    row.keyPoints === null &&
+    (row.casePCash !== null || row.keyPCash !== null)
+  return pCash
+    ? { currency: 'P_CASH', casePrice: row.casePCash, keyPrice: row.keyPCash }
+    : { currency: 'POINTS', casePrice: row.casePoints, keyPrice: row.keyPoints }
 }
 
 export function isKeylessCapsule(item: { capsule?: boolean; capsuleLocked?: boolean }) {

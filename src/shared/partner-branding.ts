@@ -57,6 +57,28 @@ export interface PartnerBrandingResponse {
   currency?: CommunityCurrency | null
   /** Member-only VIP membership; null when the community has no VIP grant. */
   vip?: PartnerVipView | null
+  /** Member-only shop policy; null unless the community sells for P Cash only. */
+  shop?: CommunityShop | null
+}
+
+export interface CommunityShop {
+  pcashOnly: boolean
+  pointsPerPcash: number
+}
+
+export function parseCommunityShop(value: unknown): CommunityShop | null {
+  if (value == null) return null
+  const shop = value as Record<string, unknown>
+  if (
+    typeof value !== 'object' ||
+    typeof shop.pcashOnly !== 'boolean' ||
+    typeof shop.pointsPerPcash !== 'number' ||
+    !Number.isSafeInteger(shop.pointsPerPcash) ||
+    shop.pointsPerPcash < 1 ||
+    shop.pointsPerPcash > 1_000_000
+  )
+    throw new Error('Invalid community shop policy.')
+  return { pcashOnly: shop.pcashOnly, pointsPerPcash: shop.pointsPerPcash }
 }
 
 export interface PartnerVipView {
@@ -98,8 +120,9 @@ export const parsePartnerBranding = (
   }
   const currency = 'currency' in input ? parseCommunityCurrency(input.currency) : null
   const vip = 'vip' in input ? parsePartnerVipView(input.vip) : null
+  const shop = 'shop' in input ? parseCommunityShop(input.shop) : null
   const branding = input.branding
-  if (branding === null) return { branding: null, currency, vip }
+  if (branding === null) return { branding: null, currency, vip, shop }
   if (!branding || typeof branding !== 'object') {
     throw new Error('Invalid partner branding response.')
   }
@@ -287,6 +310,7 @@ export const parsePartnerBranding = (
       showPapamoGamesLogo: (value.showPapamoGamesLogo as boolean | undefined) ?? true
     },
     currency,
+    shop,
     vip
   }
 }
