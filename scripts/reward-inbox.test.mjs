@@ -221,11 +221,20 @@ test('case shop reads P Cash prices for a P Cash-only community', async () => {
   )
   const base = { id: '11111111-1111-4111-8111-111111111111', name: 'Case', keyName: 'Key' }
   const [points] = parseCaseShop([{ ...base, casePoints: 400, keyPoints: 100 }])
-  assert.deepEqual(casePrices(points), { currency: 'POINTS', casePrice: 400, keyPrice: 100 })
+  assert.deepEqual(casePrices(points), [{ currency: 'POINTS', casePrice: 400, keyPrice: 100 }])
   const [cash] = parseCaseShop([
     { ...base, casePoints: null, keyPoints: null, casePCash: 4, keyPCash: 1 }
   ])
-  assert.deepEqual(casePrices(cash), { currency: 'P_CASH', casePrice: 4, keyPrice: 1 })
+  assert.deepEqual(casePrices(cash), [{ currency: 'P_CASH', casePrice: 4, keyPrice: 1 }])
+  const [both] = parseCaseShop([
+    { ...base, casePoints: 1200, keyPoints: 300, casePCash: 4, keyPCash: 1 }
+  ])
+  assert.deepEqual(
+    casePrices(both).map((prices) => prices.currency),
+    ['P_CASH', 'POINTS']
+  )
+  const [none] = parseCaseShop([{ ...base, casePoints: null, keyPoints: null }])
+  assert.equal(casePrices(none).length, 1)
   assert.throws(() => parseCaseShop([{ ...base, casePoints: null, keyPoints: null, casePCash: -1 }]))
   assert.equal(
     parseCasePurchase({ id: base.id, kind: 'BUNDLE', price: 5, currency: 'P_CASH' }).currency,

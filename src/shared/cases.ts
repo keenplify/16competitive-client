@@ -247,22 +247,28 @@ export function parseCaseBalance(v: unknown): CaseBalance {
   return { points: v.points, ...(v.pCash === undefined ? {} : { pCash: v.pCash }) }
 }
 
-/**
- * The prices a listing is sold at. A P Cash-only community shop sends P Cash
- * prices and no Points prices; everyone else gets Points.
- */
-export function casePrices(row: CaseListing): {
+export interface CasePrices {
   currency: CaseCurrency
   casePrice: number | null
   keyPrice: number | null
-} {
-  const pCash =
-    row.casePoints === null &&
-    row.keyPoints === null &&
-    (row.casePCash !== null || row.keyPCash !== null)
-  return pCash
-    ? { currency: 'P_CASH', casePrice: row.casePCash, keyPrice: row.keyPCash }
-    : { currency: 'POINTS', casePrice: row.casePoints, keyPrice: row.keyPoints }
+}
+
+/**
+ * The prices a listing is sold at, P Cash first. A regular shop sends Points
+ * only, a P Cash-only community shop P Cash only, and a community with a
+ * Points multiplier both. Never empty, so callers can rely on the first entry.
+ */
+export function casePrices(row: CaseListing): CasePrices[] {
+  const points: CasePrices = {
+    currency: 'POINTS',
+    casePrice: row.casePoints,
+    keyPrice: row.keyPoints
+  }
+  const cash: CasePrices = { currency: 'P_CASH', casePrice: row.casePCash, keyPrice: row.keyPCash }
+  const offered = [cash, points].filter(
+    (prices) => prices.casePrice !== null || prices.keyPrice !== null
+  )
+  return offered.length ? offered : [points]
 }
 
 export function isKeylessCapsule(item: { capsule?: boolean; capsuleLocked?: boolean }) {

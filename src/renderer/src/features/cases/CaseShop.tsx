@@ -1,4 +1,4 @@
-import { MAX_CASE_QUANTITY, casePrices, isKeylessCapsule } from '../../../../shared/cases'
+import { MAX_CASE_QUANTITY, isKeylessCapsule } from '../../../../shared/cases'
 import { useStore } from 'zustand'
 import { createCaseStore } from './case-store'
 import { CaseOpening } from './CaseOpening'
@@ -16,7 +16,7 @@ import { usePaymentsStore } from '../skins/payments.store'
 import { useInventoryText } from '../inventory/inventory-i18n'
 import { CaseIcon } from './CaseIcon'
 
-import type { ShopCaseItem } from './use-case-shop'
+import { caseOffers, type CaseOffer, type ShopCaseItem } from './use-case-shop'
 
 export function CaseShop({
   items,
@@ -50,7 +50,11 @@ export function CaseShop({
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const requests = useRef(new Map<string, string>())
-  async function buy({ row, kind, price, currency }: ShopCaseItem, quantity: number) {
+  async function buy(
+    { row, kind }: ShopCaseItem,
+    { currency, price }: CaseOffer,
+    quantity: number
+  ) {
     if (pending.current) return
     pending.current = true
     setBusy(true)
@@ -115,7 +119,7 @@ export function CaseShop({
       setBusy(false)
     }
   }
-  const cards = items.map(({ row, kind, name, price, currency }) => (
+  const cards = items.map(({ row, kind, name, offers }) => (
     <StoreItemCard key={row.id + kind} className="relative">
       <button
         type="button"
@@ -159,19 +163,24 @@ export function CaseShop({
       </div>
       <h3 className="flex-1 text-xl font-semibold">{name}</h3>
       <div className="mt-5 flex items-end justify-between gap-3">
-        <CurrencyAmount
-          currency={currency}
-          amount={price}
-          className="font-semibold text-white"
-          iconClassName="size-5"
-        />
+        <div className="flex flex-col gap-1">
+          {offers.map((offer) => (
+            <CurrencyAmount
+              key={offer.currency}
+              currency={offer.currency}
+              amount={offer.price}
+              className="font-semibold text-white"
+              iconClassName="size-5"
+            />
+          ))}
+        </div>
         <Button
           variant="secondary"
           className="relative z-20 size-10 px-0"
           disabled={busy}
           aria-label={t('buy') + ' · ' + name}
           title={t('buy') + ' · ' + name}
-          onClick={() => setConfirmation({ row, kind, name, price, currency })}
+          onClick={() => setConfirmation({ row, kind, name, offers })}
         >
           <ShoppingCart className="size-4" aria-hidden="true" />
         </Button>
@@ -181,12 +190,13 @@ export function CaseShop({
   let offer = view && items.find((item) => item.row.id === view.item.id)
   if (view && offer?.kind === 'BUNDLE' && view.item.capsuleLocked) {
     const { row } = offer
-    const { currency, casePrice, keyPrice } = casePrices(row)
+    const key = caseOffers(row, 'KEY')
+    const box = caseOffers(row, 'CASE')
     const hasKey = (view.item.matchingKeys ?? view.item.keys) > 0
-    if (view.item.instanceId && !hasKey && keyPrice !== null)
-      offer = { row, kind: 'KEY', name: row.keyName, price: keyPrice, currency }
-    else if (!view.item.instanceId && hasKey && casePrice !== null)
-      offer = { row, kind: 'CASE', name: row.name, price: casePrice, currency }
+    if (view.item.instanceId && !hasKey && key.length)
+      offer = { row, kind: 'KEY', name: row.keyName, offers: key }
+    else if (!view.item.instanceId && hasKey && box.length)
+      offer = { row, kind: 'CASE', name: row.name, offers: box }
   }
   const checkout = view && offer && (
     <Button
@@ -203,7 +213,11 @@ export function CaseShop({
       <span className="sr-only">
         {offer.kind === 'BUNDLE' ? labels.buyBundle : t('buy') + ' · ' + offer.name}
       </span>
-      <CurrencyAmount currency={offer.currency} amount={offer.price} iconClassName="size-4 brightness-0" />
+      <CurrencyAmount
+        currency={offer.offers[0].currency}
+        amount={offer.offers[0].price}
+        iconClassName="size-4 brightness-0"
+      />
     </Button>
   )
   if (!failed && !cards.length && !view) return null
@@ -219,18 +233,19 @@ export function CaseShop({
               ? labels.includesKey.replace('{{name}}', confirmation.row.keyName)
               : undefined
           }
-          options={[
-            {
-              currency: confirmation.currency,
-              amount: confirmation.price,
-              balance: confirmation.currency === 'P_CASH' ? cash : balance
-            }
-          ]}
+          options={confirmation.offers.map((offer) => ({
+            currency: offer.currency,
+            amount: offer.price,
+            balance: offer.currency === 'P_CASH' ? cash : balance
+          }))}
           busy={busy}
           onClose={() => {
             if (!pending.current) setConfirmation(null)
           }}
-          onConfirm={(_, quantity) => void buy(confirmation, quantity)}
+          onConfirm={(currency, quantity) => {
+            const chosen = confirmation.offers.find((offer) => offer.currency === currency)
+            if (chosen) void buy(confirmation, chosen, quantity)
+          }}
         />
       )}
       <h2 className="mb-3 text-lg font-semibold">

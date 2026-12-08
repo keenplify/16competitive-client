@@ -314,8 +314,15 @@ test('reads the member shop policy and rejects a malformed one', () => {
   assert.deepEqual(parseCommunityShop({ pcashOnly: true, pointsPerPcash: 100, extra: 1 }), {
     pcashOnly: true,
     pointsPerPcash: 100,
-    pointsDisabled: false
+    pointsDisabled: false,
+    pointsMultiplier: 1
   })
+  assert.equal(
+    parseCommunityShop({ pcashOnly: false, pointsPerPcash: 100, pointsMultiplier: 3 })
+      .pointsMultiplier,
+    3
+  )
+  assert.throws(() => parseCommunityShop({ pcashOnly: false, pointsPerPcash: 100, pointsMultiplier: 0 }))
   assert.equal(
     parseCommunityShop({ pcashOnly: true, pointsPerPcash: 100, pointsDisabled: true }).pointsDisabled,
     true

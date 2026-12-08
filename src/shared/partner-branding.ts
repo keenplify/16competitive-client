@@ -66,6 +66,8 @@ export interface CommunityShop {
   pointsPerPcash: number
   /** Members do not see Points anywhere in the launcher. */
   pointsDisabled: boolean
+  /** Points prices are multiplied by this for members; 1 is regular pricing. */
+  pointsMultiplier: number
 }
 
 export function parseCommunityShop(value: unknown): CommunityShop | null {
@@ -75,6 +77,11 @@ export function parseCommunityShop(value: unknown): CommunityShop | null {
     typeof value !== 'object' ||
     typeof shop.pcashOnly !== 'boolean' ||
     (shop.pointsDisabled !== undefined && typeof shop.pointsDisabled !== 'boolean') ||
+    (shop.pointsMultiplier !== undefined &&
+      (typeof shop.pointsMultiplier !== 'number' ||
+        !Number.isSafeInteger(shop.pointsMultiplier) ||
+        shop.pointsMultiplier < 1 ||
+        shop.pointsMultiplier > 100)) ||
     typeof shop.pointsPerPcash !== 'number' ||
     !Number.isSafeInteger(shop.pointsPerPcash) ||
     shop.pointsPerPcash < 1 ||
@@ -84,7 +91,8 @@ export function parseCommunityShop(value: unknown): CommunityShop | null {
   return {
     pcashOnly: shop.pcashOnly,
     pointsPerPcash: shop.pointsPerPcash,
-    pointsDisabled: shop.pointsDisabled === true
+    pointsDisabled: shop.pointsDisabled === true,
+    pointsMultiplier: shop.pointsMultiplier ?? 1
   }
 }
 
