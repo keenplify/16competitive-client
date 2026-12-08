@@ -394,6 +394,7 @@ export function PlayPage({
         {
           value: 'cs13',
           label: getMatchmakingModeLabel('cs13_3v3'),
+          helpText: t('play.legacy13Help'),
           disabled: (isSearching && activePlayTab !== 'cs13') || (!isSearching && !isLeader)
         }
       ]

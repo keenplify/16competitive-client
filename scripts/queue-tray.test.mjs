@@ -176,7 +176,7 @@ test('tray reads the current mode each time its menu opens', async () => {
     ['3v3', '3v3'],
     ['legacy', 'Legacy 5v5'],
     ['legacy_3v3', 'Legacy 3v3'],
-    ['cs13_3v3', 'CS 1.3 · 3v3'],
+    ['cs13_3v3', 'CS 1.3 · 5v5'],
     ['unrated', 'Unrated 5v5'],
     ['ffa', 'FFA'],
     ['arena', 'Arena']
