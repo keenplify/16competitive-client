@@ -5751,3 +5751,13 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Added support for P Cash-only community shops in the Case Shop.
 - Community shops are now available in Collections.
+
+## v2026.1208.6 — 2026-12-08
+
+### Cases
+
+- Cases now show prices in both currencies when Points prices are multiplied.
+
+### Points
+
+- Points are hidden in communities that disable them.
