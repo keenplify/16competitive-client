@@ -5761,3 +5761,13 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Points
 
 - Points are hidden in communities that disable them.
+
+## v2026.1209.1 — 2026-12-08
+
+### Game Modes
+
+- Legacy 1.3 is now described as a competitive 5v5 mode.
+
+### Payments
+
+- Community GCash top-ups now show an automatic credit wait while payment confirmation is pending.
