@@ -134,7 +134,9 @@ export function RoomSettingsModal({
   const mapAvailable =
     (catalogUnavailable && mode === currentChoice && selectedMapId === room.mapId) ||
     availableMaps.some((map) => map.id === selectedMapId)
-  const showBotDifficulty = Boolean(room.defaultBotDifficulty) && mode !== 'winter_ffa'
+  // With a bet set the server assigns bot levels, as it does for matchmaking bets.
+  const showBotDifficulty =
+    Boolean(room.defaultBotDifficulty) && mode !== 'winter_ffa' && !(betting && betMinor !== null)
 
   return (
     <>
@@ -179,7 +181,7 @@ export function RoomSettingsModal({
                   ? { requirePguard: gameForMode(selectedMode) === 'cs16' && requirePguard }
                   : {}),
                 technicalTimeouts,
-                ...(bulkDifficulty && mode !== 'winter_ffa'
+                ...(bulkDifficulty && showBotDifficulty
                   ? { botDifficulty: bulkDifficulty }
                   : {}),
                 friendlyFire,

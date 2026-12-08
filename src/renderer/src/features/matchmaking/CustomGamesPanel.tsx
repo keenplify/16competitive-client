@@ -442,8 +442,10 @@ export function CustomGamesPanel({
                     onMenu={showMemberMenu}
                     markers={(member) => (
                       <>
+                        {/* With a bet set the server assigns bot levels, so none is shown. */}
                         {member.isBot &&
                           member.botDifficulty &&
+                          room.betTeamStakeLocalMinor == null &&
                           (owner && room.state === 'WAITING' ? (
                             <select
                               aria-label={t('roomLobby.botDifficulty', { name: member.username })}
