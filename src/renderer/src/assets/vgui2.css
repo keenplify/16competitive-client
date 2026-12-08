@@ -781,8 +781,20 @@
   height: 14px;
 }
 
-:root[data-launcher-theme='vgui2'] .custom-room-dialog > form {
+:root[data-launcher-theme='vgui2'] .custom-room-dialog > form:not(.room-settings-form) {
   padding: 16px;
+}
+
+/* Room settings pins its footer, so the padding belongs to the scrolling
+ * body and the footer instead of the form around them. */
+:root[data-launcher-theme='vgui2'] .room-settings-body {
+  padding: 16px;
+}
+
+:root[data-launcher-theme='vgui2'] .room-settings-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--vgui-dark);
+  box-shadow: inset 0 1px var(--vgui-light);
 }
 
 :root[data-launcher-theme='vgui2']

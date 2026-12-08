@@ -35,7 +35,10 @@ import { useCustomGamesStore } from './custom-games.store'
 import { useMatchmakingStore } from './matchmaking.store'
 
 const fieldClass =
-  'h-11 w-full min-w-0 rounded-none border border-white/20 bg-black/45 px-3 text-sm text-white outline-none transition focus:border-sky-400 disabled:opacity-50'
+  'h-10 w-full min-w-0 rounded-none border border-white/20 bg-black/45 px-3 text-sm text-white outline-none transition focus:border-sky-400 disabled:opacity-50'
+const checkboxClass = 'size-4 shrink-0 rounded-none accent-sky-400'
+const toggleClass = 'flex min-h-6 min-w-0 items-center gap-2 text-sm text-neutral-200'
+const hintClass = 'min-h-4 text-xs leading-4 text-neutral-400'
 
 function Field({
   label,
@@ -48,7 +51,7 @@ function Field({
 }): JSX.Element {
   return (
     <label
-      className={twMerge('grid min-w-0 gap-2 text-xs font-semibold text-neutral-300', className)}
+      className={twMerge('grid min-w-0 gap-1.5 text-xs font-semibold text-neutral-300', className)}
     >
       {label}
       {children}
@@ -79,7 +82,7 @@ export function RoomSettingsModal({
   const [mapId, setMapId] = useState(room.mapId)
   const [bulkDifficulty, setBulkDifficulty] = useState<BotDifficulty | ''>('')
   const [password, setPassword] = useState('')
-  const nativeReady = useWebHelperPromptStore(state => state.nativeReady)
+  const nativeReady = useWebHelperPromptStore((state) => state.nativeReady)
   const [requirePguard, setRequirePguard] = useState(room.requirePguard === true)
   const needsHelper = isWebRuntime() && !nativeReady
   const [legacyMode, setLegacyMode] = useState(room.legacyMode === true)
@@ -131,6 +134,7 @@ export function RoomSettingsModal({
   const mapAvailable =
     (catalogUnavailable && mode === currentChoice && selectedMapId === room.mapId) ||
     availableMaps.some((map) => map.id === selectedMapId)
+  const showBotDifficulty = Boolean(room.defaultBotDifficulty) && mode !== 'winter_ffa'
 
   return (
     <>
@@ -139,7 +143,7 @@ export function RoomSettingsModal({
         vguiTitlebar={false}
         onClose={close}
         tabIndex={-1}
-        className="custom-room-dialog my-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-none border border-white/20 bg-neutral-950 outline-none"
+        className="custom-room-dialog my-auto flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-4xl flex-col overflow-hidden rounded-none border border-white/20 bg-neutral-950 outline-none"
         labelledBy="room-settings-title"
         describedBy="room-settings-description"
       >
@@ -151,10 +155,12 @@ export function RoomSettingsModal({
           closeLabel={t('customRoom.close')}
           busy={saving}
           onClose={close}
+          className="shrink-0 py-4"
         />
 
+        {/* Only the settings area may scroll; the footer stays pinned below it. */}
         <form
-          className="grid gap-5 p-6"
+          className="room-settings-form flex min-h-0 flex-1 flex-col"
           onSubmit={(event) => {
             event.preventDefault()
             if (
@@ -170,7 +176,8 @@ export function RoomSettingsModal({
                 mode: selectedMode,
                 mapId: selectedMapId,
                 ...((gameForMode(selectedMode) === 'cs16' && requirePguard) !== !!room.requirePguard
-                  ? { requirePguard: gameForMode(selectedMode) === 'cs16' && requirePguard } : {}),
+                  ? { requirePguard: gameForMode(selectedMode) === 'cs16' && requirePguard }
+                  : {}),
                 technicalTimeouts,
                 ...(bulkDifficulty && mode !== 'winter_ffa'
                   ? { botDifficulty: bulkDifficulty }
@@ -184,317 +191,343 @@ export function RoomSettingsModal({
               })
           }}
         >
-          <Field label={t('customRoom.title')}>
-            <input
-              ref={nameRef}
-              className={fieldClass}
-              required
-              minLength={3}
-              maxLength={48}
-              value={name}
-              disabled={saving}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </Field>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label={t('customRoom.mode')}>
-              <select
-                className={fieldClass}
-                value={mode}
-                disabled={saving}
-                onChange={(event) => {
-                  const nextMode = event.target.value as RoomModeChoice
-                  setMode(nextMode)
-                  if (!maps.some((map) => map.id === mapId && supportsChoice(map, nextMode)))
-                    setMapId(maps.find((map) => supportsChoice(map, nextMode))?.id ?? '')
-                }}
-              >
-                {!modeAvailable && (
-                  <option value={mode} disabled hidden>
-                    {t(customModeLabel(mode))}
-                  </option>
+          <div className="room-settings-body grid min-h-0 flex-1 content-start gap-x-6 gap-y-4 overflow-y-auto p-5 md:grid-cols-2">
+            <div className="grid min-w-0 content-start gap-3">
+              <Field label={t('customRoom.title')}>
+                <input
+                  ref={nameRef}
+                  className={fieldClass}
+                  required
+                  minLength={3}
+                  maxLength={48}
+                  value={name}
+                  disabled={saving}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </Field>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label={t('customRoom.mode')}>
+                  <select
+                    className={fieldClass}
+                    value={mode}
+                    disabled={saving}
+                    onChange={(event) => {
+                      const nextMode = event.target.value as RoomModeChoice
+                      setMode(nextMode)
+                      if (!maps.some((map) => map.id === mapId && supportsChoice(map, nextMode)))
+                        setMapId(maps.find((map) => supportsChoice(map, nextMode))?.id ?? '')
+                    }}
+                  >
+                    {!modeAvailable && (
+                      <option value={mode} disabled hidden>
+                        {t(customModeLabel(mode))}
+                      </option>
+                    )}
+                    {modes.map((candidate) => (
+                      <option key={candidate} value={candidate}>
+                        {t(customModeLabel(candidate))}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={t('customRoom.map')}>
+                  <select
+                    className={fieldClass}
+                    value={selectedMapId}
+                    disabled={saving || !availableMaps.length}
+                    onChange={(event) => setMapId(event.target.value)}
+                  >
+                    {!availableMaps.length && <option value="">{t('legacy.customNoMaps')}</option>}
+                    {selectedMapId && !availableMaps.some((map) => map.id === selectedMapId) && (
+                      <option value={selectedMapId}>{selectedMapId}</option>
+                    )}
+                    {availableMaps.map((map) => (
+                      <option key={map.id} value={map.id}>
+                        {map.displayName}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <div className="grid gap-x-3 gap-y-1 sm:grid-cols-2">
+                <Field
+                  label={t('customRoom.password')}
+                  className={showBotDifficulty ? undefined : 'sm:col-span-2'}
+                >
+                  <input
+                    className={fieldClass}
+                    value={password}
+                    disabled={saving}
+                    type="password"
+                    autoComplete="new-password"
+                    maxLength={64}
+                    minLength={4}
+                    placeholder={t(
+                      room.hasPassword ? 'customRoom.replacePassword' : 'customRoom.optionalPassword'
+                    )}
+                    aria-describedby="room-password-hint"
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                </Field>
+                {showBotDifficulty && (
+                  <Field label={t('roomLobby.setAllBots')}>
+                    <select
+                      className={fieldClass}
+                      value={bulkDifficulty}
+                      disabled={saving || disabled}
+                      onChange={(event) => {
+                        const value = event.currentTarget.value
+                        setBulkDifficulty(isBotDifficulty(value) ? value : '')
+                      }}
+                    >
+                      <option value="">{t('roomLobby.keepDifficulties')}</option>
+                      {BOT_DIFFICULTIES.map((level) => (
+                        <option key={level} value={level}>
+                          {t(`roomLobby.difficulty.${level}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
                 )}
-                {modes.map((candidate) => (
-                  <option key={candidate} value={candidate}>
-                    {t(customModeLabel(candidate))}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t('customRoom.map')}>
-              <select
-                className={fieldClass}
-                value={selectedMapId}
-                disabled={saving || !availableMaps.length}
-                onChange={(event) => setMapId(event.target.value)}
-              >
-                {!availableMaps.length && <option value="">{t('legacy.customNoMaps')}</option>}
-                {selectedMapId && !availableMaps.some((map) => map.id === selectedMapId) && (
-                  <option value={selectedMapId}>{selectedMapId}</option>
-                )}
-                {availableMaps.map((map) => (
-                  <option key={map.id} value={map.id}>
-                    {map.displayName}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
-          {room.defaultBotDifficulty && mode !== 'winter_ffa' && (
-            <Field label={t('roomLobby.setAllBots')}>
-              <select
-                className={fieldClass}
-                value={bulkDifficulty}
-                disabled={saving || disabled}
-                onChange={(event) => {
-                  const value = event.currentTarget.value
-                  setBulkDifficulty(isBotDifficulty(value) ? value : '')
-                }}
-              >
-                <option value="">{t('roomLobby.keepDifficulties')}</option>
-                {BOT_DIFFICULTIES.map((level) => (
-                  <option key={level} value={level}>
-                    {t(`roomLobby.difficulty.${level}`)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
-          <div className="flex items-center gap-2">
-            <label className="flex items-center gap-2 text-sm text-neutral-200">
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 rounded-none accent-sky-400"
-                checked={allowsLegacyMode && legacyMode}
-                disabled={saving || disabled || !allowsLegacyMode}
-                onChange={(event) => setLegacyMode(event.target.checked)}
-              />
-              {t('customRoom.legacyMode')}
-            </label>
-            <HelpTooltip text={t('customRoom.legacyModeHint')} />
-          </div>
-          <div className="grid gap-2">
-            <label className="flex items-center gap-2 text-sm text-neutral-200">
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 rounded-none accent-sky-400"
-                checked={friendlyFire}
-                disabled={saving || disabled}
-                onChange={(event) => setFriendlyFire(event.target.checked)}
-                aria-describedby="room-friendly-fire-hint"
-              />
-              {t('customRoom.friendlyFire')}
-            </label>
-            <p id="room-friendly-fire-hint" className="min-h-5 text-xs text-neutral-400">
-              {t('customRoom.friendlyFireHint')}
-            </p>
-          </div>
-          {gameForMode(selectedMode) === 'cs16' && (
-            <div className="grid gap-2">
-              <label className="flex items-center gap-2 text-sm text-neutral-200">
-                <input type="checkbox" className="size-4 shrink-0 rounded-none accent-sky-400"
-                  checked={requirePguard} disabled={saving || disabled || (needsHelper && !requirePguard)}
-                  aria-describedby={needsHelper ? 'room-pguard-hint' : undefined}
-                  onChange={event => setRequirePguard(event.target.checked)} />
-                {t('pguard.require')}
-              </label>
-              {needsHelper && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <p id="room-pguard-hint" className="text-xs text-neutral-400">{t('pguard.hostHelper')}</p>
-                  <Button type="button" variant="ghost" disabled={saving || disabled}
-                    onClick={() => void verifyInstalledNativeHelper()}>{t('webHelper.checkRust')}</Button>
+                <p id="room-password-hint" className={twMerge(hintClass, 'sm:col-span-2')}>
+                  {room.hasPassword ? t('customRoom.passwordHint') : ''}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid min-w-0 content-start gap-3">
+              <div className="flex items-center gap-2">
+                <label className={toggleClass}>
+                  <input
+                    type="checkbox"
+                    className={checkboxClass}
+                    checked={allowsLegacyMode && legacyMode}
+                    disabled={saving || disabled || !allowsLegacyMode}
+                    onChange={(event) => setLegacyMode(event.target.checked)}
+                  />
+                  {t('customRoom.legacyMode')}
+                </label>
+                <HelpTooltip text={t('customRoom.legacyModeHint')} />
+              </div>
+              <div className="flex items-center gap-2">
+                <label className={toggleClass}>
+                  <input
+                    type="checkbox"
+                    className={checkboxClass}
+                    checked={friendlyFire}
+                    disabled={saving || disabled}
+                    onChange={(event) => setFriendlyFire(event.target.checked)}
+                  />
+                  {t('customRoom.friendlyFire')}
+                </label>
+                <HelpTooltip text={t('customRoom.friendlyFireHint')} />
+              </div>
+              {gameForMode(selectedMode) === 'cs16' && (
+                <div className="grid gap-1">
+                  <label className={toggleClass}>
+                    <input
+                      type="checkbox"
+                      className={checkboxClass}
+                      checked={requirePguard}
+                      disabled={saving || disabled || (needsHelper && !requirePguard)}
+                      aria-describedby={needsHelper ? 'room-pguard-hint' : undefined}
+                      onChange={(event) => setRequirePguard(event.target.checked)}
+                    />
+                    {t('pguard.require')}
+                  </label>
+                  {needsHelper && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p id="room-pguard-hint" className={hintClass}>
+                        {t('pguard.hostHelper')}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="h-8 px-2 text-xs"
+                        disabled={saving || disabled}
+                        onClick={() => void verifyInstalledNativeHelper()}
+                      >
+                        {t('webHelper.checkRust')}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+              {selectedMode !== 'ffa' && selectedMode !== 'arena' && (
+                <div className="flex items-center gap-2">
+                  <label className={toggleClass}>
+                    <input
+                      type="checkbox"
+                      className={checkboxClass}
+                      checked={technicalTimeouts}
+                      disabled={saving || disabled}
+                      onChange={(event) => setTechnicalTimeouts(event.target.checked)}
+                    />
+                    {t('customRoom.technicalTimeouts')}
+                  </label>
+                  <HelpTooltip text={t('customRoom.technicalTimeoutHint')} />
+                </div>
+              )}
+              {allowsMoney && (
+                <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-3 gap-y-1">
+                  <label className={toggleClass}>
+                    <input
+                      type="checkbox"
+                      className={checkboxClass}
+                      checked={customMoney}
+                      disabled={saving}
+                      onChange={(event) => setCustomMoney(event.target.checked)}
+                    />
+                    {t('customRoom.customMoney')}
+                  </label>
+                  <input
+                    type="number"
+                    className={fieldClass}
+                    min={800}
+                    max={16000}
+                    step={1}
+                    required={customMoney}
+                    disabled={saving || !customMoney}
+                    value={customMoney ? startingMoney : '800'}
+                    onChange={(event) => setStartingMoney(event.target.value)}
+                    aria-label={t('customRoom.startingMoney')}
+                    aria-describedby="room-money-hint"
+                  />
+                  <p id="room-money-hint" className={twMerge(hintClass, 'col-span-2')}>
+                    {t('customRoom.moneyHint')}
+                  </p>
+                </div>
+              )}
+              {allowsRoundTime && (
+                <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-3 gap-y-1">
+                  <label className={toggleClass}>
+                    <input
+                      type="checkbox"
+                      className={checkboxClass}
+                      checked={customRoundTime}
+                      disabled={saving}
+                      onChange={(event) => setCustomRoundTime(event.target.checked)}
+                    />
+                    {t('customRoom.customRoundTime')}
+                  </label>
+                  <input
+                    type="number"
+                    className={fieldClass}
+                    min={1}
+                    max={9}
+                    step={0.01}
+                    required={customRoundTime}
+                    disabled={saving || !customRoundTime}
+                    value={customRoundTime ? roundTime : ''}
+                    onChange={(event) => setRoundTime(event.target.value)}
+                    aria-label={t('customRoom.roundTime')}
+                    aria-describedby="room-round-time-hint"
+                  />
+                  <p id="room-round-time-hint" className={twMerge(hintClass, 'col-span-2')}>
+                    {t('customRoom.roundTimeHint')}
+                  </p>
                 </div>
               )}
             </div>
-          )}
-          {selectedMode !== 'ffa' && selectedMode !== 'arena' && (
-            <div className="flex items-center gap-2">
-              <label className="flex items-center gap-2 text-sm text-neutral-200">
-                <input
-                  type="checkbox"
-                  className="size-4 shrink-0 rounded-none accent-sky-400"
-                  checked={technicalTimeouts}
-                  disabled={saving || disabled}
-                  onChange={(event) => setTechnicalTimeouts(event.target.checked)}
-                />
-                {t('customRoom.technicalTimeouts')}
-              </label>
-              <HelpTooltip text={t('customRoom.technicalTimeoutHint')} />
-            </div>
-          )}
-          {allowsMoney && (
-            <div className="grid gap-2">
-              <label className="flex items-center gap-2 text-sm text-neutral-200">
-                <input
-                  type="checkbox"
-                  className="size-4 shrink-0 rounded-none accent-sky-400"
-                  checked={customMoney}
-                  disabled={saving}
-                  onChange={(event) => setCustomMoney(event.target.checked)}
-                />
-                {t('customRoom.customMoney')}
-              </label>
-              <Field label={t('customRoom.startingMoney')}>
-                <input
-                  type="number"
-                  className={fieldClass}
-                  min={800}
-                  max={16000}
-                  step={1}
-                  required={customMoney}
-                  disabled={saving || !customMoney}
-                  value={customMoney ? startingMoney : '800'}
-                  onChange={(event) => setStartingMoney(event.target.value)}
-                  aria-describedby="room-money-hint"
-                />
-              </Field>
-              <p id="room-money-hint" className="min-h-5 text-xs text-neutral-400">
-                {t('customRoom.moneyHint')}
-              </p>
-            </div>
-          )}
-          {allowsRoundTime && (
-            <div className="grid gap-2">
-              <label className="flex items-center gap-2 text-sm text-neutral-200">
-                <input
-                  type="checkbox"
-                  className="size-4 shrink-0 rounded-none accent-sky-400"
-                  checked={customRoundTime}
-                  disabled={saving}
-                  onChange={(event) => setCustomRoundTime(event.target.checked)}
-                />
-                {t('customRoom.customRoundTime')}
-              </label>
-              <Field label={t('customRoom.roundTime')}>
-                <input
-                  type="number"
-                  className={fieldClass}
-                  min={1}
-                  max={9}
-                  step={0.01}
-                  required={customRoundTime}
-                  disabled={saving || !customRoundTime}
-                  value={customRoundTime ? roundTime : ''}
-                  onChange={(event) => setRoundTime(event.target.value)}
-                  aria-describedby="room-round-time-hint"
-                />
-              </Field>
-              <p id="room-round-time-hint" className="min-h-5 text-xs text-neutral-400">
-                {t('customRoom.roundTimeHint')}
-              </p>
-            </div>
-          )}
-          <div className="grid gap-2">
-            <Field label={t('customRoom.password')}>
-              <input
-                className={fieldClass}
-                value={password}
-                disabled={saving}
-                type="password"
-                autoComplete="new-password"
-                maxLength={64}
-                minLength={4}
-                placeholder={t(
-                  room.hasPassword ? 'customRoom.replacePassword' : 'customRoom.optionalPassword'
-                )}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </Field>
-            <p className="min-h-5 text-xs text-neutral-400">
-              {room.hasPassword ? t('customRoom.passwordHint') : ''}
-            </p>
-          </div>
-          {betting && (
-            <div className="grid gap-2 border border-white/15 bg-black/25 p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-amber-200">
-                {t('customRoom.betTitle')}
-              </div>
-              <p id="room-bet-hint" className="min-h-10 text-xs text-neutral-400">
-                {t('customRoom.betHint')}
-              </p>
-              <div
-                className="grid grid-cols-3 gap-1.5 sm:grid-cols-6"
-                role="group"
-                aria-label={t('customRoom.betPerTeam')}
-                aria-describedby="room-bet-hint"
-              >
-                <button
-                  type="button"
-                  className={twMerge(
-                    'flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-none border border-white/30 px-1 text-xs text-neutral-200',
-                    betMinor === null && 'border-amber-200 bg-amber-200/15 text-amber-100'
-                  )}
-                  aria-pressed={betMinor === null}
-                  disabled={saving}
-                  onClick={() => {
-                    setBetMinor(null)
-                    setCustomBetText('')
-                  }}
-                >
-                  {t('customRoom.betNoBet')}
-                </button>
-                {betting.presets.map((preset) => (
-                  <button
-                    key={preset.localMinor}
-                    type="button"
-                    className={twMerge(
-                      'flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-none border border-white/30 px-1 tabular-nums',
-                      betMinor === preset.localMinor &&
-                        'border-amber-200 bg-amber-200/15 text-amber-100'
-                    )}
-                    aria-pressed={betMinor === preset.localMinor}
-                    disabled={saving}
-                    onClick={() => {
-                      setBetMinor(preset.localMinor)
-                      setCustomBetText('')
-                    }}
+
+            {betting && (
+              <div className="grid min-w-0 gap-2 border border-white/15 bg-black/25 p-3 md:col-span-2">
+                <div className="flex items-center gap-2 text-sm font-semibold text-amber-200">
+                  {t('customRoom.betTitle')}
+                </div>
+                <p id="room-bet-hint" className={hintClass}>
+                  {t('customRoom.betHint')}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <div
+                    className="flex flex-wrap gap-1.5"
+                    role="group"
+                    aria-label={t('customRoom.betPerTeam')}
+                    aria-describedby="room-bet-hint"
                   >
-                    <span className="text-sm font-semibold leading-none">
-                      {formatLocalMinor(preset.localMinor, betting.currency.symbol, language)}
-                    </span>
-
-                  </button>
-                ))}
-              </div>
-              {betting.custom.enabled && (
-                <label className="flex flex-wrap items-center gap-2 text-xs text-neutral-200">
-                  <span className="shrink-0">{t('customRoom.betCustom')}</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="text-sm">{betting.currency.symbol}</span>
-                    <input
-                      type="number"
-                      min={0.01}
-                      step={0.01}
-                      inputMode="decimal"
-                      value={customBetText}
+                    <button
+                      type="button"
+                      className={twMerge(
+                        'flex h-10 min-w-20 flex-col items-center justify-center gap-0.5 rounded-none border border-white/30 px-3 text-xs text-neutral-200',
+                        betMinor === null && 'border-amber-200 bg-amber-200/15 text-amber-100'
+                      )}
+                      aria-pressed={betMinor === null}
                       disabled={saving}
-                      placeholder={t('customRoom.betCustomPlaceholder')}
-                      onChange={(event) => {
-                        const next = event.target.value
-                        setCustomBetText(next)
-                        const minor = Math.round(Number(next) * 100)
-                        const pcash =
-                          Number.isFinite(minor) && minor >= 1
-                            ? localMinorToPcash(minor, betting.currency.localPerPcashMicros)
-                            : 0
-                        setBetMinor(pcash >= 1 && pcash <= 1_000_000 ? minor : null)
+                      onClick={() => {
+                        setBetMinor(null)
+                        setCustomBetText('')
                       }}
-                      className="h-8 w-28 rounded-none border border-white/30 bg-black/40 px-2 text-sm tabular-nums text-white outline-none focus:border-amber-200"
-                      aria-label={t('customRoom.betCustom')}
-                    />
-                  </span>
+                    >
+                      {t('customRoom.betNoBet')}
+                    </button>
+                    {betting.presets.map((preset) => (
+                      <button
+                        key={preset.localMinor}
+                        type="button"
+                        className={twMerge(
+                          'flex h-10 min-w-20 flex-col items-center justify-center gap-0.5 rounded-none border border-white/30 px-3 tabular-nums',
+                          betMinor === preset.localMinor &&
+                            'border-amber-200 bg-amber-200/15 text-amber-100'
+                        )}
+                        aria-pressed={betMinor === preset.localMinor}
+                        disabled={saving}
+                        onClick={() => {
+                          setBetMinor(preset.localMinor)
+                          setCustomBetText('')
+                        }}
+                      >
+                        <span className="text-sm font-semibold leading-none">
+                          {formatLocalMinor(preset.localMinor, betting.currency.symbol, language)}
+                        </span>
 
-                </label>
-              )}
-            </div>
-          )}
-          <p className="h-12 overflow-y-auto text-sm text-red-400" role="status">
-            {error ? t('customRoom.saveFailed') : ''}
-          </p>
-          <footer className="flex justify-end gap-3 border-t border-white/10 pt-5">
+                      </button>
+                    ))}
+                  </div>
+                  {betting.custom.enabled && (
+                    <label className="flex flex-wrap items-center gap-2 text-xs text-neutral-200">
+                      <span className="shrink-0">{t('customRoom.betCustom')}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="text-sm">{betting.currency.symbol}</span>
+                        <input
+                          type="number"
+                          min={0.01}
+                          step={0.01}
+                          inputMode="decimal"
+                          value={customBetText}
+                          disabled={saving}
+                          placeholder={t('customRoom.betCustomPlaceholder')}
+                          onChange={(event) => {
+                            const next = event.target.value
+                            setCustomBetText(next)
+                            const minor = Math.round(Number(next) * 100)
+                            const pcash =
+                              Number.isFinite(minor) && minor >= 1
+                                ? localMinorToPcash(minor, betting.currency.localPerPcashMicros)
+                                : 0
+                            setBetMinor(pcash >= 1 && pcash <= 1_000_000 ? minor : null)
+                          }}
+                          className="h-10 w-28 rounded-none border border-white/30 bg-black/40 px-2 text-sm tabular-nums text-white outline-none focus:border-amber-200"
+                          aria-label={t('customRoom.betCustom')}
+                        />
+                      </span>
+
+                    </label>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <footer className="room-settings-footer flex shrink-0 items-center gap-4 border-t border-white/10 px-5 py-3">
+            <p
+              className="h-10 min-w-0 flex-1 overflow-y-auto text-sm leading-5 text-red-400"
+              role="status"
+            >
+              {error ? t('customRoom.saveFailed') : ''}
+            </p>
             <Button
               type="submit"
-              className="min-w-40"
+              className="min-w-40 shrink-0"
               disabled={
                 disabled ||
                 saving ||
