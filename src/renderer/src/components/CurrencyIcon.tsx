@@ -5,6 +5,7 @@ import pointsCoin from '../assets/currency-points.svg'
 import papaCashCoin from '../assets/currency-pcash.svg'
 import { formatPCashPair } from '../../../shared/community-currency'
 import { usePartnerBrandingStore } from '../features/partner-branding/partner-branding.store'
+import { usePointsHidden } from '../features/partner-branding/use-points-hidden'
 
 export type CurrencyKind = 'POINTS' | 'P_CASH'
 
@@ -31,7 +32,9 @@ export function CurrencyBalance({
   amount: number
   action?: ReactNode
   className?: string
-}): JSX.Element {
+}): JSX.Element | null {
+  const pointsHidden = usePointsHidden()
+  if (currency === 'POINTS' && pointsHidden) return null
   return (
     <div
       className={twMerge(
@@ -102,8 +105,9 @@ export function CurrencyAmount({
   locale?: string
   showTooltip?: boolean
   animated?: boolean
-}): JSX.Element {
+}): JSX.Element | null {
   const presentation = currencyPresentation[currency]
+  const pointsHidden = usePointsHidden()
   // A prioritized community peg shows the local amount first, e.g.
   // ₱1,400.00 (350 PCash), everywhere PCash is displayed.
   const communityCurrency = usePartnerBrandingStore((state) => state.currency)
@@ -121,6 +125,7 @@ export function CurrencyAmount({
     ? `${localPair.primary} (${localPair.secondary})`
     : `${amount.toLocaleString(locale)}`
 
+  if (currency === 'POINTS' && pointsHidden) return null
   return (
     <span
       ref={anchorRef}

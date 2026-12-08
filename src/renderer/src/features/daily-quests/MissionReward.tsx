@@ -10,6 +10,7 @@ import { SkinModelThumbnail } from '../skins/SkinModelThumbnail'
 import { ensureStickerArtwork, useInventoryStore } from '../inventory/inventory.store'
 import { useTranslation } from '../i18n/i18n'
 import { useCommunityCurrency, formatPCashText } from '../partner-branding/use-community-currency'
+import { usePointsHidden } from '../partner-branding/use-points-hidden'
 
 export function MissionReward({
   quest,
@@ -24,6 +25,7 @@ export function MissionReward({
 }) {
   const { t, language } = useTranslation()
   const communityCurrency = useCommunityCurrency()
+  const pointsHidden = usePointsHidden()
   const reward = isDailyQuestReward(quest.reward)
     ? quest.reward
     : { type: 'POINTS' as const, amount: quest.rewardPoints }
@@ -74,7 +76,9 @@ export function MissionReward({
       </span>
     </>
   )
-  if (reward.type === 'POINTS') return <div className={rewardClass}>{content}</div>
+  // The empty box keeps the mission row's geometry when Points are hidden.
+  if (reward.type === 'POINTS')
+    return <div className={rewardClass}>{pointsHidden ? null : content}</div>
   return (
     <Button
       variant="ghost"

@@ -1,4 +1,5 @@
 import { StickerViewport } from '../sticker-editor/StickerViewport'
+import { usePointsHidden } from '../partner-branding/use-points-hidden'
 import { getCachedSkinModel } from '../skins/skin-model-cache'
 import { RotatableSticker } from '../inventory/RotatableSticker'
 import { launcherAudio } from '../audio/audio.manager'
@@ -205,14 +206,15 @@ export function RewardReveal({
   const { language, t } = useTranslation()
   const text = translations[language]
   const theme = useEffectiveLauncherTheme()
-  const prizes = useMemo(
-    () =>
-      combineRewards(receipts).sort(
-        (a, b) =>
-          skinRarityOrder.indexOf(rewardRarity(a)) - skinRarityOrder.indexOf(rewardRarity(b))
-      ),
-    [receipts]
-  )
+  const pointsHidden = usePointsHidden()
+  const prizes = useMemo(() => {
+    const all = combineRewards(receipts).sort(
+      (a, b) => skinRarityOrder.indexOf(rewardRarity(a)) - skinRarityOrder.indexOf(rewardRarity(b))
+    )
+    // A receipt that holds nothing but Points still has to be acknowledged.
+    const visible = pointsHidden ? all.filter((reward) => reward.type !== 'POINTS') : all
+    return visible.length ? visible : all
+  }, [receipts, pointsHidden])
   const [exposed, setExposed] = useState(0)
   useEffect(() => {
     if (!active || exposed >= prizes.length) return

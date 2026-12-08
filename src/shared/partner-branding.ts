@@ -64,6 +64,8 @@ export interface PartnerBrandingResponse {
 export interface CommunityShop {
   pcashOnly: boolean
   pointsPerPcash: number
+  /** Members do not see Points anywhere in the launcher. */
+  pointsDisabled: boolean
 }
 
 export function parseCommunityShop(value: unknown): CommunityShop | null {
@@ -72,13 +74,18 @@ export function parseCommunityShop(value: unknown): CommunityShop | null {
   if (
     typeof value !== 'object' ||
     typeof shop.pcashOnly !== 'boolean' ||
+    (shop.pointsDisabled !== undefined && typeof shop.pointsDisabled !== 'boolean') ||
     typeof shop.pointsPerPcash !== 'number' ||
     !Number.isSafeInteger(shop.pointsPerPcash) ||
     shop.pointsPerPcash < 1 ||
     shop.pointsPerPcash > 1_000_000
   )
     throw new Error('Invalid community shop policy.')
-  return { pcashOnly: shop.pcashOnly, pointsPerPcash: shop.pointsPerPcash }
+  return {
+    pcashOnly: shop.pcashOnly,
+    pointsPerPcash: shop.pointsPerPcash,
+    pointsDisabled: shop.pointsDisabled === true
+  }
 }
 
 export interface PartnerVipView {

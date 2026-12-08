@@ -1,4 +1,5 @@
 import { useRewardInbox } from '../rewards/reward-inbox.store'
+import { usePointsHidden } from '../partner-branding/use-points-hidden'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { LoaderCircle, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
@@ -83,6 +84,7 @@ export function SkinGiftOverlay(): JSX.Element | null {
   // different account is simply ignored here, which keeps a sign-out from
   // needing an effect that clears state during a render pass.
   const gift = safeToShow ? loadedGift : null
+  const pointsHidden = usePointsHidden()
   const dismissedGiftId =
     accountId !== null && dismissal?.accountId === accountId ? dismissal.giftId : null
 
@@ -187,6 +189,9 @@ export function SkinGiftOverlay(): JSX.Element | null {
   }
 
   if (!gift) return null
+  // A community that hides Points only offers the other choices, when there are any.
+  const shown = pointsHidden ? gift.choices.filter((choice) => choice.type !== 'POINTS') : gift.choices
+  const choices = shown.length ? shown : gift.choices
 
   const showingChoices = stage !== 'intro'
   const finished = stage === 'claimed'
@@ -331,7 +336,7 @@ export function SkinGiftOverlay(): JSX.Element | null {
             </header>
 
             <div className="grid gap-5 md:grid-cols-3">
-              {gift.choices.map((choice, index) => {
+              {choices.map((choice, index) => {
                 const selected = selectedId === choice.id
                 const lockedOut = selectedId !== null && !selected
                 const currency = choice.type !== 'SKIN'

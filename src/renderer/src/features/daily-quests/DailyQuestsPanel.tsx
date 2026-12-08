@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
 import { MissionReward } from './MissionReward'
+import { usePointsHidden } from '../partner-branding/use-points-hidden'
 import { useEffect, useMemo, useState } from 'react'
 import type {
   DailyQuest,
@@ -42,6 +43,7 @@ export function DailyQuestsPanel({
   revealMatchProgress = false
 }: DailyQuestsPanelProps): React.JSX.Element {
   const { t } = useTranslation()
+  const pointsHidden = usePointsHidden()
   const quests = useMemo<DailyQuest[]>(
     () =>
       [...(rewards?.quests ?? snapshot?.quests ?? [])].sort(
@@ -98,7 +100,7 @@ export function DailyQuestsPanel({
           )}
         </div>
         {rewards ? (
-          <div className="text-right">
+          <div className={pointsHidden ? 'invisible text-right' : 'text-right'}>
             <p className="text-xs uppercase tracking-[0.14em] text-white/45">
               {t('mission.points')}
             </p>
@@ -206,7 +208,7 @@ export function DailyQuestsPanel({
           </div>
         )}
       </div>
-      {rewards && rewards.pointChanges.length > 0 && (
+      {rewards && !pointsHidden && rewards.pointChanges.length > 0 && (
         <div
           className={`mt-4 border-t border-white/10 pt-3 transition-all duration-500 ${
             revealMatchProgress && !revealFinished
