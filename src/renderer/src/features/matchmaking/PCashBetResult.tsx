@@ -129,10 +129,9 @@ export function PCashBetResult({
   if (!eligible) return null
   const same = state.matchId === matchId && state.ownerId === ownerId
   const snapshot = same ? state.snapshot : null
-  // Default players and members of betting-disabled communities must never
-  // see any betting UI, so the card stays hidden until a loaded snapshot
-  // proves the player can bet or already placed a stake for this match.
-  if (!snapshot || (!snapshot.enabled && !snapshot.bet)) return null
+  // The card stays hidden until a loaded snapshot proves the player placed a
+  // stake for this match; a match without a stake shows no betting UI at all.
+  if (!snapshot?.bet) return null
   // A queued stake is never presented as winnings before the server settles it.
   return (
     <PCashBetResultView
