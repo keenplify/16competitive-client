@@ -5,11 +5,34 @@ use std::{
     collections::HashSet,
     io::Read,
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         LazyLock,
     },
 };
 static BUSY: AtomicBool = AtomicBool::new(false);
+// A catalog download holds the asset lock for its whole run. A match that
+// needs its own files must not wait behind it, so the catalog stops between
+// files while a match is being prepared and is started again later.
+static MATCH_PENDING: AtomicUsize = AtomicUsize::new(0);
+const CATALOG_PAUSED: &str = "ASSET_SYNC_PAUSED";
+struct MatchPending;
+impl MatchPending {
+    fn begin() -> Self {
+        MATCH_PENDING.fetch_add(1, Ordering::SeqCst);
+        Self
+    }
+}
+impl Drop for MatchPending {
+    fn drop(&mut self) {
+        MATCH_PENDING.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+fn catalog_must_yield(match_id: Option<&str>) -> bool {
+    match_id.is_none() && MATCH_PENDING.load(Ordering::SeqCst) > 0
+}
+fn paused_progress(old: Progress) -> Progress {
+    Progress { status: "idle".into(), current_file: None, error_code: None, ..old }
+}
 pub fn busy() -> bool {
     BUSY.load(Ordering::Relaxed)
 }
@@ -556,6 +579,7 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
         fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
         let total = manifest.assets.len();
         for (index, asset) in manifest.assets.iter().enumerate() {
+            if catalog_must_yield(match_id) { return Err(CATALOG_PAUSED.into()); }
             if match_id.is_some() { crate::desktop_session::report_progress("assets", index, total); }
             let expected = hash_for(asset, match_id.is_none())?;
             write_progress(&Progress {
@@ -634,7 +658,7 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
         Ok(())
     })();
     if let Err(error) = &result {
-        write_progress(&failed_progress(status(), error));
+        write_progress(&if error == CATALOG_PAUSED { paused_progress(status()) } else { failed_progress(status(), error) });
     }
     result
 }
@@ -644,6 +668,7 @@ pub fn prepare_match(
     origin: &str,
     token: &str,
 ) -> Result<(), String> {
+    let _pending = MatchPending::begin();
     sync(root, origin, token, Some(&connection.match_id), true)
 }
 fn catalog_destinations(prefs: &crate::Preferences, game: Option<&str>, policy: Option<&crate::managed_installations::Policy>) -> Result<Vec<PathBuf>, String> {
@@ -679,7 +704,7 @@ pub fn start_catalog(origin: String, token: String, _repair: bool, game: Option<
         // Reuse verified cache content, but install it into every configured adapter.
         for (index, root) in destinations.iter().enumerate() {
             if let Err(error) = sync(root, &origin, &token, None, index + 1 == destinations.len()) {
-                write_progress(&failed_progress(status(), &error));
+                if error != CATALOG_PAUSED { write_progress(&failed_progress(status(), &error)); }
                 break;
             }
         }
@@ -691,6 +716,20 @@ pub fn start_catalog(origin: String, token: String, _repair: bool, game: Option<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn catalog_yields_only_while_a_match_is_being_prepared() {
+        assert!(!catalog_must_yield(None));
+        {
+            let _pending = MatchPending::begin();
+            assert!(catalog_must_yield(None));
+            assert!(!catalog_must_yield(Some("match")));
+            let paused = paused_progress(Progress { status: "syncing".into(), completed_files: 80, total_files: 100, current_file: Some("a.mdl".into()), error_code: None });
+            assert_eq!((paused.status.as_str(), paused.completed_files, paused.total_files), ("idle", 80, 100));
+            assert!(paused.current_file.is_none() && paused.error_code.is_none());
+        }
+        assert!(!catalog_must_yield(None));
+    }
 
     #[test]
     fn failed_download_keeps_filename_counts_and_only_a_safe_error_code() {
