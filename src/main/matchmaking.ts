@@ -49,6 +49,7 @@ import {
   canUseMatchFastDlFallback,
   isPreloadingMatchMap,
   clearMatchAssetPreload,
+  releaseCatalogDownloads,
   startMatchAssetPreload,
   startSkinAssetSync,
   waitForMatchAssetPreload
@@ -1372,7 +1373,8 @@ class MatchmakingConnection {
     }
     this.fastDlMatchIds.add(matchId)
     console.warn('[MatchAssets] using in-game resource download', { matchId, reason })
-    clearMatchAssetPreload(matchId)
+    // The game is still about to start; keep background downloads paused.
+    clearMatchAssetPreload(matchId, false)
     this.notify({
       type: 'match_assets_progress',
       matchId,
@@ -1383,6 +1385,7 @@ class MatchmakingConnection {
   }
 
   private handleGameProcessExit(matchId: string, code: number | null, signal: string | null): void {
+    releaseCatalogDownloads(matchId)
     if (this.warmupMatchIds.has(matchId)) {
       this.notify({ type: 'game_process_exited', matchId, code, signal, whileQueued: true })
       if (this.warmupMatchId === matchId) {

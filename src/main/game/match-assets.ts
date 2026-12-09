@@ -6,6 +6,7 @@ import { link, mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/
 import { dirname } from 'node:path'
 import { getSessionToken } from '../auth'
 import { prepareSkinStorage } from './shared-skin-storage'
+import { createCatalogDownloadHold } from '../../shared/catalog-download-hold'
 import {
   isBundledPingAssetPath,
   isFinishAssetPath,
@@ -58,6 +59,10 @@ const preloadControllers = new Map<string, AbortController>()
 const optionalMusicControllers = new Map<string, AbortController>()
 const fastDlEligibleMatches = new Set<string>()
 const mapPreloadMatches = new Set<string>()
+const catalogHold = createCatalogDownloadHold()
+
+/** Let the background catalog continue once this match no longer needs the connection. */
+export const releaseCatalogDownloads = (matchId: string): void => catalogHold.release(matchId)
 
 export const canUseMatchFastDlFallback = (matchId: string): boolean =>
   fastDlEligibleMatches.has(matchId)
@@ -534,6 +539,7 @@ const syncSkinAssets = async (
       console.info('[MatchAssets] catalog asset started', { path: asset.path })
       const destination = await catalogDestinationFor(storage, asset.path)
       if (!(await hasExpectedHash(destination, asset.sha256, asset.path))) {
+        await catalogHold.whenFree()
         const fileUrl = new URL('/skins/assets/file', base)
         fileUrl.searchParams.set('path', asset.path)
         activeDownloads.add(asset.path)
@@ -593,6 +599,7 @@ const syncSkinAssets = async (
     })
   )
   for (const asset of stickerAssets as CatalogAsset[]) {
+    await catalogHold.whenFree()
     activeDownloads.add(asset.path)
     publish()
     try {
@@ -905,6 +912,8 @@ export const startMatchAssetPreload = (
   if (current) return current
   fastDlEligibleMatches.delete(matchId)
   mapPreloadMatches.delete(matchId)
+  // Only this match's missing files download until the match ends.
+  catalogHold.hold(matchId)
   const controller = new AbortController()
   const task = preload(matchId, hostApiUrl, onProgress, controller.signal, game, sessionToken)
   preloads.set(matchId, task)
@@ -939,8 +948,9 @@ export const waitForMatchAssetPreload = async (matchId: string): Promise<void> =
   await task
 }
 
-export const clearMatchAssetPreload = (matchId: string): void => {
+export const clearMatchAssetPreload = (matchId: string, matchEnded = true): void => {
   console.info('[MatchAssets] match preload cancelled', { matchId })
+  if (matchEnded) catalogHold.release(matchId)
   fastDlEligibleMatches.delete(matchId)
   mapPreloadMatches.delete(matchId)
   preloadControllers.get(matchId)?.abort()

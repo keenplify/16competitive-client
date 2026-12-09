@@ -14,6 +14,7 @@ import {
   BUNDLED_PING_ASSET_PATHS,
   versionedGameAssetHash
 } from '../src/shared/game-asset-path.ts'
+import { createCatalogDownloadHold } from '../src/shared/catalog-download-hold.ts'
 
 const source = ts.transpileModule(
   await fs.readFile(new URL('../src/main/game/match-assets.ts', import.meta.url), 'utf8'),
@@ -91,6 +92,7 @@ async function harness(
         return value
       }
     },
+    '../../shared/catalog-download-hold': { createCatalogDownloadHold },
     '../../shared/game-asset-path': {
       isBundledPingAssetPath,
       isFinishAssetPath,
@@ -511,6 +513,32 @@ test('early catalog preparation is reused by a later match without downloading t
       h.requests.slice(before).map((url) => url.pathname),
       [`/matches/${matchId}/assets`]
     )
+  } finally {
+    await h.cleanup()
+  }
+})
+
+test('the background catalog waits while a match is prepared or played, then continues', async () => {
+  const sticker = {
+    path: `media/16competitive/stickers/${'a'.repeat(64)}/image.png`,
+    sha256: 'a'.repeat(64)
+  }
+  const h = await harness([], sprite, [], [sticker])
+  const downloaded = () => h.requests.some((url) => url.pathname === `/fastdl/${sticker.path}`)
+  try {
+    await h.api.startMatchAssetPreload(matchId, 'https://backend.example.test')
+    const catalog = h.api.startSkinAssetSync('https://backend.example.test', () => {})
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    assert.equal(downloaded(), false)
+
+    // Falling back to in-game downloads does not end the match.
+    h.api.clearMatchAssetPreload(matchId, false)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    assert.equal(downloaded(), false)
+
+    h.api.releaseCatalogDownloads(matchId)
+    await catalog
+    assert.equal(downloaded(), true)
   } finally {
     await h.cleanup()
   }
