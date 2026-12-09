@@ -202,8 +202,24 @@ test('community checkout defaults to its own GCash number even with a US locale'
     {id:'own',name:'GCash - partner',currency:'PHP',communityId:community}
   ]}}
   assert.deepEqual(topUpMethods('paymento','community_gcash',data,community).map(m=>m.id), ['own'])
-  assert.deepEqual(topUpMethods('paymento','community_gcash',{...data,manual:{methods:[]}},community),[])
   assert.equal(topUpMethods('paymento',null,data)[0].id,'paymento')
+})
+
+test('a visitor to a brand-only community page falls back to the platform methods', async () => {
+  const {topUpMethods} = await import('../src/shared/payment-preference.ts')
+  const community = '583704ab-6fc5-4b58-8fc2-d91cf1d7c051'
+  // A non-member's snapshot holds no methods of this community, only the platform's and their own community's.
+  const visitor = {enabled:true, paymongo:{enabled:true}, polar:{enabled:true}, manual:{methods:[
+    {id:'paypal',name:'PayPal',currency:'USD'},
+    {id:'qrph',name:'QRPH (Maya)',currency:'PHP'},
+    {id:'home',name:'GCash',currency:'PHP',communityId:'visitor-home-community'}
+  ]}}
+  const options = topUpMethods('paymongo','community_gcash',visitor,community)
+  assert.deepEqual(options.map(m=>m.id), ['paymongo','polar','paymento','paypal','qrph'])
+  assert.equal(options[0].disabled, false)
+  assert.ok(options.every(m=>!('communityId' in m)))
+  // Nothing enabled anywhere still gives a list the dialog can mark unavailable.
+  assert.deepEqual(topUpMethods('polar',null,{enabled:false},community).map(m=>[m.id,m.disabled]), [['polar',true],['paymento',true],['paymongo',true]])
 })
 
 test('Philippine checkout lists Polar above Paymento when PayMongo is unavailable', async () => {

@@ -44,19 +44,30 @@ export function topUpMethods(
           ? !snapshot?.polar?.enabled
           : !snapshot?.enabled
   }))
-  const methods = [
+  const manual = (snapshot?.manual?.methods ?? []).map((method) => ({
+    id: method.id,
+    label: method.name + ' · ' + method.currency,
+    disabled: false,
+    communityId: method.communityId
+  }))
+  const own = [
     ...providers.filter(
       (method) =>
-        !communityOnly ||
         (method.id === 'paymongo' && snapshot?.paymongo?.communityId === communityOnly) ||
         (method.id === 'polar' && snapshot?.polar?.communityId === communityOnly)
     ),
-    ...(snapshot?.manual?.methods ?? []).filter(method => !communityOnly || method.communityId === communityOnly).map((method) => ({
-      id: method.id,
-      label: method.name + ' · ' + method.currency,
-      disabled: false
-    }))
+    ...manual.filter((method) => method.communityId === communityOnly)
   ]
+  // The API returns a community's own methods only to its members. A visitor
+  // to a brand-only community page gets the platform's methods instead of an
+  // empty list; a community's methods never show outside that community.
+  const methods = (
+    !communityOnly
+      ? [...providers, ...manual]
+      : own.length
+        ? own
+        : [...providers, ...manual.filter((method) => !method.communityId)]
+  ).map(({ id, label, disabled }) => ({ id, label, disabled }))
   const preferredId = priority === 'community_gcash'
     ? snapshot?.manual?.methods.find(method => Boolean(memberCommunityId) && method.communityId === memberCommunityId && method.currency === 'PHP' && /gcash/i.test(method.name))?.id ?? 'paymongo'
     : priority
