@@ -1266,8 +1266,8 @@ app.whenReady().then(async () => {
   ipcMain.handle(SKIN_CHANNELS.createWithdrawal, (_, input: unknown) => createWithdrawal(input))
   ipcMain.handle(
     SKIN_CHANNELS.createManualPayment,
-    (_, requestId: unknown, methodId: unknown, amount: unknown) =>
-      createManualPayment(requestId, methodId, amount)
+    (_, requestId: unknown, methodId: unknown, amount: unknown, localMinor: unknown) =>
+      createManualPayment(requestId, methodId, amount, localMinor)
   )
   ipcMain.handle(
     SKIN_CHANNELS.submitManualPayment,

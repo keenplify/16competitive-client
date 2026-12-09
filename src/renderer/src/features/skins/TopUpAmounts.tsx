@@ -9,6 +9,7 @@ export function TopUpAmountTile({
   label,
   onSelect,
   disabled,
+  hideCurrency,
   className
 }: {
   amount: string
@@ -17,6 +18,8 @@ export function TopUpAmountTile({
   label: string
   onSelect: () => void
   disabled?: boolean
+  /** The amount is already a price in the player's currency, not P-Cash. */
+  hideCurrency?: boolean
   className?: string
 }): JSX.Element {
   return (
@@ -34,10 +37,12 @@ export function TopUpAmountTile({
     >
       <span className="inline-flex items-center justify-center gap-2" aria-hidden="true">
         <span className="text-2xl font-semibold leading-none sm:text-3xl">{amount}</span>
-        <CurrencyIcon
-          currency="P_CASH"
-          className={twMerge('size-6', selected && '[&_img]:brightness-0')}
-        />
+        {!hideCurrency && (
+          <CurrencyIcon
+            currency="P_CASH"
+            className={twMerge('size-6', selected && '[&_img]:brightness-0')}
+          />
+        )}
       </span>
       <span
         className={twMerge(

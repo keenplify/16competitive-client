@@ -352,8 +352,8 @@ const skins: SkinsApi = {
   withdrawalOptions: () => ipcRenderer.invoke(SKIN_CHANNELS.withdrawalOptions),
   withdrawalHistory: () => ipcRenderer.invoke(SKIN_CHANNELS.withdrawalHistory),
   createWithdrawal: (input) => ipcRenderer.invoke(SKIN_CHANNELS.createWithdrawal, input),
-  createManualPayment: (requestId, methodId, amount) =>
-    ipcRenderer.invoke(SKIN_CHANNELS.createManualPayment, requestId, methodId, amount),
+  createManualPayment: (requestId, methodId, amount, localMinor) =>
+    ipcRenderer.invoke(SKIN_CHANNELS.createManualPayment, requestId, methodId, amount, localMinor),
   submitManualPayment: (id, senderName, reference) =>
     ipcRenderer.invoke(SKIN_CHANNELS.submitManualPayment, id, senderName, reference),
   cancelManualPayment: (id) => ipcRenderer.invoke(SKIN_CHANNELS.cancelManualPayment, id),

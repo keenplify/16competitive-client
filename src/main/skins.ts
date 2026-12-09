@@ -54,6 +54,7 @@ import {
   validateTransferDetails,
   parsePaymentSnapshot,
   validatePaymentAmount,
+  validateLocalMinor,
   validatePaymentId
 } from '../shared/payments'
 import { validatePaymentProvider } from '../shared/payments'
@@ -667,7 +668,12 @@ export const claimSkinGift = async (
   }
 }
 
-export const createManualPayment = async (requestId: unknown, methodId: unknown, amount: unknown) =>
+export const createManualPayment = async (
+  requestId: unknown,
+  methodId: unknown,
+  amount: unknown,
+  localMinor?: unknown
+) =>
   parseManualOrder(
     await playerRequest('/payments/manual', {
       method: 'POST',
@@ -675,7 +681,8 @@ export const createManualPayment = async (requestId: unknown, methodId: unknown,
       body: JSON.stringify({
         requestId: validatePaymentId(requestId),
         methodId: validatePaymentId(methodId),
-        amount: validatePaymentAmount(amount)
+        amount: validatePaymentAmount(amount),
+        ...(localMinor == null ? {} : { localMinor: validateLocalMinor(localMinor) })
       })
     })
   )

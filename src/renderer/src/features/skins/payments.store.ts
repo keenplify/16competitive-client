@@ -4,12 +4,16 @@ import { preferredPaymentProvider, topUpMethods } from '../../../../shared/payme
 import { toast } from 'react-toastify'
 import { translate, useLanguageStore } from '../i18n/i18n'
 import { create } from 'zustand'
-import { usdFromPCash, type PaymentSnapshot } from '../../../../shared/payments'
+import { localMinorFromAmount, usdFromPCash, type PaymentSnapshot } from '../../../../shared/payments'
 import { useAuthStore } from '../auth/auth.store'
 
 interface PaymentsState {
   customOpen: boolean
   choosePreset: (amount: string) => void
+  /** Whole local currency units, for methods sold as round local amounts. */
+  localAmount: string
+  chooseLocalPreset: (amount: string) => void
+  setLocalAmount: (amount: string) => void
   showCustom: () => void
   historyOpen: boolean
   showHistory: () => void
@@ -43,6 +47,9 @@ interface PaymentsState {
 export const usePaymentsStore = create<PaymentsState>((set, get) => ({
   customOpen: false,
   choosePreset: (amount) => set({ amount, customOpen: false }),
+  localAmount: '100',
+  chooseLocalPreset: (localAmount) => set({ localAmount, customOpen: false }),
+  setLocalAmount: (localAmount) => set({ localAmount }),
   showCustom: () => set({ customOpen: true }),
   historyOpen: false,
   showHistory: () => {
@@ -64,7 +71,8 @@ export const usePaymentsStore = create<PaymentsState>((set, get) => ({
       activeManualId: null,
       senderName: '',
       reference: '',
-      error: false
+      error: false,
+      customOpen: false
     }),
   resumeManual: (id) => {
     const order = get().snapshot?.manual?.orders.find((o) => o.id === id)
@@ -78,16 +86,25 @@ export const usePaymentsStore = create<PaymentsState>((set, get) => ({
   },
   setTransferDetails: (field, value) => set({ [field]: value }),
   async manualAction(action) {
-    const { ownerId, methodId, amount, activeManualId, senderName, reference, busy } = get()
-    const usd = usdFromPCash(amount)
-    if (!ownerId || busy || (action === 'create' && usd === null)) return
+    const { ownerId, methodId, amount, localAmount, snapshot: shown, activeManualId, senderName, reference, busy } = get()
+    const method = shown?.manual?.methods.find((candidate) => candidate.id === methodId)
+    const localMinor = method?.localAmounts
+      ? localMinorFromAmount(localAmount, method.minorPerUsd)
+      : undefined
+    const usd = method?.localAmounts ? 1 : usdFromPCash(amount)
+    if (!ownerId || busy || (action === 'create' && (usd === null || localMinor === null))) return
     set({ busy: true, error: false })
     const current = () =>
       get().ownerId === ownerId && useAuthStore.getState().session?.player.id === ownerId
     try {
       const order =
         action === 'create'
-          ? await window.api.skins.createManualPayment(crypto.randomUUID(), methodId, usd!)
+          ? await window.api.skins.createManualPayment(
+              crypto.randomUUID(),
+              methodId,
+              usd!,
+              localMinor ?? undefined
+            )
           : action === 'submit'
             ? await window.api.skins.submitManualPayment(activeManualId!, senderName, reference)
             : await window.api.skins.cancelManualPayment(activeManualId!)

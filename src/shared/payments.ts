@@ -69,6 +69,35 @@ export const validatePaymentId = (id: unknown): string => {
   return id
 }
 
+/** Round local amounts offered by a community that sells top-ups in its own currency. */
+export const LOCAL_TOP_UP_PRESETS = [100, 200, 300, 500, 1000, 2000, 3000, 5000] as const
+
+/** P-Cash a local transfer buys at the exchange rate, rounded down. Mirrors the backend. */
+export const pCashFromLocalMinor = (localMinor: number, minorPerUsd: number): number =>
+  Math.floor((localMinor * PCASH_PER_USDT) / minorPerUsd)
+
+/** Whole local units typed by the player -> minor units, or null when the backend would refuse it. */
+export const localMinorFromAmount = (value: string, minorPerUsd: number): number | null => {
+  if (!/^\d{1,9}$/.test(value)) return null
+  const localMinor = Number(value) * 100
+  return pCashFromLocalMinor(localMinor, minorPerUsd) >= PCASH_PER_USDT &&
+    localMinor <= 10_000 * minorPerUsd
+    ? localMinor
+    : null
+}
+
+export const validateLocalMinor = (value: unknown): number => {
+  if (
+    typeof value !== 'number' ||
+    !Number.isSafeInteger(value) ||
+    value < 100 ||
+    value > 1_000_000_000 ||
+    value % 100 !== 0
+  )
+    throw new Error('INVALID_PAYMENT_AMOUNT')
+  return value
+}
+
 export const validatePaymentAmount = (amount: unknown): number => {
   if (
     typeof amount !== 'number' ||
@@ -220,6 +249,8 @@ export interface ManualMethod {
   qrImage: string | null
   /** The recipient credits submitted transfers by itself after a short delay. */
   autoApprove?: boolean
+  /** Sold as round amounts of its own currency; P-Cash follows the exchange rate. */
+  localAmounts?: boolean
 }
 export interface ManualOrder {
   id: string
@@ -287,8 +318,13 @@ export const parseManualOrder = (value: unknown): ManualOrder => {
     throw new Error('INVALID_PAYMENT_RESPONSE')
   const method = instructions(o.method),
     amount = validatePaymentAmount(o.amount)
-  if (o.pCashAmount !== amount * PCASH_PER_USDT || o.transferMinor !== amount * method.minorPerUsd)
-    throw new Error('INVALID_PAYMENT_RESPONSE')
+  const dollarSteps =
+    o.pCashAmount === amount * PCASH_PER_USDT && o.transferMinor === amount * method.minorPerUsd
+  const localAmount =
+    typeof o.transferMinor === 'number' &&
+    o.transferMinor % 100 === 0 &&
+    o.pCashAmount === pCashFromLocalMinor(o.transferMinor, method.minorPerUsd)
+  if (!dollarSteps && !localAmount) throw new Error('INVALID_PAYMENT_RESPONSE')
   return {
     id: validatePaymentId(o.id),
     methodId: validatePaymentId(o.methodId),
@@ -315,7 +351,7 @@ export const parseManualSnapshot = (value: unknown): ManualSnapshot => {
   return {
     methods: data.methods.map((value) => {
       const m = object(value)
-      return { id: validatePaymentId(m.id), ...(m.communityId == null ? {} : {communityId:validatePaymentId(m.communityId)}), ...instructions(m) }
+      return { id: validatePaymentId(m.id), ...(m.communityId == null ? {} : {communityId:validatePaymentId(m.communityId)}), ...(m.localAmounts === true ? { localAmounts: true } : {}), ...instructions(m) }
     }),
     orders: data.orders.map(parseManualOrder)
   }

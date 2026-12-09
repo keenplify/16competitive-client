@@ -199,7 +199,8 @@ export interface SkinsApi {
   createManualPayment(
     requestId: string,
     methodId: string,
-    amount: number
+    amount: number,
+    localMinor?: number
   ): Promise<import('./payments').ManualOrder>
   submitManualPayment(
     id: string,

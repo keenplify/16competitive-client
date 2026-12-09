@@ -9,7 +9,12 @@ import { hostedCommunityBrand } from '../partner-branding/partner-identity'
 import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 import { topUpMethods } from '../../../../shared/payment-preference'
 import { usePaymentsStore } from './payments.store'
-import { PCASH_PER_USDT, usdFromPCash } from '../../../../shared/payments'
+import {
+  LOCAL_TOP_UP_PRESETS,
+  PCASH_PER_USDT,
+  localMinorFromAmount,
+  usdFromPCash
+} from '../../../../shared/payments'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { ManualTransferPopup } from './ManualTopUp'
 import { CurrencyIcon } from '../../components/CurrencyIcon'
@@ -57,6 +62,9 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
     initialize,
     setAmount,
     choosePreset,
+    localAmount,
+    setLocalAmount,
+    chooseLocalPreset,
     showCustom,
     load,
     create,
@@ -99,9 +107,22 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
     : polar
       ? { currency: 'USD', minorPerUsd: 100 }
       : manualMethod
-  const usd = usdFromPCash(amount)
-  const price =
-    usd !== null && (paymongo ? priceMethod : !manual || manualMethod)
+  // A community that shows its own currency sells round amounts of it; P-Cash is not shown.
+  const local = manual && manualMethod?.localAmounts ? manualMethod : null
+  const localPrice = (units: number): string =>
+    new Intl.NumberFormat(language, {
+      style: 'currency',
+      currency: local?.currency ?? 'USD',
+      maximumFractionDigits: 0
+    }).format(units)
+  const localMinor = local ? localMinorFromAmount(localAmount, local.minorPerUsd) : null
+  const localMinimum = local ? Math.ceil(local.minorPerUsd / 100) : 0
+  const usd = local ? (localMinor === null ? null : 1) : usdFromPCash(amount)
+  const price = local
+    ? localMinor === null
+      ? '—'
+      : localPrice(localMinor / 100)
+    : usd !== null && (paymongo ? priceMethod : !manual || manualMethod)
       ? topUpPrice(usd, priceMethod, language)
       : '—'
   const methods = topUpMethods(preferredProvider, priority, snapshot, policy?.communityBrandOnly ? policy.partnerId : hostedCommunityBrand()?.id, policy?.partnerId)
@@ -126,7 +147,9 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
                   {t('payments.title')}
                 </h2>
                 <p id="p-cash-top-up-rate" className="mt-1 text-sm text-amber-200">
-                  {t(methodId === 'paymento' ? 'payments.rate' : 'payments.usdRate')}
+                  {local
+                    ? t('payments.localRate', { method: local.name })
+                    : t(methodId === 'paymento' ? 'payments.rate' : 'payments.usdRate')}
                 </p>
               </div>
             </div>
@@ -179,9 +202,24 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
               className="space-y-5"
             >
               <fieldset disabled={busy}>
-                <legend className="mb-3 text-base font-medium">{t('payments.pCashPresets')}</legend>
+                <legend className="mb-3 text-base font-medium">
+                  {t(local ? 'payments.localPresets' : 'payments.pCashPresets')}
+                </legend>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {[5, 10, 50, 100, 200, 300, 400, 500].map((value) => {
+                  {local &&
+                    LOCAL_TOP_UP_PRESETS.map((units) => (
+                      <TopUpAmountTile
+                        key={units}
+                        hideCurrency
+                        amount={localPrice(units)}
+                        price=""
+                        selected={!customOpen && Number(localAmount) === units}
+                        label={localPrice(units)}
+                        disabled={localMinorFromAmount(String(units), local.minorPerUsd) === null}
+                        onSelect={() => chooseLocalPreset(String(units))}
+                      />
+                    ))}
+                  {!local && [5, 10, 50, 100, 200, 300, 400, 500].map((value) => {
                     const pCash = value * PCASH_PER_USDT
                     const cost = (paymongo ? !priceMethod : manual && !manualMethod)
                       ? '—'
@@ -217,21 +255,29 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
                   <TextField
                     autoFocus
                     id="p-cash-amount"
-                    label={t('payments.pCashAmount')}
+                    label={
+                      local
+                        ? t('payments.localAmount', { currency: local.currency })
+                        : t('payments.pCashAmount')
+                    }
                     type="number"
-                    min={100}
-                    max={1000000}
-                    step={100}
+                    min={local ? localMinimum : 100}
+                    max={local ? Math.floor(local.minorPerUsd * 100) : 1000000}
+                    step={local ? 1 : 100}
                     inputMode="numeric"
-                    value={amount}
+                    value={local ? localAmount : amount}
                     disabled={busy}
                     required
                     className="text-lg"
                     aria-describedby="p-cash-amount-help"
-                    onChange={(event) => setAmount(event.target.value)}
+                    onChange={(event) =>
+                      (local ? setLocalAmount : setAmount)(event.target.value)
+                    }
                   />
                   <p id="p-cash-amount-help" className="text-xs text-neutral-400">
-                    {t('payments.pCashLimits')}
+                    {local
+                      ? t('payments.localLimits', { minimum: localPrice(localMinimum) })
+                      : t('payments.pCashLimits')}
                   </p>
                 </div>
               )}
@@ -239,12 +285,16 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
                 className="flex min-h-16 items-center justify-between gap-4 border-t border-white/10 pt-5 tabular-nums"
                 aria-live="polite"
               >
-                <span className="inline-flex items-center gap-2">
-                  <CurrencyIcon currency="P_CASH" className="size-7" />
-                  <span className="text-2xl font-semibold">
-                    {usd !== null ? Number(amount).toLocaleString(language) : '—'}
+                {local ? (
+                  <span className="text-base font-medium">{local.name}</span>
+                ) : (
+                  <span className="inline-flex items-center gap-2">
+                    <CurrencyIcon currency="P_CASH" className="size-7" />
+                    <span className="text-2xl font-semibold">
+                      {usd !== null ? Number(amount).toLocaleString(language) : '—'}
+                    </span>
                   </span>
-                </span>
+                )}
                 <span className="text-right text-xl font-semibold text-amber-200">{price}</span>
               </div>
               <Button

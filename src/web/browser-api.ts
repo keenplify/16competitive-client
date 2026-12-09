@@ -130,6 +130,7 @@ import {
   validateTransferDetails,
   parsePaymentSnapshot,
   validatePaymentAmount,
+  validateLocalMinor,
   validatePaymentId
 } from '../shared/payments'
 import {
@@ -617,7 +618,12 @@ const skins = {
   async createWithdrawal(input: import('../shared/withdrawals').CreateWithdrawalInput) {
     return parseWithdrawalResult(await jsonPost('/withdrawals', validateCreateWithdrawal(input)))
   },
-  async createManualPayment(requestId: string, methodId: string, amount: number) {
+  async createManualPayment(
+    requestId: string,
+    methodId: string,
+    amount: number,
+    localMinor?: number
+  ) {
     return parseManualOrder(
       await requestJson('/payments/manual', {
         authenticated: true,
@@ -626,7 +632,8 @@ const skins = {
           body: JSON.stringify({
             requestId: validatePaymentId(requestId),
             methodId: validatePaymentId(methodId),
-            amount: validatePaymentAmount(amount)
+            amount: validatePaymentAmount(amount),
+            ...(localMinor == null ? {} : { localMinor: validateLocalMinor(localMinor) })
           })
         }
       })

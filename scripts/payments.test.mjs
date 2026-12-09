@@ -230,3 +230,51 @@ test('Philippine checkout lists Polar above Paymento when PayMongo is unavailabl
   assert.deepEqual(options.map(({ id }) => id), ['paymongo', 'polar', 'paymento'])
   assert.equal(options.find(({ disabled }) => !disabled)?.id, 'polar')
 })
+
+test('a community that sells round local amounts credits P-Cash at the exchange rate', async () => {
+  const { localMinorFromAmount, parseManualOrder, parseManualSnapshot, pCashFromLocalMinor, validateLocalMinor } =
+    await import('../src/shared/payments.ts')
+  // ₱100 at ₱64.19 per dollar buys 155 P-Cash.
+  assert.equal(pCashFromLocalMinor(10_000, 6419), 155)
+  assert.equal(localMinorFromAmount('100', 6419), 10_000)
+  assert.equal(localMinorFromAmount('641900', 6419), 64_190_000)
+  // Less than a dollar's worth, above the limit, and anything but whole units are refused.
+  for (const value of ['64', '641901', '100.5', '', '-100', '1e3'])
+    assert.equal(localMinorFromAmount(value, 6419), null)
+  assert.equal(validateLocalMinor(10_000), 10_000)
+  for (const value of [10_050, 99, '10000', 1.5, 2_000_000_000])
+    assert.throws(() => validateLocalMinor(value))
+
+  const method = {
+    name: 'GCash',
+    currency: 'PHP',
+    minorPerUsd: 6419,
+    accountName: 'Merchant',
+    accountNumber: '09123456789',
+    instructions: 'Send the exact amount',
+    qrImage: null
+  }
+  const local = {
+    id: order.id,
+    methodId: order.id,
+    method,
+    amount: 2,
+    pCashAmount: 155,
+    transferMinor: 10_000,
+    status: 'AWAITING_TRANSFER',
+    reference: null,
+    senderName: null,
+    reviewNote: null,
+    createdAt: order.createdAt
+  }
+  assert.equal(parseManualOrder(local).pCashAmount, 155)
+  assert.throws(() => parseManualOrder({ ...local, pCashAmount: 200 }))
+  const methods = parseManualSnapshot({
+    methods: [{ id: order.id, ...method, localAmounts: true }, { id: order.id, ...method }],
+    orders: [local]
+  }).methods
+  assert.deepEqual(
+    methods.map((entry) => entry.localAmounts),
+    [true, undefined]
+  )
+})
