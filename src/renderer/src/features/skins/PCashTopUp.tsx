@@ -13,6 +13,7 @@ import {
   LOCAL_TOP_UP_PRESETS,
   PCASH_PER_USDT,
   localMinorFromAmount,
+  pCashFromLocalMinor,
   usdFromPCash
 } from '../../../../shared/payments'
 import { ModalDialog } from '../../components/ui/ModalDialog'
@@ -117,6 +118,9 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
     }).format(units)
   const localMinor = local ? localMinorFromAmount(localAmount, local.minorPerUsd) : null
   const localMinimum = local ? Math.ceil(local.minorPerUsd / 100) : 0
+  // The server credits at its own rate when the request is made; this is today's figure.
+  const localPCash = (minor: number): string =>
+    `${pCashFromLocalMinor(minor, local?.minorPerUsd ?? 100).toLocaleString(language)} P-Cash`
   const usd = local ? (localMinor === null ? null : 1) : usdFromPCash(amount)
   const price = local
     ? localMinor === null
@@ -212,9 +216,9 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
                         key={units}
                         hideCurrency
                         amount={localPrice(units)}
-                        price=""
+                        price={localPCash(units * 100)}
                         selected={!customOpen && Number(localAmount) === units}
-                        label={localPrice(units)}
+                        label={`${localPrice(units)}, ${localPCash(units * 100)}`}
                         disabled={localMinorFromAmount(String(units), local.minorPerUsd) === null}
                         onSelect={() => chooseLocalPreset(String(units))}
                       />
@@ -286,7 +290,10 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
                 aria-live="polite"
               >
                 {local ? (
-                  <span className="text-base font-medium">{local.name}</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm text-neutral-300">
+                    <CurrencyIcon currency="P_CASH" className="size-4" />
+                    {localMinor === null ? '—' : localPCash(localMinor)}
+                  </span>
                 ) : (
                   <span className="inline-flex items-center gap-2">
                     <CurrencyIcon currency="P_CASH" className="size-7" />
