@@ -232,7 +232,6 @@ async function harness() {
     },
     '../auth/auth.store': { useAuthStore: { getState: () => ({}), subscribe: () => () => {} } },
     './custom-games.store': { useCustomGamesStore: { getState: () => ({ currentRoom: null }) } },
-    '../skins/asset-download-gate': { blockForAssetDownload: () => false },
     '../../web-runtime': { isWebRuntime: () => false }
   }
   const module = new vm.SourceTextModule(source, { context })

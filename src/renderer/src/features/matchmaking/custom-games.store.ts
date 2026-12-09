@@ -17,7 +17,6 @@ import type {
 import type { CustomGameBetting } from '../../../../shared/custom-game-bets'
 import { useMatchmakingStore } from './matchmaking.store'
 import { usePartyStore } from '../party/party.store'
-import { blockForAssetDownload } from '../skins/asset-download-gate'
 
 interface CustomGamesState {
   chatDock: HTMLDivElement | null
@@ -311,7 +310,6 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     }
   },
   createRoom: async (settings) => {
-    if (blockForAssetDownload()) return false
     set({ error: null })
     const feedback = toast.loading(
       translate(useLanguageStore.getState().language, 'customRoom.saving')
@@ -394,7 +392,6 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     }
   },
   joinRoom: async (roomId, password, hostApiUrl) => {
-    if (blockForAssetDownload()) return false
     const t = (key: 'pguard.join' | 'pguard.joined' | 'pguard.roomSetup') => translate(useLanguageStore.getState().language, key)
     const feedback = toast.loading(t('pguard.join'))
     set({ error: null })

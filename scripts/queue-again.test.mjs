@@ -200,7 +200,6 @@ async function harness({
       useLanguageStore: { getState: () => ({ language: 'en' }) }
     },
     './custom-games.store': { useCustomGamesStore: { getState: () => ({ currentRoom: null }) } },
-    '../skins/asset-download-gate': { blockForAssetDownload: () => false },
     '../../web-runtime': { isWebRuntime: () => web },
     './winter-ffa-label': winterModes,
     './matchmaking-preferences': {

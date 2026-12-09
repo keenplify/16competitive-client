@@ -75,8 +75,7 @@ async function harness(overrides = {}, region = { selectedNodeId: 'local' }) {
         })
       }
     },
-    '../party/party.store': { usePartyStore: { getState: () => ({ refresh: async () => {} }) } },
-    '../skins/asset-download-gate': { blockForAssetDownload: () => false }
+    '../party/party.store': { usePartyStore: { getState: () => ({ refresh: async () => {} }) } }
   }
   await module.link(
     (specifier) =>
