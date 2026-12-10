@@ -1,4 +1,5 @@
 import { useEffect, useState, type JSX, type ReactNode } from 'react'
+import { findLobbyAnimationDonor } from '../../../features/party/lobby-animation-donor'
 import { twMerge } from 'tailwind-merge'
 import { Renderer, type ModelViewerCamera } from './Renderer'
 import { parseModelCached } from '../lib/modelDataParser'
@@ -22,8 +23,8 @@ type ModelViewerProps = {
   modelRootBoneRotation?: readonly [number, number, number]
   /** A companion MDL rendered in the same scene, such as a player-held weapon. */
   attachedModelPath?: string
-  /** Bundled lobby model whose idle sequence is borrowed when the rig matches. */
-  lobbyAnimation?: { donorPath: string; weaponKey: string }
+  /** Borrows the idle sequence of a bundled lobby model whose rig matches. */
+  lobbyAnimation?: { weaponKey: string; preferredModelPath?: string }
   /** Local rotation for a companion MDL before it is merged into player bones. */
   attachedModelRotation?: readonly [number, number, number]
   /** Extra rotation around the animated right-hand bone after bone merging. */
@@ -122,34 +123,34 @@ export function ModelViewer({
   } | null>(null)
   const [failedAttachment, setFailedAttachment] = useState<string | null>(null)
   const attachedSourceKey = attachedModelPath ? `path:${attachedModelPath}${revision}` : ''
-  const donorPath = lobbyAnimation?.donorPath
-  const [donor, setDonor] = useState<{ path: string; buffer: ArrayBuffer | null } | null>(null)
+  const loadedBuffer = loadedModel?.sourceKey === sourceKey ? loadedModel.buffer : null
+  const donorWeaponKey = lobbyAnimation?.weaponKey
+  const preferredDonorPath = lobbyAnimation?.preferredModelPath
+  const [donor, setDonor] = useState<{
+    model: ArrayBuffer
+    buffer: ArrayBuffer | null
+  } | null>(null)
 
   useEffect(() => {
-    if (!donorPath) return
+    if (!loadedBuffer || !donorWeaponKey) return
     let cancelled = false
-    void window.api.models
-      .read(donorPath)
-      .then((buffer) => {
-        parseModelCached(buffer)
-        return buffer
-      })
+    void findLobbyAnimationDonor(loadedBuffer, donorWeaponKey, preferredDonorPath)
       .catch((error: unknown) => {
-        // Without the donor the model keeps its own sequences.
-        console.warn('[HLMV] ModelViewer lobby animation load failed', { donorPath, error })
+        // Without a donor the model keeps its own sequences.
+        console.warn('[HLMV] ModelViewer lobby animation unavailable', { error })
         return null
       })
       .then((buffer) => {
-        if (!cancelled) setDonor({ path: donorPath, buffer })
+        if (!cancelled) setDonor({ model: loadedBuffer, buffer })
       })
     return () => {
       cancelled = true
     }
-  }, [donorPath])
-  const donorReady = !donorPath || donor?.path === donorPath
-  const donorBuffer = donorPath && donor?.path === donorPath ? donor.buffer : null
+  }, [loadedBuffer, donorWeaponKey, preferredDonorPath])
+  const donorReady = !donorWeaponKey || donor?.model === loadedBuffer
+  const donorBuffer = donorWeaponKey && donor?.model === loadedBuffer ? donor.buffer : null
   const rendererLobbyAnimation =
-    donorBuffer && lobbyAnimation ? { donorBuffer, weaponKey: lobbyAnimation.weaponKey } : undefined
+    donorBuffer && donorWeaponKey ? { donorBuffer, weaponKey: donorWeaponKey } : undefined
 
   useEffect(() => {
     const abortController = new AbortController()

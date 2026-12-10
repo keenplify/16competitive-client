@@ -2,6 +2,7 @@ import { getCachedSkinModel } from '../skins/skin-model-cache'
 import { lobbySequenceLabelFor } from './character-animation'
 import { buildLobbyPresentation } from './lobby-presentation'
 import { loadPlayerPreview } from './preview-model-fallback'
+import { findLobbyAnimationDonor } from './lobby-animation-donor'
 import { presentationModelPath, sourcePlayerModelPath } from './party-models'
 import { useEffect, useRef, useState, type JSX } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -229,22 +230,24 @@ const loadPlayerPresentation = async (
   weaponKey: string
 ): Promise<CachedLobbyPresentation> => {
   const customSkinId = /^skin:([0-9a-f-]{36})$/i.exec(actor.modelPath)?.[1]
-  const donorPath = actor.modelPath.startsWith(LOBBY_MODEL_PREFIX)
+  const stockDonorPath = actor.modelPath.startsWith(LOBBY_MODEL_PREFIX)
     ? actor.modelPath
-    : presentationModelPath(actor.fallbackModelPath)
-  // Grenades retain the model's own weapon-specific aim sequence.
-  const animationBuffer =
-    !isGrenadeWeapon(weaponKey) && donorPath.startsWith(LOBBY_MODEL_PREFIX)
-      ? await window.api.models.read(donorPath).catch(() => undefined)
-      : undefined
+    : undefined
   return loadPlayerPreview(
     () =>
       customSkinId
         ? getCachedSkinModel(customSkinId)
         : window.api.models.read(sourcePlayerModelPath(actor.modelPath)),
-    async () =>
-      animationBuffer ?? window.api.models.read(presentationModelPath(actor.fallbackModelPath)),
+    () => window.api.models.read(presentationModelPath(actor.fallbackModelPath)),
     async (playerBuffer) => {
+      // Grenades retain the model's own weapon-specific aim sequence.
+      const animationBuffer = isGrenadeWeapon(weaponKey)
+        ? undefined
+        : ((await findLobbyAnimationDonor(
+            playerBuffer,
+            weaponKey,
+            stockDonorPath ?? actor.fallbackModelPath
+          )) ?? undefined)
       const fingerprint = async (buffer: ArrayBuffer): Promise<string> =>
         Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buffer)), (byte) =>
           byte.toString(16).padStart(2, '0')

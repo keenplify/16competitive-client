@@ -479,6 +479,9 @@ async function modelViewerHarness(read) {
         }
       },
       './Renderer': { Renderer: renderer },
+      '../../../features/party/lobby-animation-donor': {
+        findLobbyAnimationDonor: async () => null
+      },
       '../lib/modelDataParser': {
         parseModelCached: (buffer) => {
           if (buffer === invalid) throw new Error('Unsupported version of the MDL file')

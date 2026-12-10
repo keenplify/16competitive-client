@@ -175,3 +175,99 @@ test('all eight bundled characters provide each supported weapon idle', async ()
     assert.equal(lobbyAnimationSource(donor, donor, 'hegrenade'), null)
   }
 })
+
+const readLobbyRig = async (name) => {
+  const bytes = await readFile(
+    new URL(`../resources/lobby-models/${name}_lobby.mdl`, import.meta.url)
+  )
+  const nameAt = (offset) =>
+    bytes
+      .subarray(offset, offset + 32)
+      .toString()
+      .split('\0')[0]
+  return {
+    bones: Array.from({ length: bytes.readInt32LE(140) }, (_, i) => {
+      const offset = bytes.readInt32LE(144) + i * 112
+      return { name: nameAt(offset), parent: bytes.readInt32LE(offset + 32) }
+    }),
+    sequences: Array.from({ length: bytes.readInt32LE(164) }, (_, i) => ({
+      label: nameAt(bytes.readInt32LE(168) + i * 176)
+    }))
+  }
+}
+
+test('CT and T rigs cannot borrow each other lobby animation', async () => {
+  const ct = await readLobbyRig('gsg9')
+  const t = await readLobbyRig('terror')
+  const own = (rig) => ({ bones: rig.bones, sequences: [{ label: 'idle1' }] })
+  assert.ok(lobbyAnimationSource(own(ct), await readLobbyRig('gign'), 'knife'))
+  assert.equal(lobbyAnimationSource(own(ct), t, 'knife'), null)
+  assert.equal(lobbyAnimationSource(own(t), ct, 'knife'), null)
+})
+
+test('the lobby donor is the first bundled model whose rig matches', async () => {
+  const rigs = Object.fromEntries(
+    await Promise.all(
+      ['arctic', 'gign', 'gsg9', 'guerilla', 'leet', 'sas', 'terror', 'urban'].map(async (name) => [
+        `lobby/${name}_lobby.mdl`,
+        await readLobbyRig(name)
+      ])
+    )
+  )
+  const reads = []
+  const donorContext = vm.createContext({
+    Map,
+    Set,
+    Boolean,
+    window: {
+      api: {
+        models: {
+          read: async (path) => {
+            reads.push(path)
+            return path
+          }
+        }
+      }
+    }
+  })
+  const donorSource = ts.transpileModule(
+    await readFile(
+      new URL('../src/renderer/src/features/party/lobby-animation-donor.ts', import.meta.url),
+      'utf8'
+    ),
+    { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }
+  ).outputText
+  const exportsFor = {
+    '../../libs/web-hlmv/lib/modelDataParser': {
+      parseModelCached: (key) => rigs[key] ?? key
+    },
+    './lobby-animation-source': { lobbyAnimationSource },
+    './party-models': {
+      LOBBY_PLAYER_MODELS: Object.keys(rigs).map((path) =>
+        path.replace(/^lobby\/(\w+)_lobby\.mdl$/, 'player/$1/$1.mdl')
+      ),
+      presentationModelPath
+    }
+  }
+  const donorModule = new vm.SourceTextModule(donorSource, { context: donorContext })
+  await donorModule.link(
+    (specifier) =>
+      new vm.SyntheticModule(
+        Object.keys(exportsFor[specifier]),
+        function () {
+          for (const [name, value] of Object.entries(exportsFor[specifier]))
+            this.setExport(name, value)
+        },
+        { context: donorContext }
+      )
+  )
+  await donorModule.evaluate()
+  const { findLobbyAnimationDonor } = donorModule.namespace
+  const ctPlayer = { bones: rigs['lobby/gsg9_lobby.mdl'].bones, sequences: [{ label: 'idle1' }] }
+
+  const donor = await findLobbyAnimationDonor(ctPlayer, 'knife', 'player/terror/terror.mdl')
+
+  assert.equal(reads[0], 'lobby/terror_lobby.mdl')
+  assert.ok(lobbyAnimationSource(ctPlayer, rigs[donor], 'knife'))
+  assert.notEqual(donor, 'lobby/terror_lobby.mdl')
+})
