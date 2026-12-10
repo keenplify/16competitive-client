@@ -1,4 +1,9 @@
-import { isMatchmakingMode, type MatchmakingMap, type MatchmakingMapCatalog } from './matchmaking'
+import {
+  isMatchmakingMode,
+  type MatchmakingMap,
+  type MatchmakingMapCatalog,
+  type MatchmakingModeNames
+} from './matchmaking'
 import { isServerCustomGameMode } from './custom-games'
 
 const MAP_ID_PATTERN = /^[a-z0-9_]{1,64}$/
@@ -42,6 +47,22 @@ const isMap = (value: unknown): value is CatalogMap =>
   value.webModes.every((mode) => (value.supportedModes as unknown[]).includes(mode)) &&
   isStringArray(value.customModes)
 
+/** Matches the server's limit on a community's own mode name. */
+const MODE_NAME_MAX_LENGTH = 32
+
+/** Community mode names are optional decoration: invalid entries are dropped. */
+function parseModeNames(value: unknown): MatchmakingModeNames {
+  if (!isObject(value) || Array.isArray(value)) return {}
+  const names: MatchmakingModeNames = {}
+  for (const [mode, name] of Object.entries(value)) {
+    if (!isMatchmakingMode(mode) || typeof name !== 'string') continue
+    const trimmed = name.replace(/\s+/g, ' ').trim()
+    if (trimmed && [...trimmed].length <= MODE_NAME_MAX_LENGTH && !/[\p{Cc}\p{Cf}]/u.test(trimmed))
+      names[mode] = trimmed
+  }
+  return names
+}
+
 export function parseMatchmakingMapCatalog(body: unknown): MatchmakingMapCatalog {
   if (
     !isObject(body) ||
@@ -73,6 +94,7 @@ export function parseMatchmakingMapCatalog(body: unknown): MatchmakingMapCatalog
   return {
     maps,
     customModes: [...new Set(customModes.filter(isServerCustomGameMode))],
-    modeOrder: body.modeOrder === undefined ? [] : body.modeOrder.filter(isMatchmakingMode)
+    modeOrder: body.modeOrder === undefined ? [] : body.modeOrder.filter(isMatchmakingMode),
+    modeNames: parseModeNames(body.modeNames)
   }
 }

@@ -72,42 +72,51 @@ async function formHarness(
   const context = vm.createContext({ console })
   const module = new vm.SourceTextModule(source, { context })
   await module.link((specifier) => {
-    const exports = specifier === '../../web-runtime' ? { isWebRuntime: () => false }
-      : specifier === './WebHelperSetup' ? { WebHelperSetup: () => null }
-      : specifier === './web-helper-prompt.store' ? { useWebHelperPromptStore: select => select({nativeReady:false}) }
-      : specifier.includes('partner-game-preference.store')
-      ? { usePartnerGamePreferenceStore: (select) => select({ game }) }
-      : specifier.includes('shared/game-version')
-        ? { gameForMode: (mode) => (mode.startsWith('cs13_') ? 'cs13' : 'cs16') }
-        : specifier === 'react/jsx-runtime'
-          ? { jsx, jsxs: jsx, Fragment: 'fragment' }
-          : specifier === 'react'
-            ? { useState, useRef: () => ({ current: null }) }
-            : specifier.includes('custom-games.store')
-              ? { useCustomGamesStore: (select) => select(roomState) }
-              : specifier.includes('matchmaking.store')
-                ? { useMatchmakingStore: matchmaking }
-                : specifier.includes('shared/custom-games')
-                  ? { ...customGames, CUSTOM_GAME_MODES: modes, isCustomGameMode: (value) => modes.includes(value) }
-                  : specifier.includes('i18n')
-                    ? { useTranslation: () => ({ t: (key) => key }) }
-                    : specifier.includes('community/links')
-                      ? { useHideDesktopOnlyFeatures: () => hideDesktop }
-                      : specifier === 'tailwind-merge'
-                        ? { twMerge: (...values) => values.filter(Boolean).join(' ') }
-                        : Object.fromEntries(
-                            [...source.matchAll(/import \{ ([\w]+) \} from/g)].map((match) => [
-                              match[1],
-                              match[1]
-                            ])
-                          )
+    const exports =
+      specifier === '../../web-runtime'
+        ? { isWebRuntime: () => false }
+        : specifier === './WebHelperSetup'
+          ? { WebHelperSetup: () => null }
+          : specifier === './web-helper-prompt.store'
+            ? { useWebHelperPromptStore: (select) => select({ nativeReady: false }) }
+            : specifier.includes('partner-game-preference.store')
+              ? { usePartnerGamePreferenceStore: (select) => select({ game }) }
+              : specifier.includes('shared/game-version')
+                ? { gameForMode: (mode) => (mode.startsWith('cs13_') ? 'cs13' : 'cs16') }
+                : specifier === 'react/jsx-runtime'
+                  ? { jsx, jsxs: jsx, Fragment: 'fragment' }
+                  : specifier === 'react'
+                    ? { useState, useRef: () => ({ current: null }) }
+                    : specifier.includes('custom-games.store')
+                      ? { useCustomGamesStore: (select) => select(roomState) }
+                      : specifier.includes('matchmaking.store')
+                        ? { useMatchmakingStore: matchmaking }
+                        : specifier.includes('shared/custom-games')
+                          ? {
+                              ...customGames,
+                              CUSTOM_GAME_MODES: modes,
+                              isCustomGameMode: (value) => modes.includes(value)
+                            }
+                          : specifier.includes('i18n')
+                            ? { useTranslation: () => ({ t: (key) => key }) }
+                            : specifier.includes('community/links')
+                              ? { useHideDesktopOnlyFeatures: () => hideDesktop }
+                              : specifier === 'tailwind-merge'
+                                ? { twMerge: (...values) => values.filter(Boolean).join(' ') }
+                                : Object.fromEntries(
+                                    [...source.matchAll(/import \{ ([\w]+) \} from/g)].map(
+                                      (match) => [match[1], match[1]]
+                                    )
+                                  )
     const dependencies = specifier.endsWith('/partner-branding.store')
       ? { usePartnerBrandingStore: (select) => select({ vip: null }) }
       : specifier.endsWith('/community-currency')
         ? currency
         : specifier.endsWith('/winter-ffa-label')
           ? roomModeHelpers
-          : exports
+          : specifier.endsWith('/custom-mode-name')
+            ? { customModeName: (choice, t) => t(roomModeHelpers.customModeLabel(choice)) }
+            : exports
     return new vm.SyntheticModule(
       Object.keys(dependencies),
       function () {

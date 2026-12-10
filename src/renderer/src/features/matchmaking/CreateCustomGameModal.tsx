@@ -1,11 +1,11 @@
 import { TopUpNow } from '../skins/TopUpNow'
 import {
   backendMode,
-  customModeLabel,
   roomModeChoices,
   supportsChoice,
   type RoomModeChoice
 } from './winter-ffa-label'
+import { customModeName } from './custom-mode-name'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
 import { gameForMode } from '../../../../shared/game-version'
 import { ModalDialog } from '../../components/ui/ModalDialog'
@@ -154,12 +154,12 @@ export function CreateCustomGameModal({
               >
                 {!modeAvailable && (
                   <option value={mode} disabled hidden>
-                    {t(customModeLabel(mode))}
+                    {customModeName(mode, t)}
                   </option>
                 )}
                 {availableModes.map((availableMode) => (
                   <option key={availableMode} value={availableMode}>
-                    {t(customModeLabel(availableMode))}
+                    {customModeName(availableMode, t)}
                   </option>
                 ))}
               </select>

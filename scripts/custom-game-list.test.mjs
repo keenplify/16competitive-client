@@ -121,6 +121,9 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
     const jsx = (type, props) => ({ type, props })
     const dependencies = {
       './winter-ffa-label': winterModes,
+      './custom-mode-name': {
+        customModeName: (choice, t) => t(winterModes.customModeLabel(choice))
+      },
       '../partner-branding/partner-branding.store': {
         usePartnerBrandingStore: (select) => select({ vip: null })
       },
@@ -149,7 +152,9 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
         })
       },
       '../../web-runtime': { isWebRuntime: () => false },
-      './web-helper-prompt.store': { useWebHelperPromptStore: select => select({nativeReady:false}) },
+      './web-helper-prompt.store': {
+        useWebHelperPromptStore: (select) => select({ nativeReady: false })
+      },
       './custom-games.store': { useCustomGamesStore: (select) => select({}) }
     }
     const exports = {}

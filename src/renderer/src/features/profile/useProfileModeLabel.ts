@@ -1,7 +1,10 @@
+import { communityModeName } from '../../../../shared/matchmaking'
 import { useTranslation } from '../i18n/i18n'
 export function useProfileModeLabel(): (id: string) => string {
   const { t } = useTranslation()
   const modeLabel = (id: string): string => {
+    const named = communityModeName(id)
+    if (named) return named
     switch (id) {
       case '5v5':
       case 'ranked':

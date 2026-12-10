@@ -202,6 +202,7 @@ async function harness({
     './custom-games.store': { useCustomGamesStore: { getState: () => ({ currentRoom: null }) } },
     '../../web-runtime': { isWebRuntime: () => web },
     './winter-ffa-label': winterModes,
+    './custom-mode-name': { customModeName: (choice, t) => t(winterModes.customModeLabel(choice)) },
     './matchmaking-preferences': {
       readMatchmakingPreferences: () => ({
         mapIdsByMode: savedMaps ? { arena: savedMaps } : {}

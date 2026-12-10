@@ -39,7 +39,8 @@ import {
   pcashToLocalMinor
 } from '../../../../shared/community-currency'
 import { useTranslation } from '../i18n/i18n'
-import { customModeLabel, roomModeChoice } from './winter-ffa-label'
+import { roomModeChoice } from './winter-ffa-label'
+import { customModeName } from './custom-mode-name'
 import { CreateCustomGameModal } from './CreateCustomGameModal'
 import { JoinCustomGameModal } from './JoinCustomGameModal'
 import { useCustomGamesStore } from './custom-games.store'
@@ -360,7 +361,7 @@ export function CustomGamesPanel({
                 </span>
                 <h2 className="text-2xl font-bold">{map?.displayName ?? room.mapId}</h2>
                 <p className="mt-2 text-sm">
-                  {t(customModeLabel(roomMode ?? room.mode))} ·{' '}
+                  {customModeName(roomMode ?? room.mode, t)} ·{' '}
                   {room.mode === 'ffa'
                     ? t('matchmaking.ffaKillTarget').replace(
                         '{kills}',
@@ -697,7 +698,12 @@ export function CustomGamesPanel({
                           variant="secondary"
                           disabled={unavailable}
                           onClick={() => {
-                            if (candidate.hasPassword || candidate.requirePguard || (isWebRuntime() && candidate.mode.startsWith('cs13_'))) setPasswordRoom(candidate)
+                            if (
+                              candidate.hasPassword ||
+                              candidate.requirePguard ||
+                              (isWebRuntime() && candidate.mode.startsWith('cs13_'))
+                            )
+                              setPasswordRoom(candidate)
                             else void joinRoom(candidate.id, undefined, candidate.hostApiUrl)
                           }}
                         >

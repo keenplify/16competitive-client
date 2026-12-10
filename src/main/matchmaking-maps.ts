@@ -1,7 +1,7 @@
 import { clearSessionToken, getSessionToken } from './auth'
 import { matchmakingConnection } from './matchmaking'
 import { resolveServiceApiUrl } from './matchmaking-regions'
-import type { MatchmakingMapCatalog } from '../shared/matchmaking'
+import { setCommunityModeNames, type MatchmakingMapCatalog } from '../shared/matchmaking'
 import { parseMatchmakingMapCatalog } from '../shared/matchmaking-map-catalog'
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -34,5 +34,8 @@ export const getMatchmakingMaps = async (): Promise<MatchmakingMapCatalog> => {
     const message = isObject(body) && typeof body.message === 'string' ? body.message : null
     throw new Error(message ?? `Could not load matchmaking maps (${response.status})`)
   }
-  return parseMatchmakingMapCatalog(body)
+  const catalog = parseMatchmakingMapCatalog(body)
+  // Discord presence labels modes from this process.
+  setCommunityModeNames(catalog.modeNames)
+  return catalog
 }

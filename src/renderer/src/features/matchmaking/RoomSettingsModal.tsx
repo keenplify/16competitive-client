@@ -5,12 +5,12 @@ import { gameForMode } from '../../../../shared/game-version'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
 import {
   backendMode,
-  customModeLabel,
   roomModeChoices,
   supportsChoice,
   roomModeChoice,
   type RoomModeChoice
 } from './winter-ffa-label'
+import { customModeName } from './custom-mode-name'
 import { HelpTooltip } from '../../components/ui/HelpTooltip'
 import { ModalHeader } from '../../components/ui/ModalHeader'
 import { ModalDialog } from '../../components/ui/ModalDialog'
@@ -24,10 +24,7 @@ import {
   type BotDifficulty,
   type CustomGameRoom
 } from '../../../../shared/custom-games'
-import {
-  formatLocalMinor,
-  localMinorToPcash
-} from '../../../../shared/community-currency'
+import { formatLocalMinor, localMinorToPcash } from '../../../../shared/community-currency'
 import type { MatchmakingMap } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
@@ -181,9 +178,7 @@ export function RoomSettingsModal({
                   ? { requirePguard: gameForMode(selectedMode) === 'cs16' && requirePguard }
                   : {}),
                 technicalTimeouts,
-                ...(bulkDifficulty && showBotDifficulty
-                  ? { botDifficulty: bulkDifficulty }
-                  : {}),
+                ...(bulkDifficulty && showBotDifficulty ? { botDifficulty: bulkDifficulty } : {}),
                 friendlyFire,
                 legacyMode: allowsLegacyMode && legacyMode,
                 startingMoney: allowsMoney && customMoney ? Number(startingMoney) : 800,
@@ -222,12 +217,12 @@ export function RoomSettingsModal({
                   >
                     {!modeAvailable && (
                       <option value={mode} disabled hidden>
-                        {t(customModeLabel(mode))}
+                        {customModeName(mode, t)}
                       </option>
                     )}
                     {modes.map((candidate) => (
                       <option key={candidate} value={candidate}>
-                        {t(customModeLabel(candidate))}
+                        {customModeName(candidate, t)}
                       </option>
                     ))}
                   </select>
@@ -265,7 +260,9 @@ export function RoomSettingsModal({
                     maxLength={64}
                     minLength={4}
                     placeholder={t(
-                      room.hasPassword ? 'customRoom.replacePassword' : 'customRoom.optionalPassword'
+                      room.hasPassword
+                        ? 'customRoom.replacePassword'
+                        : 'customRoom.optionalPassword'
                     )}
                     aria-describedby="room-password-hint"
                     onChange={(event) => setPassword(event.target.value)}
@@ -481,7 +478,6 @@ export function RoomSettingsModal({
                         <span className="text-sm font-semibold leading-none">
                           {formatLocalMinor(preset.localMinor, betting.currency.symbol, language)}
                         </span>
-
                       </button>
                     ))}
                   </div>
@@ -512,7 +508,6 @@ export function RoomSettingsModal({
                           aria-label={t('customRoom.betCustom')}
                         />
                       </span>
-
                     </label>
                   )}
                 </div>

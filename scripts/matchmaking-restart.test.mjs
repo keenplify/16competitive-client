@@ -217,6 +217,7 @@ async function harness() {
       useLanguageStore: { getState: () => ({ language: 'en' }) }
     },
     './winter-ffa-label': winterModes,
+    './custom-mode-name': { customModeName: (choice, t) => t(winterModes.customModeLabel(choice)) },
     './matchmaking-preferences': {
       readMatchmakingPreferences: () => ({}),
       saveMatchmakingPreferences() {

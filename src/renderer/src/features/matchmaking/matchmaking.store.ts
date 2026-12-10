@@ -13,6 +13,7 @@ import {
   allowsManualMatchConnection,
   isCs16RankedMode,
   preferredCs16RankedMode,
+  setCommunityModeNames,
   MatchmakingEvent,
   MatchmakingMap,
   MatchmakingMode,
@@ -1005,10 +1006,13 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         error: null
       })
       try {
-        const { maps, customModes, modeOrder } = await window.api.matchmaking.getMaps()
+        const { maps, customModes, modeOrder, modeNames } = await window.api.matchmaking.getMaps()
+        setCommunityModeNames(modeNames ?? {})
         const availableModesFor = (map: MatchmakingMap): MatchmakingMode[] =>
           isWebRuntime() && !useWebHelperPromptStore.getState().competitiveReady
-            ? map.supportedModes.filter(mode => gameForMode(mode) === 'cs13' || map.webModes.includes(mode))
+            ? map.supportedModes.filter(
+                (mode) => gameForMode(mode) === 'cs13' || map.webModes.includes(mode)
+              )
             : map.supportedModes
         const availableModes = maps.flatMap(availableModesFor)
         // A ranked selection that is no longer offered falls back to the other
@@ -1173,11 +1177,16 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         const result = await requestBotMatch(window.api.matchmaking, { warmupMode })
         set({ error: null })
         toast.update(feedback, {
-          render: translate(language, ({
-            queued: 'activity.winterBotsQueued',
-            warmup: 'warmup.preparing',
-            invited: 'activity.playBotsRequested'
-          } as const)[result]),
+          render: translate(
+            language,
+            (
+              {
+                queued: 'activity.winterBotsQueued',
+                warmup: 'warmup.preparing',
+                invited: 'activity.playBotsRequested'
+              } as const
+            )[result]
+          ),
           type: 'success',
           isLoading: false,
           autoClose: 3000
@@ -1395,8 +1404,11 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
       const rankedWebEnabled =
         isCs16RankedMode(matchMode) && get().maps.some((map) => map.webModes.includes(matchMode))
       const match = get().match
-      const customWebMatch = isWebRuntime() && !!match &&
-        (match.isCustomRoom === true || useCustomGamesStore.getState().currentRoom?.matchId === match.matchId)
+      const customWebMatch =
+        isWebRuntime() &&
+        !!match &&
+        (match.isCustomRoom === true ||
+          useCustomGamesStore.getState().currentRoom?.matchId === match.matchId)
       if (!allowsManualMatchConnection(matchMode, customWebMatch) && !rankedWebEnabled) {
         set({ error: 'Ranked matches require the desktop launcher.', copyConnectionStatus: 'idle' })
         return

@@ -1,4 +1,5 @@
-import { ffaPool, customModeLabel } from './winter-ffa-label'
+import { ffaPool } from './winter-ffa-label'
+import { customModeName } from './custom-mode-name'
 import { fundsMessage } from '../skins/funds-message'
 import { gameModeFallback } from '../../../../shared/game-mode-preference'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
@@ -74,7 +75,7 @@ export function PlayPage({
 }): JSX.Element {
   const desktopAppUrl = useDesktopAppUrl()
   const webRuntime = isWebRuntime()
-  const nativeHelperReady = useWebHelperPromptStore(state => state.nativeReady)
+  const nativeHelperReady = useWebHelperPromptStore((state) => state.nativeReady)
   const nativeCompetitiveReady = useWebHelperPromptStore((state) => state.competitiveReady)
   const helperBusy = useWebHelperPromptStore((state) => state.status === 'checking')
   const showHelperPrompt = useWebHelperPromptStore((state) => state.show)
@@ -174,7 +175,9 @@ export function PlayPage({
     const modeAvailable = (mode: (typeof queueModes)[number]): boolean =>
       (!preferredGame || gameForMode(mode) === preferredGame) &&
       maps.some((map) =>
-        partyRequiresWeb && gameForMode(mode) !== 'cs13' ? map.webModes.includes(mode) : map.supportedModes.includes(mode)
+        partyRequiresWeb && gameForMode(mode) !== 'cs13'
+          ? map.webModes.includes(mode)
+          : map.supportedModes.includes(mode)
       )
     if (queueModes.some((mode) => mode === selectedMode && modeAvailable(mode))) return
     const fallback = gameModeFallback(queueModes, queueModes.filter(modeAvailable), preferredGame)
@@ -321,7 +324,9 @@ export function PlayPage({
     mapsStatus === 'ready'
       ? orderedQueueModes.filter((mode) =>
           maps.some((map) =>
-            partyRequiresWeb && gameForMode(mode) !== 'cs13' ? map.webModes.includes(mode) : map.supportedModes.includes(mode)
+            partyRequiresWeb && gameForMode(mode) !== 'cs13'
+              ? map.webModes.includes(mode)
+              : map.supportedModes.includes(mode)
           )
         )
       : hideDesktopOnlyFeatures
@@ -342,9 +347,13 @@ export function PlayPage({
     ? Math.max(0, Math.ceil((matchReadyAt + 10_000 - clockNow) / 1_000))
     : 10
   const retryWindowOpen = copyWaitSeconds === 0
-  const customMatch = !!match && (match.isCustomRoom === true || currentCustomRoom?.matchId === match.matchId)
+  const customMatch =
+    !!match && (match.isCustomRoom === true || currentCustomRoom?.matchId === match.matchId)
   const legacyCustomWeb = webRuntime && customMatch && gameForMode(match.mode) === 'cs13'
-  const copyAvailable = legacyCustomWeb || retryWindowOpen || (webRuntime && !nativeHelperReady && !!match && gameForMode(match.mode) === 'cs16')
+  const copyAvailable =
+    legacyCustomWeb ||
+    retryWindowOpen ||
+    (webRuntime && !nativeHelperReady && !!match && gameForMode(match.mode) === 'cs16')
   const manualConnectionAllowed =
     allowsManualMatchConnection(match?.mode, legacyCustomWeb) ||
     (isCs16RankedMode(match?.mode) && maps.some((map) => map.webModes.includes(match.mode)))
@@ -366,7 +375,8 @@ export function PlayPage({
       mode !== 'cs13_3v3' &&
       maps.some(
         (map) =>
-          map.supportedModes.includes(mode) && (gameForMode(mode) === 'cs13' || !partyRequiresWeb || map.webModes.includes(mode))
+          map.supportedModes.includes(mode) &&
+          (gameForMode(mode) === 'cs13' || !partyRequiresWeb || map.webModes.includes(mode))
       )
   )
   const cs13Modes = visibleQueueModes.filter(
@@ -374,7 +384,8 @@ export function PlayPage({
       mode === 'cs13_3v3' &&
       maps.some(
         (map) =>
-          map.supportedModes.includes(mode) && (gameForMode(mode) === 'cs13' || !partyRequiresWeb || map.webModes.includes(mode))
+          map.supportedModes.includes(mode) &&
+          (gameForMode(mode) === 'cs13' || !partyRequiresWeb || map.webModes.includes(mode))
       )
   )
   const ffaTabModes = noncompetitiveModes.filter((mode) => mode !== 'arena')
@@ -435,7 +446,9 @@ export function PlayPage({
         <div
           className={twMerge(
             'relative z-10 my-auto w-full max-w-5xl shrink-0',
-            queueStatus !== 'server_ready' && !fullscreenCountdown && 'border border-white/15 bg-neutral-950 p-5 sm:p-8'
+            queueStatus !== 'server_ready' &&
+              !fullscreenCountdown &&
+              'border border-white/15 bg-neutral-950 p-5 sm:p-8'
           )}
         >
           <div className={twMerge('text-center', queueStatus !== 'server_ready' && 'min-h-56')}>
@@ -450,7 +463,7 @@ export function PlayPage({
             </p>
             <h1 className="mt-2 text-3xl font-semibold">
               {match
-                ? `${maps.find((map) => map.id === match.mapId)?.displayName ?? match.mapId} · ${match.mode === 'ffa' ? t(customModeLabel(ffaPool(match.mapId))) : getMatchmakingModeLabel(match.mode)}`
+                ? `${maps.find((map) => map.id === match.mapId)?.displayName ?? match.mapId} · ${match.mode === 'ffa' ? customModeName(ffaPool(match.mapId), t) : getMatchmakingModeLabel(match.mode)}`
                 : 'Match in progress'}
             </h1>
             <RankedWarmupNotice
@@ -461,9 +474,18 @@ export function PlayPage({
             {(queueStatus === 'countdown' || queueStatus === 'starting_server') && (
               <>
                 <p className="mt-4 text-7xl font-black tabular-nums text-sky-300">
-                  {countdown === 0 ? [0, 1, 2].map((dot) => (
-                    <span key={dot} aria-hidden="true" className="motion-safe:animate-pulse" style={{ animationDelay: `-${(2 - dot) * 250}ms` }}>.</span>
-                  )) : countdown ?? 5}
+                  {countdown === 0
+                    ? [0, 1, 2].map((dot) => (
+                        <span
+                          key={dot}
+                          aria-hidden="true"
+                          className="motion-safe:animate-pulse"
+                          style={{ animationDelay: `-${(2 - dot) * 250}ms` }}
+                        >
+                          .
+                        </span>
+                      ))
+                    : (countdown ?? 5)}
                 </p>
                 <p className="mt-2 text-sm text-neutral-400">Game server starting</p>
               </>
@@ -515,37 +537,38 @@ export function PlayPage({
                     {t('ffa.leave')}
                   </Button>
                 )}
-              {(!legacyCustomWeb || nativeHelperReady) && (!hideDesktopOnlyFeatures || webLaunchAllowed) && (
-                <FindMatchButton
-                  className="h-11 w-full min-w-0 px-4 text-sm font-semibold tracking-normal normal-case"
-                  disabled={
-                    reconnectingGame ||
-                    (webRuntime
-                      ? !webLaunchAllowed || !retryWindowOpen
-                      : !gameExited || !retryWindowOpen)
-                  }
-                  aria-busy={reconnectingGame}
-                  onClick={() => void handleReconnect()}
-                >
-                  {reconnectingGame && (
-                    <LoaderCircle
-                      className="absolute left-2 size-4 animate-spin"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative z-10">
-                    {webRuntime
-                      ? webLaunchAllowed
-                        ? sessionText('launch')
-                        : 'Use desktop launcher for ranked'
-                      : gameExited
-                        ? retryWindowOpen
-                          ? 'Reconnect to match'
-                          : `Reconnect in ${copyWaitSeconds}s`
-                        : 'Counter-Strike is launching…'}
-                  </span>
-                </FindMatchButton>
-              )}
+              {(!legacyCustomWeb || nativeHelperReady) &&
+                (!hideDesktopOnlyFeatures || webLaunchAllowed) && (
+                  <FindMatchButton
+                    className="h-11 w-full min-w-0 px-4 text-sm font-semibold tracking-normal normal-case"
+                    disabled={
+                      reconnectingGame ||
+                      (webRuntime
+                        ? !webLaunchAllowed || !retryWindowOpen
+                        : !gameExited || !retryWindowOpen)
+                    }
+                    aria-busy={reconnectingGame}
+                    onClick={() => void handleReconnect()}
+                  >
+                    {reconnectingGame && (
+                      <LoaderCircle
+                        className="absolute left-2 size-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {webRuntime
+                        ? webLaunchAllowed
+                          ? sessionText('launch')
+                          : 'Use desktop launcher for ranked'
+                        : gameExited
+                          ? retryWindowOpen
+                            ? 'Reconnect to match'
+                            : `Reconnect in ${copyWaitSeconds}s`
+                          : 'Counter-Strike is launching…'}
+                    </span>
+                  </FindMatchButton>
+                )}
               {manualConnectionAllowed && (
                 <div className="flex items-center gap-2">
                   <Button
@@ -666,7 +689,7 @@ export function PlayPage({
                 )
                 .map((pool) => ({
                   value: pool,
-                  label: t(customModeLabel(pool)),
+                  label: customModeName(pool, t),
                   disabled: (isSearching && activePlayTab !== pool) || (!isSearching && !isLeader)
                 })),
               ...(noncompetitiveModes.includes('arena')

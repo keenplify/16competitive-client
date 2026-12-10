@@ -69,9 +69,7 @@ async function loadModule(entry) {
 }
 
 const { cs13Adapter, hasCs13VersionMetadata, cs13ConnectionArgs, cs13ServerModDirectory } =
-  await loadModule(
-  'src/main/game/adapters/cs13.ts'
-)
+  await loadModule('src/main/game/adapters/cs13.ts')
 const { LegacyGameService } = await loadModule('src/main/game/legacy-game-service.ts')
 const { findInstallation } = await loadModule('src/main/game/installation-search.ts')
 const { prepareCs13MatchInstallation } = await loadModule(
@@ -79,6 +77,33 @@ const { prepareCs13MatchInstallation } = await loadModule(
 )
 const { parseMatchmakingMapCatalog } = await loadModule('src/shared/matchmaking-map-catalog.ts')
 const { CUSTOM_GAME_MODES, isCustomGameMode } = await loadModule('src/shared/custom-games.ts')
+
+const { setCommunityModeNames, getMatchmakingModeLabel, communityModeName } = await loadModule(
+  'src/shared/matchmaking.ts'
+)
+
+test('a community name for a mode replaces its label and invalid names are dropped', () => {
+  const { modeNames } = parseMatchmakingMapCatalog({
+    maps: [],
+    modeNames: {
+      cs13_3v3: '  RACE   TO 13 ',
+      '5v5': 'x'.repeat(33),
+      ffa: 'FFA\u202e',
+      unknown_mode: 'Ignored',
+      unrated: 7
+    }
+  })
+  assert.deepEqual({ ...modeNames }, { cs13_3v3: 'RACE TO 13' })
+  assert.deepEqual({ ...parseMatchmakingMapCatalog({ maps: [] }).modeNames }, {})
+  assert.deepEqual({ ...parseMatchmakingMapCatalog({ maps: [], modeNames: ['x'] }).modeNames }, {})
+  const original = getMatchmakingModeLabel('cs13_3v3')
+  setCommunityModeNames({ cs13_3v3: 'RACE TO 13' })
+  assert.equal(getMatchmakingModeLabel('cs13_3v3'), 'RACE TO 13')
+  assert.equal(communityModeName('cs13_3v3'), 'RACE TO 13')
+  assert.equal(communityModeName('5v5'), undefined)
+  setCommunityModeNames({})
+  assert.equal(getMatchmakingModeLabel('cs13_3v3'), original)
+})
 
 test('custom-only 1.3 survives catalog validation even with no map pool', () => {
   assert.equal(isCustomGameMode('cs13_3v3'), true)
@@ -321,15 +346,24 @@ test('prepares the server mod directory from local stock files without overwriti
     await writeFile(join(folder, 'cstrike', 'models', 'v_ak47.mdl'), 'local stock model')
     await mkdir(join(folder, 'cstrike', 'sprites'))
     await writeFile(join(folder, 'cstrike', 'sprites', 'hud.txt'), 'native HUD definitions')
-    await writeFile(join(folder, 'cstrike', 'sprites', 'weapon_ak47.txt'), 'native ammo definitions')
+    await writeFile(
+      join(folder, 'cstrike', 'sprites', 'weapon_ak47.txt'),
+      'native ammo definitions'
+    )
     await writeFile(join(folder, 'cstrike', 'userconfig.cfg'), 'user-owned')
     await mkdir(join(folder, 'cstrk13', 'models'), { recursive: true })
     await writeFile(join(folder, 'cstrk13', 'models', 'existing.mdl'), 'preserved')
     const selected = await cs13Adapter.validateInstallation(join(folder, 'cstrike'), 'win32')
     const ready = await prepareCs13MatchInstallation(selected, 'win32')
     assert.equal(ready.modDirectory, 'cstrk13')
-    assert.equal(await readFile(join(ready.gameDirectory, 'sprites', 'hud.txt'), 'utf8'), 'native HUD definitions')
-    assert.equal(await readFile(join(ready.gameDirectory, 'sprites', 'weapon_ak47.txt'), 'utf8'), 'native ammo definitions')
+    assert.equal(
+      await readFile(join(ready.gameDirectory, 'sprites', 'hud.txt'), 'utf8'),
+      'native HUD definitions'
+    )
+    assert.equal(
+      await readFile(join(ready.gameDirectory, 'sprites', 'weapon_ak47.txt'), 'utf8'),
+      'native ammo definitions'
+    )
     assert.equal(
       await readFile(join(ready.gameDirectory, 'models', 'v_ak47.mdl'), 'utf8'),
       'local stock model'
@@ -372,8 +406,14 @@ test('builds cstrike from a managed cstrk13 install with its default configs', (
     const ready = await prepareCs13MatchInstallation(selected, 'win32', 'cstrike')
     assert.equal(ready.modDirectory, 'cstrike')
     assert.equal(ready.gameDirectory, join(folder, 'cstrike'))
-    assert.equal(await readFile(join(ready.gameDirectory, 'models', 'v_ak47.mdl'), 'utf8'), 'stock model')
-    assert.equal(await readFile(join(ready.gameDirectory, 'default.cfg'), 'utf8'), 'bind w +forward')
+    assert.equal(
+      await readFile(join(ready.gameDirectory, 'models', 'v_ak47.mdl'), 'utf8'),
+      'stock model'
+    )
+    assert.equal(
+      await readFile(join(ready.gameDirectory, 'default.cfg'), 'utf8'),
+      'bind w +forward'
+    )
     assert.equal(await readFile(join(ready.gameDirectory, 'valve.rc'), 'utf8'), 'exec default.cfg')
   }))
 
