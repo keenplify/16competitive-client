@@ -137,7 +137,7 @@ test('preload replays data that arrived before React subscribed', async () => {
   assert.equal(received.at(-1), null)
 })
 
-test('native files expire and reject links or malformed content', async () => {
+test('native files expire and reject links or malformed content', async (t) => {
   const { mkdtemp, writeFile, utimes, symlink, rm } = await import('node:fs/promises')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
@@ -147,8 +147,17 @@ test('native files expire and reject links or malformed content', async () => {
   try {
     await writeFile(file, '#16c-native-scoreboard-v1\n1\t5\t2\t30\tAlpha\n')
     assert.equal((await readNativeScores(file))[0].kills, 5)
-    await symlink(file, join(directory, 'linked.tsv'))
-    assert.equal(await readNativeScores(join(directory, 'linked.tsv')), null)
+    const linked = join(directory, 'linked.tsv')
+    const linkCreated = await symlink(file, linked).then(
+      () => true,
+      (error) => {
+        // Windows without Developer Mode or elevation cannot create file symlinks.
+        if (process.platform !== 'win32' || error?.code !== 'EPERM') throw error
+        t.diagnostic('file symlinks are not permitted here; link rejection is not exercised')
+        return false
+      }
+    )
+    if (linkCreated) assert.equal(await readNativeScores(linked), null)
     const old = new Date(Date.now() - 60_000)
     await utimes(file, old, old)
     assert.equal(await readNativeScores(file), null)
