@@ -5807,3 +5807,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Legacy 1.3
 
 - Legacy 1.3 matches now run from the stock `cstrike` folder.
+
+## v2026.1210.2 — 2026-12-10
+
+### Store
+
+- Store images now appear on character cards for clearer previews.
