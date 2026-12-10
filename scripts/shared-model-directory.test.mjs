@@ -15,6 +15,7 @@ import {
 } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { directoryLinkType, fileSymlinksAllowed } from './test-symlinks.mjs'
 import {
   gameStorageError,
   ensureSharedModelDirectory,
@@ -65,15 +66,17 @@ test('conflicts, unknown entries and unexpected links preserve the original dire
     await writeFile(join(shared, 'v.mdl'), 'different')
     await assert.rejects(ensureSharedModelDirectory(game, shared), /Conflicting/)
     assert.equal(await readFile(join(game, 'models/16competitive/v.mdl'), 'utf8'), 'player-change')
-    await symlink(root, join(shared, 'escape'), 'dir')
+    await symlink(root, join(shared, 'escape'), directoryLinkType)
     await assert.rejects(managedAssetDestination(shared, 'escape/file.mdl'), /Unexpected link/)
-    await symlink(join(shared, 'v.mdl'), join(shared, 'linked.mdl'))
-    await assert.rejects(managedAssetDestination(shared, 'linked.mdl'), /Unexpected managed/)
+    if (fileSymlinksAllowed) {
+      await symlink(join(shared, 'v.mdl'), join(shared, 'linked.mdl'))
+      await assert.rejects(managedAssetDestination(shared, 'linked.mdl'), /Unexpected managed/)
+    }
     for (const path of ['../outside.mdl', '/absolute.mdl', 'safe/../../outside.mdl', 'a\\b.mdl'])
       await assert.rejects(managedAssetDestination(shared, path), /Unsafe|escapes/)
     const other = join(root, 'other')
     await mkdir(join(other, 'models'), { recursive: true })
-    await symlink(root, join(other, 'models/16competitive'), 'dir')
+    await symlink(root, join(other, 'models/16competitive'), directoryLinkType)
     await assert.rejects(ensureSharedModelDirectory(other, shared), /unexpected target/)
   } finally {
     await rm(root, { recursive: true, force: true })

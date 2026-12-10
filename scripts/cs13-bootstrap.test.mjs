@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import vm from 'node:vm'
 import ts from 'typescript'
+import { directoryLinkType, fileSymlinkSkip } from './test-symlinks.mjs'
 
 async function loadModule(entry) {
   const context = vm.createContext({ Buffer, console, process: { platform: process.platform } })
@@ -425,7 +426,7 @@ test('refuses a conflicting version or redirected server mod directory', () =>
     await writeFile(join(target, 'liblist.gam'), 'version "1.6"\n')
     await assert.rejects(prepareCs13MatchInstallation(selected, 'win32'))
     await rm(target, { recursive: true })
-    await symlink(root, target, 'dir')
+    await symlink(root, target, directoryLinkType)
     await assert.rejects(prepareCs13MatchInstallation(selected, 'win32'))
   }))
 
@@ -591,24 +592,28 @@ test('supports the separate cstrk13 WON community mod directory', () =>
     ])
   }))
 
-test('rejects version metadata and executables symlinked outside the selected root', () =>
-  fixture(async ({ root, folder }) => {
-    const external = join(root, 'external')
-    await writeFile(external, 'version "1.3"\n', { mode: 0o755 })
-    const metadata = join(folder, 'cstrike', 'liblist.gam')
-    await rm(metadata)
-    await symlink(external, metadata)
-    await assert.rejects(cs13Adapter.validateInstallation(folder, 'linux'), {
-      code: 'invalidInstallation'
+test(
+  'rejects version metadata and executables symlinked outside the selected root',
+  { skip: fileSymlinkSkip },
+  () =>
+    fixture(async ({ root, folder }) => {
+      const external = join(root, 'external')
+      await writeFile(external, 'version "1.3"\n', { mode: 0o755 })
+      const metadata = join(folder, 'cstrike', 'liblist.gam')
+      await rm(metadata)
+      await symlink(external, metadata)
+      await assert.rejects(cs13Adapter.validateInstallation(folder, 'linux'), {
+        code: 'invalidInstallation'
+      })
+      await rm(metadata)
+      await writeFile(metadata, 'version "1.3"\n')
+      await rm(join(folder, 'hl_linux'))
+      await symlink(external, join(folder, 'hl_linux'))
+      await assert.rejects(cs13Adapter.validateInstallation(folder, 'linux'), {
+        code: 'invalidInstallation'
+      })
     })
-    await rm(metadata)
-    await writeFile(metadata, 'version "1.3"\n')
-    await rm(join(folder, 'hl_linux'))
-    await symlink(external, join(folder, 'hl_linux'))
-    await assert.rejects(cs13Adapter.validateInstallation(folder, 'linux'), {
-      code: 'invalidInstallation'
-    })
-  }))
+)
 
 test('bounds metadata reads and rejects a 1.6 installation', () =>
   fixture(async ({ folder }) => {
