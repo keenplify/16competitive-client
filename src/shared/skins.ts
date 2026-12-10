@@ -38,7 +38,9 @@ export const SKIN_CHANNELS = {
   setLobbyWeaponKey: 'skins:set-lobby-weapon-key',
   setLobbyPlayerModel: 'skins:set-lobby-player-model',
   pendingGift: 'skins:pending-gift',
-  claimGift: 'skins:claim-gift'
+  claimGift: 'skins:claim-gift',
+  previewImageAccess: 'skins:preview-image-access',
+  uploadPreviewImage: 'skins:upload-preview-image'
 } as const
 
 export interface Skin {
@@ -64,6 +66,11 @@ export interface Skin {
   playerModelPath: string | null
   previewHiddenTextures?: string[]
   previewRotation?: SkinPreviewRotation
+  /** Server-rendered store card image and the preview revision it shows. */
+  previewImagePath?: string | null
+  previewImageRevision?: string | null
+  /** Set by the client when the server image still matches the skin. */
+  previewImageUrl?: string
   worldModelPath: string | null
   actionSoundPath: string | null
   explosionSpritePath: string | null
@@ -83,6 +90,31 @@ export const skinPreviewRevision = (
   skin: Pick<Skin, 'playerModelPath' | 'previewRotation' | 'previewHiddenTextures'>
 ): string =>
   `${skin.playerModelPath ?? 'unavailable'}:rotation:${skinPreviewRotation(skin.previewRotation).join(',')}:hidden:${skinHiddenTexturesRevision(skin.previewHiddenTextures)}`
+
+const SKIN_PREVIEW_IMAGE_PATH = /^media\/16competitive\/skin-previews\/[a-f0-9]{64}\/card\.png$/
+
+export const isSkinPreviewImageFields = (skin: Record<string, unknown>): boolean =>
+  (skin.previewImagePath === undefined ||
+    skin.previewImagePath === null ||
+    (typeof skin.previewImagePath === 'string' &&
+      SKIN_PREVIEW_IMAGE_PATH.test(skin.previewImagePath))) &&
+  (skin.previewImageRevision === undefined ||
+    skin.previewImageRevision === null ||
+    typeof skin.previewImageRevision === 'string')
+
+/** Store cards use the server image only for character models whose preview has not changed since. */
+export const withSkinPreviewImageUrl = (skin: Skin, apiUrl: string): Skin => {
+  const rest: Skin = { ...skin }
+  delete rest.previewImageUrl
+  const current =
+    (skin.weaponKey === 'player_ct' || skin.weaponKey === 'player_t') &&
+    typeof skin.previewImagePath === 'string' &&
+    SKIN_PREVIEW_IMAGE_PATH.test(skin.previewImagePath) &&
+    skin.previewImageRevision === skinPreviewRevision(skin)
+  return current
+    ? { ...rest, previewImageUrl: new URL(`/fastdl/${skin.previewImagePath}`, apiUrl).toString() }
+    : rest
+}
 
 export interface SkinResaleQuote {
   skinId: string
@@ -215,6 +247,9 @@ export interface SkinsApi {
   ): Promise<PaymentOrder>
   refreshPayment(id: string, provider?: 'paymento' | 'paymongo' | 'polar'): Promise<PaymentSnapshot>
   list(weaponKey?: string): Promise<Skin[]>
+  /** Whether this account may publish store card images (staff on the asset origin). */
+  previewImageAccess(): Promise<boolean>
+  uploadPreviewImage(skinId: string, revision: string, png: ArrayBuffer): Promise<void>
   mine(gameVersion?: GameVersion): Promise<OwnedSkin[]>
   resaleQuote(skinId: string): Promise<SkinResaleQuote>
   sell(skinId: string, quote: SkinResaleQuote): Promise<SkinResaleResult>

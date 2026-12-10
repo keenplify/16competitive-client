@@ -936,6 +936,8 @@ export function SkinCardPreview({
         previewRotation={skin.previewRotation}
         modelKey={skin.id}
         weaponKey={skin.weaponKey}
+        previewImageUrl={skin.previewImageUrl}
+        publishRevision={skin.previewImageUrl ? undefined : skinPreviewRevision(skin)}
         fallback={<span className="text-xs text-neutral-500">Preview unavailable</span>}
         className="pointer-events-none absolute inset-0"
       />

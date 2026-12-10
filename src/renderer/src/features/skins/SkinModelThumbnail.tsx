@@ -29,6 +29,23 @@ const MAX_ACTIVE_THUMBNAIL_RENDERERS = 2
 const PREVIEW_THUMBNAIL_CACHE_ENABLED = true
 let activeThumbnailRenderers = 0
 const thumbnailQueue: Array<() => void> = []
+const publishedPreviewImages = new Set<string>()
+
+/** Staff clients fill in missing server store images from the thumbnail they already made. */
+const publishPreviewImage = (skinId: string, revision: string, png: ArrayBuffer): void => {
+  const key = `${skinId}:${revision}`
+  if (publishedPreviewImages.has(key)) return
+  publishedPreviewImages.add(key)
+  void window.api.skins
+    .previewImageAccess()
+    .then((allowed) =>
+      allowed ? window.api.skins.uploadPreviewImage(skinId, revision, png) : undefined
+    )
+    .catch((error: unknown) => {
+      publishedPreviewImages.delete(key)
+      console.warn('Could not publish store preview image', error)
+    })
+}
 
 const blobToDataUrl = (blob: Blob): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -70,6 +87,10 @@ interface SkinModelThumbnailProps {
   previewRotation?: SkinPreviewRotation
   sourceRevision?: string | number
   modelKey?: string
+  /** Server-rendered image for a character card; the model renders locally when it is missing or fails. */
+  previewImageUrl?: string
+  /** Preview revision to publish with this skin's thumbnail when the server has none. */
+  publishRevision?: string
   fallback: ReactNode
   className?: string
   onSettled?: () => void
@@ -77,6 +98,7 @@ interface SkinModelThumbnailProps {
 
 export function SkinModelThumbnail(props: SkinModelThumbnailProps): JSX.Element {
   if (!isCharacterModel(props.weaponKey)) return <WeaponThumbnail {...props} />
+  if (props.previewImageUrl) return <ServerPreviewImage {...props} previewImageUrl={props.previewImageUrl} />
   return (
     <SkinModelThumbnailContent
       key={`${props.cacheKey}:${props.sourceRevision ?? ''}:${getSkinPresentationRevision(props.weaponKey, props.previewRotation, props.previewHiddenTextures)}`}
@@ -94,6 +116,7 @@ function SkinModelThumbnailContent({
   previewRotation,
   previewHiddenTextures,
   modelKey,
+  publishRevision,
   fallback,
   className
 }: SkinModelThumbnailProps): JSX.Element {
@@ -138,6 +161,7 @@ function SkinModelThumbnailContent({
           if (!active) return
           setImageUrl(source)
           setStatus('ready')
+          if (skinId && publishRevision) publishPreviewImage(skinId, publishRevision, cached)
           return
         }
 
@@ -174,6 +198,7 @@ function SkinModelThumbnailContent({
     fail,
     isStockModel,
     presentationCacheKey,
+    publishRevision,
     releaseRenderer,
     skinId,
     sourceRevision,
@@ -190,16 +215,17 @@ function SkinModelThumbnailContent({
           setImageUrl(source)
           setStatus('ready')
           releaseRenderer()
+          const png = await blob.arrayBuffer()
+          if (skinId && publishRevision) publishPreviewImage(skinId, publishRevision, png)
           if (PREVIEW_THUMBNAIL_CACHE_ENABLED) {
-            void blob
-              .arrayBuffer()
-              .then((png) => window.api.models.writeThumbnail(presentationCacheKey, png))
+            void window.api.models
+              .writeThumbnail(presentationCacheKey, png)
               .catch((error: unknown) => console.warn('Could not persist model thumbnail', error))
           }
         })
         .catch(fail)
     },
-    [fail, presentationCacheKey, releaseRenderer]
+    [fail, presentationCacheKey, publishRevision, releaseRenderer, skinId]
   )
 
   return (
@@ -282,6 +308,34 @@ function SkinModelThumbnailContent({
           )}
         </span>
       )}
+    </span>
+  )
+}
+
+function ServerPreviewImage(
+  props: SkinModelThumbnailProps & { previewImageUrl: string }
+): JSX.Element {
+  const [failed, setFailed] = useState(false)
+  if (failed) {
+    return (
+      <SkinModelThumbnailContent
+        key={`${props.cacheKey}:${props.sourceRevision ?? ''}`}
+        {...props}
+        previewImageUrl={undefined}
+      />
+    )
+  }
+  return (
+    <span className={twMerge('relative block h-full w-full', props.className)}>
+      <img
+        className="h-full w-full object-contain"
+        src={props.previewImageUrl}
+        alt=""
+        draggable={false}
+        decoding="async"
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
     </span>
   )
 }

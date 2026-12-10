@@ -47,7 +47,11 @@ import type {
   UnlockResult
 } from '../shared/skins'
 import { readCachedSkinPreview, writeCachedSkinPreview } from './skin-preview-cache'
-import { skinPreviewRevision } from '../shared/skins'
+import {
+  isSkinPreviewImageFields,
+  skinPreviewRevision,
+  withSkinPreviewImageUrl
+} from '../shared/skins'
 import {
   parsePaymentOrder,
   parseManualOrder,
@@ -114,6 +118,7 @@ const isSkin = (value: unknown): value is Skin => {
     (skin.previewHiddenTextures === undefined ||
       isSkinPreviewHiddenTextures(skin.previewHiddenTextures)) &&
     (skin.previewRotation === undefined || isSkinPreviewRotation(skin.previewRotation)) &&
+    isSkinPreviewImageFields(skin) &&
     typeof skin.id === 'string' &&
     typeof skin.gameVersion === 'string' &&
     ['DRAFT', 'ACTIVE', 'UNLISTED', 'DISABLED'].includes(String(skin.status)) &&
@@ -229,7 +234,59 @@ export const listSkins = async (weaponKey?: unknown): Promise<Skin[]> => {
   for (const skin of data) previewRevisions.set(skin.id, skinPreviewRevision(skin))
   for (const skin of data)
     previewRevisions.set(`${skin.id}-view`, skin.viewModelPath ?? 'unavailable')
-  return weaponKey ? data.filter((skin) => skin.weaponKey === weaponKey) : data
+  const apiUrl = await getSkinApiUrl()
+  const skins = data.map((skin) => withSkinPreviewImageUrl(skin, apiUrl))
+  return weaponKey ? skins.filter((skin) => skin.weaponKey === weaponKey) : skins
+}
+
+const MAX_PREVIEW_IMAGE_BYTES = 4_000_000
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+let previewImageAccess: { token: string; allowed: Promise<boolean> } | null = null
+
+export const getPreviewImageAccess = (): Promise<boolean> => {
+  const token = getSessionToken()
+  if (!token) return Promise.resolve(false)
+  if (previewImageAccess?.token !== token) {
+    const allowed = playerRequest('/admin/skins/preview-images/access').then(
+      (body) => typeof body === 'object' && body !== null && (body as { allowed?: unknown }).allowed === true,
+      () => false
+    )
+    previewImageAccess = { token, allowed }
+  }
+  return previewImageAccess.allowed
+}
+
+export const uploadPreviewImage = async (
+  skinId: unknown,
+  revision: unknown,
+  png: unknown
+): Promise<void> => {
+  if (typeof skinId !== 'string' || !uuidPattern.test(skinId)) throw new Error('Invalid skin')
+  if (
+    typeof revision !== 'string' ||
+    revision.length < 1 ||
+    revision.length > 1_024 ||
+    [...revision].some((character) => character < ' ' || character === '\u007f')
+  ) {
+    throw new Error('Invalid preview revision')
+  }
+  if (
+    !(png instanceof ArrayBuffer) ||
+    png.byteLength > MAX_PREVIEW_IMAGE_BYTES ||
+    !PNG_SIGNATURE.every((byte, index) => new Uint8Array(png, 0, Math.min(8, png.byteLength))[index] === byte)
+  ) {
+    throw new Error('Invalid preview image')
+  }
+  if (!(await getPreviewImageAccess())) throw makeError('Only staff can publish store images.', 'FORBIDDEN')
+  const form = new FormData()
+  form.append('revision', revision)
+  form.append('file', new Blob([png], { type: 'image/png' }), 'card.png')
+  await playerRequest(`/admin/skins/${skinId}/preview-image`, {
+    method: 'POST',
+    body: form,
+    signal: AbortSignal.timeout(30_000)
+  })
 }
 
 export const getPayments = async () => parsePaymentSnapshot(await playerRequest('/payments/p-cash'))

@@ -361,6 +361,9 @@ const skins: SkinsApi = {
     ipcRenderer.invoke(SKIN_CHANNELS.createPayment, requestId, amount, provider),
   refreshPayment: (id, provider) => ipcRenderer.invoke(SKIN_CHANNELS.refreshPayment, id, provider),
   list: (weaponKey) => ipcRenderer.invoke(SKIN_CHANNELS.list, weaponKey),
+  previewImageAccess: () => ipcRenderer.invoke(SKIN_CHANNELS.previewImageAccess),
+  uploadPreviewImage: (skinId, revision, png) =>
+    ipcRenderer.invoke(SKIN_CHANNELS.uploadPreviewImage, skinId, revision, png),
   mine: (gameVersion) => ipcRenderer.invoke(SKIN_CHANNELS.mine, gameVersion),
   resaleQuote: (skinId) => ipcRenderer.invoke(SKIN_CHANNELS.resaleQuote, skinId),
   sell: (skinId, quote) => ipcRenderer.invoke(SKIN_CHANNELS.sell, skinId, quote),

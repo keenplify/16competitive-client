@@ -229,6 +229,8 @@ import {
   getPendingSkinGift,
   claimSkinGift,
   listSkins,
+  getPreviewImageAccess,
+  uploadPreviewImage,
   setLobbyPlayerModel,
   setLobbyWeapon,
   setLobbyWeaponKey,
@@ -1260,6 +1262,11 @@ app.whenReady().then(async () => {
     previewMusicKit(id, event)
   )
   ipcMain.handle(SKIN_CHANNELS.list, (_, weaponKey: unknown) => listSkins(weaponKey))
+  ipcMain.handle(SKIN_CHANNELS.previewImageAccess, () => getPreviewImageAccess())
+  ipcMain.handle(
+    SKIN_CHANNELS.uploadPreviewImage,
+    (_, skinId: unknown, revision: unknown, png: unknown) => uploadPreviewImage(skinId, revision, png)
+  )
   ipcMain.handle(SKIN_CHANNELS.payments, () => getPayments())
   ipcMain.handle(SKIN_CHANNELS.withdrawalOptions, () => getWithdrawalOptions())
   ipcMain.handle(SKIN_CHANNELS.withdrawalHistory, () => getWithdrawalHistory())

@@ -139,6 +139,7 @@ import {
   parseWithdrawalResult,
   validateCreateWithdrawal
 } from '../shared/withdrawals'
+import { isSkinPreviewImageFields, withSkinPreviewImageUrl } from '../shared/skins'
 import type {
   LobbyLoadout,
   OwnedSkin,
@@ -178,6 +179,7 @@ const bundledModels: Record<string, string> = {
   'p_mp5.mdl': bundledMp5ModelUrl
 }
 const previewPaths = new Map<string, string>()
+let previewImageAccess: { token: string; allowed: Promise<boolean> } | null = null
 let previewAccount: string | null = null
 const rememberPreviewPaths = (items: Skin[]): void => {
   const token = getWebSessionToken()
@@ -827,8 +829,37 @@ const skins = {
       )
     )
       throw new Error('Invalid skin preview rotation')
+    if (data.some((skin) => !isSkinPreviewImageFields(skin as unknown as Record<string, unknown>)))
+      throw new Error('Invalid skin preview image')
     rememberPreviewPaths(data)
-    return weaponKey ? data.filter((skin) => skin.weaponKey === weaponKey) : data
+    const apiUrl = currentApiOrigin()
+    const skins = data.map((skin) => withSkinPreviewImageUrl(skin, apiUrl))
+    return weaponKey ? skins.filter((skin) => skin.weaponKey === weaponKey) : skins
+  },
+  previewImageAccess() {
+    const token = getWebSessionToken()
+    if (!token) return Promise.resolve(false)
+    if (previewImageAccess?.token !== token) {
+      const allowed = authenticatedGet<{ allowed?: unknown }>(
+        '/admin/skins/preview-images/access'
+      ).then(
+        (body) => body?.allowed === true,
+        () => false
+      )
+      previewImageAccess = { token, allowed }
+    }
+    return previewImageAccess.allowed
+  },
+  async uploadPreviewImage(skinId: string, revision: string, png: ArrayBuffer) {
+    if (!(await skins.previewImageAccess())) throw new Error('FORBIDDEN')
+    const body = new FormData()
+    body.set('revision', revision)
+    body.set('file', new Blob([png], { type: 'image/png' }), 'card.png')
+    await requestJson(`/admin/skins/${encodeURIComponent(skinId)}/preview-image`, {
+      authenticated: true,
+      init: { method: 'POST', body },
+      timeoutMs: 30_000
+    })
   },
   async mine(gameVersion: GameVersion = 'cs16'): Promise<OwnedSkin[]> {
     const items = await authenticatedGet<OwnedSkin[]>(
