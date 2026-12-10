@@ -15,8 +15,9 @@ export function useProfileModeLabel(): (id: string) => string {
       case 'legacy_3v3':
       case 'cs13_1v1':
         return 'CS 1.3 1v1'
+      // The mode id predates the move to five-a-side; the matches are 5v5.
       case 'cs13_3v3':
-        return 'CS 1.3 · 3v3'
+        return 'CS 1.3 · 5v5'
       case 'ffa':
         return 'FFA'
       case 'arena':
