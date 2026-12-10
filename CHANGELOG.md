@@ -5813,3 +5813,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Store
 
 - Store images now appear on character cards for clearer previews.
+
+## v2026.1210.3 — 2026-12-10
+
+### Store
+
+- Enlarged the skin preview dialog.
+- Improved character skin framing to better fill the preview.
