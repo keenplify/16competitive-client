@@ -93,6 +93,13 @@ export const getSkinCameraDistanceMultiplier = (weaponKey: string, base: number)
   (SKIN_PREVIEW_ZOOM_BY_WEAPON[weaponKey] ??
     (isGrenadeWeapon(weaponKey) ? GRENADE_SKIN_PREVIEW.zoom : 1))
 
+/**
+ * The preview dialog frames a character by its bounding sphere so the model fills the stage height;
+ * the store card distance would leave it at half that size.
+ */
+export const getSkinPreviewDialogDistanceMultiplier = (weaponKey: string): number =>
+  isCharacterModel(weaponKey) ? 1 : getSkinCameraDistanceMultiplier(weaponKey, 0.9)
+
 /** Fixed target used by the dual-wield Elite model to favor one pistol. */
 export const getSkinCameraTarget = (
   weaponKey: string

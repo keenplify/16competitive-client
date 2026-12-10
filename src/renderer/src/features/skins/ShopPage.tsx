@@ -59,7 +59,7 @@ import { RedeemCodeModal } from '../redeem-codes/RedeemCodeModal'
 import { getCachedSkinModel } from './skin-model-cache'
 import { skinPreviewRevision } from '../../../../shared/skins'
 import {
-  getSkinCameraDistanceMultiplier,
+  getSkinPreviewDialogDistanceMultiplier,
   getSkinCameraTarget,
   getSkinPresentationRotation
 } from './skin-model-presentation'
@@ -1091,7 +1091,7 @@ function SkinPreviewContent({
             hiddenTextures={skin.previewHiddenTextures}
             presentationRotation={getSkinPresentationRotation(skin.weaponKey, skin.previewRotation)}
             camera={{
-              distanceMultiplier: getSkinCameraDistanceMultiplier(skin.weaponKey, 0.9),
+              distanceMultiplier: getSkinPreviewDialogDistanceMultiplier(skin.weaponKey),
               target: getSkinCameraTarget(skin.weaponKey)
             }}
             animation={getSkinAnimation(skin.weaponKey)}
