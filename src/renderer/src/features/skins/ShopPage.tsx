@@ -1019,7 +1019,7 @@ function SkinPreviewContent({
       open
       onClose={onClose}
       vguiTitlebar={false}
-      className="w-[calc(100%-2rem)] max-w-3xl overflow-hidden  border border-white/15 bg-neutral-950 shadow-2xl"
+      className="w-[calc(100%-2rem)] max-w-5xl overflow-hidden  border border-white/15 bg-neutral-950 shadow-2xl"
       label={`${skin.name}: ${text.preview}`}
     >
       <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
@@ -1075,7 +1075,7 @@ function SkinPreviewContent({
           />
         </div>
       )}
-      <div className="skin-preview-stage relative h-96 bg-[radial-gradient(circle_at_center,_rgba(14,116,144,0.25),_transparent_65%)]">
+      <div className="skin-preview-stage relative h-[min(70vh,40rem)] bg-[radial-gradient(circle_at_center,_rgba(14,116,144,0.25),_transparent_65%)]">
         {hasFirstPerson ? (
           <SkinFirstPersonPreview
             key={view}
