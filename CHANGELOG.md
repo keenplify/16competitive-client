@@ -5782,3 +5782,28 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Room settings now fit on one screen.
 - The Save button stays pinned for easier access.
+
+## v2026.1210.1 — 2026-12-10
+
+### Matchmaking
+
+- Communities can use their own names for matchmaking modes.
+- Legacy 1.3 matches are labeled 5v5 in profiles and match history.
+- The Legacy rules toggle is now described as MR12.
+
+### Match preparation
+
+- Games no longer wait for skin downloads to finish.
+- Match downloads can proceed while the helper catalog downloads.
+- Background skin downloads pause while a match is prepared or played.
+
+### P-Cash and payments
+
+- Top-ups show how much P-Cash the local amount buys.
+- Communities using their own currency show local top-up amounts.
+- Visitors can see available platform payment methods on brand-only community pages.
+- The P-Cash result panel is hidden for matches without a stake.
+
+### Legacy 1.3
+
+- Legacy 1.3 matches now run from the stock `cstrike` folder.
