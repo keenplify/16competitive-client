@@ -9,6 +9,7 @@ import {
   open,
   readFile,
   realpath,
+  rename,
   rm,
   stat,
   symlink,
@@ -348,6 +349,32 @@ test('prepares the server mod directory from local stock files without overwriti
       await readFile(join(selected.gameDirectory, 'models', 'v_ak47.mdl'), 'utf8'),
       'local stock model'
     )
+  }))
+
+test('a stock install joins a cstrike server as it is and creates no cstrk13', () =>
+  fixture(async ({ folder }) => {
+    const selected = await cs13Adapter.validateInstallation(join(folder, 'cstrike'), 'win32')
+    const ready = await prepareCs13MatchInstallation(selected, 'win32', 'cstrike')
+    assert.equal(ready, selected)
+    await assert.rejects(stat(join(folder, 'cstrk13')), { code: 'ENOENT' })
+  }))
+
+test('builds cstrike from a managed cstrk13 install with its default configs', () =>
+  fixture(async ({ folder }) => {
+    await rename(join(folder, 'cstrike'), join(folder, 'cstrk13'))
+    const mod = join(folder, 'cstrk13')
+    await mkdir(join(mod, 'models'))
+    await writeFile(join(mod, 'models', 'v_ak47.mdl'), 'stock model')
+    await writeFile(join(mod, 'default.cfg'), 'bind w +forward')
+    await writeFile(join(mod, 'valve.rc'), 'exec default.cfg')
+    const selected = await cs13Adapter.validateInstallation(folder, 'win32')
+    assert.equal(selected.modDirectory, 'cstrk13')
+    const ready = await prepareCs13MatchInstallation(selected, 'win32', 'cstrike')
+    assert.equal(ready.modDirectory, 'cstrike')
+    assert.equal(ready.gameDirectory, join(folder, 'cstrike'))
+    assert.equal(await readFile(join(ready.gameDirectory, 'models', 'v_ak47.mdl'), 'utf8'), 'stock model')
+    assert.equal(await readFile(join(ready.gameDirectory, 'default.cfg'), 'utf8'), 'bind w +forward')
+    assert.equal(await readFile(join(ready.gameDirectory, 'valve.rc'), 'utf8'), 'exec default.cfg')
   }))
 
 test('refuses a conflicting version or redirected server mod directory', () =>

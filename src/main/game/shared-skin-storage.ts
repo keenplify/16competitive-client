@@ -75,8 +75,10 @@ export async function prepareSkinStorage(
     .catch(() => undefined)
     .then(async () => {
       await ensureSharedModelDirectory(contentRoot, shared)
-      if (forMatch && legacy && legacy.modDirectory !== 'cstrk13') {
-        const matchInstall = await prepareCs13MatchInstallation(legacy, process.platform)
+      // Matches run from the stock cstrike folder. A stock install downloads
+      // into it directly; only a launcher-managed cstrk13 install gets one built.
+      if (forMatch && legacy && legacy.modDirectory !== 'cstrike') {
+        const matchInstall = await prepareCs13MatchInstallation(legacy, process.platform, 'cstrike')
         matchRoot = matchInstall.gameDirectory
         await ensureSharedModelDirectory(matchRoot, shared)
       }

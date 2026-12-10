@@ -111,7 +111,8 @@ for (const game of ['cs13', 'cs16']) {
       },
       './game-directory': { ensureLauncherContentDirectory: async () => '/cs16/cstrike' },
       './cs13-match-installation': {
-        prepareCs13MatchInstallation: async () => ({ gameDirectory: '/cs13/cstrk13' })
+        prepareCs13MatchInstallation: async () =>
+          assert.fail('A stock CS 1.3 install downloads match files into its own cstrike')
       },
       './legacy-game-service': {
         LegacyGameService: class {
@@ -119,7 +120,10 @@ for (const game of ['cs13', 'cs16']) {
           // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
           async get() {
             assert.equal(game, 'cs13', 'CS16 must not validate CS13')
-            return { ok: true, value: { installation: { gameDirectory: '/cs13/cstrike' } } }
+            return {
+              ok: true,
+              value: { installation: { gameDirectory: '/cs13/cstrike', modDirectory: 'cstrike' } }
+            }
           }
         }
       },
@@ -144,9 +148,9 @@ for (const game of ['cs13', 'cs16']) {
     })
     await module.evaluate()
     const storage = await module.namespace.prepareSkinStorage(game, true)
-    const matchRoot = game === 'cs13' ? '/cs13/cstrk13' : '/cs16/cstrike'
+    const matchRoot = game === 'cs13' ? '/cs13/cstrike' : '/cs16/cstrike'
     assert.equal(storage.contentRoot, matchRoot)
-    assert.deepEqual(roots, game === 'cs13' ? ['/cs13/cstrike', matchRoot] : [matchRoot])
+    assert.deepEqual(roots, [matchRoot])
     const cue = 'sound/16competitive/cue/6ae5908f317cb1c818b92316/action.wav'
     assert.equal(await storage.destination(cue), path.join(matchRoot, cue))
     assert.equal(

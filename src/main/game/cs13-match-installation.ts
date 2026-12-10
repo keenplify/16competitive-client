@@ -25,12 +25,15 @@ const assetExtensions = new Set([
 
 /** WON switches to the server's game directory during signon. Populate that
  * directory before starting, using local assets and preserving existing files.
- * Seed only the partner autoexec when the active mod has none. */
+ * Seed only the partner autoexec when the active mod has none. A new stock
+ * `cstrike` folder also receives the default configs, never config.cfg, so the
+ * game starts with its default binds. */
 export async function prepareCs13MatchInstallation(
   installation: LegacyInstallation,
-  platform: NodeJS.Platform
+  platform: NodeJS.Platform,
+  directory: 'cstrike' | 'cstrk13' = 'cstrk13'
 ): Promise<LegacyInstallation> {
-  const destination = join(installation.folderPath, 'cstrk13')
+  const destination = join(installation.folderPath, directory)
   const ensureDirectory = async (path: string): Promise<void> => {
     await mkdir(path).catch((error: NodeJS.ErrnoException) => {
       if (error.code !== 'EEXIST') throw error
@@ -52,13 +55,13 @@ export async function prepareCs13MatchInstallation(
       existingMetadata.isSymbolicLink() ||
       existingMetadata.size > 16384
     )
-      throw new Error('Existing cstrk13 directory is not a compatible Legacy 1.3 installation')
+      throw new Error(`Existing ${directory} directory is not a compatible Legacy 1.3 installation`)
     const source = await readFile(join(destination, 'liblist.gam'), 'utf8')
     if (
       !hasCs13VersionMetadata(source) &&
       !(await hasAgcCs13Client(installation.folderPath, destination, source))
     )
-      throw new Error('Existing cstrk13 directory is not a compatible Legacy 1.3 installation')
+      throw new Error(`Existing ${directory} directory is not a compatible Legacy 1.3 installation`)
   }
 
   let files = 0
@@ -97,9 +100,11 @@ export async function prepareCs13MatchInstallation(
     if (error.code !== 'ENOENT') throw error
     return null
   })
-  if (originalInfo?.isDirectory() && !originalInfo.isSymbolicLink()) {
-    const original = installation.modDirectory === 'cstrike'
-      ? installation : await cs13Adapter.validateInstallation(originalMod, platform).catch(() => null)
+  if (directory !== 'cstrike' && originalInfo?.isDirectory() && !originalInfo.isSymbolicLink()) {
+    const original =
+      installation.modDirectory === 'cstrike'
+        ? installation
+        : await cs13Adapter.validateInstallation(originalMod, platform).catch(() => null)
     if (original?.modDirectory === 'cstrike') {
       const source = join(originalMod, 'autoexec.cfg')
       const info = await lstat(source).catch((error: NodeJS.ErrnoException) => {
@@ -110,7 +115,7 @@ export async function prepareCs13MatchInstallation(
         await copyMissing(source, join(destination, 'autoexec.cfg'))
     }
   }
-  if (installation.modDirectory === 'cstrk13') return installation
+  if (installation.modDirectory === directory) return installation
   const walk = async (source: string, target: string, depth: number): Promise<void> => {
     if (depth > 12) throw new Error('Legacy 1.3 asset directory is too deep')
     for (const entry of await readdir(source, { withFileTypes: true })) {
@@ -143,7 +148,12 @@ export async function prepareCs13MatchInstallation(
   }
   for (const entry of await readdir(installation.gameDirectory, { withFileTypes: true })) {
     if (entry.name.toLowerCase() === 'config.cfg' || !entry.isFile()) continue
-    if (assetExtensions.has(extname(entry.name).toLowerCase()) && entry.name !== 'qconsole.log')
+    const extension = extname(entry.name).toLowerCase()
+    if (
+      (assetExtensions.has(extension) ||
+        (directory === 'cstrike' && (extension === '.cfg' || extension === '.rc'))) &&
+      entry.name !== 'qconsole.log'
+    )
       await copyMissing(join(installation.gameDirectory, entry.name), join(destination, entry.name))
   }
   await ensureDirectory(join(destination, 'cl_dlls'))

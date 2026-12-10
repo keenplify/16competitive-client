@@ -140,7 +140,12 @@ export async function launchCs13Match(
         stock.runtime
       )
     installation =
-      stock ?? (await prepareCs13MatchInstallation(installation, process.platform))
+      stock ??
+      (await prepareCs13MatchInstallation(
+        installation,
+        process.platform,
+        cs13ServerModDirectory(connection.gameDirectory)
+      ))
     if (
       process.platform === 'win32' &&
       !process.argv.includes('--native-helper-runtime') &&
