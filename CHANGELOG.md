@@ -5820,3 +5820,15 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Enlarged the skin preview dialog.
 - Improved character skin framing to better fill the preview.
+
+## v2026.1211.1 — 2026-12-10
+
+### Lobby
+
+- Lobby character animations now better match each character’s rig.
+- Owned characters now appear alongside stock characters in the lobby pose.
+
+### Skins
+
+- Improved character and skin model previews.
+- Updated skin browsing and shop presentation.
