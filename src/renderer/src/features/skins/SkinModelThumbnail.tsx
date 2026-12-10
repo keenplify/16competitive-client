@@ -98,7 +98,7 @@ interface SkinModelThumbnailProps {
 
 export function SkinModelThumbnail(props: SkinModelThumbnailProps): JSX.Element {
   if (!isCharacterModel(props.weaponKey)) return <WeaponThumbnail {...props} />
-  if (props.previewImageUrl) return <ServerPreviewImage {...props} previewImageUrl={props.previewImageUrl} />
+  // Characters skip published store images, which predate the borrowed lobby pose.
   return (
     <SkinModelThumbnailContent
       key={`${props.cacheKey}:${props.sourceRevision ?? ''}:${getSkinPresentationRevision(props.weaponKey, props.previewRotation, props.previewHiddenTextures)}`}
@@ -308,34 +308,6 @@ function SkinModelThumbnailContent({
           )}
         </span>
       )}
-    </span>
-  )
-}
-
-function ServerPreviewImage(
-  props: SkinModelThumbnailProps & { previewImageUrl: string }
-): JSX.Element {
-  const [failed, setFailed] = useState(false)
-  if (failed) {
-    return (
-      <SkinModelThumbnailContent
-        key={`${props.cacheKey}:${props.sourceRevision ?? ''}`}
-        {...props}
-        previewImageUrl={undefined}
-      />
-    )
-  }
-  return (
-    <span className={twMerge('relative block h-full w-full', props.className)}>
-      <img
-        className="h-full w-full object-contain"
-        src={props.previewImageUrl}
-        alt=""
-        draggable={false}
-        decoding="async"
-        loading="lazy"
-        onError={() => setFailed(true)}
-      />
     </span>
   )
 }

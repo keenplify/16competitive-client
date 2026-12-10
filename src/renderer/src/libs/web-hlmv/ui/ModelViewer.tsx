@@ -22,6 +22,8 @@ type ModelViewerProps = {
   modelRootBoneRotation?: readonly [number, number, number]
   /** A companion MDL rendered in the same scene, such as a player-held weapon. */
   attachedModelPath?: string
+  /** Bundled lobby model whose idle sequence is borrowed when the rig matches. */
+  lobbyAnimation?: { donorPath: string; weaponKey: string }
   /** Local rotation for a companion MDL before it is merged into player bones. */
   attachedModelRotation?: readonly [number, number, number]
   /** Extra rotation around the animated right-hand bone after bone merging. */
@@ -77,6 +79,7 @@ export function ModelViewer({
   modelPath,
   modelRootBoneRotation,
   attachedModelPath,
+  lobbyAnimation,
   attachedModelRotation,
   attachedModelHandRotation,
   attachedModelHandOffset,
@@ -119,6 +122,34 @@ export function ModelViewer({
   } | null>(null)
   const [failedAttachment, setFailedAttachment] = useState<string | null>(null)
   const attachedSourceKey = attachedModelPath ? `path:${attachedModelPath}${revision}` : ''
+  const donorPath = lobbyAnimation?.donorPath
+  const [donor, setDonor] = useState<{ path: string; buffer: ArrayBuffer | null } | null>(null)
+
+  useEffect(() => {
+    if (!donorPath) return
+    let cancelled = false
+    void window.api.models
+      .read(donorPath)
+      .then((buffer) => {
+        parseModelCached(buffer)
+        return buffer
+      })
+      .catch((error: unknown) => {
+        // Without the donor the model keeps its own sequences.
+        console.warn('[HLMV] ModelViewer lobby animation load failed', { donorPath, error })
+        return null
+      })
+      .then((buffer) => {
+        if (!cancelled) setDonor({ path: donorPath, buffer })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [donorPath])
+  const donorReady = !donorPath || donor?.path === donorPath
+  const donorBuffer = donorPath && donor?.path === donorPath ? donor.buffer : null
+  const rendererLobbyAnimation =
+    donorBuffer && lobbyAnimation ? { donorBuffer, weaponKey: lobbyAnimation.weaponKey } : undefined
 
   useEffect(() => {
     const abortController = new AbortController()
@@ -196,6 +227,7 @@ export function ModelViewer({
     <div className={twMerge('relative h-full w-full overflow-hidden', className)}>
       {failedSource !== sourceKey &&
         loadedModel?.sourceKey === sourceKey &&
+        donorReady &&
         (!attachedSourceKey ||
           attachedModel?.sourceKey === attachedSourceKey ||
           failedAttachment === attachedSourceKey) && (
@@ -208,6 +240,7 @@ export function ModelViewer({
               attachedModel?.sourceKey === attachedSourceKey ? attachedModel.buffer : undefined
             }
             attachedModelRotation={attachedModelRotation}
+            lobbyAnimation={rendererLobbyAnimation}
             attachedModelHandRotation={attachedModelHandRotation}
             attachedModelHandOffset={attachedModelHandOffset}
             camera={camera}

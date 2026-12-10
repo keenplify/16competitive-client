@@ -1,4 +1,5 @@
 import { useCaseShop } from '../cases/use-case-shop'
+import { twMerge } from 'tailwind-merge'
 import { StoreItemCard } from './StoreItemCard'
 import { CaseShop } from '../cases/CaseShop'
 import { fundsMessage } from './funds-message'
@@ -379,6 +380,11 @@ export function ShopPage(): JSX.Element {
     (selectedCategory !== 'stickers' || item.row.stickerCase) &&
     (item.name + (item.kind === 'BUNDLE' ? ' ' + item.row.keyName : '')).toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase())) : []
   const resultCount = filteredSkins.length + filteredMusic.length + filteredStickers.length + visibleCases.length
+  const catalogLoading =
+    status === 'loading' &&
+    selectedCategory !== 'cases' &&
+    selectedCategory !== 'music' &&
+    selectedCategory !== 'stickers'
   const showMusic =
     (selectedCategory === 'all' || selectedCategory === 'music') && selectedSkinType === 'all'
 
@@ -813,15 +819,19 @@ export function ShopPage(): JSX.Element {
                 </section>
               )}
               <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-neutral-400">
+                <p className="flex items-center gap-2 text-xs text-neutral-400">
                   {filterText.results.replace('{{count}}', String(resultCount))}
+                  {catalogLoading && resultCount > 0 ? (
+                    <LoaderCircle
+                      className="size-3.5 animate-spin text-sky-300"
+                      role="status"
+                      aria-label={inventoryText('pending')}
+                    />
+                  ) : null}
                 </p>
               </div>
 
-              {status === 'loading' &&
-              selectedCategory !== 'cases' &&
-              selectedCategory !== 'music' &&
-              selectedCategory !== 'stickers' ? (
+              {catalogLoading && resultCount === 0 ? (
                 <div className="flex min-h-72 items-center justify-center" role="status">
                   <LoaderCircle className="size-7 animate-spin text-sky-300" />
                 </div>
@@ -913,16 +923,21 @@ export function ShopPage(): JSX.Element {
 export function SkinCardPreview({
   skin,
   owned,
-  onOpen
+  onOpen,
+  className
 }: {
   skin: Skin
   owned: boolean
   onOpen: () => void
+  className?: string
 }): JSX.Element {
   return (
     <button
       type="button"
-      className="weapon-preview-well group relative mb-4 h-40 w-full overflow-hidden  border border-white/10 bg-[radial-gradient(circle_at_center,_rgba(14,116,144,0.28),_transparent_68%)] text-left transition hover:border-sky-400/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+      className={twMerge(
+        'weapon-preview-well group relative mb-4 h-40 w-full overflow-hidden border border-white/10 bg-[radial-gradient(circle_at_center,_rgba(14,116,144,0.28),_transparent_68%)] text-left transition hover:border-sky-400/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400',
+        className
+      )}
       aria-label={`Open ${skin.name} 3D preview`}
       onClick={onOpen}
     >

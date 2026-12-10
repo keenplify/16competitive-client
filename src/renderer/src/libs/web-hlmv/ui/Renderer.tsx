@@ -30,6 +30,7 @@ import {
   createScene
 } from '../lib/screneRenderer'
 import { calcRotations } from '../lib/geometryTransformer'
+import { retargetLobbyAnimation } from '../../../features/party/lobby-animation-retarget'
 import THREE from '../lib/three'
 import { createMuzzleFlash, updateMuzzleFlash, type MuzzleFlashSource } from '../lib/muzzle-flash'
 
@@ -136,6 +137,8 @@ type Props = {
   attachedModelHandRotation?: readonly [number, number, number]
   /** Hand-local XYZ delta applied after companion bone merging. */
   attachedModelHandOffset?: readonly [number, number, number]
+  /** Bundled lobby model whose idle sequence replaces a matching character rig's own. */
+  lobbyAnimation?: { donorBuffer: ArrayBuffer; weaponKey: string }
   setModelController: (controller: ModelController) => void
   setModelData: (modelData: ModelData) => void
   camera?: ModelViewerCamera
@@ -251,7 +254,15 @@ export const Renderer = (props: Props): React.JSX.Element => {
     const startedAt = performance.now()
     console.info('[HLMV] Parsing model', { bytes: props.modelBuffer.byteLength })
     try {
-      const parsedModel = parseModelCached(props.modelBuffer)
+      const ownModel = parseModelCached(props.modelBuffer)
+      const parsedModel =
+        (props.lobbyAnimation &&
+          retargetLobbyAnimation(
+            ownModel,
+            parseModelCached(props.lobbyAnimation.donorBuffer),
+            props.lobbyAnimation.weaponKey
+          )) ||
+        ownModel
       console.info('[HLMV] Model parsed', {
         milliseconds: Math.round(performance.now() - startedAt),
         sequences: parsedModel.sequences.length,
@@ -267,7 +278,7 @@ export const Renderer = (props: Props): React.JSX.Element => {
       })
       throw error
     }
-  }, [props.modelBuffer])
+  }, [props.modelBuffer, props.lobbyAnimation?.donorBuffer, props.lobbyAnimation?.weaponKey])
 
   const animationIndex = React.useMemo(() => {
     if (typeof props.animation === 'number') {

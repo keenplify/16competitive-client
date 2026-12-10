@@ -2,6 +2,7 @@ import { skinHiddenTexturesRevision } from '../../../../shared/skin-preview-hidd
 import { skinPreviewRotation } from '../../../../shared/skin-preview-rotation'
 import { characterAnimationLabels } from '../party/character-animation'
 import { isGrenadeWeapon } from './weapon-categories'
+import { presentationModelPath } from '../party/party-models'
 
 export const isCharacterModel = (key: string): boolean => key === 'player_ct' || key === 'player_t'
 
@@ -22,7 +23,14 @@ export const characterWeaponAttachment = (key: string) =>
           number,
           number,
           number
-        ]
+        ],
+        // Custom MDLs rarely ship the lobby idle, so borrow it from the stock lobby model.
+        lobbyAnimation: {
+          donorPath: presentationModelPath(
+            key === 'player_ct' ? 'player/gign/gign.mdl' : 'player/terror/terror.mdl'
+          ),
+          weaponKey: key === 'player_ct' ? 'm4a1' : 'ak47'
+        }
       }
     : {}
 
@@ -142,5 +150,5 @@ export const getSkinPresentationRevision = (
   const zoom = getSkinCameraDistanceMultiplier(weaponKey, 1)
   const rotation = getSkinPresentationRotation(weaponKey, offset).join('-')
   const target = getSkinCameraTarget(weaponKey)?.join('-') ?? 'auto'
-  return `${isCharacterModel(weaponKey) ? 'character-armed-v4' : isGrenadeWeapon(weaponKey) ? 'grenade-helpers-v2' : 'presentation-v6'}:${weaponKey}:z${zoom}:r${rotation}:t${target}:h${skinHiddenTexturesRevision(hiddenTextures)}`
+  return `${isCharacterModel(weaponKey) ? 'character-lobby-pose-v5' : isGrenadeWeapon(weaponKey) ? 'grenade-helpers-v2' : 'presentation-v6'}:${weaponKey}:z${zoom}:r${rotation}:t${target}:h${skinHiddenTexturesRevision(hiddenTextures)}`
 }

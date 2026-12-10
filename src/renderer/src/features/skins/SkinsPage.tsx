@@ -15,6 +15,7 @@ import { MusicKitInventory, MusicKitSlot } from './MusicKitLoadout'
 import { useMusicKitsStore } from './music-kits.store'
 import { STOCK_CHARACTERS } from '../../../../shared/skins'
 import { stockCharacterPortraits } from './stock-character-portraits'
+import { isCharacterModel } from './skin-model-presentation'
 import { CharacterPanel } from './CharacterPanel'
 import { useCharacterLoadoutStore } from './character-loadout.store'
 import { useTranslation } from '../i18n/i18n'
@@ -204,11 +205,13 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
         })
     ])
     if (manual) {
-      void toast.promise(load, {
-        pending: inventoryText('pending'),
-        success: inventoryText('done'),
-        error: inventoryText('loadoutUnavailable')
-      }).catch(() => {})
+      void toast
+        .promise(load, {
+          pending: inventoryText('pending'),
+          success: inventoryText('done'),
+          error: inventoryText('loadoutUnavailable')
+        })
+        .catch(() => {})
     }
     void load.then(
       ([inventory, lobbyLoadout]) => {
@@ -230,15 +233,18 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
       () => {
         if (pendingRefresh.current !== request) return
         pendingRefresh.current = null
-        setStatus(previous => previous === 'ready' && !showLoading ? 'ready' : 'error')
-        if (!showLoading) toast.error(inventoryText('loadoutUnavailable'), { toastId: 'loadout-refresh' })
+        setStatus((previous) => (previous === 'ready' && !showLoading ? 'ready' : 'error'))
+        if (!showLoading)
+          toast.error(inventoryText('loadoutUnavailable'), { toastId: 'loadout-refresh' })
       }
     )
   }
 
   useEffect(() => {
     let mounted = true
-    void Promise.resolve().then(() => { if (mounted) refresh() })
+    void Promise.resolve().then(() => {
+      if (mounted) refresh()
+    })
     const onFocus = (): void => refresh(false)
     window.addEventListener('focus', onFocus)
     return () => {
@@ -273,6 +279,17 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
         (!selectedWeapon || owned.skin.weaponKey === selectedWeapon)
     )
     .sort((a, b) => Number(!!b.equippedAt) - Number(!!a.equippedAt))
+  const showCharacterRow =
+    (category === 'all' || category === 'player_ct' || category === 'player_t') && !selectedWeapon
+  const characterRowTeam: Team =
+    category === 'player_ct' ? 'ct' : category === 'player_t' ? 't' : team
+  // Owned character models sit beside the stock ones, not in the item grid below.
+  const characterRowSkins = showCharacterRow
+    ? filteredSkins.filter((owned) => owned.skin.weaponKey === `player_${characterRowTeam}`)
+    : []
+  const gridSkins = showCharacterRow
+    ? filteredSkins.filter((owned) => !isCharacterModel(owned.skin.weaponKey))
+    : filteredSkins
   const equippedForTeam = skins.filter(
     (owned) => owned.equippedAt && teamWeaponKeys.has(owned.skin.weaponKey)
   )
@@ -487,7 +504,9 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
     return (
       <div className="flex min-h-72 flex-col items-center justify-center gap-3">
         <p role="alert">{inventoryText('loadoutUnavailable')}</p>
-        <Button variant="ghost" onClick={() => refresh(true, true)}>{inventoryText('retry')}</Button>
+        <Button variant="ghost" onClick={() => refresh(true, true)}>
+          {inventoryText('retry')}
+        </Button>
       </div>
     )
   const previewCharacter =
@@ -689,79 +708,89 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
             <MusicKitInventory team={team} disabled={loadoutLocked || unequippingTeam} />
           ) : (
             <>
-              {(category === 'all' || category === 'player_ct' || category === 'player_t') &&
-                !selectedWeapon && (
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    {STOCK_CHARACTERS[
-                      category === 'player_ct' ? 'ct' : category === 'player_t' ? 't' : team
-                    ].map((model) => {
-                      const modelTeam =
-                        category === 'player_ct' ? 'ct' : category === 'player_t' ? 't' : team
-                      const active =
-                        stockCharacters[modelTeam] === model &&
-                        !equippedByWeapon.has(`player_${modelTeam}`)
-                      return (
-                        <div
-                          key={model}
-                          className={twMerge(
-                            'w-44 max-w-full flex-none border border-white/15 p-3',
-                            (selectedStock === model || active) && 'border-sky-300 bg-sky-300/10'
-                          )}
+              {showCharacterRow && (
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {STOCK_CHARACTERS[characterRowTeam].map((model) => {
+                    const modelTeam = characterRowTeam
+                    const active =
+                      stockCharacters[modelTeam] === model &&
+                      !equippedByWeapon.has(`player_${modelTeam}`)
+                    return (
+                      <div
+                        key={model}
+                        className={twMerge(
+                          'w-44 max-w-full flex-none border border-white/15 p-3',
+                          (selectedStock === model || active) && 'border-sky-300 bg-sky-300/10'
+                        )}
+                      >
+                        <button
+                          type="button"
+                          title={`${t(active ? 'profile.equipped' : 'character.select')}: ${model.toUpperCase()}`}
+                          aria-pressed={selectedStock === model}
+                          disabled={loadoutLocked || characterPending || changingId !== null}
+                          onClick={() => setSelectedStock(model)}
+                          className="block w-full text-left"
                         >
-                          <button
-                            type="button"
-                            title={`${t(active ? 'profile.equipped' : 'character.select')}: ${model.toUpperCase()}`}
-                            aria-pressed={selectedStock === model}
-                            disabled={loadoutLocked || characterPending || changingId !== null}
-                            onClick={() => setSelectedStock(model)}
-                            className="block w-full text-left"
-                          >
-                            <span className="block h-64">
-                              <img
-                                src={stockCharacterPortraits[model]}
-                                className="h-full w-full object-contain p-1"
-                                alt=""
-                                draggable={false}
-                              />
-                            </span>
-                            <span className="block text-sm font-bold">{model.toUpperCase()}</span>
-                          </button>
-                          <Button
-                            className="mt-2 h-9 w-full"
-                            variant={active ? 'ghost' : 'primary'}
-                            disabled={
-                              active ||
-                              loadoutLocked ||
-                              characterPending ||
-                              changingId !== null ||
-                              unequippingTeam
-                            }
-                            onClick={() => {
-                              setSelectedStock(model)
-                              void toast
-                                .promise(
-                                  useCharacterLoadoutStore
-                                    .getState()
-                                    .equipStock(modelTeam, model, game)
-                                    .then(() => window.api.skins.mine(game))
-                                    .then(setSkins),
-                                  {
-                                    pending: inventoryText('pending'),
-                                    success: inventoryText('done'),
-                                    error: t('character.error')
-                                  }
-                                )
-                                .catch(() => undefined)
-                            }}
-                          >
-                            {inventoryText(active ? 'equipped' : 'equip')}
-                          </Button>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              {filteredSkins.length === 0 && stockWeapons.length === 0 ? (
+                          <span className="block h-64">
+                            <img
+                              src={stockCharacterPortraits[model]}
+                              className="h-full w-full object-contain p-1"
+                              alt=""
+                              draggable={false}
+                            />
+                          </span>
+                          <span className="block text-sm font-bold">{model.toUpperCase()}</span>
+                        </button>
+                        <Button
+                          className="mt-2 h-9 w-full"
+                          variant={active ? 'ghost' : 'primary'}
+                          disabled={
+                            active ||
+                            loadoutLocked ||
+                            characterPending ||
+                            changingId !== null ||
+                            unequippingTeam
+                          }
+                          onClick={() => {
+                            setSelectedStock(model)
+                            void toast
+                              .promise(
+                                useCharacterLoadoutStore
+                                  .getState()
+                                  .equipStock(modelTeam, model, game)
+                                  .then(() => window.api.skins.mine(game))
+                                  .then(setSkins),
+                                {
+                                  pending: inventoryText('pending'),
+                                  success: inventoryText('done'),
+                                  error: t('character.error')
+                                }
+                              )
+                              .catch(() => undefined)
+                          }}
+                        >
+                          {inventoryText(active ? 'equipped' : 'equip')}
+                        </Button>
+                      </div>
+                    )
+                  })}
+                  {characterRowSkins.map((owned) => (
+                    <InventoryCard
+                      key={owned.skin.id}
+                      layout="character"
+                      owned={owned}
+                      changing={
+                        loadoutLocked || unequippingTeam || characterPending || changingId !== null
+                      }
+                      selling={selling || quotingId !== null}
+                      onEquip={() => setEquipped(owned)}
+                      onSell={() => requestSale(owned)}
+                      onPreview={() => setPreviewSkin(owned.skin)}
+                    />
+                  ))}
+                </div>
+              )}
+              {gridSkins.length === 0 && stockWeapons.length === 0 ? (
                 category !== 'all' && category !== 'player_ct' && category !== 'player_t' ? (
                   <p className="py-8 text-center text-sm text-neutral-500">
                     No unlocked skins for this weapon.
@@ -769,7 +798,7 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
                 ) : null
               ) : (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {filteredSkins.map((owned) => (
+                  {gridSkins.map((owned) => (
                     <InventoryCard
                       key={owned.skin.id}
                       owned={owned}
@@ -860,7 +889,8 @@ function InventoryCard({
   selling,
   onEquip,
   onSell,
-  onPreview
+  onPreview,
+  layout = 'grid'
 }: {
   owned: OwnedSkin
   changing: boolean
@@ -868,7 +898,9 @@ function InventoryCard({
   onEquip: () => void
   onSell: () => void
   onPreview: () => void
+  layout?: 'grid' | 'character'
 }): JSX.Element {
+  const character = layout === 'character'
   const inventoryText = useInventoryText()
   const { language } = useTranslation()
   const refundText = refundTranslations[language]
@@ -901,18 +933,36 @@ function InventoryCard({
       onContextMenu={menu.onContextMenu}
       onKeyDown={menu.onKeyDown}
       tabIndex={0}
-      className="flex min-h-56 flex-col border border-white/10 bg-neutral-900/90 p-4"
+      className={twMerge(
+        'flex min-h-56 flex-col border border-white/10 bg-neutral-900/90 p-4',
+        character && 'w-44 max-w-full flex-none border-white/15 p-3',
+        character && equipped && 'border-sky-300 bg-sky-300/10'
+      )}
     >
       {menu.menu}
-      <SkinCardPreview skin={owned.skin} owned onOpen={onPreview} />
-      <p className="text-[10px] font-bold tracking-[0.16em] text-sky-400 uppercase">
-        {owned.skin.weaponKey}
-      </p>
+      <SkinCardPreview
+        skin={owned.skin}
+        owned
+        onOpen={onPreview}
+        className={character ? 'mb-0 h-64 border-0 bg-none' : undefined}
+      />
+      {!character && (
+        <p className="text-[10px] font-bold tracking-[0.16em] text-sky-400 uppercase">
+          {owned.skin.weaponKey}
+        </p>
+      )}
       {(owned.reviewOnly || owned.skin.status === 'DRAFT') && (
         <p className="text-xs text-amber-200">Custom games only</p>
       )}
-      <h3 className="mt-1 text-sm font-semibold">{owned.skin.name}</h3>
-      <div className="mt-auto flex justify-end gap-2 border-t border-white/10 pt-3">
+      <h3 className={twMerge('mt-1 text-sm font-semibold', character && 'truncate font-bold')}>
+        {owned.skin.name}
+      </h3>
+      <div
+        className={twMerge(
+          'mt-auto flex justify-end gap-2 border-t border-white/10 pt-3',
+          character && 'flex-col-reverse gap-1 border-0 pt-2'
+        )}
+      >
         {!owned.reviewOnly && owned.skin.status !== 'DRAFT' && (
           <RefundAction
             label={refundText.refund}
@@ -920,10 +970,11 @@ function InventoryCard({
             pending={selling}
             disabled={changing || selling}
             onClick={onSell}
+            className={character ? 'w-full justify-center' : undefined}
           />
         )}
         <Button
-          className="h-8 min-w-28 px-3 text-xs"
+          className={twMerge('h-8 min-w-28 px-3 text-xs', character && 'h-9 w-full')}
           variant={equipped ? 'ghost' : 'primary'}
           disabled={changing}
           onClick={onEquip}
