@@ -119,10 +119,58 @@ export async function verifyManagedNextClient(root: string, id: string): Promise
 
 const pending = new Map<string, Promise<string>>()
 
-/** A fresh archive must contain an approved stock host before it can be published. */
-export async function markArchivedNextClient(root: string, id: string): Promise<void> {
+export interface InstalledForkRelease {
+  tag: string
+  archiveSha256: string
+  clientMiniSha256: string
+}
+const forkState = '.16competitive-nextclient-fork.json'
+
+/** Which fork release a managed copy holds; null for copies made before the fork was managed. */
+export async function installedForkRelease(root: string): Promise<InstalledForkRelease | null> {
+  if (!(await available(join(root, forkState)))) return null
+  const state = JSON.parse((await readSmall(join(root, forkState), 1024)).toString())
+  if (
+    typeof state?.tag !== 'string' ||
+    ![state.archiveSha256, state.clientMiniSha256].every(
+      (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+    )
+  )
+    throw new Error('Invalid NextClient release record.')
+  return {
+    tag: state.tag,
+    archiveSha256: state.archiveSha256,
+    clientMiniSha256: state.clientMiniSha256
+  }
+}
+
+/** Record a release only once its stock host is in place; the record is what updates compare. */
+export async function recordForkRelease(
+  root: string,
+  release: InstalledForkRelease
+): Promise<void> {
   const stock = await readSmall(join(root, mini), 32 * 1024 * 1024)
-  if (!approvedOriginals.has(digest(stock))) throw new Error('Unsupported archived NextClient host.')
+  if (digest(stock) !== release.clientMiniSha256)
+    throw new Error('NextClient release does not match its description.')
+  const temporary = join(root, forkState + '.tmp')
+  await writeFile(
+    temporary,
+    JSON.stringify({
+      tag: release.tag,
+      archiveSha256: release.archiveSha256,
+      clientMiniSha256: release.clientMiniSha256
+    })
+  )
+  await rename(temporary, join(root, forkState))
+}
+
+/** A fresh managed copy must hold the described release before it can be published. */
+export async function markArchivedNextClient(
+  root: string,
+  id: string,
+  release: InstalledForkRelease
+): Promise<void> {
+  await recordForkRelease(root, release)
   await writeFile(join(root, marker), id, { flag: 'wx' })
   await verifyManagedNextClient(root, id)
 }

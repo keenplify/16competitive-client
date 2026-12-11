@@ -195,7 +195,8 @@ import { removeStaleMatchStartupBridge } from './game/match-startup-bridge'
 import {
   cancelNextClientInstaller,
   detectNextClientFolder,
-  installManagedNextClient
+  installManagedNextClient,
+  updateManagedNextClient
 } from './game/nextclient-installer'
 import { startSkinAssetSync } from './game/match-assets'
 import { repairSkinAssets } from './game/skin-asset-maintenance'
@@ -1439,6 +1440,8 @@ app.whenReady().then(async () => {
   })
   ipcMain.handle(GAME_SETTINGS_CHANNELS.cancelNextClientInstall, () => cancelNextClientInstaller())
   ipcMain.handle(GAME_SETTINGS_CHANNELS.detectNextClient, () => detectNextClientFolder())
+  // Quietly follow the fork's releases; nothing is replaced while the game runs.
+  setTimeout(() => void updateManagedNextClient(), 30_000).unref()
   ipcMain.handle(GAME_SETTINGS_CHANNELS.nativeSessionStatus, (_, id: unknown) =>
     standaloneSessionStatus(id)
   )

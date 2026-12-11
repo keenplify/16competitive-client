@@ -7,7 +7,8 @@ import { resolveServiceApiUrl } from '../matchmaking-regions'
 import type { NextClientInstallProgress } from '../../shared/game-settings'
 import distribution from '../../../resources/nextclient/distribution.json' with { type: 'json' }
 import { verifyManagedNextClient } from './competitive-nextclient'
-import { installNextClientArchive } from './nextclient-archive'
+import { installNextClientArchive, updateNextClientArchive } from './nextclient-archive'
+import { githubForkReleases } from './nextclient-fork-release'
 import { isNextClientInstallation } from './windows-cosmetic-compatibility'
 import { nextClientRegistryKeys, nextClientRegistryValue } from './nextclient-installer-source'
 
@@ -26,10 +27,33 @@ export async function installManagedNextClient(
     return await installNextClientArchive(
       managedStorage(),
       distribution,
+      githubForkReleases,
       progress,
       controller.signal,
       resolveServiceApiUrl
     )
+  } finally {
+    activeDownload = null
+  }
+}
+
+/** Background check after startup; a running game or a failed download leaves the copy as it is. */
+export async function updateManagedNextClient(): Promise<void> {
+  if (process.platform !== 'win32' || activeDownload) return
+  const controller = new AbortController()
+  activeDownload = controller
+  try {
+    const result = await updateNextClientArchive(
+      managedStorage(),
+      distribution,
+      githubForkReleases,
+      AbortSignal.any([controller.signal, AbortSignal.timeout(10 * 60_000)])
+    )
+    if (result !== 'missing') console.info('[NextClient] update check', { result })
+  } catch (error) {
+    console.warn('[NextClient] update check failed', {
+      reason: error instanceof Error ? error.message : String(error)
+    })
   } finally {
     activeDownload = null
   }

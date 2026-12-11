@@ -311,9 +311,14 @@ export class ScoreboardOverlaySession {
       : join(app.getAppPath(), 'resources/scoreboard')
     const nextClient =
       !compatibility && process.platform === 'win32' && (await isNextClientInstallation(gameRoot!))
+    // A NextClient build this helper has no bridge for runs on its stock client, without the HUD.
+    const nextClientBridge =
+      nextClient &&
+      allowNextClientIntegration &&
+      (await WindowsNextClientInstallation.supported(gameRoot!))
     const windowsInstallation = windowsProxy
       ? nextClient
-        ? allowNextClientIntegration
+        ? nextClientBridge
           ? await WindowsNextClientInstallation.install(gameRoot!)
           : null
         : await WindowsCosmeticInstallation.install(
@@ -330,6 +335,8 @@ export class ScoreboardOverlaySession {
         reason:
           nextClient && !allowNextClientIntegration
             ? 'NextClient native HUD integration is disabled for this match after an earlier startup failure'
+            : nextClient
+              ? 'this helper release has no bridge for the installed NextClient build'
             : 'Windows native HUD integration could not be installed',
         nextClient,
         allowNextClientIntegration

@@ -34,6 +34,12 @@ export function checkPreparedHelper(root, platform, arch) {
       readFileSync(join(directory, manifest.nextClientModule.fileName)),
       manifest
     )
+    if (manifest.nextClientForkModule)
+      verifyNextClientModule(
+        readFileSync(join(directory, manifest.nextClientForkModule.fileName)),
+        manifest,
+        'fork'
+      )
   }
 }
 

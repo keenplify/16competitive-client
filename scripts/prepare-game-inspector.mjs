@@ -77,6 +77,8 @@ async function prepare(platform, arch, checkOnly, destinationOverride) {
       ? 'papamo-cosmetic-module-win-x86.dll'
       : 'papamo-cosmetic-module-linux-x86.so'
   const nextClientAsset = 'papamo-nextclient-client-mini-win-x86.dll'
+  // Present only in helper releases paired with a NextClient fork release.
+  const forkAsset = 'papamo-nextclient-fork-client-mini-win-x86.dll'
   const temporary = await mkdtemp(join(tmpdir(), 'competitive-helper-'))
   try {
     const downloadArgs = [
@@ -91,7 +93,7 @@ async function prepare(platform, arch, checkOnly, destinationOverride) {
       `${asset}.manifest.json`,
       '--pattern',
       cosmeticAsset,
-      ...(platform === 'win' ? ['--pattern', nextClientAsset] : []),
+      ...(platform === 'win' ? ['--pattern', nextClientAsset, '--pattern', forkAsset] : []),
       '--dir',
       temporary
     ]
@@ -104,6 +106,10 @@ async function prepare(platform, arch, checkOnly, destinationOverride) {
         ...(platform === 'win' ? [nextClientAsset] : [])
       ])
         await copyFile(join(localAssets, name), join(temporary, name))
+      if (platform === 'win')
+        await copyFile(join(localAssets, forkAsset), join(temporary, forkAsset)).catch((error) => {
+          if (error.code !== 'ENOENT') throw error
+        })
     } else
       for (let attempt = 1; ; attempt += 1) {
         try {
@@ -126,6 +132,8 @@ async function prepare(platform, arch, checkOnly, destinationOverride) {
     verifyCosmeticModule(await readFile(join(temporary, cosmeticAsset)), manifest)
     if (platform === 'win')
       verifyNextClientModule(await readFile(join(temporary, nextClientAsset)), manifest)
+    if (manifest.nextClientForkModule)
+      verifyNextClientModule(await readFile(join(temporary, forkAsset)), manifest, 'fork')
     const response = await fetch(
       new URL(`/helper-releases/${version}/${platform}/${arch}`, registry),
       {
@@ -160,6 +168,9 @@ async function prepare(platform, arch, checkOnly, destinationOverride) {
       await installFile(join(temporary, cosmeticAsset), join(destination, cosmeticAsset))
       if (platform === 'win')
         await installFile(join(temporary, nextClientAsset), join(destination, nextClientAsset))
+      if (manifest.nextClientForkModule)
+        await installFile(join(temporary, forkAsset), join(destination, forkAsset))
+      else await rm(join(destination, forkAsset), { force: true })
       if (platform === 'linux') await chmod(join(destination, cosmeticAsset), 0o755)
       if (platform !== 'win') await chmod(binary, 0o755)
     }

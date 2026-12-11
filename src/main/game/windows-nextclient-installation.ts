@@ -4,11 +4,13 @@ import { copyFile, lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs
 import { join } from 'node:path'
 import { app } from 'electron'
 import releaseConfig from '../../../helper-release.json'
+import catalog from '../../renderer/public/nextclient-compatibility.json' with { type: 'json' }
 import { verifyPackagedHelper } from '../anticheat/helper-integrity'
 import {
   verifyCosmeticModule,
   verifyHelperRelease,
-  verifyNextClientModule
+  verifyNextClientModule,
+  type HelperManifest
 } from '../anticheat/helper-release-verifier'
 import { isNextClientInstallation } from './windows-cosmetic-compatibility'
 import { armWindowsIntegrationRecovery } from './windows-integration-recovery'
@@ -24,6 +26,31 @@ const missingOnly = (error: unknown): null => {
   if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
   throw error
 }
+
+const officialOriginals = new Set(Object.values(catalog).flat())
+
+/** A bridge replaces client_mini.dll whole, so it only fits the stock build it was made from. */
+export function nextClientBridgeVariant(
+  originalMiniSha256: string,
+  manifest: Pick<HelperManifest, 'nextClientForkModule'>
+): 'official' | 'fork' | null {
+  if (officialOriginals.has(originalMiniSha256)) return 'official'
+  if (manifest.nextClientForkModule?.release.clientMiniSha256 === originalMiniSha256) return 'fork'
+  return null
+}
+
+async function signedManifest(native: string): Promise<HelperManifest> {
+  const envelope: unknown = JSON.parse(await readFile(join(native, 'manifest.json'), 'utf8'))
+  const manifest = verifyHelperRelease(envelope, releaseConfig.publicKeyPem)
+  if (manifest.platform !== 'win' || manifest.arch !== 'x64')
+    throw new Error('Wrong NextClient integration target')
+  return manifest
+}
+
+const nativeDirectory = (): string =>
+  app.isPackaged
+    ? join(process.resourcesPath, 'native')
+    : join(app.getAppPath(), 'resources', 'native', 'win-x64')
 
 interface Journal {
   originalMiniSha256: string
@@ -72,6 +99,30 @@ export class WindowsNextClientInstallation {
     await installation.restore()
   }
 
+  private async originalMiniSha256(): Promise<string> {
+    const journal = await readNativeFile(this.journalPath).catch(missingOnly)
+    if (journal && journal.length <= 512) {
+      const value = (JSON.parse(journal.toString('utf8')) as Partial<Journal>).originalMiniSha256
+      if (typeof value === 'string') return value
+    }
+    return hash(await readFile(this.miniPath))
+  }
+
+  /**
+   * Whether this helper release has a bridge for the installed NextClient build. Without one the
+   * game still runs, on its stock client_mini.dll and without the native HUD.
+   */
+  static async supported(gameRoot: string): Promise<boolean> {
+    if (process.platform !== 'win32') return false
+    try {
+      const installation = new WindowsNextClientInstallation(gameRoot)
+      const manifest = await signedManifest(nativeDirectory())
+      return nextClientBridgeVariant(await installation.originalMiniSha256(), manifest) !== null
+    } catch {
+      return false
+    }
+  }
+
   static async install(gameRoot: string): Promise<WindowsNextClientInstallation> {
     if (process.platform !== 'win32') throw new Error('NextClient integration requires Windows')
     if (!(await isNextClientInstallation(gameRoot))) throw new Error('NextClient was not detected')
@@ -100,18 +151,22 @@ export class WindowsNextClientInstallation {
     )
     await installation.recover()
 
-    const native = app.isPackaged
-      ? join(process.resourcesPath, 'native')
-      : join(app.getAppPath(), 'resources', 'native', 'win-x64')
+    const native = nativeDirectory()
     await verifyPackagedHelper(join(native, 'game-inspector.exe'))
-    const envelope: unknown = JSON.parse(await readFile(join(native, 'manifest.json'), 'utf8'))
-    const manifest = verifyHelperRelease(envelope, releaseConfig.publicKeyPem)
-    if (manifest.platform !== 'win' || manifest.arch !== 'x64')
-      throw new Error('Wrong NextClient integration target')
+    const manifest = await signedManifest(native)
+    const variant = nextClientBridgeVariant(await installation.originalMiniSha256(), manifest)
+    if (!variant) throw new Error('This NextClient build has no approved bridge')
     const cosmetic = await readFile(join(native, 'papamo-cosmetic-module-win-x86.dll'))
-    const customMini = await readFile(join(native, 'papamo-nextclient-client-mini-win-x86.dll'))
+    const customMini = await readFile(
+      join(
+        native,
+        variant === 'fork'
+          ? 'papamo-nextclient-fork-client-mini-win-x86.dll'
+          : 'papamo-nextclient-client-mini-win-x86.dll'
+      )
+    )
     verifyCosmeticModule(cosmetic, manifest)
-    verifyNextClientModule(customMini, manifest)
+    verifyNextClientModule(customMini, manifest, variant)
 
     if (!cosmetic.includes(Buffer.from('papamo_persistent_session_v1')))
       throw new Error('The approved native bundle needs persistent-session support')

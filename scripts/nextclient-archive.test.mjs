@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
-import { mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
@@ -32,7 +32,30 @@ await build({
     }
   ]
 })
-const { installNextClientArchive } = createRequire(import.meta.url)(bundle)
+const { installNextClientArchive: install, updateNextClientArchive } = createRequire(
+  import.meta.url
+)(bundle)
+// A fork release served from a fixture, so fetch mocks only ever see the base game archive.
+const fork = async (version, overrides = {}) => {
+  const archive = await readFile(
+    new URL(`./fixtures/nextclient-fork-${version}.zip`, import.meta.url)
+  )
+  const release = {
+    tag: `2.6.0-test.${version}`,
+    commit: 'a'.repeat(40),
+    archiveUrl: 'https://example.test/fork.zip',
+    archiveSha256: hash(archive),
+    archiveSizeBytes: archive.length,
+    clientMiniSha256: hash(version === 1 ? 'fork-one' : 'fork-two'),
+    ...overrides
+  }
+  return {
+    latest: async () => release,
+    download: async (_release, path) => writeFile(path, archive, { flag: 'wx' })
+  }
+}
+const installNextClientArchive = async (storage, distribution, ...rest) =>
+  install(storage, distribution, await fork(1), ...rest)
 const meta = {
   url: 'https://example.test/game.zip',
   sha256: hash(zip),
@@ -115,7 +138,15 @@ test('publishes an isolated verified game and reuses it offline', async (t) => {
   )
   assert.equal(path, join(await realpath(folder), meta.sha256))
   assert.deepEqual(phases, ['checking_source', 'downloading', 'extracting'])
-  assert.equal(await readFile(join(path, 'cstrike.exe'), 'utf8'), 'game')
+  assert.equal(
+    await readFile(join(path, 'hw.dll'), 'utf8').then((text) => text.slice(0, 4)),
+    'game'
+  )
+  assert.equal(await readFile(join(path, 'cstrike.exe'), 'utf8'), 'fork-one-exe')
+  assert.equal(
+    await readFile(join(path, 'cstrike', 'cl_dlls', 'client_mini.dll'), 'utf8'),
+    'fork-one'
+  )
   assert.equal(await installNextClientArchive(folder, meta, noop, signal), path)
   assert.equal(fetch.mock.callCount(), 1)
   assert.deepEqual(await readdir(folder), [meta.sha256])
@@ -171,4 +202,61 @@ test('rejects unsafe Windows names and duplicate destinations before writing an 
     )
   )
   assert.deepEqual(await readdir(folder), [])
+})
+
+test('needs a published fork release and refuses one that does not match its description', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(zip))
+  const signal = new AbortController().signal
+  const folder = join(temp, 'no-release')
+  await assert.rejects(
+    install(folder, meta, { latest: async () => null }, noop, signal),
+    /No NextClient release/
+  )
+  await assert.rejects(
+    install(folder, meta, await fork(1, { clientMiniSha256: hash('other') }), noop, signal),
+    /does not match/
+  )
+  assert.deepEqual(await readdir(folder), [meta.sha256 + '.zip'])
+})
+
+test('updates only release files, in place, when the fork publishes a newer release', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(zip))
+  const signal = new AbortController().signal
+  const folder = join(temp, 'update')
+  assert.equal(await updateNextClientArchive(folder, meta, await fork(2), signal), 'missing')
+  const game = await install(folder, meta, await fork(1), noop, signal)
+  const storage = await realpath(folder)
+  assert.equal(await updateNextClientArchive(storage, meta, await fork(1), signal), 'current')
+  assert.equal(
+    await updateNextClientArchive(storage, meta, { latest: async () => null }, signal),
+    'current'
+  )
+  // Player and bridge state an update must respectively keep and reset.
+  const player = join(game, 'cstrike', 'player-file.txt')
+  await writeFile(player, 'mine')
+  await mkdir(join(game, '16competitive'))
+  await writeFile(join(game, '16competitive', 'nextclient-install.json'), '{"ownsCosmetic":true}')
+  await writeFile(join(game, 'papamo_cosmetic_module.dll'), 'module')
+  await assert.rejects(
+    updateNextClientArchive(
+      storage,
+      meta,
+      await fork(2, { clientMiniSha256: hash('other') }),
+      signal
+    ),
+    /does not match/
+  )
+  assert.equal(await readFile(join(game, 'cstrike.exe'), 'utf8'), 'fork-one-exe')
+  assert.equal(await updateNextClientArchive(storage, meta, await fork(2), signal), 'updated')
+  assert.equal(await readFile(join(game, 'cstrike.exe'), 'utf8'), 'fork-two-exe')
+  assert.equal(
+    await readFile(join(game, 'cstrike', 'cl_dlls', 'client_mini.dll'), 'utf8'),
+    'fork-two'
+  )
+  assert.equal(await readFile(join(game, 'cstrike', 'resource', 'new.txt'), 'utf8'), 'fork-two')
+  assert.equal(await readFile(player, 'utf8'), 'mine')
+  assert.deepEqual(await readdir(join(game, '16competitive')), [])
+  assert.equal((await readdir(game)).includes('papamo_cosmetic_module.dll'), false)
+  assert.equal(await updateNextClientArchive(storage, meta, await fork(2), signal), 'current')
+  assert.deepEqual(await readdir(storage), [meta.sha256])
 })

@@ -10,6 +10,7 @@ export interface HelperManifest {
   sizeBytes: number
   cosmeticModule?: CosmeticModuleManifest
   nextClientModule?: NextClientModuleManifest
+  nextClientForkModule?: NextClientForkModuleManifest
   xashSdk?: Record<
     'client_amd64.dll' | 'papamo_cosmetic_module.dll',
     { fileName: string; sizeBytes: number; sha256: string }
@@ -29,6 +30,14 @@ export interface NextClientModuleManifest {
   fileName: 'papamo-nextclient-client-mini-win-x86.dll'
   sha256: string
   sizeBytes: number
+}
+
+/** The bridge for the NextClient fork; it only fits the fork release it was built against. */
+export interface NextClientForkModuleManifest {
+  fileName: 'papamo-nextclient-fork-client-mini-win-x86.dll'
+  sha256: string
+  sizeBytes: number
+  release: { tag: string; clientMiniSha256: string }
 }
 
 export interface SignedHelperRelease {
@@ -61,6 +70,7 @@ export function verifyHelperRelease(value: unknown, publicKeyPem: string): Helpe
   const manifest = JSON.parse(envelope.manifest) as Partial<HelperManifest> | null
   const cosmetic = manifest?.cosmeticModule
   const nextClient = manifest?.nextClientModule
+  const fork = manifest?.nextClientForkModule
   if (manifest?.xashSdk !== undefined) {
     const pair = manifest.xashSdk
     if (
@@ -116,7 +126,17 @@ export function verifyHelperRelease(value: unknown, publicKeyPem: string): Helpe
         !/^[a-f0-9]{64}$/.test(nextClient.sha256) ||
         !Number.isSafeInteger(nextClient.sizeBytes) ||
         nextClient.sizeBytes < 1 ||
-        nextClient.sizeBytes > 32 * 1024 * 1024))
+        nextClient.sizeBytes > 32 * 1024 * 1024)) ||
+    (fork !== undefined &&
+      (manifest.platform !== 'win' ||
+        fork.fileName !== 'papamo-nextclient-fork-client-mini-win-x86.dll' ||
+        !/^[a-f0-9]{64}$/.test(fork.sha256) ||
+        !Number.isSafeInteger(fork.sizeBytes) ||
+        fork.sizeBytes < 1 ||
+        fork.sizeBytes > 32 * 1024 * 1024 ||
+        typeof fork.release?.tag !== 'string' ||
+        typeof fork.release.clientMiniSha256 !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(fork.release.clientMiniSha256)))
   )
     throw new Error('Invalid helper manifest fields')
   return manifest as HelperManifest
@@ -140,8 +160,12 @@ export function verifyCosmeticModule(bytes: Uint8Array, manifest: HelperManifest
     throw new Error('Cosmetic module hash or size does not match its signed manifest')
 }
 
-export function verifyNextClientModule(bytes: Uint8Array, manifest: HelperManifest): void {
-  const module = manifest.nextClientModule
+export function verifyNextClientModule(
+  bytes: Uint8Array,
+  manifest: HelperManifest,
+  variant: 'official' | 'fork' = 'official'
+): void {
+  const module = variant === 'fork' ? manifest.nextClientForkModule : manifest.nextClientModule
   if (
     !module ||
     bytes.byteLength !== module.sizeBytes ||

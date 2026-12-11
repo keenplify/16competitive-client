@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { link, lstat, mkdir, open, unlink, type FileHandle } from 'node:fs/promises'
+import { chmod, link, lstat, mkdir, open, unlink, type FileHandle } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
+import { createGunzip, createZstdDecompress } from 'node:zlib'
 import yauzl, { type Entry } from 'yauzl'
 import type { NextClientInstallProgress } from '../../shared/game-settings'
 import { availableArchiveMirrors, readGameArchiveMirror } from '../../shared/game-archive-mirrors'
@@ -146,12 +147,9 @@ export async function cachedGameArchive(
 }
 
 /** Check Windows names even when validating an archive on a different platform. */
-function archivePath(entry: Entry): string {
-  const name = entry.fileName.replace(/\/$/, '')
+function safeArchiveName(name: string): boolean {
   const parts = name.split('/')
-  const type = (entry.externalFileAttributes >>> 16) & 0xf000
-  const directory = entry.fileName.endsWith('/')
-  if (
+  return !(
     name.length > 1024 ||
     parts.some(
       (part) =>
@@ -160,11 +158,20 @@ function archivePath(entry: Entry): string {
         part === '..' ||
         part.endsWith(' ') ||
         part.endsWith('.') ||
-        // eslint-disable-next-line no-control-regex -- ZIP names must exclude Windows control characters.
+        // eslint-disable-next-line no-control-regex -- archive names must exclude Windows control characters.
         /[<>:"\\|?*\x00-\x1f]/.test(part) ||
         /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9¹²³])(?:\.|$)/i.test(part) ||
         /^(?:config\.cfg|\.16competitive-nextclient-v1)$/i.test(part)
-    ) ||
+    )
+  )
+}
+
+function archivePath(entry: Entry): string {
+  const name = entry.fileName.replace(/\/$/, '')
+  const type = (entry.externalFileAttributes >>> 16) & 0xf000
+  const directory = entry.fileName.endsWith('/')
+  if (
+    !safeArchiveName(name) ||
     (type !== 0 && type !== (directory ? 0x4000 : 0x8000)) ||
     (entry.externalFileAttributes & 0x400) !== 0 ||
     entry.isEncrypted() ||
@@ -180,7 +187,9 @@ export async function extractGameArchive(
   root: string,
   totalBytes: number,
   signal: AbortSignal,
-  validateEntry?: (path: string) => void
+  validateEntry?: (path: string) => void,
+  /** False when the unpacked size is not pinned: totalBytes is then only an upper bound. */
+  exactSize = true
 ): Promise<void> {
   const zip = await yauzl.openPromise(path, { strictFileNames: true, autoClose: false })
   try {
@@ -200,7 +209,7 @@ export async function extractGameArchive(
       seen.add(name)
       entries.push(entry)
     }
-    if (size !== totalBytes) throw new Error('Incomplete game archive.')
+    if (exactSize && size !== totalBytes) throw new Error('Incomplete game archive.')
     for (const entry of entries) {
       signal.throwIfAborted()
       const target = join(root, entry.fileName)
@@ -216,3 +225,144 @@ export async function extractGameArchive(
     zip.close()
   }
 }
+
+const tarText = (header: Buffer, start: number, length: number): string => {
+  const field = header.subarray(start, start + length)
+  const end = field.indexOf(0)
+  return field.subarray(0, end < 0 ? length : end).toString('utf8')
+}
+
+export interface GameTarOptions {
+  compression: 'zstd' | 'gzip'
+  /** False when the unpacked size is not pinned: totalBytes is then only an upper bound. */
+  exactSize: boolean
+  /** Keep the owner-executable bit, for archives that carry Linux programs and scripts. */
+  keepExecutable: boolean
+}
+
+/**
+ * Unpack a compressed ustar archive of plain files and directories. Entries are checked as they
+ * arrive, so the caller must discard root on any failure.
+ */
+export async function extractGameTar(
+  path: string,
+  root: string,
+  totalBytes: number,
+  signal: AbortSignal,
+  options: GameTarOptions
+): Promise<void> {
+  const source = createReadStream(path, { signal })
+  const unpacked = options.compression === 'gzip' ? createGunzip() : createZstdDecompress()
+  source.on('error', (error) => unpacked.destroy(error))
+  source.pipe(unpacked)
+  const seen = new Set<string>()
+  let pending: Buffer = Buffer.alloc(0)
+  let file: FileHandle | null = null
+  let remaining = 0
+  let padding = 0
+  let size = 0
+  let ended = false
+  try {
+    for await (const chunk of unpacked as AsyncIterable<Buffer>) {
+      signal.throwIfAborted()
+      const data = pending.length ? Buffer.concat([pending, chunk]) : chunk
+      let offset = 0
+      while (offset < data.length) {
+        if (remaining > 0) {
+          const part = data.subarray(offset, offset + Math.min(remaining, data.length - offset))
+          let written = 0
+          while (written < part.length)
+            written += (await file!.write(part, written, part.length - written)).bytesWritten
+          remaining -= part.length
+          offset += part.length
+          if (!remaining) {
+            await file!.close()
+            file = null
+          }
+          continue
+        }
+        if (padding > 0) {
+          const skipped = Math.min(padding, data.length - offset)
+          padding -= skipped
+          offset += skipped
+          continue
+        }
+        if (data.length - offset < 512) break
+        const header = data.subarray(offset, offset + 512)
+        offset += 512
+        if (header.every((byte) => byte === 0)) {
+          ended = true
+          continue
+        }
+        let sum = 0
+        for (let index = 0; index < 512; index += 1)
+          sum += index >= 148 && index < 156 ? 32 : header[index]
+        const type = String.fromCharCode(header[156])
+        const prefix = tarText(header, 345, 155)
+        // GNU tar writes "./name" and a "./" entry for the archive root.
+        const name = ((prefix ? prefix + '/' : '') + tarText(header, 0, 100))
+          .replace(/^(?:\.\/)+/, '')
+          .replace(/\/$/, '')
+        const directory = type === '5'
+        const length = Number.parseInt(tarText(header, 124, 12), 8)
+        if (
+          ended ||
+          // POSIX writes "ustar\0", GNU tar "ustar ".
+          tarText(header, 257, 5) !== 'ustar' ||
+          Number.parseInt(tarText(header, 148, 8), 8) !== sum ||
+          !['0', '\0', '5'].includes(type) ||
+          !/^[0-7]{11}$/.test(tarText(header, 124, 12)) ||
+          (directory && length !== 0) ||
+          (name === '' ? !directory : !safeArchiveName(name) || seen.has(name.toLowerCase()))
+        )
+          throw new Error('Unsafe game archive entry.')
+        if (directory) {
+          if (name) await mkdir(join(root, name), { recursive: true })
+          continue
+        }
+        seen.add(name.toLowerCase())
+        size += length
+        if (size > totalBytes || seen.size > 120_000)
+          throw new Error('Invalid game archive contents.')
+        const target = join(root, name)
+        await mkdir(dirname(target), { recursive: true })
+        file = await open(target, 'wx')
+        if (options.keepExecutable && Number.parseInt(tarText(header, 100, 8), 8) & 0o100)
+          await chmod(target, 0o755)
+        remaining = length
+        padding = (512 - (length % 512)) % 512
+        if (!remaining) {
+          await file.close()
+          file = null
+        }
+      }
+      pending = Buffer.from(data.subarray(offset))
+    }
+    if (
+      !ended ||
+      remaining ||
+      pending.some((byte) => byte !== 0) ||
+      (options.exactSize && size !== totalBytes)
+    )
+      throw new Error('Incomplete game archive.')
+  } finally {
+    await file?.close().catch(() => undefined)
+    source.destroy()
+    unpacked.destroy()
+  }
+}
+
+/** The base game archive is a zip or, for a smaller download, a .tar.zst. */
+export const extractGameBase = (
+  path: string,
+  root: string,
+  distribution: GameArchiveDistribution,
+  signal: AbortSignal
+): Promise<void> =>
+  new URL(distribution.url).pathname.endsWith('.tar.zst')
+    ? extractGameTar(path, root, distribution.unpackedBytes, signal, {
+        compression: 'zstd',
+        exactSize: true,
+        keepExecutable: false
+      })
+    : extractGameArchive(path, root, distribution.unpackedBytes, signal)
