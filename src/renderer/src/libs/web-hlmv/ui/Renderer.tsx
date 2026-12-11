@@ -46,6 +46,8 @@ export type ModelViewerCamera = {
   direction?: readonly [number, number, number]
   /** Framing scale; values below 1 move the initial camera closer. */
   distanceMultiplier?: number
+  /** Height to look at, as a fraction of the model bounds from the bottom (0.5 = center). */
+  focusHeight?: number
   fov?: number
   near?: number
   far?: number
@@ -710,6 +712,8 @@ export const Renderer = (props: Props): React.JSX.Element => {
     const center = bounds.getCenter(new THREE.Vector3())
     const size = bounds.getSize(new THREE.Vector3())
     const radius = size.length() / 2
+    if (props.camera?.focusHeight !== undefined)
+      center.y = bounds.min.y + size.y * props.camera.focusHeight
 
     if (!Number.isFinite(radius) || radius <= 0) {
       console.warn('[HLMV] Cannot frame model: geometry bounds are empty', {

@@ -106,6 +106,9 @@ export const getSkinCameraDistanceMultiplier = (weaponKey: string, base: number)
 export const getSkinPreviewDialogDistanceMultiplier = (weaponKey: string): number =>
   isCharacterModel(weaponKey) ? 1 : getSkinCameraDistanceMultiplier(weaponKey, 0.9)
 
+/** Store and loadout thumbnails show characters from the belly up. */
+export const CHARACTER_THUMBNAIL_CAMERA = { distanceMultiplier: 0.2, focusHeight: 0.76 } as const
+
 /** Fixed target used by the dual-wield Elite model to favor one pistol. */
 export const getSkinCameraTarget = (
   weaponKey: string
@@ -148,5 +151,5 @@ export const getSkinPresentationRevision = (
   const zoom = getSkinCameraDistanceMultiplier(weaponKey, 1)
   const rotation = getSkinPresentationRotation(weaponKey, offset).join('-')
   const target = getSkinCameraTarget(weaponKey)?.join('-') ?? 'auto'
-  return `${isCharacterModel(weaponKey) ? 'character-lobby-pose-v6' : isGrenadeWeapon(weaponKey) ? 'grenade-helpers-v2' : 'presentation-v6'}:${weaponKey}:z${zoom}:r${rotation}:t${target}:h${skinHiddenTexturesRevision(hiddenTextures)}`
+  return `${isCharacterModel(weaponKey) ? 'character-upper-body-v1' : isGrenadeWeapon(weaponKey) ? 'grenade-helpers-v2' : 'presentation-v6'}:${weaponKey}:z${zoom}:r${rotation}:t${target}:h${skinHiddenTexturesRevision(hiddenTextures)}`
 }

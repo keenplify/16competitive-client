@@ -7,7 +7,8 @@ import type { SkinPreviewRotation } from '../../../../shared/skin-preview-rotati
 import {
   characterWeaponAttachment,
   getSkinAnimation,
-  isCharacterModel
+  isCharacterModel,
+  CHARACTER_THUMBNAIL_CAMERA
 } from './skin-model-presentation'
 import { captureThumbnail } from './thumbnail-capture'
 import { presentationModelPath } from '../party/party-models'
@@ -266,10 +267,14 @@ function SkinModelThumbnailContent({
             }
             sourceRevision={sourceRevision}
             presentationRotation={getSkinPresentationRotation(weaponKey, previewRotation)}
-            camera={{
-              distanceMultiplier: getSkinCameraDistanceMultiplier(weaponKey, 0.5),
-              target: getSkinCameraTarget(weaponKey)
-            }}
+            camera={
+              isCharacterModel(weaponKey)
+                ? CHARACTER_THUMBNAIL_CAMERA
+                : {
+                    distanceMultiplier: getSkinCameraDistanceMultiplier(weaponKey, 0.5),
+                    target: getSkinCameraTarget(weaponKey)
+                  }
+            }
             animation={getSkinAnimation(weaponKey)}
             {...characterWeaponAttachment(weaponKey)}
             maxFrameRate={20}
