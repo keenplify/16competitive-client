@@ -5832,3 +5832,18 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Improved character and skin model previews.
 - Updated skin browsing and shop presentation.
+
+## v2026.1211.2 — 2026-12-11
+
+### Matchmaking
+
+- Region ping indicators are steadier and easier to read.
+
+### Skins
+
+- Character thumbnails now frame models from the belly up in a still knife pose.
+- Skin model viewer improvements are in progress.
+
+### Linux
+
+- Added testing support for the managed NextClient on Fedora.
