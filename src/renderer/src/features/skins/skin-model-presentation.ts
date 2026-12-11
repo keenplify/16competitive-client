@@ -5,11 +5,26 @@ import { isGrenadeWeapon } from './weapon-categories'
 
 export const isCharacterModel = (key: string): boolean => key === 'player_ct' || key === 'player_t'
 
-export const getSkinAnimation = (key: string): string | readonly string[] =>
-  isCharacterModel(key) ? characterAnimationLabels(key === 'player_ct' ? 'm4a1' : 'ak47') : 'idle1'
+const characterWeapon = (key: string, knife: boolean): string =>
+  knife ? 'knife' : key === 'player_ct' ? 'm4a1' : 'ak47'
 
-export const characterWeaponAttachment = (key: string) =>
-  isCharacterModel(key)
+export const getSkinAnimation = (key: string, knife = false): string | readonly string[] =>
+  isCharacterModel(key) ? characterAnimationLabels(characterWeapon(key, knife)) : 'idle1'
+
+/**
+ * `knife` poses the character in the knife lobby idle with empty hands, which keeps a
+ * belly-up thumbnail free of a long barrel.
+ */
+export const characterWeaponAttachment = (key: string, knife = false) =>
+  isCharacterModel(key) && knife
+    ? {
+        lobbyAnimation: {
+          weaponKey: 'knife',
+          preferredModelPath:
+            key === 'player_ct' ? 'player/gign/gign.mdl' : 'player/terror/terror.mdl'
+        }
+      }
+    : isCharacterModel(key)
     ? {
         attachedModelPath: key === 'player_ct' ? 'p_m4a1.mdl' : 'p_ak47.mdl',
         attachedModelRotation: (key === 'player_ct' ? [0, -78, 90] : [0, 110, 90]) as readonly [
@@ -107,7 +122,7 @@ export const getSkinPreviewDialogDistanceMultiplier = (weaponKey: string): numbe
   isCharacterModel(weaponKey) ? 1 : getSkinCameraDistanceMultiplier(weaponKey, 0.9)
 
 /** Store and loadout thumbnails show characters from the belly up. */
-export const CHARACTER_THUMBNAIL_CAMERA = { distanceMultiplier: 0.2, focusHeight: 0.76 } as const
+export const CHARACTER_THUMBNAIL_CAMERA = { distanceMultiplier: 0.54, focusHeight: 0.74 } as const
 
 /** Fixed target used by the dual-wield Elite model to favor one pistol. */
 export const getSkinCameraTarget = (
@@ -151,5 +166,5 @@ export const getSkinPresentationRevision = (
   const zoom = getSkinCameraDistanceMultiplier(weaponKey, 1)
   const rotation = getSkinPresentationRotation(weaponKey, offset).join('-')
   const target = getSkinCameraTarget(weaponKey)?.join('-') ?? 'auto'
-  return `${isCharacterModel(weaponKey) ? 'character-upper-body-v1' : isGrenadeWeapon(weaponKey) ? 'grenade-helpers-v2' : 'presentation-v6'}:${weaponKey}:z${zoom}:r${rotation}:t${target}:h${skinHiddenTexturesRevision(hiddenTextures)}`
+  return `${isCharacterModel(weaponKey) ? 'character-upper-body-knife-pose-v1' : isGrenadeWeapon(weaponKey) ? 'grenade-helpers-v2' : 'presentation-v6'}:${weaponKey}:z${zoom}:r${rotation}:t${target}:h${skinHiddenTexturesRevision(hiddenTextures)}`
 }

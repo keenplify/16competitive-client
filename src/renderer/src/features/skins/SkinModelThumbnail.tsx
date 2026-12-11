@@ -275,9 +275,10 @@ function SkinModelThumbnailContent({
                     target: getSkinCameraTarget(weaponKey)
                   }
             }
-            animation={getSkinAnimation(weaponKey)}
-            {...characterWeaponAttachment(weaponKey)}
+            animation={getSkinAnimation(weaponKey, true)}
+            {...characterWeaponAttachment(weaponKey, true)}
             maxFrameRate={20}
+            freezeAnimation={isCharacterModel(weaponKey)}
             cameraLocked
             onFirstFrame={capture}
             onLoadError={fail}
