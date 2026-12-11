@@ -18,6 +18,7 @@ import {
   requestJson
 } from './browser-session'
 import { webSteamLaunchUrl } from './steam-launch'
+import { fastestSample, parseLatencyMemory, steadyLatency, type LatencyMemory } from '../shared/latency-memory'
 import {
   nativeHelperReadiness,
   isNativeCompetitiveReady,
@@ -495,9 +496,32 @@ const openSocket = (): Promise<void> => {
   return connectPromise
 }
 
+const LATENCY_MEMORY_KEY = '16competitive.nodeLatency'
+
+const steadyLatencies = (nodes: MatchmakingNode[]): MatchmakingNode[] => {
+  const now = Date.now()
+  let memory: LatencyMemory = {}
+  try {
+    memory = parseLatencyMemory(localStorage.getItem(LATENCY_MEMORY_KEY), now)
+  } catch {
+    // Storage may be unavailable in private browsing.
+  }
+  const steadied = nodes.map((node) => ({
+    ...node,
+    latencyMs: steadyLatency(memory, node.id, node.latencyMs ?? null, now)
+  }))
+  try {
+    localStorage.setItem(LATENCY_MEMORY_KEY, JSON.stringify(memory))
+  } catch {
+    // Storage may be unavailable in private browsing.
+  }
+  return steadied
+}
+
 const probeNode = async (node: MatchmakingNode): Promise<number | null> => {
   const samples: number[] = []
-  for (let index = 0; index < 2; index += 1) {
+  // The first request pays for DNS and TLS; later ones reuse the connection.
+  for (let index = 0; index < 4; index += 1) {
     const started = performance.now()
     try {
       const url = new URL('/health', node.publicApiUrl)
@@ -512,9 +536,7 @@ const probeNode = async (node: MatchmakingNode): Promise<number | null> => {
       // Leave unreachable nodes without a latency.
     }
   }
-  if (!samples.length) return null
-  samples.sort((a, b) => a - b)
-  return Math.round(samples[Math.floor(samples.length / 2)]!)
+  return fastestSample(samples.length > 1 ? samples.slice(1) : samples)
 }
 
 const getNodes = async (): Promise<MatchmakingNode[]> => {
@@ -533,9 +555,9 @@ const getNodes = async (): Promise<MatchmakingNode[]> => {
     : await Promise.all(
         body.nodes.map(async (node) => ({ ...node, latencyMs: await probeNode(node) }))
       )
-  nodesCache = measured
+  nodesCache = steadyLatencies(measured)
   nodesCacheUpdatedAt = Date.now()
-  return measured
+  return nodesCache
 }
 
 const preferences = (): MatchmakingPreferences => {

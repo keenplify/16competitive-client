@@ -45,10 +45,6 @@ const latencyDotClass = (latencyMs: number | null, available: boolean): string =
   return 'bg-red-500'
 }
 
-const latencyLabel = (latencyMs: number | null, available: boolean): string => {
-  if (!available) return 'Unavailable'
-  return latencyMs === null ? 'No ping' : `${latencyMs} ms`
-}
 
 export function MatchmakingRegionSelect({
   id = 'matchmaking-region',
@@ -157,9 +153,6 @@ export function MatchmakingRegionSelect({
                 <span className="min-w-0 flex-1 truncate font-medium">
                   {option.automatic ? 'Automatic' : node ? regionLabel(node.region) : ''}
                 </span>
-                <span className="shrink-0 font-mono text-xs tabular-nums text-neutral-300">
-                  {latencyLabel(option.latencyMs, option.available)}
-                </span>
               </div>
             )
           }
@@ -181,14 +174,6 @@ export function MatchmakingRegionSelect({
                     ? t('activity.nearbyHint', { region: nearbyRegions })
                     : node?.id}
                 </span>
-              </span>
-              <span
-                className={twMerge(
-                  'shrink-0 font-mono text-xs tabular-nums text-neutral-400',
-                  option.latencyMs !== null && option.available && 'text-neutral-200'
-                )}
-              >
-                {latencyLabel(option.latencyMs, option.available)}
               </span>
             </div>
           )
