@@ -92,3 +92,21 @@ test('unknown originals fail closed and leave no partial install', async () => {
   await assert.rejects(competitiveNextClient(exe, storage), /no approved/)
   assert.deepEqual(await readdir(storage), [])
 })
+
+test('a fork build is accepted only when the caller vouches for its client_mini', async () => {
+  const { source, storage, exe } = await fixture()
+  await writeFile(join(source, mini), 'fork host')
+  await assert.rejects(
+    competitiveNextClient(exe, storage, async () => false),
+    /no approved/
+  )
+  const seen = []
+  const game = await competitiveNextClient(
+    exe,
+    storage,
+    async (sha256) => (seen.push(sha256), true)
+  )
+  assert.equal(await readFile(join(dirname(game), mini), 'utf8'), 'fork host')
+  assert.equal(seen.length, 1)
+  assert.match(seen[0], /^[a-f0-9]{64}$/)
+})

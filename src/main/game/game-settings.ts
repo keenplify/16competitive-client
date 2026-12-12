@@ -10,6 +10,8 @@ import { chmod, mkdir, open, readdir, readFile, stat, writeFile } from 'node:fs/
 import { replaceLiveSessionFile } from './live-session-file'
 import { findInstallation } from './installation-search'
 import { competitiveNextClient } from './competitive-nextclient'
+import { githubForkReleases } from './nextclient-fork-release'
+import { pairedForkOriginal } from './windows-nextclient-installation'
 import { basename, dirname, isAbsolute, join, normalize } from 'node:path'
 import type { GameSettings, SetupMode } from '../../shared/game-settings'
 import {
@@ -189,10 +191,25 @@ const detectStandaloneExecutables = async (): Promise<string[]> => {
   return detected
 }
 
+/**
+ * A pNextClient install is accepted when its client_mini.dll is the one the bundled helper has a
+ * bridge for, or the one the fork's newest GitHub release publishes (then it runs without the
+ * bridge until a helper release pairs with it).
+ */
+const forkOriginal = async (sha256: string): Promise<boolean> => {
+  if (sha256 === (await pairedForkOriginal().catch(() => null))) return true
+  const latest = await githubForkReleases.latest(AbortSignal.timeout(10_000)).catch(() => null)
+  return latest?.clientMiniSha256 === sha256
+}
+
 const competitiveExecutable = async (executable: string): Promise<string> => {
   if (process.platform !== 'win32' || !(await isNextClientInstallation(dirname(executable))))
     return executable
-  return competitiveNextClient(executable, join(app.getPath('userData'), 'games', 'nextclient'))
+  return competitiveNextClient(
+    executable,
+    join(app.getPath('userData'), 'games', 'nextclient'),
+    forkOriginal
+  )
 }
 
 const detectCs16Executable = async (): Promise<string | null> => {

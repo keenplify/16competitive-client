@@ -52,11 +52,16 @@ async function readSmall(path: string, limit: number): Promise<Buffer> {
   return readFile(path)
 }
 
-async function seedMini(source: string): Promise<Buffer> {
+/** Says whether a client_mini.dll hash is a stock build of the pNextClient fork. */
+export type ForkOriginalCheck = (sha256: string) => Promise<boolean>
+
+async function seedMini(source: string, forkOriginal?: ForkOriginalCheck): Promise<Buffer> {
   await ordinaryDirectory(join(source, 'cstrike'))
   await ordinaryDirectory(join(source, 'cstrike', 'cl_dlls'))
   const current = await readSmall(join(source, mini), 32 * 1024 * 1024)
   if (approvedOriginals.has(digest(current))) return current
+  // A fork build is usable too; the bridge is installed later only when one is paired with it.
+  if (await forkOriginal?.(digest(current))) return current
   const managed = join(source, '16competitive')
   if (await available(join(managed, 'nextclient-install.json'))) {
     await ordinaryDirectory(managed)
@@ -65,7 +70,9 @@ async function seedMini(source: string): Promise<Buffer> {
     )
     if (
       digest(current) === journal.customMiniSha256 &&
-      approvedOriginals.has(journal.originalMiniSha256)
+      (approvedOriginals.has(journal.originalMiniSha256) ||
+        (typeof journal.originalMiniSha256 === 'string' &&
+          (await forkOriginal?.(journal.originalMiniSha256))))
     ) {
       const original = await readSmall(
         join(managed, 'nextclient-client-mini.original.dll'),
@@ -176,7 +183,11 @@ export async function markArchivedNextClient(
 }
 
 /** One independent Windows installation per selected game folder. Publish only complete copies. */
-export async function competitiveNextClient(executable: string, storage: string): Promise<string> {
+export async function competitiveNextClient(
+  executable: string,
+  storage: string,
+  forkOriginal?: ForkOriginalCheck
+): Promise<string> {
   const source = await realpath(dirname(executable))
   await mkdir(storage, { recursive: true })
   await ordinaryDirectory(storage)
@@ -196,7 +207,7 @@ export async function competitiveNextClient(executable: string, storage: string)
   const existing = pending.get(target)
   if (existing) return existing
   const task = (async () => {
-    const stock = await seedMini(source)
+    const stock = await seedMini(source, forkOriginal)
     const stage = await mkdtemp(join(parent, '.setup-'))
     try {
       await copyGame(source, stage)

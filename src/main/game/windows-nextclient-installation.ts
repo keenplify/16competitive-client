@@ -47,6 +47,10 @@ async function signedManifest(native: string): Promise<HelperManifest> {
   return manifest
 }
 
+/** The fork client_mini.dll the bundled, signed helper release carries a bridge for, if any. */
+export const pairedForkOriginal = async (): Promise<string | null> =>
+  (await signedManifest(nativeDirectory())).nextClientForkModule?.release.clientMiniSha256 ?? null
+
 const nativeDirectory = (): string =>
   app.isPackaged
     ? join(process.resourcesPath, 'native')
