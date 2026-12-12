@@ -4,6 +4,7 @@ import { partnerReturnUrl } from './partner-return'
 import { getWebSessionToken } from './browser-session'
 import { navigateToPartnerLogin } from './browser-auth'
 import { PartnerReturnScreen } from './PartnerReturnScreen'
+import { PartnerLoginFailure } from './PartnerLoginFailure'
 import App from '../renderer/src/App'
 import { hasIncomingPartnerLogin } from './partner-login-capture'
 import { usePartnerLoginStore } from './partner-login.store'
@@ -21,7 +22,8 @@ export function WebApp(): JSX.Element {
   useEffect(() => {
     if (session) recoveredToken.current = null
     if (!returnUrl || session || redirecting || status !== 'idle') return
-    if (!['done', 'failed', 'waiting_login'].includes(phase)) return
+    // A failed sign-in stays on screen (PartnerLoginFailure) until the player goes back.
+    if (!['done', 'waiting_login'].includes(phase)) return
     const token = getWebSessionToken()
     if (phase === 'done' && token && recoveredToken.current !== token) {
       recoveredToken.current = token
@@ -39,6 +41,9 @@ export function WebApp(): JSX.Element {
       </div>
       {signingIn && !redirecting && <div className="fixed inset-0 bg-neutral-950" aria-busy />}
       {redirecting && <PartnerReturnScreen />}
+      {!redirecting && returnUrl && !session && phase === 'failed' && (
+        <PartnerLoginFailure returnUrl={returnUrl} />
+      )}
       {!redirecting && !(partnerGate && phase === 'waiting_login') && <PartnerLoginController />}
     </>
   )

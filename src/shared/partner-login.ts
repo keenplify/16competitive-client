@@ -6,6 +6,19 @@ export interface PartnerLoginPreview {
   username: string
   email: string | null
 }
+const PROOF_LIFETIME_MS = 10 * 60_000
+
+// The server enforces the proof's real expiry. A player's clock can be wrong by
+// seconds or hours, so a server expiry that falls outside the local window gets
+// a full local lifetime instead of failing the sign-in.
+const localProofExpiry = (serverExpiresAt: string): string => {
+  const now = Date.now()
+  const server = Date.parse(serverExpiresAt)
+  return server > now && server <= now + PROOF_LIFETIME_MS
+    ? serverExpiresAt
+    : new Date(now + PROOF_LIFETIME_MS).toISOString()
+}
+
 export function parsePartnerLoginPreview(value: unknown, partnerId: string): PartnerLoginPreview {
   if (!value || typeof value !== 'object') throw new Error('INVALID_PARTNER_HANDOFF')
   const v = value as Record<string, unknown>
@@ -15,8 +28,6 @@ export function parsePartnerLoginPreview(value: unknown, partnerId: string): Par
     v.partnerId !== partnerId ||
     typeof v.expiresAt !== 'string' ||
     !Number.isFinite(Date.parse(v.expiresAt)) ||
-    Date.parse(v.expiresAt) <= Date.now() ||
-    Date.parse(v.expiresAt) > Date.now() + 10 * 60_000 ||
     typeof v.partnerName !== 'string' ||
     v.partnerName.length > 128 ||
     typeof v.username !== 'string' ||
@@ -27,7 +38,7 @@ export function parsePartnerLoginPreview(value: unknown, partnerId: string): Par
     throw new Error('INVALID_PARTNER_HANDOFF')
   return {
     proof: v.proof,
-    expiresAt: v.expiresAt,
+    expiresAt: localProofExpiry(v.expiresAt),
     partnerId,
     partnerName: v.partnerName,
     username: v.username,

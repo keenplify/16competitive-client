@@ -55,18 +55,46 @@ const preview = () => ({
   email: null,
   expiresAt: new Date(Date.now() + 10 * 60_000).toISOString()
 })
-test('confirmation previews reject malformed, expired and mismatched identities', () => {
+test('confirmation previews reject malformed and mismatched identities', () => {
   assert.equal(parsePartnerLoginPreview(preview(), id).proof, proof)
   for (const patch of [
     { proof: raw + 'x' },
     { expiresAt: 'bad' },
-    { expiresAt: new Date(0).toISOString() },
-    { expiresAt: new Date(Date.now() + 11 * 60_000).toISOString() },
     { partnerId: 'other' },
     { username: '' },
     { email: 42 }
   ])
     assert.throws(() => parsePartnerLoginPreview({ ...preview(), ...patch }, id))
+})
+// The server stamps the expiry with its own clock. A player PC that runs slow
+// sees it more than ten minutes away; one that runs fast sees it already past.
+test('a wrong player clock does not fail the confirmation preview', () => {
+  const inRange = preview()
+  assert.equal(parsePartnerLoginPreview(inRange, id).expiresAt, inRange.expiresAt)
+  for (const skewMs of [2_000, 3_600_000, -11 * 60_000, -86_400_000]) {
+    const before = Date.now()
+    const parsed = parsePartnerLoginPreview(
+      { ...preview(), expiresAt: new Date(before + 10 * 60_000 + skewMs).toISOString() },
+      id
+    )
+    const local = Date.parse(parsed.expiresAt)
+    assert.ok(local > before, String(skewMs))
+    assert.ok(local <= Date.now() + 10 * 60_000, String(skewMs))
+  }
+})
+test('a hosted partner page shows a failed sign-in instead of returning silently', () => {
+  const webApp = readFileSync(new URL('../src/web/WebApp.tsx', import.meta.url), 'utf8')
+  assert.match(webApp, /\['done', 'waiting_login'\]\.includes\(phase\)/)
+  assert.match(
+    webApp,
+    /phase === 'failed' && \(\s*<PartnerLoginFailure returnUrl=\{returnUrl\} \/>/
+  )
+  const failure = readFileSync(
+    new URL('../src/web/PartnerLoginFailure.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.match(failure, /t\(`partnerLogin\.\$\{error \?\? 'failed'\}`\)/)
+  assert.match(failure, /navigateToPartnerLogin\(returnUrl\)/)
 })
 function harness({
   existing = false,
