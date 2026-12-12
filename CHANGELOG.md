@@ -5855,3 +5855,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Partner sign-ins now work on PCs with an incorrect system clock.
 - Sign-in failures are shown clearly.
 - Partner sign-in failures are reported to the server.
+
+## v2026.1212.2 — 2026-12-12
+
+### Installation
+
+- Added support for using a `pNextClient` folder as a Counter-Strike 1.6 installation.
