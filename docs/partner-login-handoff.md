@@ -149,3 +149,9 @@ The player confirms the displayed identity, then the PWA sends `{proof, action}`
 If a verified partner email already belongs to an existing 1.6 Competitive account, the player must sign in normally and explicitly link it. Unverified partner emails are not imported into the local account or used for password recovery. A new local account can be created without a password or email and completes the existing username-setup flow.
 
 Deployment operators must set `PARTNER_LOGIN_ENCRYPTION_KEY` to the same stable 64-character hexadecimal key on every API region, then run migration `0125_partner_login` through the normal deployment process. Keep the key in protected backend configuration and preserve it across updates; changing it requires partners to save new validation secrets. The key is not a partner integration secret and must never be entered in admin or shared with partners.
+
+## Sign-in diagnostics
+
+The backend logs every sign-in outcome as `[PartnerLogin] begin ok|begin failed|complete ok|complete failed` with the partner ID, the partner username (on a successful begin), the local player ID (on a successful complete), the outcome code, the caller address and a 12-character hash prefix (`attempt`) that ties a begin to its complete.
+
+When sign-in fails inside the browser, the PWA also posts `{partnerId, stage, code, status, reason, clientTime}` to `POST /auth/partner-login/client-failure`, logged as `[PartnerLogin] client failure`. `reason` is the JavaScript error class name and `clientTime` lets the server record the PC clock skew in seconds. Neither side logs or sends the handoff token, the confirmation proof, passwords, email addresses, email codes or error text.

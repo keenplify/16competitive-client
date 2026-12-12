@@ -105,6 +105,7 @@ function harness({
   warnings = []
 } = {}) {
   const calls = []
+  const reports = []
   const accepted = []
   let token = existing ? 'c'.repeat(43) : null
   let auth = {
@@ -134,6 +135,10 @@ function harness({
     './browser-session': {
       getWebSessionToken: () => token,
       requestJson: async (path, options) => {
+        if (path.endsWith('/client-failure')) {
+          reports.push(JSON.parse(options.init.body))
+          return { received: true }
+        }
         calls.push({ path, options })
         if (path.endsWith('/begin')) {
           if (beginFailure) throw beginFailure
@@ -188,6 +193,7 @@ function harness({
   return {
     store: exports.usePartnerLoginStore,
     calls,
+    reports,
     accepted,
     signIn: () => {
       auth = { status: 'authenticated', session: { player: { id } } }
@@ -365,6 +371,19 @@ test('failed partner validation logs safe diagnostics without exposing credentia
   })
   assert.ok(!JSON.stringify(warnings).includes(secret))
   assert.ok(!JSON.stringify(warnings).includes(raw))
+  // The same safe fields reach the server, with this PC's clock for skew checks.
+  assert.equal(h.reports.length, 1)
+  const { clientTime, ...report } = h.reports[0]
+  assert.deepEqual(report, {
+    partnerId: id,
+    stage: 'begin',
+    code: 'PARTNER_VALIDATION_FAILED',
+    status: 502,
+    reason: 'Error'
+  })
+  assert.ok(Math.abs(clientTime - Date.now()) < 5_000)
+  assert.ok(!JSON.stringify(h.reports).includes(secret))
+  assert.ok(!JSON.stringify(h.reports).includes(raw))
 })
 
 test('checking and automatic partner sign-in cannot be dismissed by modal close events', () => {

@@ -44,6 +44,7 @@ interface State {
   resume: () => void
 }
 let incomingGame: GameVersion | null = null
+let incomingPartnerId: string | null = null
 type PartnerAuthResponse = { token: string; expiresAt: string; player: AuthSession['player'] }
 const acceptPartnerSession = async (
   response: PartnerAuthResponse,
@@ -118,11 +119,31 @@ const logPartnerLoginFailure = (stage: string, error: unknown): void => {
           )
         ? String(details?.message)
         : 'REQUEST_FAILED'
+  const status = typeof details?.status === 'number' ? { status: details.status } : {}
   console.warn('Sign-in could not be completed. Return to the partner app and press PLAY again.', {
     stage,
     code,
-    ...(typeof details?.status === 'number' ? { status: details.status } : {})
+    ...status
   })
+  // Tell the server too, so support can see a failure that only happened in this
+  // browser. Sends the stage, the code, the error class name and this PC's clock:
+  // never the token, proof, password, email code or error text.
+  const name = (error as { name?: unknown } | null)?.name
+  void requestJson('/auth/partner-login/client-failure', {
+    clearOnUnauthorized: false,
+    timeoutMs: 5_000,
+    init: {
+      method: 'POST',
+      body: JSON.stringify({
+        ...(incomingPartnerId ? { partnerId: incomingPartnerId } : {}),
+        stage,
+        code,
+        ...status,
+        ...(typeof name === 'string' && /^[A-Za-z]{1,32}$/.test(name) ? { reason: name } : {}),
+        clientTime: Date.now()
+      })
+    }
+  }).catch(() => undefined)
 }
 
 export const usePartnerLoginStore = create<State>((set, get) => ({
@@ -144,6 +165,7 @@ export const usePartnerLoginStore = create<State>((set, get) => ({
       return
     }
     incomingGame = incoming.game ?? null
+    incomingPartnerId = incoming.partnerId
     set({ phase: 'loading', error: null })
     try {
       const response = await requestJson('/auth/partner-login/begin', {
