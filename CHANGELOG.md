@@ -5847,3 +5847,11 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Linux
 
 - Added testing support for the managed NextClient on Fedora.
+
+## v2026.1212.1 — 2026-12-12
+
+### Sign-in
+
+- Partner sign-ins now work on PCs with an incorrect system clock.
+- Sign-in failures are shown clearly.
+- Partner sign-in failures are reported to the server.
