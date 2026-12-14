@@ -5874,3 +5874,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Improved switching between supported game versions.
 - Added localized text for legacy game settings.
 - Made loadout game selection clearer.
+
+## v2026.1214.2 — 2026-12-14
+
+### Counter-Strike 1.3
+
+- Added the menu fix to web matches.
+- Added settings controls for the Counter-Strike 1.3 menu fix.
