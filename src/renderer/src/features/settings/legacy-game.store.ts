@@ -6,13 +6,15 @@ import type { LegacyGameError, LegacyGameProfile } from '../../../../shared/lega
 
 interface LegacyGameState {
   profile: LegacyGameProfile
-  status: 'loading' | 'idle' | 'choosing' | 'installing' | 'launching'
+  status: 'loading' | 'idle' | 'choosing' | 'installing' | 'launching' | 'displayFix'
   error: LegacyGameError | null
   launched: boolean
   progress: NextClientInstallProgress | null
   load: () => Promise<void>
   choose: (action?: 'choose' | 'install' | 'chooseWonSource', chooseDestination?: boolean) => Promise<void>
   launch: () => Promise<void>
+  /** Windows: open the CS 1.3 menu fix profile for editing, or put the launcher's profile back. */
+  displayFix: (action: 'edit' | 'reset') => Promise<void>
 }
 
 export const useLegacyGameStore = create<LegacyGameState>((set, get) => ({
@@ -97,6 +99,43 @@ export const useLegacyGameStore = create<LegacyGameState>((set, get) => ({
       }
     } catch {
       set({ error: 'launchFailed' })
+    } finally {
+      set({ status: 'idle' })
+    }
+  },
+  displayFix: async (action) => {
+    if (get().status !== 'idle') return
+    const language = useLanguageStore.getState().language
+    const id = toast.loading(
+      translate(language, action === 'edit' ? 'legacy.displayFix.opening' : 'legacy.displayFix.resetting')
+    )
+    set({ status: 'displayFix' })
+    try {
+      const result =
+        action === 'edit'
+          ? await window.api.legacyGame.editDisplayFix?.()
+          : await window.api.legacyGame.resetDisplayFix?.()
+      const error = result ? (result.ok ? null : result.error) : 'displayFixFailed'
+      toast.update(id, {
+        render: translate(
+          language,
+          error
+            ? `legacy.error.${error}`
+            : action === 'edit'
+              ? 'legacy.displayFix.opened'
+              : 'legacy.displayFix.resetDone'
+        ),
+        type: error ? 'error' : 'success',
+        isLoading: false,
+        autoClose: error || action === 'edit' ? 9000 : 4000
+      })
+    } catch {
+      toast.update(id, {
+        render: translate(language, 'legacy.error.displayFixFailed'),
+        type: 'error',
+        isLoading: false,
+        autoClose: 5000
+      })
     } finally {
       set({ status: 'idle' })
     }

@@ -647,6 +647,14 @@ Agents and application code must never read, write, create, replace, append to, 
 
 Use launcher-owned files such as `16competitive_match.cfg`, process arguments, or isolated native/server mechanisms instead. A fix that requires touching `config.cfg` is not an acceptable fix in this repository.
 
+## Counter-Strike 1.3 menu fix on Windows (DxWnd)
+
+Owner decision on December 14, 2026: on Windows the launcher runs the bundled DxWnd v2.06.16 beside Counter-Strike 1.3, because on Windows 11 the game shows a black screen when its menu opens. DxWnd loads its DLL into `hl.exe`; this is an explicit, owner-requested exception to the rule against injection and hooks, for this game and platform only. Do not extend it to CS 1.6 or other platforms.
+
+DxWnd hooks the game by its executable path, so the game is still spawned the usual way. Never put launch arguments, the server address, a password or a token in DxWnd's profile. Both files are pinned by SHA-256 in `src/main/game/cs13-display-fix.ts` and run only from a verified copy in the launcher's own data folder. The fix is optional: if it cannot start, the game starts without it. DxWnd is GPL-3.0; keep `resources/dxwnd/README.md` and the licence text with the files.
+
+The profile is the player's to change: Settings opens DxWnd's own window on it (Edit DxWnd profile) and can reset it. Once a player has opened it, never rewrite their settings; only keep its target pointing at the game. The launcher's own profile is the one exported from a working setup and must not add stretch, window or renderer options. Do not force a resolution or window mode for CS 1.3 on Windows: stretching through DxWnd broke the menu and renamed copies of `hl.exe` crash.
+
 ## Game Launching
 
 Use the Electron main process for launching Counter-Strike.

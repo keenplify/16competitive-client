@@ -1,5 +1,5 @@
-import { Download, FolderOpen, LoaderCircle, Play } from 'lucide-react'
-import { useEffect, useState, type JSX } from 'react'
+import { Download, FolderOpen, LoaderCircle, Play, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { useEffect, useState, type JSX, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { InstallationSummary } from './InstallationSummary'
 import { Button } from '../../components/ui/Button'
@@ -12,8 +12,11 @@ import { useGameSettingsStore } from './game-settings.store'
 export function LegacyGameSettings({
   className,
   embedded = false,
-  showLaunch = true
+  showLaunch = true,
+  header
 }: {
+  /** Shown at the top of the card, above the title. */
+  header?: ReactNode
   className?: string
   embedded?: boolean
   showLaunch?: boolean
@@ -31,6 +34,7 @@ export function LegacyGameSettings({
   const load = useLegacyGameStore((state) => state.load)
   const choose = useLegacyGameStore((state) => state.choose)
   const launch = useLegacyGameStore((state) => state.launch)
+  const displayFix = useLegacyGameStore((state) => state.displayFix)
   useEffect(() => {
     void load()
   }, [load])
@@ -66,6 +70,13 @@ export function LegacyGameSettings({
       )}
     </div>
   ) : null
+  const statusMessage =
+    installFeedback ??
+    (launched ? (
+      <p className="text-emerald-300">{t('legacy.launched')}</p>
+    ) : usesWine ? (
+      <p className="text-neutral-400">{t('legacy.wineRuntime')}</p>
+    ) : null)
   if (embedded) {
     const selected = profile.installation
     const showChoices = !selected || changingFolder
@@ -139,6 +150,7 @@ export function LegacyGameSettings({
         className
       )}
     >
+      {header}
       {!embedded && (
         <h3 id="legacy-game-title" className="text-lg font-semibold">
           {t('legacy.title')}
@@ -160,7 +172,7 @@ export function LegacyGameSettings({
       </div>
       <div className={twMerge('mt-3 grid gap-3', showLaunch && 'sm:grid-cols-2')}>
         {canInstall && (
-          <Button variant="secondary" disabled={busy} onClick={() => void choose('install', chooseDestination)}>
+          <Button variant="secondary" disabled={busy} onClick={() => void choose('install')}>
             {status === 'installing' ? (
               <LoaderCircle className="mr-2 size-4 shrink-0 animate-spin" aria-hidden="true" />
             ) : (
@@ -192,13 +204,32 @@ export function LegacyGameSettings({
           </Button>
         )}
       </div>
-      {canInstall && <div className="mt-3">{locationOption}</div>}
-      <div className="mt-3 h-24 overflow-auto text-sm leading-5" role="status" aria-live="polite">
-        {installFeedback ?? (launched ? (
-          <p className="text-emerald-300">{t('legacy.launched')}</p>
-        ) : usesWine ? (
-          <p className="text-neutral-400">{t('legacy.wineRuntime')}</p>
-        ) : null)}
+      {platform === 'win32' && !!window.api.legacyGame.editDisplayFix && (
+        <>
+          <h4 className="mt-3 text-sm font-semibold">{t('legacy.displayFix.title')}</h4>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <Button
+              variant="secondary"
+              disabled={busy || !profile.installation}
+              onClick={() => void displayFix('edit')}
+            >
+              <SlidersHorizontal className="mr-2 size-4 shrink-0" aria-hidden="true" />
+              {t('legacy.displayFix.edit')}
+            </Button>
+            <Button variant="ghost" disabled={busy} onClick={() => void displayFix('reset')}>
+              <RotateCcw className="mr-2 size-4 shrink-0" aria-hidden="true" />
+              {t('legacy.displayFix.reset')}
+            </Button>
+          </div>
+        </>
+      )}
+      {/* Empty until there is something to say, so the panel carries no blank block. */}
+      <div
+        className={twMerge('text-sm leading-5', statusMessage && 'mt-3 max-h-24 overflow-auto')}
+        role="status"
+        aria-live="polite"
+      >
+        {statusMessage}
       </div>
     </section>
   )

@@ -2,7 +2,11 @@ import { loadGoldsrcLaunchArgs } from './goldsrc-cvars'
 import { app, dialog, ipcMain, shell } from 'electron'
 import { spawn } from 'node:child_process'
 import { join } from 'node:path'
-import { CS13_DOWNLOAD_URL, LEGACY_GAME_CHANNELS } from '../../shared/legacy-game'
+import {
+  CS13_DOWNLOAD_URL,
+  LEGACY_GAME_CHANNELS,
+  type LegacyGameResult
+} from '../../shared/legacy-game'
 import { matchmakingConnection } from '../matchmaking'
 import { resolveServiceApiUrl } from '../matchmaking-regions'
 import { isCs13InstallOffered } from '../partner-branding'
@@ -10,6 +14,11 @@ import { cs13Adapter, LegacyInstallationError } from './adapters/cs13'
 import { launchOrdinaryCounterStrike } from './cs16-launcher'
 import { LegacyGameService } from './legacy-game-service'
 import { findWonSource, installCs13 } from './cs13-managed-install'
+import {
+  editCs13DisplayFix,
+  resetCs13DisplayFix,
+  startCs13DisplayFix
+} from './cs13-display-fix-runtime'
 
 export function registerLegacyGameIpc(): void {
   const service = new LegacyGameService({
@@ -38,6 +47,7 @@ export function registerLegacyGameIpc(): void {
         const cvarArgs = await loadGoldsrcLaunchArgs()
         const fresh = cs13Adapter.buildMenuLaunchPlan(installation)
         if (matchmakingConnection.isBusyForDemo()) throw new LegacyInstallationError('busy')
+        await startCs13DisplayFix(installation.executablePath)
         const child = spawn(fresh.executable, [...fresh.args, ...cvarArgs], {
           cwd: fresh.cwd,
           shell: false,
@@ -92,6 +102,24 @@ export function registerLegacyGameIpc(): void {
     }
   }))
   ipcMain.handle(LEGACY_GAME_CHANNELS.launch, () => service.launch())
+  // The DxWnd profile is the player's to change. Both actions end the hidden DxWnd, so they wait
+  // until no match is being played.
+  const displayFix = async (action: 'edit' | 'reset'): Promise<LegacyGameResult<null>> => {
+    if (process.platform !== 'win32') return { ok: false, error: 'unsupportedPlatform' }
+    if (matchmakingConnection.isBusyForDemo()) return { ok: false, error: 'busy' }
+    let done: boolean
+    if (action === 'reset') done = await resetCs13DisplayFix()
+    else {
+      const profile = await service.get()
+      if (!profile.ok) return profile
+      const executable = profile.value.installation?.executablePath
+      if (!executable) return { ok: false, error: 'installationRequired' }
+      done = await editCs13DisplayFix(executable)
+    }
+    return done ? { ok: true, value: null } : { ok: false, error: 'displayFixFailed' }
+  }
+  ipcMain.handle(LEGACY_GAME_CHANNELS.editDisplayFix, () => displayFix('edit'))
+  ipcMain.handle(LEGACY_GAME_CHANNELS.resetDisplayFix, () => displayFix('reset'))
   ipcMain.handle(LEGACY_GAME_CHANNELS.openDownload, async () => {
     try {
       await shell.openExternal(CS13_DOWNLOAD_URL)

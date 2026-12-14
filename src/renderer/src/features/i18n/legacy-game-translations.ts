@@ -1,6 +1,24 @@
 import type { SupportedLanguageCode } from './i18n'
 
 const en = {
+  'legacy.displayFix.title':
+    'Windows menu fix',
+  'legacy.displayFix.help':
+    'Stops the menu from turning black when you press Esc in a match.',
+  'legacy.displayFix.edit':
+    'Edit profile',
+  'legacy.displayFix.reset':
+    'Reset profile',
+  'legacy.displayFix.opening':
+    'Opening the profile editor…',
+  'legacy.displayFix.opened':
+    'The profile editor is open. Right-click Counter-Strike 1.3 and choose Modify, then save with File > Save. You can start a match while it is open.',
+  'legacy.displayFix.resetting':
+    'Resetting the profile…',
+  'legacy.displayFix.resetDone':
+    'The profile is back to the launcher default.',
+  'legacy.error.displayFixFailed':
+    'Could not open or reset the menu fix. Close its window if it is still open, then try again.',
   'legacy.downloadGame': 'Download CS 1.3',
   'legacy.change': 'Choose a different installation',
   'legacy.installing': 'Installing CS 1.3…',
@@ -61,6 +79,24 @@ export const legacyGameTranslations: Record<
 > = {
   en,
   ru: {
+    'legacy.displayFix.title':
+      'Исправление меню в Windows',
+    'legacy.displayFix.help':
+      'Не даёт меню становиться чёрным при нажатии Esc в матче.',
+    'legacy.displayFix.edit':
+      'Изменить профиль',
+    'legacy.displayFix.reset':
+      'Сбросить профиль',
+    'legacy.displayFix.opening':
+      'Открываем редактор профиля…',
+    'legacy.displayFix.opened':
+      'Редактор профиля открыт. Щёлкните правой кнопкой по Counter-Strike 1.3 и выберите Modify, затем сохраните через File > Save. Матч можно запускать, пока окно открыто.',
+    'legacy.displayFix.resetting':
+      'Сбрасываем профиль…',
+    'legacy.displayFix.resetDone':
+      'Профиль возвращён к стандартному профилю лаунчера.',
+    'legacy.error.displayFixFailed':
+      'Не удалось открыть или сбросить исправление меню. Закройте его окно, если оно ещё открыто, и повторите попытку.',
     'legacy.downloadGame': 'Скачать CS 1.3',
     'legacy.change': 'Выбрать другую установку',
     'legacy.installing': 'Установка CS 1.3…',
@@ -115,6 +151,24 @@ export const legacyGameTranslations: Record<
       'Не удалось загрузить или сохранить папку 1.3. Выберите её снова и проверьте права на хранилище лаунчера.'
   },
   tl: {
+    'legacy.displayFix.title':
+      'Ayos sa menu sa Windows',
+    'legacy.displayFix.help':
+      'Pinipigilan ang pag-black screen ng menu kapag pinindot ang Esc sa match.',
+    'legacy.displayFix.edit':
+      'I-edit ang profile',
+    'legacy.displayFix.reset':
+      'I-reset ang profile',
+    'legacy.displayFix.opening':
+      'Binubuksan ang profile editor…',
+    'legacy.displayFix.opened':
+      'Bukas na ang profile editor. I-right-click ang Counter-Strike 1.3 at piliin ang Modify, tapos i-save gamit ang File > Save. Puwede kang magsimula ng match habang bukas ito.',
+    'legacy.displayFix.resetting':
+      'Nire-reset ang profile…',
+    'legacy.displayFix.resetDone':
+      'Ibinalik na ang profile sa default ng launcher.',
+    'legacy.error.displayFixFailed':
+      'Hindi mabuksan o ma-reset ang ayos sa menu. Isara ang window nito kung bukas pa, tapos subukan ulit.',
     'legacy.downloadGame': 'I-download ang CS 1.3',
     'legacy.change': 'Pumili ng ibang installation',
     'legacy.installing': 'Ini-install ang CS 1.3…',
@@ -169,6 +223,24 @@ export const legacyGameTranslations: Record<
       'Hindi ma-load o ma-save ang 1.3 folder. Piliin ulit ito at tingnan ang storage permissions ng launcher.'
   },
   th: {
+    'legacy.displayFix.title':
+      'ตัวแก้เมนูบน Windows',
+    'legacy.displayFix.help':
+      'ป้องกันไม่ให้เมนูกลายเป็นจอดำเมื่อกด Esc ระหว่างแมตช์',
+    'legacy.displayFix.edit':
+      'แก้ไขโปรไฟล์',
+    'legacy.displayFix.reset':
+      'รีเซ็ตโปรไฟล์',
+    'legacy.displayFix.opening':
+      'กำลังเปิดตัวแก้ไขโปรไฟล์…',
+    'legacy.displayFix.opened':
+      'เปิดตัวแก้ไขโปรไฟล์แล้ว คลิกขวาที่ Counter-Strike 1.3 แล้วเลือก Modify จากนั้นบันทึกด้วย File > Save คุณเริ่มแมตช์ได้ขณะที่หน้าต่างนี้เปิดอยู่',
+    'legacy.displayFix.resetting':
+      'กำลังรีเซ็ตโปรไฟล์…',
+    'legacy.displayFix.resetDone':
+      'โปรไฟล์กลับเป็นค่าเริ่มต้นของลันเชอร์แล้ว',
+    'legacy.error.displayFixFailed':
+      'ไม่สามารถเปิดหรือรีเซ็ตตัวแก้เมนูได้ ปิดหน้าต่างของมันหากยังเปิดอยู่แล้วลองอีกครั้ง',
     'legacy.downloadGame': 'ดาวน์โหลด CS 1.3',
     'legacy.change': 'เลือกการติดตั้งอื่น',
     'legacy.installing': 'กำลังติดตั้ง CS 1.3…',
@@ -223,6 +295,24 @@ export const legacyGameTranslations: Record<
       'โหลดหรือบันทึกโฟลเดอร์ 1.3 ไม่ได้ เลือกอีกครั้งและตรวจสอบสิทธิ์พื้นที่จัดเก็บของตัวเปิดเกม'
   },
   id: {
+    'legacy.displayFix.title':
+      'Perbaikan menu di Windows',
+    'legacy.displayFix.help':
+      'Mencegah menu menjadi hitam saat Anda menekan Esc di dalam match.',
+    'legacy.displayFix.edit':
+      'Edit profil',
+    'legacy.displayFix.reset':
+      'Reset profil',
+    'legacy.displayFix.opening':
+      'Membuka editor profil…',
+    'legacy.displayFix.opened':
+      'Editor profil terbuka. Klik kanan Counter-Strike 1.3 dan pilih Modify, lalu simpan dengan File > Save. Anda bisa memulai match selagi jendela ini terbuka.',
+    'legacy.displayFix.resetting':
+      'Mereset profil…',
+    'legacy.displayFix.resetDone':
+      'Profil kembali ke bawaan launcher.',
+    'legacy.error.displayFixFailed':
+      'Tidak dapat membuka atau mereset perbaikan menu. Tutup jendelanya jika masih terbuka, lalu coba lagi.',
     'legacy.downloadGame': 'Unduh CS 1.3',
     'legacy.change': 'Pilih instalasi lain',
     'legacy.installing': 'Menginstal CS 1.3…',
@@ -277,6 +367,24 @@ export const legacyGameTranslations: Record<
       'Tidak dapat memuat atau menyimpan folder 1.3. Pilih lagi dan periksa izin penyimpanan launcher.'
   },
   hi: {
+    'legacy.displayFix.title':
+      'Windows पर मेन्यू फ़िक्स',
+    'legacy.displayFix.help':
+      'मैच में Esc दबाने पर मेन्यू को काला होने से रोकता है।',
+    'legacy.displayFix.edit':
+      'प्रोफ़ाइल संपादित करें',
+    'legacy.displayFix.reset':
+      'प्रोफ़ाइल रीसेट करें',
+    'legacy.displayFix.opening':
+      'प्रोफ़ाइल संपादक खोला जा रहा है…',
+    'legacy.displayFix.opened':
+      'प्रोफ़ाइल संपादक खुल गया है। Counter-Strike 1.3 पर राइट-क्लिक करके Modify चुनें, फिर File > Save से सहेजें। इसके खुले रहते हुए आप मैच शुरू कर सकते हैं।',
+    'legacy.displayFix.resetting':
+      'प्रोफ़ाइल रीसेट की जा रही है…',
+    'legacy.displayFix.resetDone':
+      'प्रोफ़ाइल लॉन्चर के डिफ़ॉल्ट पर वापस आ गई है।',
+    'legacy.error.displayFixFailed':
+      'मेन्यू फ़िक्स को खोला या रीसेट नहीं किया जा सका। अगर उसकी विंडो खुली है तो उसे बंद करें, फिर दोबारा कोशिश करें।',
     'legacy.downloadGame': 'CS 1.3 डाउनलोड करें',
     'legacy.change': 'दूसरा इंस्टॉलेशन चुनें',
     'legacy.installing': 'CS 1.3 इंस्टॉल हो रहा है…',
@@ -331,6 +439,24 @@ export const legacyGameTranslations: Record<
       '1.3 फ़ोल्डर लोड या सहेजा नहीं जा सका। दोबारा चुनें और लॉन्चर स्टोरेज की अनुमतियाँ जाँचें।'
   },
   pt: {
+    'legacy.displayFix.title':
+      'Correção do menu no Windows',
+    'legacy.displayFix.help':
+      'Evita que o menu fique preto ao pressionar Esc durante a partida.',
+    'legacy.displayFix.edit':
+      'Editar perfil',
+    'legacy.displayFix.reset':
+      'Redefinir perfil',
+    'legacy.displayFix.opening':
+      'Abrindo o editor de perfil…',
+    'legacy.displayFix.opened':
+      'O editor de perfil está aberto. Clique com o botão direito em Counter-Strike 1.3 e escolha Modify, depois salve em File > Save. Você pode iniciar uma partida com ele aberto.',
+    'legacy.displayFix.resetting':
+      'Redefinindo o perfil…',
+    'legacy.displayFix.resetDone':
+      'O perfil voltou ao padrão do launcher.',
+    'legacy.error.displayFixFailed':
+      'Não foi possível abrir ou redefinir a correção do menu. Feche a janela dela se ainda estiver aberta e tente novamente.',
     'legacy.downloadGame': 'Baixar CS 1.3',
     'legacy.change': 'Escolher outra instalação',
     'legacy.installing': 'Instalando CS 1.3…',
@@ -386,6 +512,24 @@ export const legacyGameTranslations: Record<
       'Não foi possível carregar ou salvar a pasta do 1.3. Escolha novamente e verifique as permissões de armazenamento do launcher.'
   },
   ja: {
+    'legacy.displayFix.title':
+      'Windowsのメニュー修正',
+    'legacy.displayFix.help':
+      'マッチ中にEscを押してもメニューが真っ黒にならないようにします。',
+    'legacy.displayFix.edit':
+      'プロファイルを編集',
+    'legacy.displayFix.reset':
+      'プロファイルをリセット',
+    'legacy.displayFix.opening':
+      'プロファイルエディターを開いています…',
+    'legacy.displayFix.opened':
+      'プロファイルエディターが開きました。Counter-Strike 1.3を右クリックしてModifyを選び、File > Saveで保存してください。開いたままマッチを開始できます。',
+    'legacy.displayFix.resetting':
+      'プロファイルをリセットしています…',
+    'legacy.displayFix.resetDone':
+      'プロファイルをランチャーの既定値に戻しました。',
+    'legacy.error.displayFixFailed':
+      'メニュー修正を開く、またはリセットすることができませんでした。ウィンドウが開いている場合は閉じてから、もう一度お試しください。',
     'legacy.downloadGame': 'CS 1.3 をダウンロード',
     'legacy.change': '別のインストールを選択',
     'legacy.installing': 'CS 1.3 をインストール中…',

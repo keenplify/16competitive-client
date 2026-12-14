@@ -23,6 +23,8 @@ import { getGameSettings, getSavedVoicePttKey } from './game-settings'
 import { prepareVoicePtt, type VoicePttSession, type VoiceTalkChannel } from './voice-ptt'
 import { CUSTOM_HUD_ENABLED } from '../../shared/custom-hud'
 import { registerManagedAdapterShutdown } from './managed-session-registry'
+import { startCs13DisplayFix } from './cs13-display-fix-runtime'
+import { fastSwitchLaunchArgs } from './fast-switch'
 import { prepareCs13MatchInstallation } from './cs13-match-installation'
 import { setGameConsoleDirectory } from './game-console-logs'
 import { ensureSharedModelDirectory, gameStorageError } from './shared-model-directory'
@@ -276,11 +278,13 @@ export async function launchCs13Match(
         runtime: installation.runtime,
         enhancements: overlay !== null
       })
+      await startCs13DisplayFix(installation.executablePath)
       const child = spawn(
         plan.executable,
         [
           ...plan.args,
           ...cvarArgs,
+          ...fastSwitchLaunchArgs(settings),
           '-console',
           '-condebug',
           '+exec',

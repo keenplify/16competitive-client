@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fastSwitchCommands, fastSwitchPreference } from '../src/main/game/fast-switch.ts'
+import {
+  fastSwitchCommands,
+  fastSwitchLaunchArgs,
+  fastSwitchPreference
+} from '../src/main/game/fast-switch.ts'
 
 test('managed on/off is consistent for config and native launch paths', () => {
   for (const enabled of [true, false]) {
@@ -16,4 +20,16 @@ test('Custom Setup leaves the game preference alone even with an old saved value
     assert.equal(fastSwitchPreference(settings), 'inherit')
     assert.deepEqual(fastSwitchCommands(settings), [])
   }
+})
+
+test('Counter-Strike 1.3 gets the preference as startup arguments, or nothing when unset', () => {
+  assert.deepEqual(fastSwitchLaunchArgs({ fastSwitchEnabled: true, fastSwitchManaged: true }), [
+    '+hud_fastswitch',
+    '1'
+  ])
+  assert.deepEqual(fastSwitchLaunchArgs({ fastSwitchEnabled: false, fastSwitchManaged: true }), [
+    '+hud_fastswitch',
+    '0'
+  ])
+  assert.deepEqual(fastSwitchLaunchArgs({ fastSwitchEnabled: true, fastSwitchManaged: false }), [])
 })

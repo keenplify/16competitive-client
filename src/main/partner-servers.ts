@@ -20,6 +20,7 @@ import { getSessionPlayerId, getSessionToken, getSessionUsername } from './auth'
 import { getGameSettings } from './game/game-settings'
 import { launchOrdinaryCounterStrike, shutdownManagedGame } from './game/cs16-launcher'
 import { matchmakingConnection } from './matchmaking'
+import { startCs13DisplayFix } from './game/cs13-display-fix-runtime'
 import { queryServerInfo, type ServerInfo } from './game/partner-server-query'
 import {
   partnerMapImageUrl,
@@ -255,6 +256,7 @@ export async function connectPartnerServer(
       await launchOrdinaryCounterStrike(async () => {
         if (getSessionToken() !== token || matchmakingConnection.isBusyForPartnerServer())
           throw new Error('MATCH_BUSY')
+        await startCs13DisplayFix(plan.executable)
         const child = spawn(
           plan.executable,
           [...plan.args, ...cvarArgs, ...partnerLaunchArguments(address, server.port, ticket)],

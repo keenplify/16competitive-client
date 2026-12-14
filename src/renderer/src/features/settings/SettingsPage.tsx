@@ -13,6 +13,9 @@ import { LauncherThemeSetting } from './LauncherThemeSetting'
 import { CommunitySettings } from '../partner-branding/CommunitySettings'
 import { LightweightHudSetting } from './LightweightHudSetting'
 import { LegacyGameSettings } from './LegacyGameSettings'
+import { GameVersionSwitch } from '../../components/ui/GameVersionSwitch'
+import { usePartnerGamePreferenceStore } from './partner-game-preference.store'
+import { useSettingsGameStore } from './settings-game.store'
 import { PlayerPingSetting } from './PlayerPingSetting'
 import {
   BookOpen,
@@ -136,6 +139,22 @@ export function SettingsPage(): JSX.Element {
   const currentVersion = useUpdaterStore((state) => state.currentVersion)
   const cs13Key = useCs13SetupKey()
   const webRuntime = isWebRuntime()
+  // A partner login can limit the account to one game; the other game's setup is then hidden.
+  const partnerGame = usePartnerGamePreferenceStore((state) => state.game)
+  const selectedGame = useSettingsGameStore((state) => state.game)
+  const selectGame = useSettingsGameStore((state) => state.select)
+  const shownGame = partnerGame ?? selectedGame
+  // Sits at the top of the game card, laid out as on Assets & downloads.
+  const gameSwitch =
+    webRuntime || partnerGame ? null : (
+      <div
+        className="mb-4 inline-flex h-9 items-center"
+        role="group"
+        aria-label={t('gameSetup.loadout')}
+      >
+        <GameVersionSwitch games={['cs16', 'cs13']} value={selectedGame} onSelect={selectGame} />
+      </div>
+    )
   const macWeb = webRuntime && isMacWebPlay()
   const canChangeCredentials = !!session && !session.partnerLogin
   const partnerLogin = webRuntime ? session?.partnerLogin : undefined
@@ -591,7 +610,7 @@ export function SettingsPage(): JSX.Element {
               <CommunitySettings />
               <ChatTranslationSettings />
               <GoldsrcSettings />
-              {!webRuntime && <LegacyGameSettings />}
+              {!webRuntime && shownGame === 'cs13' && <LegacyGameSettings header={gameSwitch} />}
 
               {webRuntime ? (
                 <>
@@ -601,13 +620,13 @@ export function SettingsPage(): JSX.Element {
                       {t('webHelper.description')}
                     </p>
                     <WebHelperSetup className="mt-5" />
-                    <PartnerCs13InstallerSetting />
+                    {partnerGame !== 'cs16' && <PartnerCs13InstallerSetting />}
                   </div>
-                  {cs13Key && <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
+                  {cs13Key && partnerGame !== 'cs16' && <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                     <h3 className="mb-3 text-lg font-semibold">CS 1.3 mod files</h3><Cs13ModSetup />
                   </div>}
                   {nativeHelperReady && <NativeHelperSettingsPanel />}
-                  <div className="mt-5 space-y-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
+                  {partnerGame !== 'cs13' && <div className="mt-5 space-y-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                     <div>
                       <h3 className="text-lg font-semibold">Counter-Strike 1.6 on Steam</h3>
                       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
@@ -623,10 +642,11 @@ export function SettingsPage(): JSX.Element {
                       </Button>
                     </div>
                     {!macWeb && <WebNextClientDownload embedded />}
-                  </div>
+                  </div>}
                 </>
-              ) : (
+              ) : shownGame !== 'cs16' ? null : (
                 <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
+                  {gameSwitch}
                   <h3 className="text-lg font-semibold">Counter-Strike 1.6</h3>
                   <p className="mt-2 text-sm text-neutral-400">
                     {platform === 'darwin'
@@ -689,25 +709,31 @@ export function SettingsPage(): JSX.Element {
                     </p>
                   )}
 
-                  {setupMode && (
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-                      <div>
-                        <p className="text-sm font-semibold text-neutral-100">
-                          {setupMode === 'recommended' ? 'Recommended Setup' : 'Custom Setup'}
-                        </p>
-                        <p className="mt-1 text-xs leading-5 text-neutral-400">
-                          Your first-run preference. You can adjust each feature below.
-                        </p>
-                      </div>
-                      <Button
-                        variant="secondary"
-                        disabled={status !== 'idle'}
-                        onClick={() => void completeSetup('recommended')}
-                      >
-                        Restore recommended
-                      </Button>
+                </div>
+              )}
+              {/* These apply to every game, so they sit outside the per-game card. */}
+              {!webRuntime && (
+                <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
+                  <div className={setupMode ? undefined : '-mt-6 [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0'}>
+                {setupMode && (
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold text-neutral-100">
+                        {setupMode === 'recommended' ? 'Recommended Setup' : 'Custom Setup'}
+                      </p>
+                      <p className="mt-1 text-xs leading-5 text-neutral-400">
+                        Your first-run preference. You can adjust each feature below.
+                      </p>
                     </div>
-                  )}
+                    <Button
+                      variant="secondary"
+                      disabled={status !== 'idle'}
+                      onClick={() => void completeSetup('recommended')}
+                    >
+                      Restore recommended
+                    </Button>
+                  </div>
+                )}
 
                   <div className="mt-6 flex items-start justify-between gap-5 border-t border-white/10 pt-5">
                     <div>
@@ -735,33 +761,34 @@ export function SettingsPage(): JSX.Element {
                     </label>
                   </div>
 
-                  <div className="mt-6 flex items-start justify-between gap-5 border-t border-white/10 pt-5">
-                    <div>
-                      <p className="text-sm font-semibold text-neutral-100">In-game enhancements</p>
-                      <p className="mt-1 max-w-2xl text-xs leading-relaxed text-neutral-400">
-                        {t('settings.enhancementsDescription')}
+                <div className="mt-6 flex items-start justify-between gap-5 border-t border-white/10 pt-5">
+                  <div>
+                    <p className="text-sm font-semibold text-neutral-100">In-game enhancements</p>
+                    <p className="mt-1 max-w-2xl text-xs leading-relaxed text-neutral-400">
+                      {t('settings.enhancementsDescription')}
+                    </p>
+                    <p className="mt-3 max-w-2xl text-xs leading-relaxed text-amber-300">
+                      {t('settings.anticheatNotice')}
+                    </p>
+                    {!inGameEnhancementsEnabled && nextClientIntegrationDisabledReason && (
+                      <p className="mt-2 text-xs text-amber-300">
+                        {nextClientIntegrationDisabledReason}
                       </p>
-                      <p className="mt-3 max-w-2xl text-xs leading-relaxed text-amber-300">
-                        {t('settings.anticheatNotice')}
-                      </p>
-                      {!inGameEnhancementsEnabled && nextClientIntegrationDisabledReason && (
-                        <p className="mt-2 text-xs text-amber-300">
-                          {nextClientIntegrationDisabledReason}
-                        </p>
-                      )}
-                    </div>
-                    <label className="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
-                      <input
-                        type="checkbox"
-                        className="peer sr-only"
-                        checked={inGameEnhancementsEnabled}
-                        onChange={(event) =>
-                          void setInGameEnhancements(event.currentTarget.checked)
-                        }
-                      />
-                      <span className="h-6 w-11 border border-white/20 bg-neutral-700 transition peer-checked:border-violet-400 peer-checked:bg-violet-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-400 after:absolute after:top-1 after:left-1 after:size-4 after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
-                      <span className="sr-only">Enable in-game enhancements</span>
-                    </label>
+                    )}
+                  </div>
+                  <label className="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
+                    <input
+                      type="checkbox"
+                      className="peer sr-only"
+                      checked={inGameEnhancementsEnabled}
+                      onChange={(event) =>
+                        void setInGameEnhancements(event.currentTarget.checked)
+                      }
+                    />
+                    <span className="h-6 w-11 border border-white/20 bg-neutral-700 transition peer-checked:border-violet-400 peer-checked:bg-violet-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-400 after:absolute after:top-1 after:left-1 after:size-4 after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
+                    <span className="sr-only">Enable in-game enhancements</span>
+                  </label>
+                </div>
                   </div>
                 </div>
               )}

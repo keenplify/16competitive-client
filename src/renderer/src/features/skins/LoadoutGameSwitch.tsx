@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { twMerge } from 'tailwind-merge'
+import { GameVersionSwitch } from '../../components/ui/GameVersionSwitch'
 import { HelpTooltip } from '../../components/ui/HelpTooltip'
 import { useTranslation } from '../i18n/i18n'
 import { useLoadoutGameStore } from './loadout-game.store'
@@ -29,23 +30,7 @@ export function LoadoutGameSwitch({
           Counter-Strike {game === 'cs13' ? '1.3' : '1.6'}
         </span>
       ) : (
-        <div className="grid grid-cols-2 border border-white/15 bg-black/25 p-1">
-          {available.map((version) => (
-            <button
-              key={version}
-              type="button"
-              disabled={disabled}
-              aria-pressed={game === version}
-              className={twMerge(
-                'min-w-20 rounded-none px-3 py-1.5 text-xs font-bold tracking-wide focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-40',
-                game === version ? 'bg-sky-400 text-sky-950' : 'text-neutral-400 hover:text-white'
-              )}
-              onClick={() => select(version)}
-            >
-              CS {version === 'cs13' ? '1.3' : '1.6'}
-            </button>
-          ))}
-        </div>
+        <GameVersionSwitch games={available} value={game} onSelect={select} disabled={disabled} />
       )}
       <HelpTooltip text={t('gameSetup.separate')} />
     </div>

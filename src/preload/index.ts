@@ -475,7 +475,9 @@ const legacyGame: LegacyGameApi = {
     return () => ipcRenderer.removeListener(LEGACY_GAME_CHANNELS.progress, handler)
   },
   launch: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.launch),
-  openDownload: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.openDownload)
+  openDownload: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.openDownload),
+  editDisplayFix: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.editDisplayFix),
+  resetDisplayFix: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.resetDisplayFix)
 }
 
 const pCashBets: PCashBetsApi = {
