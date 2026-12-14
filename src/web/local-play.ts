@@ -454,6 +454,10 @@ export function onNativeInstallerProgress(
     installerListeners.delete(listener)
   }
 }
+/** Windows web helper: open the Counter-Strike 1.3 menu fix profile for editing, or reset it. */
+export async function menuFix(reset: boolean): Promise<void> {
+  await localRequest({ action: 'menuFix', reset })
+}
 export async function cancelNativeInstaller(): Promise<void> {
   nextClientInstallRun += 1
   await localRequest({ action: 'nextClientCancel' })
@@ -981,6 +985,7 @@ async function localRequest(
     | { action: 'diagnostics'; apiOrigin: string; token: string; matchId?: string }
     | { action: 'nextClient'; apiOrigin: string; install: boolean }
     | { action: 'nextClientStatus' | 'nextClientCancel' }
+    | { action: 'menuFix'; reset: boolean }
     | { action: 'logout'; accountId: string }
     | { action: 'probeNodes'; nodes: { id: string; apiOrigin: string; port: number }[] }
 ): Promise<unknown> {

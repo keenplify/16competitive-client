@@ -2,6 +2,8 @@
 mod cs13_installation;
 #[cfg(any(windows, test))]
 mod cs13_video;
+#[cfg(windows)]
+mod cs13_menu_fix;
 
 use competitive16_web_helper::{parse_check_link, parse_launch_link, Connection, SessionResponse};
 mod assets;
@@ -180,6 +182,9 @@ fn helper_fingerprint() -> String {
         include_bytes!("owned_game.rs").as_slice(),
         include_bytes!("cs13_installation.rs").as_slice(),
         include_bytes!("cs13_video.rs").as_slice(),
+        include_bytes!("cs13_menu_fix.rs").as_slice(),
+        include_bytes!("../../resources/dxwnd/dxwnd.exe").as_slice(),
+        include_bytes!("../../resources/dxwnd/dxwnd.dll").as_slice(),
         include_bytes!("gtprotector.rs").as_slice(),
         include_bytes!("startup_bridge.rs").as_slice(),
         include_bytes!("steam_proton.rs").as_slice(),
@@ -1324,6 +1329,9 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
+    // Held until this attempt ends, so the fix stays up for as long as the game does.
+    #[cfg(windows)]
+    let mut _menu_fix = None;
     let prepared_child = (|| -> Result<std::process::Child, String> {
         desktop_session::report_progress("starting", 0, 0);
         #[cfg(windows)]
@@ -1334,6 +1342,12 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         if let Ok(directory) = user_config_dir() {
             if let Err(error) = launch_diagnostics::record_console(&directory, connection, &root, &mod_dir) {
                 eprintln!("Could not mark game console for issue reports: {error}");
+            }
+        }
+        #[cfg(windows)]
+        if connection.game() == "cs13" {
+            if let Ok(directory) = user_config_dir() {
+                _menu_fix = cs13_menu_fix::start(&directory.join("menu-fix"), &exe);
             }
         }
         command.spawn().map_err(desktop_session::game_spawn_failure)

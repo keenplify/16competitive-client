@@ -1,6 +1,7 @@
-import { Download, FolderOpen, LoaderCircle, Play, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { Download, FolderOpen, LoaderCircle, Play } from 'lucide-react'
 import { useEffect, useState, type JSX, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
+import { Cs13MenuFixSetting } from './Cs13MenuFixSetting'
 import { InstallationSummary } from './InstallationSummary'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
@@ -34,7 +35,6 @@ export function LegacyGameSettings({
   const load = useLegacyGameStore((state) => state.load)
   const choose = useLegacyGameStore((state) => state.choose)
   const launch = useLegacyGameStore((state) => state.launch)
-  const displayFix = useLegacyGameStore((state) => state.displayFix)
   useEffect(() => {
     void load()
   }, [load])
@@ -205,23 +205,7 @@ export function LegacyGameSettings({
         )}
       </div>
       {platform === 'win32' && !!window.api.legacyGame.editDisplayFix && (
-        <>
-          <h4 className="mt-3 text-sm font-semibold">{t('legacy.displayFix.title')}</h4>
-          <div className="mt-2 grid gap-3 sm:grid-cols-2">
-            <Button
-              variant="secondary"
-              disabled={busy || !profile.installation}
-              onClick={() => void displayFix('edit')}
-            >
-              <SlidersHorizontal className="mr-2 size-4 shrink-0" aria-hidden="true" />
-              {t('legacy.displayFix.edit')}
-            </Button>
-            <Button variant="ghost" disabled={busy} onClick={() => void displayFix('reset')}>
-              <RotateCcw className="mr-2 size-4 shrink-0" aria-hidden="true" />
-              {t('legacy.displayFix.reset')}
-            </Button>
-          </div>
-        </>
+        <Cs13MenuFixSetting canEdit={!!profile.installation} />
       )}
       {/* Empty until there is something to say, so the panel carries no blank block. */}
       <div

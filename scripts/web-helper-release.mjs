@@ -33,6 +33,7 @@ export function webHelperReleaseChanges(root, commit = 'HEAD') {
         commit,
         '--',
         'web-helper',
+        'resources/dxwnd',
         'scripts/native-sticker-baker.ts',
         'scripts/build-native-sticker-baker.mjs',
         'src/shared/sticker-model.ts',

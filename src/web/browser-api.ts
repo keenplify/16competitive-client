@@ -79,6 +79,7 @@ import {
   nativeNextClient,
   onNativeInstallerProgress,
   cancelNativeInstaller,
+  menuFix,
   onNativeAssetSync,
   nativeAssetStatus,
   syncNativeAssets,
@@ -998,6 +999,18 @@ const fetchNews = async (limit: 4 | 20, pinned = false): Promise<NewsPost[]> => 
     : []
 }
 
+async function webMenuFix(
+  reset: boolean
+): Promise<import('../shared/legacy-game').LegacyGameResult<null>> {
+  try {
+    await menuFix(reset)
+    return { ok: true, value: null }
+  } catch (error) {
+    const required = error instanceof Error && error.message.includes('CS13_REQUIRED')
+    return { ok: false, error: required ? 'installationRequired' : 'displayFixFailed' }
+  }
+}
+
 const api: Window['api'] = {
   pCashBets: {
     get: async (id) => {
@@ -1223,7 +1236,10 @@ const api: Window['api'] = {
     },
     async launch() {
       return { ok: false, error: 'unsupportedPlatform' }
-    }
+    },
+    // The web helper runs the Windows menu fix; these reach it only when it is installed.
+    editDisplayFix: () => webMenuFix(false),
+    resetDisplayFix: () => webMenuFix(true)
   },
 
   gameSettings: {

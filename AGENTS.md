@@ -655,6 +655,8 @@ DxWnd hooks the game by its executable path, so the game is still spawned the us
 
 The profile is the player's to change: Settings opens DxWnd's own window on it (Edit DxWnd profile) and can reset it. Once a player has opened it, never rewrite their settings; only keep its target pointing at the game. The launcher's own profile is the one exported from a working setup and must not add stretch, window or renderer options. Do not force a resolution or window mode for CS 1.3 on Windows: stretching through DxWnd broke the menu and renamed copies of `hl.exe` crash.
 
+The web helper runs the same fix for browser matches (`web-helper/src/cs13_menu_fix.rs`, files embedded and pinned). Keep its profile and rules equal to the launcher's. On the web, offer the Settings buttons only when the web helper is installed on Windows. Do not name the tool in interface text.
+
 ## Game Launching
 
 Use the Electron main process for launching Counter-Strike.

@@ -321,6 +321,10 @@ enum Request {
     },
     NextClientStatus,
     NextClientCancel,
+    /// Windows: open the Counter-Strike 1.3 menu fix profile for editing, or reset it.
+    MenuFix {
+        reset: bool,
+    },
     VoiceStream,
     Microphone {
         api_origin: String,
@@ -491,6 +495,28 @@ fn read_model_preview(
     Ok(serde_json::json!({"data":null}))
 }
 
+#[cfg(windows)]
+fn menu_fix(reset: bool) -> Result<serde_json::Value, String> {
+    let directory = user_config_dir()?.join("menu-fix");
+    if reset {
+        crate::cs13_menu_fix::reset(&directory)?;
+    } else {
+        let executable = load()?
+            .cs13
+            .as_ref()
+            .and_then(|folder| validate_installation(folder, "cs13"))
+            .map(|installation| installation.1)
+            .ok_or("CS13_REQUIRED")?;
+        crate::cs13_menu_fix::edit(&directory, &executable)?;
+    }
+    Ok(serde_json::json!({"ok":true}))
+}
+
+#[cfg(not(windows))]
+fn menu_fix(_reset: bool) -> Result<serde_json::Value, String> {
+    Err("UNSUPPORTED_PLATFORM".into())
+}
+
 fn apply(request: Request, source: &str) -> Result<serde_json::Value, String> {
     if let Request::PartnerSettings {
         api_origin,
@@ -611,6 +637,7 @@ fn apply_with_policy(
             }
         }
         Request::NextClientStatus => return Ok(crate::runtime::installer_status()),
+        Request::MenuFix { reset } => return menu_fix(*reset),
         Request::NextClientCancel => {
             crate::native_session::owned_write(
                 &user_config_dir()?.join("nextclient.cancel"),
@@ -744,7 +771,7 @@ fn apply_with_policy(
         Request::RuntimeCheck { .. }
         | Request::PartnerLaunch { .. }
         | Request::NextClient { .. } => unreachable!(),
-        Request::NextClientStatus | Request::NextClientCancel => unreachable!(),
+        Request::NextClientStatus | Request::NextClientCancel | Request::MenuFix { .. } => unreachable!(),
         Request::CompatibilityPrepare { .. } | Request::CompatibilityUpload { .. } | Request::VoiceStream | Request::Microphone { .. } | Request::Diagnostics { .. } => {
             unreachable!()
         }

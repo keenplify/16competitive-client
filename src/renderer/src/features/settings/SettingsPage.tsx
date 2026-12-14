@@ -12,6 +12,7 @@ import { MatchNotificationSettings } from './MatchNotificationSettings'
 import { LauncherThemeSetting } from './LauncherThemeSetting'
 import { CommunitySettings } from '../partner-branding/CommunitySettings'
 import { LightweightHudSetting } from './LightweightHudSetting'
+import { Cs13MenuFixSetting } from './Cs13MenuFixSetting'
 import { LegacyGameSettings } from './LegacyGameSettings'
 import { GameVersionSwitch } from '../../components/ui/GameVersionSwitch'
 import { usePartnerGamePreferenceStore } from './partner-game-preference.store'
@@ -621,6 +622,10 @@ export function SettingsPage(): JSX.Element {
                     </p>
                     <WebHelperSetup className="mt-5" />
                     {partnerGame !== 'cs16' && <PartnerCs13InstallerSetting />}
+                    {/* Run by the web helper, so it is offered only once that is installed. */}
+                    {nativeHelperReady && platform === 'win32' && partnerGame !== 'cs16' && (
+                      <Cs13MenuFixSetting className="mt-5" />
+                    )}
                   </div>
                   {cs13Key && partnerGame !== 'cs16' && <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                     <h3 className="mb-3 text-lg font-semibold">CS 1.3 mod files</h3><Cs13ModSetup />

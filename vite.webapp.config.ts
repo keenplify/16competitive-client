@@ -50,6 +50,9 @@ for (const source of [
   'web-helper/src/owned_game.rs',
   'web-helper/src/cs13_installation.rs',
   'web-helper/src/cs13_video.rs',
+  'web-helper/src/cs13_menu_fix.rs',
+  'resources/dxwnd/dxwnd.exe',
+  'resources/dxwnd/dxwnd.dll',
   'web-helper/src/gtprotector.rs',
   'web-helper/src/startup_bridge.rs',
   'web-helper/src/steam_proton.rs',
@@ -75,7 +78,10 @@ for (const source of [
   // Release helpers embed the repository's LF text. A Windows PWA build may
   // have CRLF working files. Preserve exact bytes for the PNG and sprite.
   webHelperFingerprint.update(
-    source.endsWith('.png') || source.endsWith('.spr')
+    source.endsWith('.png') ||
+      source.endsWith('.spr') ||
+      source.endsWith('.exe') ||
+      source.endsWith('.dll')
       ? bytes
       : bytes.toString('utf8').replace(/\r\n/g, '\n')
   )
