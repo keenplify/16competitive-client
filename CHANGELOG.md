@@ -5881,3 +5881,17 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Added the menu fix to web matches.
 - Added settings controls for the Counter-Strike 1.3 menu fix.
+
+## v2026.1214.3 — 2026-12-14
+
+### Matchmaking
+
+- Community players now default to their community’s hosted server.
+
+### Counter-Strike 1.3
+
+- The menu fix now starts from the web helper’s saved folder.
+
+### Settings
+
+- Web helper game settings now match the desktop launcher layout.
