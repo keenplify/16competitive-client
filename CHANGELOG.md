@@ -5895,3 +5895,13 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Settings
 
 - Web helper game settings now match the desktop launcher layout.
+
+## v2026.1214.4 — 2026-12-14
+
+### Counter-Strike 1.3
+
+- Improved the menu display fix when launching through a starter program.
+
+### Custom Matches
+
+- Added Leave custom match access in every custom match state.
