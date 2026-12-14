@@ -73,7 +73,9 @@ async function formHarness(
   const module = new vm.SourceTextModule(source, { context })
   await module.link((specifier) => {
     const exports =
-      specifier === '../../web-runtime'
+      specifier === './custom-room-top-up'
+        ? { customRoomErrorOffersTopUp: () => false }
+        : specifier === '../../web-runtime'
         ? { isWebRuntime: () => false }
         : specifier === './WebHelperSetup'
           ? { WebHelperSetup: () => null }

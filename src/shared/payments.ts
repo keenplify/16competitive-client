@@ -77,10 +77,16 @@ export const pCashFromLocalMinor = (localMinor: number, minorPerUsd: number): nu
   Math.floor((localMinor * PCASH_PER_USDT) / minorPerUsd)
 
 /** Whole local units typed by the player -> minor units, or null when the backend would refuse it. */
-export const localMinorFromAmount = (value: string, minorPerUsd: number): number | null => {
+export const localMinorFromAmount = (
+  value: string,
+  minorPerUsd: number,
+  // A currency sold at a fixed price may set its own smallest top-up, in minor units.
+  minTopUpMinor?: number
+): number | null => {
   if (!/^\d{1,9}$/.test(value)) return null
   const localMinor = Number(value) * 100
-  return pCashFromLocalMinor(localMinor, minorPerUsd) >= PCASH_PER_USDT &&
+  const pCash = pCashFromLocalMinor(localMinor, minorPerUsd)
+  return (minTopUpMinor ? localMinor >= minTopUpMinor && pCash >= 1 : pCash >= PCASH_PER_USDT) &&
     localMinor <= 10_000 * minorPerUsd
     ? localMinor
     : null
@@ -251,6 +257,8 @@ export interface ManualMethod {
   autoApprove?: boolean
   /** Sold as round amounts of its own currency; P-Cash follows the exchange rate. */
   localAmounts?: boolean
+  /** Smallest top-up in minor units, when the currency is sold at a fixed price. */
+  minTopUpMinor?: number
 }
 export interface ManualOrder {
   id: string
@@ -351,7 +359,7 @@ export const parseManualSnapshot = (value: unknown): ManualSnapshot => {
   return {
     methods: data.methods.map((value) => {
       const m = object(value)
-      return { id: validatePaymentId(m.id), ...(m.communityId == null ? {} : {communityId:validatePaymentId(m.communityId)}), ...(m.localAmounts === true ? { localAmounts: true } : {}), ...instructions(m) }
+      return { id: validatePaymentId(m.id), ...(m.communityId == null ? {} : {communityId:validatePaymentId(m.communityId)}), ...(m.localAmounts === true ? { localAmounts: true } : {}), ...(m.minTopUpMinor == null ? {} : { minTopUpMinor: integer(m.minTopUpMinor, 100000000) }), ...instructions(m) }
     }),
     orders: data.orders.map(parseManualOrder)
   }

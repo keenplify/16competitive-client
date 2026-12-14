@@ -63,6 +63,7 @@ async function harness(overrides = {}, region = { selectedNodeId: 'local' }) {
       useLanguageStore: { getState: () => ({ language: 'en' }) }
     },
     './friendly-fire-message': { friendlyFireMessage: (value) => value },
+    './custom-room-top-up': { topUpRequiredText: () => null },
     './matchmaking.store': {
       useMatchmakingStore: {
         getState: () => ({

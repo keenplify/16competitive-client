@@ -50,6 +50,8 @@ const english = {
   'customRoom.lock.vip': 'You need VIP to join this room.',
   'customRoom.lock.communityVip': 'Only VIP members of {{community}} can join this room.',
   'customRoom.lock.host': 'the host community',
+  'customRoom.topUpRequired':
+    'Top up at least {{amount}} to play custom games in your community.',
   'customRoom.vipRequired': 'Custom games are a VIP feature in your community.',
   'customRoom.betShare': 'BET: {{amount}}',
   'customRoom.joinUnavailable': 'Unavailable',
@@ -122,6 +124,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.lock.vip': 'Для входа в эту комнату нужен VIP-статус.',
     'customRoom.lock.communityVip': 'В эту комнату могут войти только VIP-участники {{community}}.',
     'customRoom.lock.host': 'сообщества организатора',
+    'customRoom.topUpRequired':
+      'Пополните баланс минимум на {{amount}}, чтобы играть в свои игры в вашем сообществе.',
     'customRoom.vipRequired': 'Свои игры — VIP-функция вашего сообщества.',
     'customRoom.betShare': 'СТАВКА: {{amount}}',
     'customRoom.joinUnavailable': 'Недоступно',
@@ -193,6 +197,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.lock.communityVip':
       'Mga VIP na miyembro lang ng {{community}} ang puwedeng sumali sa room na ito.',
     'customRoom.lock.host': 'community ng host',
+    'customRoom.topUpRequired':
+      'Mag-top up ng hindi bababa sa {{amount}} para makapaglaro ng custom games sa community ninyo.',
     'customRoom.vipRequired': 'VIP feature ng community ninyo ang custom games.',
     'customRoom.betShare': 'TAYA: {{amount}}',
     'customRoom.joinUnavailable': 'Hindi available',
@@ -261,6 +267,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.lock.vip': 'คุณต้องมีสถานะ VIP จึงจะเข้าห้องนี้ได้',
     'customRoom.lock.communityVip': 'เฉพาะสมาชิก VIP ของ {{community}} เท่านั้นที่เข้าห้องนี้ได้',
     'customRoom.lock.host': 'ชุมชนของเจ้าของห้อง',
+    'customRoom.topUpRequired':
+      'เติมเงินอย่างน้อย {{amount}} เพื่อเล่นเกมกำหนดเองในชุมชนของคุณ',
     'customRoom.vipRequired': 'เกมกำหนดเองเป็นฟีเจอร์ VIP ของชุมชนคุณ',
     'customRoom.betShare': 'เดิมพัน: {{amount}}',
     'customRoom.joinUnavailable': 'ไม่ว่าง',
@@ -329,6 +337,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.lock.communityVip':
       'Hanya anggota VIP {{community}} yang dapat bergabung ke ruangan ini.',
     'customRoom.lock.host': 'komunitas tuan rumah',
+    'customRoom.topUpRequired':
+      'Isi saldo minimal {{amount}} untuk bermain game kustom di komunitas Anda.',
     'customRoom.vipRequired': 'Game kustom adalah fitur VIP di komunitas Anda.',
     'customRoom.betShare': 'TARUHAN: {{amount}}',
     'customRoom.joinUnavailable': 'Tidak tersedia',
@@ -398,6 +408,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.lock.vip': 'इस रूम में शामिल होने के लिए VIP सदस्यता चाहिए।',
     'customRoom.lock.communityVip': 'इस रूम में केवल {{community}} के VIP सदस्य शामिल हो सकते हैं।',
     'customRoom.lock.host': 'मेज़बान समुदाय',
+    'customRoom.topUpRequired':
+      'अपनी कम्युनिटी में कस्टम गेम खेलने के लिए कम से कम {{amount}} का टॉप-अप करें।',
     'customRoom.vipRequired': 'कस्टम गेम आपकी कम्युनिटी का VIP फीचर है।',
     'customRoom.betShare': 'दाँव: {{amount}}',
     'customRoom.joinUnavailable': 'अनुपलब्ध',
@@ -465,6 +477,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.lock.vip': 'Você precisa ser VIP para entrar nesta sala.',
     'customRoom.lock.communityVip': 'Somente membros VIP de {{community}} podem entrar nesta sala.',
     'customRoom.lock.host': 'quem organiza a sala',
+    'customRoom.topUpRequired':
+      'Recarregue pelo menos {{amount}} para jogar jogos próprios na sua comunidade.',
     'customRoom.vipRequired': 'Jogos próprios são um recurso VIP da sua comunidade.',
     'customRoom.betShare': 'APOSTA: {{amount}}',
     'customRoom.joinUnavailable': 'Indisponível',
@@ -533,6 +547,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.lock.vip': 'このルームに参加するにはVIP資格が必要です。',
     'customRoom.lock.communityVip': 'このルームには{{community}}のVIPメンバーのみ参加できます。',
     'customRoom.lock.host': 'ホストのコミュニティ',
+    'customRoom.topUpRequired':
+      'このコミュニティでカスタムゲームをプレイするには、{{amount}}以上チャージしてください。',
     'customRoom.vipRequired': 'カスタムゲームはこのコミュニティのVIP機能です。',
     'customRoom.betShare': 'BET: {{amount}}',
     'customRoom.joinUnavailable': '参加不可',

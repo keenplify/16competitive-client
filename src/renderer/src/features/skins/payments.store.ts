@@ -89,7 +89,7 @@ export const usePaymentsStore = create<PaymentsState>((set, get) => ({
     const { ownerId, methodId, amount, localAmount, snapshot: shown, activeManualId, senderName, reference, busy } = get()
     const method = shown?.manual?.methods.find((candidate) => candidate.id === methodId)
     const localMinor = method?.localAmounts
-      ? localMinorFromAmount(localAmount, method.minorPerUsd)
+      ? localMinorFromAmount(localAmount, method.minorPerUsd, method.minTopUpMinor)
       : undefined
     const usd = method?.localAmounts ? 1 : usdFromPCash(amount)
     if (!ownerId || busy || (action === 'create' && (usd === null || localMinor === null))) return

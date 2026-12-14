@@ -4,6 +4,7 @@ import { useWebHelperPromptStore } from './web-helper-prompt.store'
 import { toast } from 'react-toastify'
 import { translate, useLanguageStore } from '../i18n/i18n'
 import { friendlyFireMessage } from './friendly-fire-message'
+import { topUpRequiredText } from './custom-room-top-up'
 import { create } from 'zustand'
 import { saveMatchmakingPreferences } from './matchmaking-preferences'
 import { useAuthStore } from '../auth/auth.store'
@@ -71,6 +72,13 @@ interface CustomGamesState {
 
 const message = (error: unknown): string =>
   error instanceof Error
+    ? (topUpRequiredText(error.message, useLanguageStore.getState().language, (key, params) =>
+        translate(useLanguageStore.getState().language, key, params)
+      ) ?? otherMessage(error))
+    : 'Custom game request failed'
+
+const otherMessage = (error: Error): string =>
+  error
     ? error.message.includes('PGUARD_REQUIRED')
       ? translate(useLanguageStore.getState().language, 'pguard.roomSetup')
       : error.message.includes('legacy.error.installationRequired')
@@ -82,7 +90,7 @@ const message = (error: unknown): string =>
           : error.message.includes('cannot join this room')
             ? translate(useLanguageStore.getState().language, 'customRoom.joinUnavailable')
             : friendlyFireMessage(error.message)
-    : 'Custom game request failed'
+    : ''
 
 const mergeChat = (existing: CustomGameChatMessage[], incoming: CustomGameChatMessage[]) =>
   [...new Map([...existing, ...incoming].map((entry) => [entry.id, entry])).values()]

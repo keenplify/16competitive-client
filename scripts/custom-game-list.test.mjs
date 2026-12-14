@@ -155,7 +155,8 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
       './web-helper-prompt.store': {
         useWebHelperPromptStore: (select) => select({ nativeReady: false })
       },
-      './custom-games.store': { useCustomGamesStore: (select) => select({}) }
+      './custom-games.store': { useCustomGamesStore: (select) => select({}) },
+      './custom-room-top-up': { customRoomErrorOffersTopUp: () => false }
     }
     const exports = {}
     new Function('require', 'exports', source)((name) => dependencies[name] ?? {}, exports)

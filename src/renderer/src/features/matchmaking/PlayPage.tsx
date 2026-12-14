@@ -37,6 +37,7 @@ import { useTranslation } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
 import { CustomGamesPanel } from './CustomGamesPanel'
 import { useCustomGamesStore } from './custom-games.store'
+import { customRoomErrorOffersTopUp } from './custom-room-top-up'
 import { readMatchmakingPreferences } from './matchmaking-preferences'
 import { usePartyStore } from '../party/party.store'
 import { useGameSettingsStore } from '../settings/game-settings.store'
@@ -217,7 +218,7 @@ export function PlayPage({
   useEffect(() => {
     if (customRoomError)
       toast.error(
-        customRoomError === t('customRoom.betInsufficient') ? (
+        customRoomErrorOffersTopUp(customRoomError, t) ? (
           fundsMessage(customRoomError)
         ) : (
           <NotificationContent title={t('customGames.errorTitle')} message={customRoomError} />

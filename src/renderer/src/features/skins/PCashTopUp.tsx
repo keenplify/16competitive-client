@@ -116,8 +116,12 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
       currency: local?.currency ?? 'USD',
       maximumFractionDigits: 0
     }).format(units)
-  const localMinor = local ? localMinorFromAmount(localAmount, local.minorPerUsd) : null
-  const localMinimum = local ? Math.ceil(local.minorPerUsd / 100) : 0
+  const localMinor = local ? localMinorFromAmount(localAmount, local.minorPerUsd, local.minTopUpMinor) : null
+  const localMinimum = local
+    ? local.minTopUpMinor
+      ? Math.ceil(local.minTopUpMinor / 100)
+      : Math.ceil(local.minorPerUsd / 100)
+    : 0
   // The server credits at its own rate when the request is made; this is today's figure.
   const localPCash = (minor: number): string =>
     `${pCashFromLocalMinor(minor, local?.minorPerUsd ?? 100).toLocaleString(language)} P-Cash`
@@ -219,7 +223,7 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
                         price={localPCash(units * 100)}
                         selected={!customOpen && Number(localAmount) === units}
                         label={`${localPrice(units)}, ${localPCash(units * 100)}`}
-                        disabled={localMinorFromAmount(String(units), local.minorPerUsd) === null}
+                        disabled={localMinorFromAmount(String(units), local.minorPerUsd, local.minTopUpMinor) === null}
                         onSelect={() => chooseLocalPreset(String(units))}
                       />
                     ))}

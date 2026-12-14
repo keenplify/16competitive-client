@@ -241,6 +241,18 @@ test('a community that sells round local amounts credits P-Cash at the exchange 
   // Less than a dollar's worth, above the limit, and anything but whole units are refused.
   for (const value of ['64', '641901', '100.5', '', '-100', '1e3'])
     assert.equal(localMinorFromAmount(value, 6419), null)
+  // A currency sold at a fixed price (2 P-Cash per peso) sets its own minimum: ₱30 buys 60.
+  assert.equal(localMinorFromAmount('30', 5000, 3000), 3000)
+  assert.equal(pCashFromLocalMinor(3000, 5000), 60)
+  assert.equal(localMinorFromAmount('29', 5000, 3000), null)
+  assert.equal(localMinorFromAmount('30', 5000), null)
+  assert.equal(
+    parseManualSnapshot({
+      methods: [{ id: '11111111-1111-4111-8111-111111111111', name: 'GCash', currency: 'PHP', minorPerUsd: 5000, minTopUpMinor: 3000, accountName: 'A', accountNumber: '1', instructions: '', qrImage: null }],
+      orders: []
+    }).methods[0].minTopUpMinor,
+    3000
+  )
   assert.equal(validateLocalMinor(10_000), 10_000)
   for (const value of [10_050, 99, '10000', 1.5, 2_000_000_000])
     assert.throws(() => validateLocalMinor(value))
