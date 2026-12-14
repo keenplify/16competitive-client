@@ -1395,3 +1395,9 @@ When working in this repository:
 ## Production release source
 
 Commit and push every release input to its repository's GitHub default branch before deploying. For this repository, build and publish from a clean main checkout. Fetch origin and verify that HEAD matches the remote default branch immediately before the build and deployment. Check the deployed revision. Preserve any production changes that the release would overwrite and reconcile them on the default branch first.
+
+## Agent notes and deploy window
+
+Shared agent notes live in the backend repository at `../16competitive/docs/agent-notes/README.md`. Read that index at the start of every session and write new or changed notes there, not only in a machine-local memory folder. If the backend repository is not checked out beside this one, say so and ask for it before deploying anything.
+
+Deploy to production only between 10:00 and 12:00 Philippine time. Outside that window, commit and push when asked and leave the rollout for the next window, even after an earlier general go-ahead. Only the owner's explicit instruction to deploy a specific change now overrides this.
