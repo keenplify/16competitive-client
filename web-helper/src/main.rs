@@ -1079,7 +1079,9 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         match_id: &connection.match_id,
         executable: &exe,
         #[cfg(windows)]
-        runtime_executable: wrapper_engine.as_deref().unwrap_or(&exe),
+        // The inspector only attaches to a process running this program. Behind a partner
+        // starter that is the engine it hands over to, the same one the helper waits for.
+        runtime_executable: wrapper_engine.as_deref().unwrap_or(game_process),
         #[cfg(not(windows))]
         runtime_executable: &exe,
         game_directory: &game_dir,
