@@ -5923,3 +5923,19 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Counter-Strike 1.3
 
 - Runs in a borderless window so the menu no longer blacks out.
+
+## v2026.1215.1 — 2026-12-14
+
+### Matchmaking
+
+- Warmup can be accepted again after queueing for it a second time.
+- Custom room owners can leave from the lobby after the match goes live.
+
+### Custom Rooms
+
+- Starting money stays within the room’s allowed limits as you type.
+
+### Counter-Strike 1.3
+
+- Hidden the Legacy mode option from room settings.
+- Restored the full-screen menu fix.
