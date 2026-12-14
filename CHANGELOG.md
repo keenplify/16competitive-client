@@ -5917,3 +5917,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Counter-Strike 1.3
 
 - Improved detection for Counter-Strike 1.3 starters.
+
+## v2026.1214.6 — 2026-12-14
+
+### Counter-Strike 1.3
+
+- Runs in a borderless window so the menu no longer blacks out.
