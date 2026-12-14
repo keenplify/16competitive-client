@@ -5905,3 +5905,15 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Custom Matches
 
 - Added Leave custom match access in every custom match state.
+
+## v2026.1214.5 — 2026-12-14
+
+### Custom Games
+
+- See a top-up prompt when a community requires one to play custom games.
+- Peso minimum top-ups are now accepted.
+- Failed custom game actions show their error only once.
+
+### Counter-Strike 1.3
+
+- Improved detection for Counter-Strike 1.3 starters.
