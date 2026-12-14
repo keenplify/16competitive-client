@@ -176,6 +176,16 @@ pub fn wrapper_engine(executable: &Path, root: &Path, game: &str) -> Result<Opti
     Ok(Some(engine))
 }
 
+/// The engine a Counter-Strike 1.3 partner starter runs. The starter launches `hl.exe` beside
+/// itself with the same arguments and exits, so the game to watch and to fix is that engine.
+pub fn legacy_engine(executable: &Path, root: &Path, game: &str) -> Option<PathBuf> {
+    if game != "cs13" || !executable.file_name().is_some_and(|n| n.eq_ignore_ascii_case("OlagueRCStrike13.exe")) {
+        return None;
+    }
+    let engine = root.join("hl.exe");
+    plain_file(&engine).then_some(engine)
+}
+
 pub fn choose(api: &str, token: &str, game: &str) -> Result<(PathBuf, PathBuf, String), String> {
     if let Some(policy) = fetch(api, token)? {
         let found = policy.resolve(game)?;

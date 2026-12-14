@@ -974,6 +974,13 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     let (root, exe, mut mod_dir) = managed_installations::choose(api, token, connection.game()).map_err(|e| desktop_session::preparation_error(&e, "INSTALLATION_SELECTION_FAILED"))?;
     #[cfg(windows)]
     let wrapper_engine = managed_installations::wrapper_engine(&exe, &root, connection.game())?;
+    // The process that becomes the game: a partner starter hands over to its engine and exits.
+    #[cfg(windows)]
+    let legacy_engine = managed_installations::legacy_engine(&exe, &root, connection.game());
+    #[cfg(windows)]
+    let game_process: &Path = legacy_engine.as_deref().unwrap_or(&exe);
+    #[cfg(not(windows))]
+    let game_process: &Path = &exe;
     launch_diagnostics::set_executable(exe.file_name().and_then(|name| name.to_str()));
     // Windows uses the approved WON adapter directly for both cstrike and cstrk13.
     // Wine and older bundles still need the compatibility runtime.
@@ -1046,7 +1053,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     let game_startup = if connection.game() == "cs16" {
         owned_game::Startup::prepare_replacing(&exe, &game_dir).map_err(|_| "GAME_CLOSE_FAILED")?
     } else {
-        owned_game::Startup::prepare(&exe, &game_dir)?
+        owned_game::Startup::prepare(game_process, &game_dir)?
     };
     // The standalone helper owns launching now, so retain the Electron
     // adapter's GTProtector workaround here, after the old game has stopped.
@@ -1347,7 +1354,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         #[cfg(windows)]
         if connection.game() == "cs13" {
             if let Ok(directory) = user_config_dir() {
-                _menu_fix = cs13_menu_fix::start(&directory.join("menu-fix"), &exe);
+                _menu_fix = cs13_menu_fix::start(&directory.join("menu-fix"), game_process);
             }
         }
         command.spawn().map_err(desktop_session::game_spawn_failure)

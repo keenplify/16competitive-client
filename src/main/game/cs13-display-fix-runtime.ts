@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { Cs13DisplayFix } from './cs13-display-fix'
+import { Cs13DisplayFix, cs13GameProcess } from './cs13-display-fix'
 import { registerManagedAdapterShutdown } from './managed-session-registry'
 
 let fix: Cs13DisplayFix | null = null
@@ -11,12 +11,12 @@ let fix: Cs13DisplayFix | null = null
  * Does nothing on other platforms. A failure is logged and the game starts without the fix.
  */
 export function startCs13DisplayFix(executablePath: string): Promise<boolean> {
-  return displayFix().start(executablePath)
+  return displayFix().start(cs13GameProcess(executablePath, existsSync))
 }
 
 /** Opens DxWnd's window on the profile for this executable so the player can change it. */
 export function editCs13DisplayFix(executablePath: string): Promise<boolean> {
-  return displayFix().edit(executablePath)
+  return displayFix().edit(cs13GameProcess(executablePath, existsSync))
 }
 
 /** Discards the player's changes to the profile. */

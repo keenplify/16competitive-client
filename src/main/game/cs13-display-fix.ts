@@ -1,7 +1,7 @@
 import { spawn as spawnProcess, type ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { isAbsolute, join } from 'node:path'
+import { isAbsolute, join, win32 } from 'node:path'
 
 // On Windows 11 Counter-Strike 1.3 shows a black screen as soon as its menu opens (Esc in a game).
 // DxWnd fixes that when it is running and has a profile for the game's executable: it hooks the
@@ -76,6 +76,19 @@ const isProfilePath = (path: string): boolean =>
   /^[A-Za-z]:\\[^\r\n"<>|?*\0]+\.exe$/i.test(path) && path.length <= 259
 
 /** The DxWnd configuration with one target: the game's executable. */
+/**
+ * The process the fix has to attach to. A partner starter program launches `hl.exe` beside
+ * itself and exits, so the profile names that engine; any other executable is the game itself.
+ */
+export function cs13GameProcess(
+  executablePath: string,
+  exists: (path: string) => boolean
+): string {
+  if (win32.basename(executablePath).toLowerCase() !== 'olaguercstrike13.exe') return executablePath
+  const engine = win32.join(win32.dirname(executablePath), 'hl.exe')
+  return exists(engine) ? engine : executablePath
+}
+
 export function dxwndProfile(executablePath: string): string {
   if (!isProfilePath(executablePath)) throw new Error('Invalid game executable path')
   return [

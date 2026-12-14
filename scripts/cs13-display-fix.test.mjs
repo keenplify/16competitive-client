@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import {
   Cs13DisplayFix,
   DXWND_FILES,
+  cs13GameProcess,
   dxwndProfile,
   retargetDxwndProfile
 } from '../src/main/game/cs13-display-fix.ts'
@@ -65,6 +66,17 @@ test('a path that could add lines or leave the profile is refused', () => {
     `C:\\${'a'.repeat(300)}\\hl.exe`
   ])
     assert.throws(() => dxwndProfile(path), /Invalid game executable path/, path)
+})
+
+test('a partner starter program is replaced by the engine it launches', () => {
+  const starter = 'C:\\Games\\cs13\\OlagueRCStrike13.exe'
+  const engine = 'C:\\Games\\cs13\\hl.exe'
+  assert.equal(cs13GameProcess(starter, (path) => path === engine), engine)
+  assert.equal(cs13GameProcess(starter.toUpperCase(), (path) => path.toLowerCase() === engine.toLowerCase()).toLowerCase(), engine.toLowerCase())
+  // Without the engine beside it, or for any other executable, nothing changes.
+  assert.equal(cs13GameProcess(starter, () => false), starter)
+  assert.equal(cs13GameProcess('C:\\Games\\cs13\\cstrike.exe', () => true), 'C:\\Games\\cs13\\cstrike.exe')
+  assert.equal(cs13GameProcess(engine, () => true), engine)
 })
 
 test('other platforms never run it', async () => {

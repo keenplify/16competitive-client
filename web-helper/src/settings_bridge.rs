@@ -507,7 +507,10 @@ fn menu_fix(reset: bool) -> Result<serde_json::Value, String> {
             .and_then(|folder| validate_installation(folder, "cs13"))
             .map(|installation| installation.1)
             .ok_or("CS13_REQUIRED")?;
-        crate::cs13_menu_fix::edit(&directory, &executable)?;
+        // Edit the profile for the process the fix attaches to, as a match launch does.
+        let engine = executable.parent()
+            .and_then(|root| crate::managed_installations::legacy_engine(&executable, root, "cs13"));
+        crate::cs13_menu_fix::edit(&directory, engine.as_deref().unwrap_or(&executable))?;
     }
     Ok(serde_json::json!({"ok":true}))
 }
