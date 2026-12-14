@@ -5861,3 +5861,16 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Installation
 
 - Added support for using a `pNextClient` folder as a Counter-Strike 1.6 installation.
+
+## v2026.1214.1 — 2026-12-14
+
+### Counter-Strike 1.3
+
+- Fixed the black menu screen on Windows.
+- Added clearer Counter-Strike 1.3 game settings.
+
+### Game Settings
+
+- Improved switching between supported game versions.
+- Added localized text for legacy game settings.
+- Made loadout game selection clearer.
