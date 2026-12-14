@@ -350,6 +350,22 @@ export function PlayPage({
   const customMatch =
     !!match && (match.isCustomRoom === true || currentCustomRoom?.matchId === match.matchId)
   const legacyCustomWeb = webRuntime && customMatch && gameForMode(match.mode) === 'cs13'
+  const leaveCustomMatchControl = (
+    <div className="mt-1 border-t border-white/10 pt-3 text-center">
+      <Button
+        className="w-full gap-2 border-red-400/35 text-red-200 hover:border-red-300/60 hover:bg-red-500/10"
+        variant="secondary"
+        disabled={leavingCustomMatch}
+        onClick={() => void handleLeaveCustomMatch()}
+      >
+        <LogOut className="size-4" aria-hidden="true" />
+        {leavingCustomMatch ? 'Leaving custom match…' : 'Leave custom match'}
+      </Button>
+      <p className="mt-2 text-xs text-neutral-500">
+        Leaving awards no operation points or daily quest progress.
+      </p>
+    </div>
+  )
   const copyAvailable =
     legacyCustomWeb ||
     retryWindowOpen ||
@@ -611,23 +627,13 @@ export function PlayPage({
                   {t('webHelper.steamLaunchHint')}
                 </p>
               )}
-              {customMatch && (
-                <div className="mt-1 border-t border-white/10 pt-3 text-center">
-                  <Button
-                    className="w-full gap-2 border-red-400/35 text-red-200 hover:border-red-300/60 hover:bg-red-500/10"
-                    variant="secondary"
-                    disabled={leavingCustomMatch}
-                    onClick={() => void handleLeaveCustomMatch()}
-                  >
-                    <LogOut className="size-4" aria-hidden="true" />
-                    {leavingCustomMatch ? 'Leaving custom match…' : 'Leave custom match'}
-                  </Button>
-                  <p className="mt-2 text-xs text-neutral-500">
-                    Leaving awards no operation points or daily quest progress.
-                  </p>
-                </div>
-              )}
+              {customMatch && leaveCustomMatchControl}
             </div>
+          )}
+          {/* A custom room ends only when its members leave it, so leaving is offered in every
+              state of the match, including while its server is still starting. */}
+          {customMatch && !(queueStatus === 'server_ready' && connectionDetails) && (
+            <div className="mx-auto mt-6 w-full max-w-sm">{leaveCustomMatchControl}</div>
           )}
         </div>
       </main>
