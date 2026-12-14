@@ -244,6 +244,37 @@ export interface MatchmakingNode {
     bonusPoints: number
   } | null
   latencyMs?: number | null
+  /** The community that hosts this server, when one does. Set by the backend. */
+  communityId?: string | null
+  /**
+   * Set by the client: this server is hosted by the player's own community, so automatic
+   * selection prefers it over a nearer one while it is up. A manual choice still wins.
+   */
+  communityPreferred?: boolean
+}
+
+/** Marks the servers hosted by the player's community. */
+export function markCommunityNodes<T extends MatchmakingNode>(
+  nodes: T[],
+  communityId: string | null
+): T[] {
+  return nodes.map((node) => ({
+    ...node,
+    communityPreferred: communityId !== null && node.communityId === communityId
+  }))
+}
+
+/** Orders automatic candidates: the community's own servers first, then by ping. */
+export function compareAutomaticNodes(
+  left: Pick<MatchmakingNode, 'communityPreferred'>,
+  leftLatency: number,
+  right: Pick<MatchmakingNode, 'communityPreferred'>,
+  rightLatency: number
+): number {
+  return (
+    Number(right.communityPreferred === true) - Number(left.communityPreferred === true) ||
+    (leftLatency === rightLatency ? 0 : leftLatency - rightLatency)
+  )
 }
 
 export interface MatchmakingPreferences {

@@ -1,5 +1,6 @@
 import { matchmakingRegionSelection } from '../src/shared/matchmaking-region-selection.ts'
 import { parseMatchmakingActivity } from '../src/shared/matchmaking-activity.ts'
+import { compareAutomaticNodes, markCommunityNodes } from '../src/shared/matchmaking.ts'
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -58,6 +59,7 @@ async function loadRegionsModule({
     },
     'node:path': { dirname: () => '/tmp', join: (_dir, name) => `/tmp/${name}` },
     '../shared/matchmaking-activity': { parseMatchmakingActivity },
+    '../shared/matchmaking': { compareAutomaticNodes, markCommunityNodes },
     './auth': { getSessionToken: () => token },
     './config': {
       API_BASE_URL: 'https://bootstrap.example',
@@ -254,7 +256,10 @@ test('total outage fails instead of returning an unchecked SEA endpoint', async 
 test('an unreachable selected HTTPS API falls back to healthy SEA despite a working game ping', async () => {
   const regions = await loadRegionsModule({
     selectedNodeId: 'ph',
-    nodes: [udpNode('ph', 10), { ...udpNode('sea', 45), publicApiUrl: 'https://bootstrap.example' }],
+    nodes: [
+      udpNode('ph', 10),
+      { ...udpNode('sea', 45), publicApiUrl: 'https://bootstrap.example' }
+    ],
     serviceFails: ['https://ph.example']
   })
   assert.equal(await regions.resolveServiceApiUrl(), 'https://bootstrap.example')
@@ -266,7 +271,10 @@ test('a failed loadout origin is skipped even when its discovery route still wor
     selectedNodeId: 'ph',
     nodes: [udpNode('ph', 10), { ...udpNode('sea', 45), publicApiUrl: 'https://bootstrap.example' }]
   })
-  assert.equal(await regions.resolvePreferredMatchmakingApiUrl('https://ph.example'), 'https://bootstrap.example')
+  assert.equal(
+    await regions.resolvePreferredMatchmakingApiUrl('https://ph.example'),
+    'https://bootstrap.example'
+  )
   assert.equal(regions.saved().selectedNodeId, 'ph')
 })
 
@@ -330,5 +338,51 @@ test('nearby activity requests all selected regions in one query and validates I
   await assert.rejects(
     regions.getMatchmakingActivity(['sea&other=bad']),
     /Invalid activity regions/
+  )
+})
+
+const COMMUNITY = '583704ab-6fc5-4b58-8fc2-d91cf1d7c051'
+const hosted = (id, latencyMs, available = true) => ({
+  ...node(id, latencyMs, available),
+  communityId: COMMUNITY
+})
+
+test("automatic selection defaults to the player's own community server while it is up", async () => {
+  // Hosted by the community, with a worse ping than the nearest server and with none measured.
+  for (const latencyMs of [180, 450, null]) {
+    const nodes = markCommunityNodes([node('sea', 30), hosted('ph', latencyMs)], COMMUNITY)
+    assert.equal(matchmakingRegionSelection(nodes, null, true).preferredNode?.id, 'ph')
+    const { selectMatchmakingApiUrl } = await loadRegionsModule()
+    assert.equal(await selectMatchmakingApiUrl(nodes, null), 'https://ph.example')
+  }
+})
+
+test('a community server that is down, or a manual choice, is not overridden', async () => {
+  const { selectMatchmakingApiUrl } = await loadRegionsModule()
+  const down = markCommunityNodes([node('sea', 30), hosted('ph', 40, false)], COMMUNITY)
+  assert.equal(matchmakingRegionSelection(down, null, true).preferredNode?.id, 'sea')
+  assert.equal(await selectMatchmakingApiUrl(down, null), 'https://sea.example')
+
+  const up = markCommunityNodes([node('sea', 30), hosted('ph', 40)], COMMUNITY)
+  assert.equal(matchmakingRegionSelection(up, 'sea', false).preferredNode?.id, 'sea')
+  assert.equal(await selectMatchmakingApiUrl(up, 'sea'), 'https://sea.example')
+
+  // Someone outside the community, and a different community's server, keep plain ping order.
+  for (const mine of [null, '11111111-2222-4333-8444-555555555555']) {
+    const other = markCommunityNodes([node('sea', 30), hosted('ph', 40)], mine)
+    assert.equal(matchmakingRegionSelection(other, null, true).preferredNode?.id, 'sea')
+    assert.equal(await selectMatchmakingApiUrl(other, null), 'https://sea.example')
+  }
+})
+
+test('the desktop launcher marks servers hosted by the signed-in player community', async () => {
+  const regions = await loadRegionsModule({
+    nodes: [udpNode('sea', 30), { ...udpNode('ph', 40), communityId: COMMUNITY }]
+  })
+  // Without a readable membership nothing is preferred and discovery still succeeds.
+  const nodes = await regions.getMatchmakingNodes()
+  assert.deepEqual(
+    Array.from(nodes, (entry) => entry.communityPreferred),
+    [false, false]
   )
 })

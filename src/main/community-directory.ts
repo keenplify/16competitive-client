@@ -1,5 +1,6 @@
 import { communityChatRequest } from './community-chat'
 import { invalidatePartnerServerCache } from './partner-servers'
+import { invalidateMatchmakingCommunity } from './matchmaking-regions'
 import {
   communityDirectoryPath,
   parseCommunityDirectory,
@@ -26,6 +27,7 @@ export async function joinCommunity(id: unknown, expectedCommunityId: unknown) {
   )
   if (result.communityId !== id) throw new Error('INVALID_COMMUNITY_JOIN')
   invalidatePartnerServerCache()
+  invalidateMatchmakingCommunity()
   return result
 }
 
@@ -39,6 +41,7 @@ export async function leaveCommunity(expected: unknown) {
     )
   )
   invalidatePartnerServerCache()
+  invalidateMatchmakingCommunity()
   return result
 }
 export async function updateCommunity(input: unknown): Promise<{ saved: true }> {

@@ -7,7 +7,12 @@ import { dirname, join } from 'node:path'
 import { getSessionToken } from './auth'
 import { API_BASE_URL, LOCAL_DEVELOPMENT, nativeHelperApiUrl } from './config'
 import { isLoopbackBackend } from './backend-policy'
-import type { MatchmakingNode, MatchmakingPreferences } from '../shared/matchmaking'
+import {
+  compareAutomaticNodes,
+  markCommunityNodes,
+  type MatchmakingNode,
+  type MatchmakingPreferences
+} from '../shared/matchmaking'
 
 type MeasuredMatchmakingNode = MatchmakingNode & { latencyMs: number | null }
 
@@ -120,6 +125,8 @@ const isPlayWindow = (value: unknown): value is NonNullable<MatchmakingNode['pla
   }
 }
 
+const COMMUNITY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 const isNode = (value: unknown): value is MatchmakingNode =>
   isObject(value) &&
   typeof value.id === 'string' &&
@@ -137,6 +144,9 @@ const isNode = (value: unknown): value is MatchmakingNode =>
   Number.isFinite(value.activeConnections) &&
   typeof value.activeMatches === 'number' &&
   Number.isFinite(value.activeMatches) &&
+  (value.communityId === undefined ||
+    value.communityId === null ||
+    (typeof value.communityId === 'string' && COMMUNITY_ID.test(value.communityId))) &&
   typeof value.available === 'boolean'
 
 const measuredLatency = (node: MatchmakingNode): number | null => {
@@ -338,6 +348,40 @@ const discoverNodes = async (): Promise<MatchmakingNode[]> => {
 }
 
 let measuredNodeCache: { until: number; nodes: MatchmakingNode[] } | null = null
+
+// The community the signed-in player belongs to. Its own server is the automatic default.
+let communityCache: { token: string; until: number; communityId: string | null } | null = null
+const playerCommunityId = async (token: string | null): Promise<string | null> => {
+  if (!token) return null
+  if (communityCache?.token === token && Date.now() < communityCache.until)
+    return communityCache.communityId
+  let communityId: string | null = null
+  try {
+    const response = await fetch(`${API_BASE_URL}/partners/communities?search=`, {
+      headers: { authorization: `Bearer ${token}` },
+      redirect: 'error',
+      signal: AbortSignal.timeout(2_500)
+    })
+    const body: unknown = response.ok ? await response.json() : null
+    if (
+      isObject(body) &&
+      typeof body.currentCommunityId === 'string' &&
+      COMMUNITY_ID.test(body.currentCommunityId)
+    )
+      communityId = body.currentCommunityId
+  } catch {
+    // Membership only moves the default. Never block region selection on it.
+    return communityCache?.token === token ? communityCache.communityId : null
+  }
+  communityCache = { token, until: Date.now() + 5 * 60_000, communityId }
+  return communityId
+}
+/** Joining or leaving a community changes which server is the automatic default. */
+export const invalidateMatchmakingCommunity = (): void => {
+  communityCache = null
+  measuredNodeCache = null
+  preferredServiceApi = null
+}
 const registeredNodes = (): Promise<MatchmakingNode[]> => {
   if (discoveredNodeCache && Date.now() < discoveredNodeCache.until)
     return Promise.resolve(discoveredNodeCache.nodes)
@@ -346,7 +390,9 @@ const registeredNodes = (): Promise<MatchmakingNode[]> => {
       if (nodes.length) discoveredNodeCache = { until: Date.now() + 15_000, nodes }
       return nodes
     })
-    .finally(() => { discoveryInFlight = null })
+    .finally(() => {
+      discoveryInFlight = null
+    })
   return discoveryInFlight
 }
 
@@ -354,7 +400,7 @@ export const getMatchmakingNodes = async (measureLatency = true): Promise<Matchm
   if (measureLatency && measuredNodeCache?.nodes.length && Date.now() < measuredNodeCache.until)
     return measuredNodeCache.nodes
   const token = getSessionToken()
-  const nodes = await registeredNodes()
+  const nodes = markCommunityNodes(await registeredNodes(), await playerCommunityId(token))
   if (!measureLatency) return nodes
   const measuredNodes = await attachNodeLatencies(nodes)
   measuredNodeCache = { until: Date.now() + 15_000, nodes: measuredNodes }
@@ -374,13 +420,24 @@ export const selectMatchmakingApiUrl = async (
   const available = nodes.filter((node) => node.available)
   if (available.length === 0) return null
 
+  // The player's own community server is the default whenever it is up, whatever its ping
+  // and even when its ping could not be measured.
+  const community = available
+    .filter((node) => node.communityPreferred)
+    .sort(
+      (left, right) => (measuredLatency(left) ?? Infinity) - (measuredLatency(right) ?? Infinity)
+    )[0]
+  if (community) return community.publicApiUrl
+
   const alreadyMeasured = available
     .map((node) => ({ node, latency: measuredLatency(node) }))
     .filter(
       (measurement): measurement is { node: MatchmakingNode; latency: number } =>
         measurement.latency !== null
     )
-    .sort((left, right) => left.latency - right.latency)
+    .sort((left, right) =>
+      compareAutomaticNodes(left.node, left.latency, right.node, right.latency)
+    )
 
   if (alreadyMeasured.length > 0) return alreadyMeasured[0].node.publicApiUrl
 
@@ -398,7 +455,9 @@ export const selectMatchmakingApiUrl = async (
         (measurement): measurement is { node: MatchmakingNode; latency: number; fresh: boolean } =>
           measurement.latency !== null
       )
-      .sort((left, right) => left.latency - right.latency)[0]?.node.publicApiUrl ?? null
+      .sort((left, right) =>
+        compareAutomaticNodes(left.node, left.latency, right.node, right.latency)
+      )[0]?.node.publicApiUrl ?? null
   )
 }
 
@@ -423,7 +482,11 @@ export const resolvePreferredMatchmakingApiUrl = async (failedOrigin?: string): 
   try {
     nodes = await getMatchmakingNodes()
     const selected = await selectMatchmakingApiUrl(nodes, preferences.selectedNodeId)
-    if (selected && selected !== failedOrigin && (LOCAL_DEVELOPMENT || await checkServiceEndpoint(selected))) {
+    if (
+      selected &&
+      selected !== failedOrigin &&
+      (LOCAL_DEVELOPMENT || (await checkServiceEndpoint(selected)))
+    ) {
       lastWorkingServiceApi = selected
       console.info('[RegionRouting] selected', { origin: selected, reason: 'regional-selection' })
       return selected
@@ -433,19 +496,23 @@ export const resolvePreferredMatchmakingApiUrl = async (failedOrigin?: string): 
     if (LOCAL_DEVELOPMENT) return API_BASE_URL
   }
 
-  const byLatency = nodes.filter((node) => node.available).sort(
-    (a, b) => (measuredLatency(a) ?? Infinity) - (measuredLatency(b) ?? Infinity)
-  )
+  const byLatency = nodes
+    .filter((node) => node.available)
+    .sort((a, b) => (measuredLatency(a) ?? Infinity) - (measuredLatency(b) ?? Infinity))
   const candidates = [
     ...new Set(
-      [...byLatency.map((node) => node.publicApiUrl), lastWorkingServiceApi, ...FALLBACK_NODE_DISCOVERY_ORIGINS].filter(
-        (origin): origin is string => Boolean(origin)
-      )
+      [
+        ...byLatency.map((node) => node.publicApiUrl),
+        lastWorkingServiceApi,
+        ...FALLBACK_NODE_DISCOVERY_ORIGINS
+      ].filter((origin): origin is string => Boolean(origin))
     )
   ]
   // Probe the actual HTTPS service twice; UDP loss alone is not an outage.
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const healthy = await Promise.all(candidates.map(origin => origin !== failedOrigin && checkServiceEndpoint(origin)))
+    const healthy = await Promise.all(
+      candidates.map((origin) => origin !== failedOrigin && checkServiceEndpoint(origin))
+    )
     const recovered = candidates.find((_, index) => healthy[index])
     if (recovered) {
       lastWorkingServiceApi = recovered
@@ -457,7 +524,7 @@ export const resolvePreferredMatchmakingApiUrl = async (failedOrigin?: string): 
       return recovered
     }
   }
-  if (failedOrigin && await checkServiceEndpoint(failedOrigin)) return failedOrigin
+  if (failedOrigin && (await checkServiceEndpoint(failedOrigin))) return failedOrigin
   if (await checkServiceEndpoint(API_BASE_URL)) {
     console.warn('[RegionRouting] selected', {
       origin: API_BASE_URL,

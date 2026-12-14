@@ -10,7 +10,7 @@ import type {
   MatchmakingPreferences,
   MatchmakingServerMessage
 } from '../shared/matchmaking'
-import { manualConnectionCommand } from '../shared/matchmaking'
+import { manualConnectionCommand, markCommunityNodes } from '../shared/matchmaking'
 import {
   currentApiOrigin,
   getWebSessionToken,
@@ -18,7 +18,12 @@ import {
   requestJson
 } from './browser-session'
 import { webSteamLaunchUrl } from './steam-launch'
-import { fastestSample, parseLatencyMemory, steadyLatency, type LatencyMemory } from '../shared/latency-memory'
+import {
+  fastestSample,
+  parseLatencyMemory,
+  steadyLatency,
+  type LatencyMemory
+} from '../shared/latency-memory'
 import {
   nativeHelperReadiness,
   isNativeCompetitiveReady,
@@ -84,7 +89,9 @@ const alertReadyCheck = (
   if (readyNotificationKey === key && (!document.hidden || readyNotification)) return
   readyNotification?.close()
   readyNotificationKey = key
-  const appName = document.querySelector<HTMLMetaElement>('meta[name="16c-brand-only"]')?.content ?? '1.6 Competitive'
+  const appName =
+    document.querySelector<HTMLMetaElement>('meta[name="16c-brand-only"]')?.content ??
+    '1.6 Competitive'
   const copy = matchNotificationCopy(currentLanguage(), appName)
   document.title = `${copy.title} — ${appName}`
   if (!document.hidden || !('Notification' in window) || Notification.permission !== 'granted')
@@ -555,7 +562,14 @@ const getNodes = async (): Promise<MatchmakingNode[]> => {
     : await Promise.all(
         body.nodes.map(async (node) => ({ ...node, latencyMs: await probeNode(node) }))
       )
-  nodesCache = steadyLatencies(measured)
+  // A community's own site defaults its players to the server that community hosts. The
+  // community comes from the page address, which only a browser page has; that module also
+  // records the referral when it loads, so it is loaded here and not at the top of this file.
+  const communityId =
+    typeof location === 'undefined'
+      ? null
+      : (await import('./partner-attribution')).getBrowserPartnerId()
+  nodesCache = markCommunityNodes(steadyLatencies(measured), communityId)
   nodesCacheUpdatedAt = Date.now()
   return nodesCache
 }

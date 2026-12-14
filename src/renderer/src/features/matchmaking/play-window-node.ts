@@ -1,4 +1,4 @@
-import type { MatchmakingNode } from '../../../../shared/matchmaking'
+import { compareAutomaticNodes, type MatchmakingNode } from '../../../../shared/matchmaking'
 
 type MatchmakingNodeWithLatency = MatchmakingNode & { latencyMs?: number | null }
 
@@ -14,9 +14,15 @@ export const displayedPlayWindowNode = (
   if (selectedNodeId) return nodes.find((node) => node.id === selectedNodeId) ?? null
   return (
     [...nodes]
-      .filter((node) => node.available && nodeLatency(node) !== null)
-      .sort(
-        (left, right) => (nodeLatency(left) ?? Infinity) - (nodeLatency(right) ?? Infinity)
+      // The player's own community server counts whenever it is up, measured or not.
+      .filter((node) => node.available && (node.communityPreferred || nodeLatency(node) !== null))
+      .sort((left, right) =>
+        compareAutomaticNodes(
+          left,
+          nodeLatency(left) ?? Infinity,
+          right,
+          nodeLatency(right) ?? Infinity
+        )
       )[0] ?? null
   )
 }
