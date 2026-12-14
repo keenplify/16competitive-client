@@ -37,6 +37,8 @@ interface CustomGamesState {
   currentRoom: CustomGameRoom | null
   status: 'idle' | 'loading' | 'ready' | 'error'
   error: string | null
+  /** The toast already showing `error`, when the action that failed opened one. */
+  errorToast: string | number | null
   movingServer: boolean
   addingBot: boolean
   chatRoomId: string | null
@@ -118,6 +120,7 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
   currentRoom: null,
   status: 'idle',
   error: null,
+  errorToast: null,
   movingServer: false,
   addingBot: false,
   chatRoomId: null,
@@ -353,7 +356,8 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
           return true
         }
       }
-      set({ error: message(error) })
+      // The Play page redraws this same toast with a title and, where it helps, a Top up button.
+      set({ error: message(error), errorToast: feedback })
       toast.update(feedback, {
         render: message(error),
         type: 'error',
@@ -416,7 +420,7 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
       if (outdated && pguardWebRuntime())
         useWebHelperPromptStore.setState({ nativeReady: false, competitiveReady: false, status: 'outdated-rust' })
       const reason = outdated ? t('pguard.roomSetup') : message(error)
-      set({ error: reason })
+      set({ error: reason, errorToast: feedback })
       toast.update(feedback, { render: reason, type: 'error', isLoading: false, autoClose: 5000 })
       return false
     }

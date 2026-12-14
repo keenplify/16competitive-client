@@ -216,14 +216,18 @@ export function PlayPage({
   }, [error])
 
   useEffect(() => {
-    if (customRoomError)
-      toast.error(
-        customRoomErrorOffersTopUp(customRoomError, t) ? (
-          fundsMessage(customRoomError)
-        ) : (
-          <NotificationContent title={t('customGames.errorTitle')} message={customRoomError} />
-        )
-      )
+    if (!customRoomError) return
+    const content = customRoomErrorOffersTopUp(customRoomError, t) ? (
+      fundsMessage(customRoomError)
+    ) : (
+      <NotificationContent title={t('customGames.errorTitle')} message={customRoomError} />
+    )
+    // An action that failed with its own toast keeps that one toast; it is redrawn here
+    // so the same error never shows twice.
+    const shown = useCustomGamesStore.getState().errorToast
+    if (shown !== null && toast.isActive(shown))
+      toast.update(shown, { render: content, type: 'error', isLoading: false, autoClose: 5000, closeButton: true })
+    else toast.error(content)
   }, [customRoomError, t])
 
   useEffect(() => {
