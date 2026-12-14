@@ -295,19 +295,22 @@ export function RoomSettingsModal({
             </div>
 
             <div className="grid min-w-0 content-start gap-3">
-              <div className="flex items-center gap-2">
-                <label className={toggleClass}>
-                  <input
-                    type="checkbox"
-                    className={checkboxClass}
-                    checked={allowsLegacyMode && legacyMode}
-                    disabled={saving || disabled || !allowsLegacyMode}
-                    onChange={(event) => setLegacyMode(event.target.checked)}
-                  />
-                  {t('customRoom.legacyMode')}
-                </label>
-                <HelpTooltip text={t('customRoom.legacyModeHint')} />
-              </div>
+              {/* Counter-Strike 1.3 rooms have no Legacy rules to switch on. */}
+              {allowsLegacyMode && (
+                <div className="flex items-center gap-2">
+                  <label className={toggleClass}>
+                    <input
+                      type="checkbox"
+                      className={checkboxClass}
+                      checked={legacyMode}
+                      disabled={saving || disabled}
+                      onChange={(event) => setLegacyMode(event.target.checked)}
+                    />
+                    {t('customRoom.legacyMode')}
+                  </label>
+                  <HelpTooltip text={t('customRoom.legacyModeHint')} />
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 <label className={toggleClass}>
                   <input
