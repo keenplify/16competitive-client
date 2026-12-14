@@ -513,7 +513,10 @@ export function CustomGamesPanel({
                 <Button
                   variant="secondary"
                   className="h-10 gap-2 px-4"
-                  disabled={busy || (owner && !editable)}
+                  // The owner stays while the server is being set up. Once the match is live
+                  // they can leave like anyone else: a player whose game never opened has no
+                  // match screen to leave from, only this lobby.
+                  disabled={busy || (owner && !editable && room.state !== 'LIVE')}
                   onClick={() => void runAction(leaveRoom)}
                 >
                   <LogOut className="size-4 shrink-0" aria-hidden="true" />
