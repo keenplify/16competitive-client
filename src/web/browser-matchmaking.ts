@@ -662,6 +662,7 @@ export const browserMatchmakingApi: MatchmakingApi = {
       mode,
       mapIds,
       allowRegionExpansion,
+      rejoinWarmup: true,
       ...(preferredRegion ? { preferredRegion } : {}),
       ...(eligibleRegions?.length ? { eligibleRegions } : {})
     })

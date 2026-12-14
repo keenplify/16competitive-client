@@ -280,6 +280,9 @@ async function loadActivity(
 
 export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
   const terminalMatchIds = new Set<string>()
+  // Warmups this player declined, missed or failed to join. The server may offer the
+  // same match again on the next queue, so that queue stops treating them as over.
+  const leftMatchIds = new Set<string>()
   let recoveringReadyMatchId: string | null = null
 
   const handleEvent = (event: MatchmakingEvent): void => {
@@ -675,6 +678,12 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         window.setTimeout(() => void useAuthStore.getState().refreshSession(), 1_000)
         break
       case 'match_cancelled': {
+        if (
+          event.reason === 'PLAYER_DECLINED' ||
+          event.reason === 'PLAYER_NOT_READY' ||
+          event.reason === 'PLAYER_DID_NOT_CONNECT'
+        )
+          leftMatchIds.add(event.matchId)
         const playerId = useAuthStore.getState().session?.player.id
         if (
           event.readyCheckFailed === true &&
@@ -1258,6 +1267,8 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
 
     joinQueue: async (options) => {
       if (get().showReadyWarning()) return
+      for (const matchId of leftMatchIds) terminalMatchIds.delete(matchId)
+      leftMatchIds.clear()
       const {
         connectionStatus,
         maps,

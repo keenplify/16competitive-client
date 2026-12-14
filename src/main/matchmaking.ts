@@ -819,6 +819,9 @@ class MatchmakingConnection {
   private recoveryStatusPending = false
   private lastConnection: MatchConnection | null = null
   private readonly leftFfaMatchIds = new Set<string>()
+  // Warmups this player declined, missed or failed to join. The server may offer the
+  // same match again on the next queue, so that queue forgets their cancellation.
+  private readonly leftWarmupMatchIds = new Set<string>()
   private manualConnectionMatchId: string | null = null
   private matchEndTimers = new Map<string, ReturnType<typeof setTimeout>>()
   private matchAttentionTimer: ReturnType<typeof setTimeout> | null = null
@@ -1045,6 +1048,11 @@ class MatchmakingConnection {
       }
       this.leftFfaMatchIds.clear()
     }
+    for (const matchId of this.leftWarmupMatchIds) {
+      this.cancelledMatchIds.delete(matchId)
+      this.seenMatchEvents.delete(`match_found:${matchId}`)
+    }
+    this.leftWarmupMatchIds.clear()
     this.desiredMode = mode
     this.desiredMapIds = [...mapIds]
     this.desiredAllowRegionExpansion = allowRegionExpansion
@@ -1056,6 +1064,7 @@ class MatchmakingConnection {
       mapIds,
       allowRegionExpansion,
       eligibleRegions,
+      rejoinWarmup: true,
       ...(preferredRegion ? { preferredRegion } : {})
     })
   }
@@ -1959,6 +1968,12 @@ class MatchmakingConnection {
         // A public FFA or arena session keeps its ID for as long as the server
         // runs. Mark it rejoinable, or the next join drops its Match Found.
         if (this.ffaMatchIds.has(parsed.matchId)) this.leftFfaMatchIds.add(parsed.matchId)
+        if (
+          parsed.reason === 'PLAYER_DECLINED' ||
+          parsed.reason === 'PLAYER_NOT_READY' ||
+          parsed.reason === 'PLAYER_DID_NOT_CONNECT'
+        )
+          this.leftWarmupMatchIds.add(parsed.matchId)
         this.fastDlMatchIds.delete(parsed.matchId)
         this.lastConnection = null
         this.manualConnectionMatchId = null
