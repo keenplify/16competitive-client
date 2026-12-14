@@ -104,7 +104,10 @@ export const useLegacyGameStore = create<LegacyGameState>((set, get) => ({
     }
   },
   displayFix: async (action) => {
-    if (get().status !== 'idle') return
+    // 'loading' is allowed: on the web nothing loads a desktop installation profile, so the store
+    // never leaves it, and the menu fix does not depend on that profile there.
+    const previous = get().status
+    if (previous !== 'idle' && previous !== 'loading') return
     const language = useLanguageStore.getState().language
     const id = toast.loading(
       translate(language, action === 'edit' ? 'legacy.displayFix.opening' : 'legacy.displayFix.resetting')
@@ -137,7 +140,7 @@ export const useLegacyGameStore = create<LegacyGameState>((set, get) => ({
         autoClose: 5000
       })
     } finally {
-      set({ status: 'idle' })
+      set({ status: previous })
     }
   }
 }))

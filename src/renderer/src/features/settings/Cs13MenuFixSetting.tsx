@@ -15,7 +15,7 @@ export function Cs13MenuFixSetting({
   className?: string
 }): JSX.Element {
   const { t } = useTranslation()
-  const busy = useLegacyGameStore((state) => state.status !== 'idle')
+  const busy = useLegacyGameStore((state) => state.status !== 'idle' && state.status !== 'loading')
   const displayFix = useLegacyGameStore((state) => state.displayFix)
   return (
     <div className={twMerge('mt-3', className)}>
