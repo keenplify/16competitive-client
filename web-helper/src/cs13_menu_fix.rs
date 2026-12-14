@@ -71,8 +71,12 @@ const SETTINGS: [&str; 45] = [
 ];
 
 /// A Windows path that can stand alone on one line of an INI file.
+///
+/// The helper keeps game folders in the long form `\\?\C:\...`, which the tool does not match
+/// against a running game, so that prefix is dropped. Network paths stay refused.
 fn profile_path(executable: &Path) -> Result<&str, String> {
     let path = executable.to_str().ok_or("Invalid game executable path")?;
+    let path = path.strip_prefix(r"\\?\").unwrap_or(path);
     let bytes = path.as_bytes();
     let valid = path.len() <= 259
         && bytes.len() > 7
@@ -228,6 +232,9 @@ mod tests {
         assert!(profile.contains("\r\npath0=C:\\Games\\CS 1.3\\hl.exe\r\n"));
         assert!(profile.contains("\r\nlaunchpath0=\r\n") && profile.contains("\r\ncmdline0=\r\n"));
         assert!(!profile.contains("connect") && !profile.contains("password"));
+        let long = default_profile(Path::new("\\\\?\\C:\\Games\\hl.exe")).unwrap();
+        assert!(long.contains("\r\npath0=C:\\Games\\hl.exe\r\n"));
+        assert!(default_profile(Path::new("\\\\?\\UNC\\server\\share\\hl.exe")).is_err());
         for bad in ["hl.exe", "C:\\Games\\hl.dll", "C:\\Games\\a\nb\\hl.exe", "\\\\server\\share\\hl.exe"] {
             assert!(default_profile(Path::new(bad)).is_err(), "{bad}");
         }
