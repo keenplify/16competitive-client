@@ -391,7 +391,16 @@ export function RoomSettingsModal({
                     required={customMoney}
                     disabled={saving || !customMoney}
                     value={customMoney ? startingMoney : '800'}
-                    onChange={(event) => setStartingMoney(event.target.value)}
+                    // Digits only, so the amount cannot go negative, and never past the most
+                    // a player can hold. The minimum waits for blur: "1" may be the start of 1600.
+                    onChange={(event) => {
+                      const digits = event.target.value.replace(/\D/g, '')
+                      setStartingMoney(digits && Number(digits) > 16000 ? '16000' : digits)
+                    }}
+                    onBlur={() => {
+                      if (startingMoney === '' || Number(startingMoney) < 800)
+                        setStartingMoney('800')
+                    }}
                     aria-label={t('customRoom.startingMoney')}
                     aria-describedby="room-money-hint"
                   />
