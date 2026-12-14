@@ -21,8 +21,7 @@ const EDITED: &str = "profile-edited";
 const MAX_PROFILE_BYTES: u64 = 256 * 1024;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-// Exported from a working setup and copied as saved. On its own it leaves the game in real full
-// screen, so the display still changes mode when the menu opens; `windowed` below changes that.
+// Exported from a working setup and copied as saved.
 const SETTINGS: [&str; 45] = [
     "startfolder0=",
     "launchpath0=",
@@ -88,60 +87,12 @@ fn profile_path(executable: &Path) -> Result<&str, String> {
     if valid { Ok(path) } else { Err("Invalid game executable path".into()) }
 }
 
-/// Where the game's borderless window goes: its own resolution, centred on the display.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Window { x: u32, y: u32, width: u32, height: u32 }
-
-/// None when the game's resolution does not fit the display; the game then keeps real full screen.
-pub(crate) fn window(game: (u32, u32), display: (u32, u32)) -> Option<Window> {
-    let fits = game.0 >= 320 && game.1 >= 200 && game.0 <= display.0 && game.1 <= display.1;
-    fits.then(|| Window { x: (display.0 - game.0) / 2, y: (display.1 - game.1) / 2, width: game.0, height: game.1 })
-}
-
-/// A saved setting as the borderless profile has it. The game runs in a borderless window and the
-/// display never changes mode, which is what blacks out the menu. Verified on Windows 11 with the
-/// OpenGL renderer through map, menu and resume:
-/// - flag0: the saved value without CLIENTREMAPPING, which misplaces the menu's own buttons, and
-///   with SETDPIAWARE so the sizes below are real pixels on a scaled display.
-/// - flagg0: the saved value plus WINDOWIZE and HOOKOPENGL.
-/// - coord0=0 with an explicit position and size. The size has to be the game's resolution: the
-///   picture is not scaled, and any other size leaves it cropped after the menu closes.
-fn windowed(line: &str, window: Window) -> String {
-    match line.split_once('=').map(|(key, _)| key) {
-        Some("flag0") => "flag0=538968098".into(),
-        Some("flagg0") => "flagg0=1275199488".into(),
-        Some("coord0") => "coord0=0".into(),
-        Some("posx0") => format!("posx0={}", window.x),
-        Some("posy0") => format!("posy0={}", window.y),
-        Some("sizx0") => format!("sizx0={}", window.width),
-        Some("sizy0") => format!("sizy0={}", window.height),
-        _ => line.to_owned(),
-    }
-}
-
-fn profile(executable: &Path, window: Option<Window>) -> Result<String, String> {
+fn default_profile(executable: &Path) -> Result<String, String> {
     let mut lines = vec!["[window]".to_owned(), "showhelp=NO".into(), "[target]".into(),
         "title0=Counter-Strike 1.3".into(), format!("path0={}", profile_path(executable)?)];
-    lines.extend(SETTINGS.iter().map(|line| match window {
-        Some(window) => windowed(line, window),
-        None => (*line).to_owned(),
-    }));
+    lines.extend(SETTINGS.iter().map(|line| (*line).to_owned()));
     lines.push(String::new());
     Ok(lines.join("\r\n"))
-}
-
-/// The display's real size in pixels, whatever scaling this process runs under.
-fn display() -> Option<(u32, u32)> {
-    use windows_sys::Win32::Graphics::Gdi::{EnumDisplaySettingsW, DEVMODEW, ENUM_CURRENT_SETTINGS};
-    let mut mode: DEVMODEW = unsafe { std::mem::zeroed() };
-    mode.dmSize = std::mem::size_of::<DEVMODEW>() as u16;
-    let found = unsafe { EnumDisplaySettingsW(std::ptr::null(), ENUM_CURRENT_SETTINGS, &mut mode) } != 0;
-    found.then_some((mode.dmPelsWidth, mode.dmPelsHeight))
-}
-
-fn default_profile(executable: &Path) -> Result<String, String> {
-    let window = display().and_then(|display| window(crate::cs13_video::engine_mode(), display));
-    profile(executable, window)
 }
 
 /// The player's own profile with its first target pointed at this executable, or None when the
@@ -277,11 +228,11 @@ mod tests {
 
     #[test]
     fn profile_names_only_the_executable() {
-        let text = profile(Path::new("C:\\Games\\CS 1.3\\hl.exe"), None).unwrap();
-        assert!(text.contains("\r\npath0=C:\\Games\\CS 1.3\\hl.exe\r\n"));
-        assert!(text.contains("\r\nlaunchpath0=\r\n") && text.contains("\r\ncmdline0=\r\n"));
-        assert!(!text.contains("connect") && !text.contains("password"));
-        let long = profile(Path::new("\\\\?\\C:\\Games\\hl.exe"), None).unwrap();
+        let profile = default_profile(Path::new("C:\\Games\\CS 1.3\\hl.exe")).unwrap();
+        assert!(profile.contains("\r\npath0=C:\\Games\\CS 1.3\\hl.exe\r\n"));
+        assert!(profile.contains("\r\nlaunchpath0=\r\n") && profile.contains("\r\ncmdline0=\r\n"));
+        assert!(!profile.contains("connect") && !profile.contains("password"));
+        let long = default_profile(Path::new("\\\\?\\C:\\Games\\hl.exe")).unwrap();
         assert!(long.contains("\r\npath0=C:\\Games\\hl.exe\r\n"));
         assert!(default_profile(Path::new("\\\\?\\UNC\\server\\share\\hl.exe")).is_err());
         for bad in ["hl.exe", "C:\\Games\\hl.dll", "C:\\Games\\a\nb\\hl.exe", "\\\\server\\share\\hl.exe"] {
@@ -290,35 +241,8 @@ mod tests {
     }
 
     #[test]
-    fn game_window_is_its_own_size_centred_and_only_when_it_fits() {
-        assert_eq!(window((1280, 960), (1920, 1080)), Some(Window { x: 320, y: 60, width: 1280, height: 960 }));
-        assert_eq!(window((1024, 768), (1366, 768)), Some(Window { x: 171, y: 0, width: 1024, height: 768 }));
-        assert_eq!(window((640, 480), (640, 480)), Some(Window { x: 0, y: 0, width: 640, height: 480 }));
-        // A resolution the display cannot hold, or a broken one, keeps real full screen.
-        for (game, display) in [((1280, 960), (1366, 768)), ((1600, 1200), (1920, 1080)), ((0, 0), (1920, 1080))] {
-            assert_eq!(window(game, display), None, "{game:?} on {display:?}");
-        }
-    }
-
-    #[test]
-    fn borderless_profile_changes_only_the_window_settings() {
-        let game = Path::new("C:\\Games\\hl.exe");
-        let saved = profile(game, None).unwrap();
-        let borderless = profile(game, window((1280, 960), (1920, 1080))).unwrap();
-        for line in ["flag0=538968098", "flagg0=1275199488", "coord0=0", "posx0=320", "posy0=60", "sizx0=1280", "sizy0=960"] {
-            assert!(borderless.contains(&format!("\r\n{line}\r\n")), "{line}");
-        }
-        for line in ["flag0=673185824", "flagg0=1140850688", "coord0=3", "posx0=50", "sizx0=800"] {
-            assert!(saved.contains(&format!("\r\n{line}\r\n")), "{line}");
-        }
-        let changed: Vec<_> = saved.split("\r\n").zip(borderless.split("\r\n")).filter(|(a, b)| a != b).collect();
-        assert_eq!(changed.len(), 7);
-        assert_eq!(saved.split("\r\n").count(), borderless.split("\r\n").count());
-    }
-
-    #[test]
     fn edited_profile_keeps_its_settings_and_follows_the_game() {
-        let own = profile(Path::new("C:\\Old\\hl.exe"), None).unwrap().replace("flagg0=1140850688", "flagg0=1275199488");
+        let own = default_profile(Path::new("C:\\Old\\hl.exe")).unwrap().replace("flagg0=1140850688", "flagg0=1275199488");
         let moved = retarget(&own, Path::new("C:\\New\\hl.exe")).unwrap().unwrap();
         assert!(moved.contains("\r\npath0=C:\\New\\hl.exe\r\n") && moved.contains("flagg0=1275199488"));
         assert_eq!(retarget("broken", Path::new("C:\\New\\hl.exe")).unwrap(), None);

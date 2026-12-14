@@ -41,18 +41,6 @@ mod registry {
         Ok(())
     }
 
-    /// Both dimensions, or None when either is missing or not a number.
-    pub(super) fn mode(parent: HKEY, path: &str) -> Option<(u32, u32)> {
-        let read = |name: &str| {
-            let mut value = 0u32;
-            let mut bytes = 4u32;
-            let result = unsafe { RegGetValueW(parent, wide(path).as_ptr(), wide(name).as_ptr(),
-                RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6432KEY, null_mut(), (&mut value as *mut u32).cast(), &mut bytes) };
-            (result == ERROR_SUCCESS).then_some(value)
-        };
-        Some((read("EngineModeW")?, read("EngineModeH")?))
-    }
-
     #[test]
     fn initializes_missing_dimensions_once_and_preserves_player_settings() {
         let path = format!("Software\\16CompetitiveTests\\{}", uuid::Uuid::new_v4());
@@ -66,17 +54,8 @@ mod registry {
         assert_eq!((read("EngineModeW"), read("EngineModeH")), (1280, 960));
         initialize(HKEY_CURRENT_USER, &path, (1024, 768)).unwrap();
         assert_eq!((read("EngineModeW"), read("EngineModeH")), (1280, 960));
-        assert_eq!(mode(HKEY_CURRENT_USER, &path), Some((1280, 960)));
-        assert_eq!(mode(HKEY_CURRENT_USER, &format!("{path}\\Missing")), None);
         unsafe { assert_eq!(RegDeleteTreeW(HKEY_CURRENT_USER, wide(&path).as_ptr()), ERROR_SUCCESS); }
     }
-}
-
-/// The resolution the game will run at: its saved one, else the engine's own default.
-#[cfg(windows)]
-pub(crate) fn engine_mode() -> (u32, u32) {
-    registry::mode(windows_sys::Win32::System::Registry::HKEY_CURRENT_USER, "Software\\Valve\\Half-Life\\Settings")
-        .unwrap_or((640, 480))
 }
 
 #[cfg(windows)]

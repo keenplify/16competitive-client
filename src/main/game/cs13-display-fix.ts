@@ -80,93 +80,16 @@ const isProfilePath = (path: string): boolean =>
  * The process the fix has to attach to. A partner starter program launches `hl.exe` beside
  * itself and exits, so the profile names that engine; any other executable is the game itself.
  */
-export function cs13GameProcess(executablePath: string, exists: (path: string) => boolean): string {
+export function cs13GameProcess(
+  executablePath: string,
+  exists: (path: string) => boolean
+): string {
   if (win32.basename(executablePath).toLowerCase() !== 'olaguercstrike13.exe') return executablePath
   const engine = win32.join(win32.dirname(executablePath), 'hl.exe')
   return exists(engine) ? engine : executablePath
 }
 
-/** Where the game's borderless window goes: its own resolution, centred on the display. */
-export interface DxwndWindow {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-interface Size {
-  width: number
-  height: number
-}
-
-/** Null when the game's resolution does not fit the display; the game then keeps real full screen. */
-export function dxwndWindow(game: Size, display: Size): DxwndWindow | null {
-  const sizes = [game.width, game.height, display.width, display.height]
-  if (!sizes.every((size) => Number.isInteger(size) && size >= 0)) return null
-  const fits =
-    game.width >= 320 &&
-    game.height >= 200 &&
-    game.width <= display.width &&
-    game.height <= display.height
-  if (!fits) return null
-  return {
-    x: Math.floor((display.width - game.width) / 2),
-    y: Math.floor((display.height - game.height) / 2),
-    width: game.width,
-    height: game.height
-  }
-}
-
-/**
- * The game's saved resolution from `reg.exe query` output for its settings key, else the
- * engine's own default.
- */
-export function parseCs13EngineMode(output: string): Size {
-  const read = (name: string): number | null => {
-    const match = new RegExp(`^\\s*${name}\\s+REG_DWORD\\s+(0x[0-9a-f]+|\\d+)(?:\\s|$)`, 'im').exec(
-      output
-    )
-    const value = match ? Number(match[1]) : NaN
-    return Number.isInteger(value) ? value : null
-  }
-  const width = read('EngineModeW')
-  const height = read('EngineModeH')
-  return width === null || height === null ? { width: 640, height: 480 } : { width, height }
-}
-
-/**
- * A saved setting as the borderless profile has it. The game runs in a borderless window and the
- * display never changes mode, which is what blacks out the menu. Verified on Windows 11 with the
- * OpenGL renderer through map, menu and resume:
- * - flag0: the saved value without CLIENTREMAPPING, which misplaces the menu's own buttons, and
- *   with SETDPIAWARE so the sizes below are real pixels on a scaled display.
- * - flagg0: the saved value plus WINDOWIZE and HOOKOPENGL.
- * - coord0=0 with an explicit position and size. The size has to be the game's resolution: the
- *   picture is not scaled, and any other size leaves it cropped after the menu closes.
- * Keep equal to `windowed` in web-helper/src/cs13_menu_fix.rs.
- */
-function windowedSetting(line: string, window: DxwndWindow): string {
-  switch (line.slice(0, line.indexOf('='))) {
-    case 'flag0':
-      return 'flag0=538968098'
-    case 'flagg0':
-      return 'flagg0=1275199488'
-    case 'coord0':
-      return 'coord0=0'
-    case 'posx0':
-      return `posx0=${window.x}`
-    case 'posy0':
-      return `posy0=${window.y}`
-    case 'sizx0':
-      return `sizx0=${window.width}`
-    case 'sizy0':
-      return `sizy0=${window.height}`
-    default:
-      return line
-  }
-}
-
-export function dxwndProfile(executablePath: string, window: DxwndWindow | null = null): string {
+export function dxwndProfile(executablePath: string): string {
   if (!isProfilePath(executablePath)) throw new Error('Invalid game executable path')
   return [
     '[window]',
@@ -174,7 +97,7 @@ export function dxwndProfile(executablePath: string, window: DxwndWindow | null 
     '[target]',
     'title0=Counter-Strike 1.3',
     `path0=${executablePath}`,
-    ...PROFILE_SETTINGS.map((line) => (window ? windowedSetting(line, window) : line)),
+    ...PROFILE_SETTINGS,
     ''
   ].join('\r\n')
 }
@@ -210,8 +133,6 @@ export interface Cs13DisplayFixOptions {
   spawn?: typeof spawnProcess
   /** How long DxWnd is given to be up before the game starts. */
   settleMs?: number
-  /** The borderless window for this launch; null or absent leaves the game in real full screen. */
-  window?: () => Promise<DxwndWindow | null>
 }
 
 export class Cs13DisplayFix {
@@ -283,8 +204,7 @@ export class Cs13DisplayFix {
       if (own !== null) return own
     }
     if (edit && !edited) await writeFile(marker, '')
-    const window = this.options.window ? await this.options.window().catch(() => null) : null
-    return dxwndProfile(executablePath, window)
+    return dxwndProfile(executablePath)
   }
 
   private async startNow(executablePath: string, edit = false): Promise<boolean> {

@@ -11,8 +11,6 @@ import {
   DXWND_FILES,
   cs13GameProcess,
   dxwndProfile,
-  dxwndWindow,
-  parseCs13EngineMode,
   retargetDxwndProfile
 } from '../src/main/game/cs13-display-fix.ts'
 
@@ -73,30 +71,12 @@ test('a path that could add lines or leave the profile is refused', () => {
 test('a partner starter program is replaced by the engine it launches', () => {
   const starter = 'C:\\Games\\cs13\\OlagueRCStrike13.exe'
   const engine = 'C:\\Games\\cs13\\hl.exe'
-  assert.equal(
-    cs13GameProcess(starter, (path) => path === engine),
-    engine
-  )
-  assert.equal(
-    cs13GameProcess(
-      starter.toUpperCase(),
-      (path) => path.toLowerCase() === engine.toLowerCase()
-    ).toLowerCase(),
-    engine.toLowerCase()
-  )
+  assert.equal(cs13GameProcess(starter, (path) => path === engine), engine)
+  assert.equal(cs13GameProcess(starter.toUpperCase(), (path) => path.toLowerCase() === engine.toLowerCase()).toLowerCase(), engine.toLowerCase())
   // Without the engine beside it, or for any other executable, nothing changes.
-  assert.equal(
-    cs13GameProcess(starter, () => false),
-    starter
-  )
-  assert.equal(
-    cs13GameProcess('C:\\Games\\cs13\\cstrike.exe', () => true),
-    'C:\\Games\\cs13\\cstrike.exe'
-  )
-  assert.equal(
-    cs13GameProcess(engine, () => true),
-    engine
-  )
+  assert.equal(cs13GameProcess(starter, () => false), starter)
+  assert.equal(cs13GameProcess('C:\\Games\\cs13\\cstrike.exe', () => true), 'C:\\Games\\cs13\\cstrike.exe')
+  assert.equal(cs13GameProcess(engine, () => true), engine)
 })
 
 test('other platforms never run it', async () => {
@@ -234,101 +214,4 @@ test('editing and resetting do nothing away from Windows', async () => {
   assert.equal(await fix.edit(game), false)
   assert.equal(await fix.reset(), false)
   assert.equal(calls.length, 0)
-})
-
-test('the game window is its own size, centred, and only when it fits the display', () => {
-  assert.deepEqual(dxwndWindow({ width: 1280, height: 960 }, { width: 1920, height: 1080 }), {
-    x: 320,
-    y: 60,
-    width: 1280,
-    height: 960
-  })
-  assert.deepEqual(dxwndWindow({ width: 1024, height: 768 }, { width: 1366, height: 768 }), {
-    x: 171,
-    y: 0,
-    width: 1024,
-    height: 768
-  })
-  // A resolution the display cannot hold, or a broken one, keeps real full screen.
-  for (const [game, display] of [
-    [
-      { width: 1280, height: 960 },
-      { width: 1366, height: 768 }
-    ],
-    [
-      { width: 1600, height: 1200 },
-      { width: 1920, height: 1080 }
-    ],
-    [
-      { width: 0, height: 0 },
-      { width: 1920, height: 1080 }
-    ],
-    [
-      { width: 1280.5, height: 960 },
-      { width: 1920, height: 1080 }
-    ]
-  ])
-    assert.equal(dxwndWindow(game, display), null)
-})
-
-test('the saved game resolution is read from the registry listing, else the engine default', () => {
-  const listing = [
-    '',
-    'HKEY_CURRENT_USER\\Software\\Valve\\Half-Life\\Settings',
-    '    EngineModeW    REG_DWORD    0x500',
-    '    EngineModeH    REG_DWORD    0x3c0',
-    '    EngineModeWindowed    REG_DWORD    0x0',
-    ''
-  ].join('\r\n')
-  assert.deepEqual(parseCs13EngineMode(listing), { width: 1280, height: 960 })
-  assert.deepEqual(parseCs13EngineMode(''), { width: 640, height: 480 })
-  assert.deepEqual(parseCs13EngineMode('    EngineModeW    REG_DWORD    0x500\r\n'), {
-    width: 640,
-    height: 480
-  })
-})
-
-test('the borderless profile changes only the window settings', () => {
-  const game = 'C:\\Games\\hl.exe'
-  const saved = dxwndProfile(game).split('\r\n')
-  const borderless = dxwndProfile(game, { x: 320, y: 60, width: 1280, height: 960 }).split('\r\n')
-  assert.equal(saved.length, borderless.length)
-  // Keep equal to borderless_profile_changes_only_the_window_settings in the web helper.
-  assert.deepEqual(
-    borderless.filter((line, index) => line !== saved[index]),
-    [
-      'coord0=0',
-      'flag0=538968098',
-      'flagg0=1275199488',
-      'posx0=320',
-      'posy0=60',
-      'sizx0=1280',
-      'sizy0=960'
-    ]
-  )
-})
-
-test('a launch writes the borderless profile when the launcher knows the game window', async () => {
-  const work = await mkdtemp(join(tmpdir(), 'cs13-fix-window-'))
-  try {
-    const game = 'C:\\Games\\hl.exe'
-    const window = { x: 320, y: 60, width: 1280, height: 960 }
-    const { spawn } = fakeSpawn()
-    const fix = new Cs13DisplayFix({
-      platform: 'win32',
-      sourceDirectory: resolve('resources/dxwnd'),
-      workDirectory: work,
-      spawn,
-      settleMs: 0,
-      window: async () => window
-    })
-    assert.equal(await fix.start(game), true)
-    assert.equal(
-      await readFile(join(work, '16competitive.ini'), 'latin1'),
-      dxwndProfile(game, window)
-    )
-    await fix.stop()
-  } finally {
-    await rm(work, { recursive: true, force: true })
-  }
 })
