@@ -90,6 +90,9 @@ app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,
   assert.equal(await run('window.saved.at(-1).technicalTimeouts'),true);
   await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Technical timeouts")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
   assert.equal(await run('window.saved.at(-1).technicalTimeouts'),false);
+  assert.equal(await run('window.saved.at(-1).fadeToBlack'),false);
+  await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Fade to black")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
+  assert.equal(await run('window.saved.at(-1).fadeToBlack'),true);
   assert.equal(await run('Object.hasOwn(window.saved.at(-1), "botDifficulty")'),false);
   await run('{const levels=[...document.querySelectorAll("select")].find(el=>[...el.options].some(o=>o.value==="expert"));levels.value="hard";levels.dispatchEvent(new Event("change",{bubbles:true}));}');await pause();
   await run('document.querySelector("button[type=submit]").click()');await pause();

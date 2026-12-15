@@ -36,6 +36,7 @@ export interface RememberedRoomSettings {
   name?: string
   mapId?: string
   technicalTimeouts?: boolean
+  fadeToBlack?: boolean
   friendlyFire?: boolean
   /** null means the default amount. */
   startingMoney?: number | null
@@ -64,6 +65,7 @@ export function savedRoomSettings(playerId: string | null | undefined): Remember
       ...(typeof value.technicalTimeouts === 'boolean'
         ? { technicalTimeouts: value.technicalTimeouts }
         : {}),
+      ...(typeof value.fadeToBlack === 'boolean' ? { fadeToBlack: value.fadeToBlack } : {}),
       ...(typeof value.friendlyFire === 'boolean' ? { friendlyFire: value.friendlyFire } : {}),
       ...(money === null ||
       (typeof money === 'number' && Number.isInteger(money) && money >= 800 && money <= 16000)

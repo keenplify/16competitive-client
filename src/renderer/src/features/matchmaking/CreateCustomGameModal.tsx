@@ -93,6 +93,9 @@ export function CreateCustomGameModal({
       ...(remembered.technicalTimeouts !== undefined
         ? { technicalTimeouts: remembered.technicalTimeouts }
         : {}),
+      ...(remembered.fadeToBlack && selectedMode !== 'ffa' && selectedMode !== 'arena'
+        ? { fadeToBlack: true }
+        : {}),
       ...(remembered.friendlyFire !== undefined && selectedMode !== 'arena'
         ? { friendlyFire: remembered.friendlyFire }
         : {}),

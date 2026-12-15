@@ -8,6 +8,9 @@ const english = {
     'CS 1.6 custom games only: enables the former Legacy rules, including unrestricted manual bunny hopping, legacy weapon behavior and MR12. Off by default. Real CS 1.3 keeps its native rules.',
   'customRoom.technicalTimeouts': 'Technical timeouts',
   'customRoom.technicalTimeoutHint': 'A disconnect or /pause holds the next round for up to 60 seconds. Three per team. Use /unpause to resume.',
+  'customRoom.fadeToBlack': 'Fade to black',
+  'customRoom.fadeToBlackHint':
+    'Dead players see a black screen until the next round, so they cannot watch or call out for teammates.',
   'customRoom.friendlyFire': 'Friendly fire',
   'customRoom.friendlyFireHint': 'Allow teammates to damage each other. Has no effect in FFA.',
   'customRoom.customMoney': 'Custom starting money',
@@ -84,6 +87,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Только для своих игр CS 1.6: прежние правила Legacy, ручной баннихоп без ограничения скорости, поведение оружия Legacy и MR12. По умолчанию выключен. Настоящая CS 1.3 сохраняет родные правила.',
     'customRoom.technicalTimeouts': 'Технические паузы',
     'customRoom.technicalTimeoutHint': 'При отключении или по /pause следующий раунд задерживается до 60 секунд. По три паузы на команду. Для продолжения введите /unpause.',
+    'customRoom.fadeToBlack': 'Затемнение экрана',
+    'customRoom.fadeToBlackHint':
+      'После смерти экран остаётся чёрным до следующего раунда: нельзя наблюдать и подсказывать команде.',
     'customRoom.friendlyFire': 'Огонь по своим',
     'customRoom.friendlyFireHint': 'Разрешить урон союзникам. Не влияет на FFA.',
     'customRoom.customMoney': 'Свои стартовые деньги',
@@ -158,6 +164,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Para lang sa CS 1.6 custom games: dating Legacy rules, manual bunny hopping na walang speed limit, Legacy weapon behavior at MR12. Naka-off bilang default. Native rules pa rin ang tunay na CS 1.3.',
     'customRoom.technicalTimeouts': 'Mga teknikal na timeout',
     'customRoom.technicalTimeoutHint': 'Kapag may nadiskonekta o gumamit ng /pause, maghihintay ang susunod na round nang hanggang 60 segundo. Tatlo bawat koponan. Gamitin ang /unpause para magpatuloy.',
+    'customRoom.fadeToBlack': 'Fade to black',
+    'customRoom.fadeToBlackHint':
+      'Itim ang screen ng patay na player hanggang sa susunod na round, kaya hindi siya makakapanood o makakapagturo sa kakampi.',
     'customRoom.friendlyFire': 'Friendly fire',
     'customRoom.friendlyFireHint': 'Payagang masaktan ang kakampi. Walang epekto sa FFA.',
     'customRoom.customMoney': 'Custom na panimulang pera',
@@ -234,6 +243,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'สำหรับเกมกำหนดเอง CS 1.6 เท่านั้น: ใช้กฎ Legacy เดิม รวมถึงบันนีฮอปแบบกดเองไม่จำกัดความเร็ว พฤติกรรมอาวุธเดิม และ MR12 ปิดเป็นค่าเริ่มต้น CS 1.3 จริงยังใช้กฎดั้งเดิม',
     'customRoom.technicalTimeouts': 'เวลานอกทางเทคนิค',
     'customRoom.technicalTimeoutHint': 'เมื่อผู้เล่นหลุดหรือใช้ /pause รอบถัดไปจะรอสูงสุด 60 วินาที ทีมละ 3 ครั้ง ใช้ /unpause เพื่อเล่นต่อ',
+    'customRoom.fadeToBlack': 'จอดำเมื่อเสียชีวิต',
+    'customRoom.fadeToBlackHint':
+      'ผู้เล่นที่ตายจะเห็นจอดำจนถึงรอบถัดไป จึงดูหรือบอกตำแหน่งให้เพื่อนร่วมทีมไม่ได้',
     'customRoom.friendlyFire': 'ยิงพวกเดียวกัน',
     'customRoom.friendlyFireHint': 'อนุญาตให้ทำความเสียหายแก่เพื่อนร่วมทีม ไม่มีผลใน FFA',
     'customRoom.customMoney': 'กำหนดเงินเริ่มต้น',
@@ -305,6 +317,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Hanya untuk game kustom CS 1.6: aturan Legacy lama, bunny hop manual tanpa batas kecepatan, perilaku senjata Legacy dan MR12. Nonaktif secara default. CS 1.3 asli tetap memakai aturan bawaannya.',
     'customRoom.technicalTimeouts': 'Jeda teknis',
     'customRoom.technicalTimeoutHint': 'Jika pemain terputus atau mengetik /pause, ronde berikutnya ditunda hingga 60 detik. Tiga kali per tim. Ketik /unpause untuk melanjutkan.',
+    'customRoom.fadeToBlack': 'Layar gelap saat mati',
+    'customRoom.fadeToBlackHint':
+      'Pemain yang mati melihat layar hitam sampai ronde berikutnya, sehingga tidak bisa menonton atau memberi info ke rekan tim.',
     'customRoom.friendlyFire': 'Tembakan teman',
     'customRoom.friendlyFireHint':
       'Izinkan kerusakan pada rekan satu tim. Tidak berpengaruh di FFA.',
@@ -380,6 +395,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'केवल CS 1.6 कस्टम गेम: पुराने Legacy नियम, बिना गति सीमा के मैनुअल बनी हॉप, Legacy हथियार व्यवहार और MR12। डिफ़ॉल्ट रूप से बंद। असली CS 1.3 के मूल नियम नहीं बदलते।',
     'customRoom.technicalTimeouts': 'तकनीकी टाइमआउट',
     'customRoom.technicalTimeoutHint': 'खिलाड़ी का कनेक्शन टूटने या /pause लिखने पर अगला राउंड 60 सेकंड तक रुकेगा। हर टीम को तीन मौके मिलेंगे। जारी रखने के लिए /unpause लिखें।',
+    'customRoom.fadeToBlack': 'मरने पर काली स्क्रीन',
+    'customRoom.fadeToBlackHint':
+      'मरे हुए खिलाड़ी को अगले राउंड तक काली स्क्रीन दिखती है, इसलिए वह देख या टीम को बता नहीं सकता।',
     'customRoom.friendlyFire': 'साथियों को नुकसान',
     'customRoom.friendlyFireHint':
       'टीम के साथियों को नुकसान पहुँचाने दें। FFA में कोई प्रभाव नहीं।',
@@ -452,6 +470,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Apenas em jogos personalizados de CS 1.6: regras antigas de Legacy, bunny hop manual sem limite de velocidade, comportamento de armas Legacy e MR12. Desativado por padrão. O CS 1.3 real mantém suas regras nativas.',
     'customRoom.technicalTimeouts': 'Pausas técnicas',
     'customRoom.technicalTimeoutHint': 'Uma desconexão ou /pause adia a próxima rodada por até 60 segundos. Três pausas por equipe. Use /unpause para continuar.',
+    'customRoom.fadeToBlack': 'Tela preta ao morrer',
+    'customRoom.fadeToBlackHint':
+      'Jogadores mortos veem a tela preta até a próxima rodada e não podem assistir nem avisar os colegas.',
     'customRoom.friendlyFire': 'Fogo amigo',
     'customRoom.friendlyFireHint': 'Permitir dano aos companheiros de equipe. Sem efeito no FFA.',
     'customRoom.customMoney': 'Dinheiro inicial personalizado',
@@ -526,6 +547,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'CS 1.6のカスタムゲーム専用です。速度制限なしの手動バニーホップ、Legacyの武器挙動、MR12など旧Legacyルールを有効にします。初期設定はオフです。本物のCS 1.3のルールは変更しません。',
     'customRoom.technicalTimeouts': 'テクニカルタイムアウト',
     'customRoom.technicalTimeoutHint': '切断時または /pause で次のラウンドを最大60秒待機します。各チーム3回まで。/unpause で再開できます。',
+    'customRoom.fadeToBlack': '死亡時に暗転',
+    'customRoom.fadeToBlackHint':
+      '死亡したプレイヤーは次のラウンドまで画面が暗転し、観戦や味方への報告ができません。',
     'customRoom.friendlyFire': 'フレンドリーファイア',
     'customRoom.friendlyFireHint': '味方へのダメージを許可します。FFAでは効果がありません。',
     'customRoom.customMoney': '開始資金を指定',

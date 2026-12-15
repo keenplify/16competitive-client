@@ -85,6 +85,7 @@ export function RoomSettingsModal({
   const needsHelper = isWebRuntime() && !nativeReady
   const [legacyMode, setLegacyMode] = useState(room.legacyMode === true)
   const [technicalTimeouts, setTechnicalTimeouts] = useState(room.technicalTimeouts ?? true)
+  const [fadeToBlack, setFadeToBlack] = useState(room.fadeToBlack === true)
   const [friendlyFire, setFriendlyFire] = useState(room.friendlyFire ?? room.mode !== 'arena')
   const [customMoney, setCustomMoney] = useState((room.startingMoney ?? 800) !== 800)
   const [startingMoney, setStartingMoney] = useState(String(room.startingMoney ?? 800))
@@ -192,6 +193,7 @@ export function RoomSettingsModal({
                   ? { requirePguard: gameForMode(selectedMode) === 'cs16' && requirePguard }
                   : {}),
                 technicalTimeouts,
+                fadeToBlack: selectedMode !== 'ffa' && selectedMode !== 'arena' && fadeToBlack,
                 ...(bulkDifficulty && showBotDifficulty ? { botDifficulty: bulkDifficulty } : {}),
                 friendlyFire,
                 legacyMode: allowsLegacyMode && legacyMode,
@@ -208,6 +210,7 @@ export function RoomSettingsModal({
                     name: name.trim(),
                     mapId: selectedMapId,
                     technicalTimeouts,
+                    ...(selectedMode !== 'ffa' && selectedMode !== 'arena' ? { fadeToBlack } : {}),
                     ...(selectedMode !== 'arena' ? { friendlyFire } : {}),
                     ...(allowsMoney
                       ? { startingMoney: customMoney ? Number(startingMoney) : null }
@@ -403,6 +406,21 @@ export function RoomSettingsModal({
                     {t('customRoom.technicalTimeouts')}
                   </label>
                   <HelpTooltip text={t('customRoom.technicalTimeoutHint')} />
+                </div>
+              )}
+              {selectedMode !== 'ffa' && selectedMode !== 'arena' && (
+                <div className="flex items-center gap-2">
+                  <label className={toggleClass}>
+                    <input
+                      type="checkbox"
+                      className={checkboxClass}
+                      checked={fadeToBlack}
+                      disabled={saving || disabled}
+                      onChange={(event) => setFadeToBlack(event.target.checked)}
+                    />
+                    {t('customRoom.fadeToBlack')}
+                  </label>
+                  <HelpTooltip text={t('customRoom.fadeToBlackHint')} />
                 </div>
               )}
               {allowsMoney && (

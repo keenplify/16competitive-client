@@ -67,6 +67,7 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
   (value.freezeTimeSeconds === undefined || isFreezeTime(value.freezeTimeSeconds)) &&
   (value.requirePguard === undefined || typeof value.requirePguard === 'boolean') &&
   (value.technicalTimeouts === undefined || typeof value.technicalTimeouts === 'boolean') &&
+  (value.fadeToBlack === undefined || typeof value.fadeToBlack === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
   (value.legacyMode === undefined || typeof value.legacyMode === 'boolean') &&
   value.maxPlayers === 18 &&
@@ -124,6 +125,8 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   if (value.requirePguard !== undefined && typeof value.requirePguard !== 'boolean') throw new Error('Invalid pGuard setting')
   const technicalTimeouts = value.technicalTimeouts
   if (technicalTimeouts !== undefined && typeof technicalTimeouts !== 'boolean') throw new Error('Invalid technical timeout setting')
+  const fadeToBlack = value.fadeToBlack
+  if (fadeToBlack !== undefined && typeof fadeToBlack !== 'boolean') throw new Error('Invalid fade to black setting')
   const friendlyFire = value.friendlyFire
   if (friendlyFire !== undefined && typeof friendlyFire !== 'boolean')
     throw new Error('Invalid friendly fire setting')
@@ -146,6 +149,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
     ...(freezeTimeSeconds === undefined ? {} : { freezeTimeSeconds }),
     ...(value.requirePguard === true ? { requirePguard: true } : {}),
     ...(technicalTimeouts === undefined ? {} : { technicalTimeouts }),
+    ...(fadeToBlack === undefined ? {} : { fadeToBlack }),
     ...(friendlyFire === undefined ? {} : { friendlyFire }),
     ...(legacyMode === undefined ? {} : { legacyMode }),
     ...(botDifficulty === undefined ? {} : { botDifficulty }),
@@ -179,6 +183,10 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
   if (value.technicalTimeouts !== undefined) {
     if (typeof value.technicalTimeouts !== 'boolean') throw new Error('Invalid technical timeout setting')
     update.technicalTimeouts = value.technicalTimeouts
+  }
+  if (value.fadeToBlack !== undefined) {
+    if (typeof value.fadeToBlack !== 'boolean') throw new Error('Invalid fade to black setting')
+    update.fadeToBlack = value.fadeToBlack
   }
   if (value.botDifficulty !== undefined) {
     if (!isBotDifficulty(value.botDifficulty)) throw new Error('Invalid bot difficulty')

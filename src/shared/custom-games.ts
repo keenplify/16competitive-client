@@ -91,6 +91,8 @@ export interface CustomGameRoom {
   freezeTimeSeconds?: number | null
   requirePguard?: boolean
   technicalTimeouts?: boolean
+  /** mp_fadetoblack: a dead player sees a black screen until the next round. */
+  fadeToBlack?: boolean
   friendlyFire?: boolean
   legacyMode?: boolean
   state: CustomGameState
@@ -154,6 +156,8 @@ export interface CustomGameSettings {
   freezeTimeSeconds?: number | null
   requirePguard?: boolean
   technicalTimeouts?: boolean
+  /** mp_fadetoblack: a dead player sees a black screen until the next round. */
+  fadeToBlack?: boolean
   friendlyFire?: boolean
   legacyMode?: boolean
   name: string
