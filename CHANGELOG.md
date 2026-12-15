@@ -5954,3 +5954,24 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Web Matches
 
 - Get prompted to install the Web Helper when your community requires it.
+
+## v2026.1215.3 — 2026-12-15
+
+### Custom Rooms
+
+- Rooms now appear across all servers.
+- Added freeze time settings for custom rooms.
+- Round times now support 0.1 to 60 minutes.
+- Simplified room creation when only one mode is available.
+- Room lists no longer show ping numbers.
+- Empty join dialogs are skipped.
+
+### Payments
+
+- Manual top-ups now ask for the complete transfer reference.
+- Added clearer information when a top-up reference has already been claimed.
+
+### Game Launch
+
+- The launcher checks again for the required Web Helper when starting a game.
+- Launch settings have more space.
