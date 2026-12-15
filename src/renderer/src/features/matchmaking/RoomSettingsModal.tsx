@@ -29,6 +29,7 @@ import type { MatchmakingMap } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
 import { useCustomGamesStore } from './custom-games.store'
+import { rememberFreezeTime } from './room-freeze-time-preference'
 import { useMatchmakingStore } from './matchmaking.store'
 
 const fieldClass =
@@ -89,6 +90,8 @@ export function RoomSettingsModal({
   const [startingMoney, setStartingMoney] = useState(String(room.startingMoney ?? 800))
   const [customRoundTime, setCustomRoundTime] = useState(room.roundTimeMinutes != null)
   const [roundTime, setRoundTime] = useState(String(room.roundTimeMinutes ?? 2))
+  const [customFreezeTime, setCustomFreezeTime] = useState(room.freezeTimeSeconds != null)
+  const [freezeTime, setFreezeTime] = useState(String(room.freezeTimeSeconds ?? 6))
   const [betMinor, setBetMinor] = useState<number | null>(room.betTeamStakeLocalMinor ?? null)
   const [customBetText, setCustomBetText] = useState('')
   const nameRef = useRef<HTMLInputElement>(null)
@@ -112,6 +115,13 @@ export function RoomSettingsModal({
   const allowsLegacyMode = mode !== 'cs13_3v3' && mode !== 'cs13_1v1'
   const allowsMoney = selectedMode !== 'ffa' && selectedMode !== 'arena'
   const allowsRoundTime = selectedMode !== 'ffa'
+  const freezeTimeValid =
+    !allowsRoundTime ||
+    !customFreezeTime ||
+    (freezeTime.trim() !== '' &&
+      Number.isInteger(Number(freezeTime)) &&
+      Number(freezeTime) >= 0 &&
+      Number(freezeTime) <= 20)
   const roundTimeValid =
     !allowsRoundTime ||
     !customRoundTime ||
@@ -168,8 +178,11 @@ export function RoomSettingsModal({
               modeAvailable &&
               mapAvailable &&
               moneyValid &&
-              roundTimeValid
-            )
+              roundTimeValid &&
+              freezeTimeValid
+            ) {
+              const chosenFreezeTime =
+                allowsRoundTime && customFreezeTime ? Number(freezeTime) : null
               void save({
                 name: name.trim(),
                 mode: selectedMode,
@@ -183,9 +196,14 @@ export function RoomSettingsModal({
                 legacyMode: allowsLegacyMode && legacyMode,
                 startingMoney: allowsMoney && customMoney ? Number(startingMoney) : 800,
                 roundTimeMinutes: allowsRoundTime && customRoundTime ? Number(roundTime) : null,
+                freezeTimeSeconds: chosenFreezeTime,
                 betTeamStakeLocalMinor: betting ? betMinor : null,
                 ...(password ? { password } : {})
+              }).then((saved) => {
+                // FFA has no freeze time; switching to it must not forget the owner's choice.
+                if (saved && allowsRoundTime) rememberFreezeTime(room.ownerId, chosenFreezeTime)
               })
+            }
           }}
         >
           <div className="room-settings-body grid min-h-0 flex-1 content-start gap-x-6 gap-y-4 overflow-y-auto p-5 md:grid-cols-2">
@@ -439,6 +457,36 @@ export function RoomSettingsModal({
                   </p>
                 </div>
               )}
+              {allowsRoundTime && (
+                <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-3 gap-y-1">
+                  <label className={toggleClass}>
+                    <input
+                      type="checkbox"
+                      className={checkboxClass}
+                      checked={customFreezeTime}
+                      disabled={saving}
+                      onChange={(event) => setCustomFreezeTime(event.target.checked)}
+                    />
+                    {t('customRoom.customFreezeTime')}
+                  </label>
+                  <input
+                    type="number"
+                    className={fieldClass}
+                    min={0}
+                    max={20}
+                    step={1}
+                    required={customFreezeTime}
+                    disabled={saving || !customFreezeTime}
+                    value={customFreezeTime ? freezeTime : ''}
+                    onChange={(event) => setFreezeTime(event.target.value)}
+                    aria-label={t('customRoom.freezeTime')}
+                    aria-describedby="room-freeze-time-hint"
+                  />
+                  <p id="room-freeze-time-hint" className={twMerge(hintClass, 'col-span-2')}>
+                    {t('customRoom.freezeTimeHint')}
+                  </p>
+                </div>
+              )}
             </div>
 
             {betting && (
@@ -544,6 +592,7 @@ export function RoomSettingsModal({
                 !mapAvailable ||
                 !moneyValid ||
                 !roundTimeValid ||
+                !freezeTimeValid ||
                 name.trim().length < 3
               }
               aria-busy={saving}

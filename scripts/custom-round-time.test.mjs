@@ -63,3 +63,19 @@ test('IPC preserves the Legacy Mode boolean and rejects coercible values', () =>
     assert.throws(() => exports.validateSettingsUpdate({ legacyMode }), /Invalid Legacy Mode/)
   }
 })
+
+test('desktop custom game creation and updates preserve freeze time and reject bad values', () => {
+  for (const freezeTimeSeconds of [0, 3, 20, null]) {
+    assert.equal(
+      exports.validateSettings({ ...settings, freezeTimeSeconds }).freezeTimeSeconds,
+      freezeTimeSeconds
+    )
+    assert.equal(
+      exports.validateSettingsUpdate({ freezeTimeSeconds }).freezeTimeSeconds,
+      freezeTimeSeconds
+    )
+  }
+  for (const freezeTimeSeconds of [-1, 21, 2.5, '3'])
+    assert.throws(() => exports.validateSettingsUpdate({ freezeTimeSeconds }), /Invalid freeze time/)
+  assert.equal('freezeTimeSeconds' in exports.validateSettings(settings), false)
+})

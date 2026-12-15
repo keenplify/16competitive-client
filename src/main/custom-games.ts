@@ -38,6 +38,9 @@ const isMember = (value: unknown): value is CustomGameMember =>
       Number(value.betSharePCash) <= 1_000_000)) &&
   (value.betCovered === undefined || typeof value.betCovered === 'boolean')
 
+const isFreezeTime = (value: unknown): value is number | null =>
+  value === null || (Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 20)
+
 const isRoundTime = (value: unknown): value is number | null =>
   value === null ||
   (typeof value === 'number' &&
@@ -61,6 +64,7 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
       Number(value.startingMoney) >= 800 &&
       Number(value.startingMoney) <= 16000)) &&
   (value.roundTimeMinutes === undefined || isRoundTime(value.roundTimeMinutes)) &&
+  (value.freezeTimeSeconds === undefined || isFreezeTime(value.freezeTimeSeconds)) &&
   (value.requirePguard === undefined || typeof value.requirePguard === 'boolean') &&
   (value.technicalTimeouts === undefined || typeof value.technicalTimeouts === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
@@ -134,8 +138,12 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   const roundTimeMinutes = value.roundTimeMinutes
   if (roundTimeMinutes !== undefined && !isRoundTime(roundTimeMinutes))
     throw new Error('Invalid round time')
+  const freezeTimeSeconds = value.freezeTimeSeconds
+  if (freezeTimeSeconds !== undefined && !isFreezeTime(freezeTimeSeconds))
+    throw new Error('Invalid freeze time')
   return {
     ...(roundTimeMinutes === undefined ? {} : { roundTimeMinutes }),
+    ...(freezeTimeSeconds === undefined ? {} : { freezeTimeSeconds }),
     ...(value.requirePguard === true ? { requirePguard: true } : {}),
     ...(technicalTimeouts === undefined ? {} : { technicalTimeouts }),
     ...(friendlyFire === undefined ? {} : { friendlyFire }),
@@ -163,6 +171,10 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
   if (value.roundTimeMinutes !== undefined) {
     if (!isRoundTime(value.roundTimeMinutes)) throw new Error('Invalid round time')
     update.roundTimeMinutes = value.roundTimeMinutes
+  }
+  if (value.freezeTimeSeconds !== undefined) {
+    if (!isFreezeTime(value.freezeTimeSeconds)) throw new Error('Invalid freeze time')
+    update.freezeTimeSeconds = value.freezeTimeSeconds
   }
   if (value.technicalTimeouts !== undefined) {
     if (typeof value.technicalTimeouts !== 'boolean') throw new Error('Invalid technical timeout setting')

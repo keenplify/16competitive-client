@@ -18,6 +18,8 @@ import type { MatchmakingMap } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
 import { FindMatchButton } from './FindMatchButton'
 import { useCustomGamesStore } from './custom-games.store'
+import { savedFreezeTime } from './room-freeze-time-preference'
+import { useAuthStore } from '../auth/auth.store'
 import { useMatchmakingStore } from './matchmaking.store'
 import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 import { useTranslation } from '../i18n/i18n'
@@ -44,6 +46,7 @@ export function CreateCustomGameModal({
   const vipLocked = vip?.customGamesVipOnly === true && !vip.active
   const close = useCustomGamesStore((state) => state.closeCreateModal)
   const createRoom = useCustomGamesStore((state) => state.createRoom)
+  const freezeTime = savedFreezeTime(useAuthStore((state) => state.session?.player.id))
   const error = useCustomGamesStore((state) => state.error)
   const [name, setName] = useState(t('customGames.defaultName'))
   const availableModes = roomModeChoices(
@@ -82,6 +85,8 @@ export function CreateCustomGameModal({
       name: name.trim() || t('customGames.defaultName'),
       mode: selectedMode,
       mapId: selectedMapId,
+      // The owner's last freeze time on this device carries into the new room.
+      ...(selectedMode !== 'ffa' && freezeTime !== null ? { freezeTimeSeconds: freezeTime } : {}),
       ...(password ? { password } : {})
     }).then((created) => {
       setSubmitting(false)

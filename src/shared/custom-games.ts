@@ -87,6 +87,8 @@ export interface CustomGameRoom {
   mapId: string
   startingMoney?: number
   roundTimeMinutes?: number | null
+  /** mp_freezetime in whole seconds; null keeps the mode default. */
+  freezeTimeSeconds?: number | null
   requirePguard?: boolean
   technicalTimeouts?: boolean
   friendlyFire?: boolean
@@ -148,6 +150,8 @@ export interface CustomGameSettings {
   botDifficulty?: BotDifficulty
   startingMoney?: number
   roundTimeMinutes?: number | null
+  /** mp_freezetime in whole seconds; null keeps the mode default. */
+  freezeTimeSeconds?: number | null
   requirePguard?: boolean
   technicalTimeouts?: boolean
   friendlyFire?: boolean
