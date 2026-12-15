@@ -24,7 +24,7 @@ vm.runInNewContext(
 const settings = { name: 'Custom match', mode: 'unrated', mapId: 'de_dust2' }
 
 test('desktop custom game creation and updates preserve round time and default reset', () => {
-  for (const roundTimeMinutes of [1, 1.92, 2.5, 9, null]) {
+  for (const roundTimeMinutes of [0.1, 1, 1.92, 2.5, 9, 60, null]) {
     assert.equal(
       exports.validateSettings({ ...settings, roundTimeMinutes }).roundTimeMinutes,
       roundTimeMinutes
@@ -39,7 +39,7 @@ test('desktop custom game creation and updates preserve round time and default r
 })
 
 test('IPC rejects invalid round timers rather than forwarding or silently dropping them', () => {
-  for (const roundTimeMinutes of [0, 0.99, 9.01, 2.555, NaN, Infinity, '2.5', {}, true]) {
+  for (const roundTimeMinutes of [0, 0.09, 60.01, 2.555, NaN, Infinity, '2.5', {}, true]) {
     assert.throws(
       () => exports.validateSettings({ ...settings, roundTimeMinutes }),
       /Invalid round time/

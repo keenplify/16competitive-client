@@ -45,8 +45,8 @@ const isRoundTime = (value: unknown): value is number | null =>
   value === null ||
   (typeof value === 'number' &&
     Number.isFinite(value) &&
-    value >= 1 &&
-    value <= 9 &&
+    value >= 0.1 &&
+    value <= 60 &&
     Math.abs(Math.round(value * 100) - value * 100) <= 1e-8)
 
 const isRoom = (value: unknown): value is CustomGameRoom =>

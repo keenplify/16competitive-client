@@ -112,6 +112,7 @@ export function RoomSettingsModal({
   )
     modes.push(currentChoice)
   const modeAvailable = modes.includes(mode)
+  const showModes = modes.length > 1 || !modeAvailable
   const allowsLegacyMode = mode !== 'cs13_3v3' && mode !== 'cs13_1v1'
   const allowsMoney = selectedMode !== 'ffa' && selectedMode !== 'arena'
   const allowsRoundTime = selectedMode !== 'ffa'
@@ -127,8 +128,8 @@ export function RoomSettingsModal({
     !customRoundTime ||
     (roundTime.trim() !== '' &&
       Number.isFinite(Number(roundTime)) &&
-      Number(roundTime) >= 1 &&
-      Number(roundTime) <= 9 &&
+      Number(roundTime) >= 0.1 &&
+      Number(roundTime) <= 60 &&
       Math.abs(Math.round(Number(roundTime) * 100) - Number(roundTime) * 100) <= 1e-8)
   const moneyValid =
     !allowsMoney ||
@@ -220,31 +221,34 @@ export function RoomSettingsModal({
                   onChange={(event) => setName(event.target.value)}
                 />
               </Field>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={t('customRoom.mode')}>
-                  <select
-                    className={fieldClass}
-                    value={mode}
-                    disabled={saving}
-                    onChange={(event) => {
-                      const nextMode = event.target.value as RoomModeChoice
-                      setMode(nextMode)
-                      if (!maps.some((map) => map.id === mapId && supportsChoice(map, nextMode)))
-                        setMapId(maps.find((map) => supportsChoice(map, nextMode))?.id ?? '')
-                    }}
-                  >
-                    {!modeAvailable && (
-                      <option value={mode} disabled hidden>
-                        {customModeName(mode, t)}
-                      </option>
-                    )}
-                    {modes.map((candidate) => (
-                      <option key={candidate} value={candidate}>
-                        {customModeName(candidate, t)}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
+              <div className={twMerge('grid gap-3', showModes && 'sm:grid-cols-2')}>
+                {/* One mode leaves nothing to choose. */}
+                {showModes && (
+                  <Field label={t('customRoom.mode')}>
+                    <select
+                      className={fieldClass}
+                      value={mode}
+                      disabled={saving}
+                      onChange={(event) => {
+                        const nextMode = event.target.value as RoomModeChoice
+                        setMode(nextMode)
+                        if (!maps.some((map) => map.id === mapId && supportsChoice(map, nextMode)))
+                          setMapId(maps.find((map) => supportsChoice(map, nextMode))?.id ?? '')
+                      }}
+                    >
+                      {!modeAvailable && (
+                        <option value={mode} disabled hidden>
+                          {customModeName(mode, t)}
+                        </option>
+                      )}
+                      {modes.map((candidate) => (
+                        <option key={candidate} value={candidate}>
+                          {customModeName(candidate, t)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
                 <Field label={t('customRoom.map')}>
                   <select
                     className={fieldClass}
@@ -442,8 +446,8 @@ export function RoomSettingsModal({
                   <input
                     type="number"
                     className={fieldClass}
-                    min={1}
-                    max={9}
+                    min={0.1}
+                    max={60}
                     step={0.01}
                     required={customRoundTime}
                     disabled={saving || !customRoundTime}
