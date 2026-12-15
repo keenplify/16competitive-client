@@ -1365,8 +1365,17 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     },
 
     respondReady: async (accepted) => {
-      if (accepted && !(await ensureRequiredWebHelper(() => void get().respondReady(true), true)))
-        return
+      if (accepted && webHelperRequiredByCommunity()) {
+        // Show the button as busy while the helper is rechecked, so a click is never silent.
+        const checking = get().match?.matchId
+        if (!checking || get().queueStatus !== 'ready_check' || get().readyResponse !== 'pending')
+          return
+        set({ readyResponse: 'sending', error: null })
+        const ready = await ensureRequiredWebHelper(() => void get().respondReady(true), true)
+        if (get().match?.matchId !== checking || get().readyResponse !== 'sending') return
+        set({ readyResponse: 'pending' })
+        if (!ready) return
+      }
       const matchId = get().match?.matchId
       const previousResponse = get().readyResponse
       const declineAt = get().readyDeclineAvailableAt

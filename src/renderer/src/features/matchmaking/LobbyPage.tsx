@@ -617,7 +617,8 @@ export function LobbyPage(): JSX.Element {
           </LauncherWindow>
         </div>
       )}
-      {matchNeedsAttention && <MatchReadyOverlay />}
+      {/* Held until the ready check opens: before that its buttons cannot answer. */}
+      {queueStatus === 'ready_check' && <MatchReadyOverlay />}
       {!requiresGameSetup &&
         !completedMatch &&
         queueStatus === 'idle' &&

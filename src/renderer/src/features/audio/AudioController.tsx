@@ -164,9 +164,11 @@ export function AudioController({
 
   useEffect(() => {
     const matchId = match?.matchId ?? null
+    // The ready-check popup is held while the check is prepared; so is its sound.
+    if (matchId && queueStatus === 'match_found') return
     if (matchId && matchId !== previousMatchId.current) launcherAudio.playSfx('matchFound')
     previousMatchId.current = matchId
-  }, [match?.matchId])
+  }, [match?.matchId, queueStatus])
 
   useEffect(() => {
     if (readyResponse === 'accepted' && previousReadyResponse.current !== 'accepted') {
