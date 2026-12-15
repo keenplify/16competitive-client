@@ -709,8 +709,13 @@ fn session_request_error(error: ureq::Error) -> String {
     }
     #[cfg(not(target_os = "linux"))]
     {
-        let _ = error;
-        "Setup or match handoff expired; try again from the web page".into()
+        // Only a refusal by the server means the link is spent. A request that never got an
+        // answer used to be reported as expired too, which sent players looking for a new link.
+        match error {
+            ureq::Error::Transport(_) => "Could not reach the game service. Check your internet connection, then press Launch again on the web page.",
+            ureq::Error::Status(status, _) if status == 429 || status >= 500 => "The game service is busy. Wait a moment, then press Launch again on the web page.",
+            _ => "Setup or match handoff expired; try again from the web page",
+        }.into()
     }
 }
 
