@@ -43,6 +43,7 @@ import { roomModeChoice } from './winter-ffa-label'
 import { customModeName } from './custom-mode-name'
 import { CreateCustomGameModal } from './CreateCustomGameModal'
 import { JoinCustomGameModal } from './JoinCustomGameModal'
+import { useWebHelperPromptStore } from './web-helper-prompt.store'
 import { useCustomGamesStore } from './custom-games.store'
 import { useMatchmakingStore } from './matchmaking.store'
 import { useFriendsStore } from '../friends/friends.store'
@@ -657,7 +658,7 @@ export function CustomGamesPanel({
                         <p
                           className={`mt-1 truncate font-mono text-[10px] ${serverTextClass(latencyMs, serverNode?.available ?? false)}`}
                         >
-                          {serverLabel} · {latencyMs === null ? 'No ping' : `${latencyMs} ms`}
+                          {serverLabel}
                         </p>
                       </div>
                       <span className="hidden text-xs text-neutral-300 md:block">
@@ -668,9 +669,9 @@ export function CustomGamesPanel({
                       </span>
                       <span
                         className={`hidden truncate font-mono text-xs md:block ${serverTextClass(latencyMs, serverNode?.available ?? false)}`}
-                        title={`${serverLabel} · ${latencyMs === null ? 'No ping' : `${latencyMs} ms`}`}
+                        title={serverLabel}
                       >
-                        {serverLabel} · {latencyMs === null ? 'No ping' : `${latencyMs} ms`}
+                        {serverLabel}
                       </span>
                       <span className="hidden font-mono text-xs text-neutral-300 md:block">
                         {candidate.members.length}/
@@ -702,7 +703,9 @@ export function CustomGamesPanel({
                             if (
                               candidate.hasPassword ||
                               candidate.requirePguard ||
-                              (isWebRuntime() && candidate.mode.startsWith('cs13_'))
+                              (isWebRuntime() &&
+                                candidate.mode.startsWith('cs13_') &&
+                                !useWebHelperPromptStore.getState().nativeReady)
                             )
                               setPasswordRoom(candidate)
                             else void joinRoom(candidate.id, undefined, candidate.hostApiUrl)
