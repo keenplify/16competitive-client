@@ -91,11 +91,16 @@ export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps)
               onChange={(event) => setPassword(event.target.value)}
             />
           </label>}
-          {error && <p className="mt-3 text-sm text-red-400">{error} {customRoomErrorOffersTopUp(error, t) && <TopUpNow />}</p>}
+          {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
           <footer className="mt-6 flex justify-end gap-3 border-t border-white/10 pt-5">
-            <Button type="submit" disabled={(room.hasPassword && !password) || Boolean(needsSetup) || submitting}>
-              {t('pguard.join')}
-            </Button>
+            {/* Joining cannot work until the player tops up, so that is the only action offered. */}
+            {error && customRoomErrorOffersTopUp(error, t) ? (
+              <TopUpNow onOpen={onClose} />
+            ) : (
+              <Button type="submit" disabled={(room.hasPassword && !password) || Boolean(needsSetup) || submitting}>
+                {t('pguard.join')}
+              </Button>
+            )}
           </footer>
         </form>
       </ModalDialog>
