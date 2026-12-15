@@ -16,49 +16,40 @@ test('occupied room host accepts its own origin and rejects unregistered origins
   assert.throws(() => registeredRoomOrigin([], publicApiUrl))
 })
 
-test('a missing saved server falls back to the nearest responding region', async () => {
+test('rooms from every server are listed, selected server first and the rest by ping', async () => {
   const calls = []
-  const rooms = { rooms: [{ id: 'room' }], betting: null }
+  const room = (id, hostNodeId) => ({ id, hostNodeId })
   const result = await loadCustomGameList(
-    [node('far', 240), node('nearest', 30), node('unknown', null)],
-    'retired-node-id',
+    [node('far', 240), node('unknown', null), node('selected', 120), node('nearest', 30)],
+    'selected',
     async ({ id }) => {
       calls.push(id)
-      return rooms
+      return { rooms: [room(`${id}-1`, id), room(`${id}-2`, id)], betting: null }
     }
   )
-  assert.deepEqual(calls, ['nearest'])
-  assert.equal(result, rooms)
-})
-
-test('a reachable selected server keeps its filter even when another region is nearer', async () => {
-  const calls = []
+  assert.deepEqual(calls.sort(), ['far', 'nearest', 'selected', 'unknown'])
   assert.deepEqual(
-    await loadCustomGameList(
-      [node('nearest', 30), node('selected', 240)],
-      'selected',
-      async ({ id }) => {
-        calls.push(id)
-        return { rooms: [], betting: null }
-      }
-    ),
-    { rooms: [], betting: null }
+    result.rooms.map(({ id }) => id),
+    ['selected-1', 'selected-2', 'nearest-1', 'nearest-2', 'far-1', 'far-2', 'unknown-1', 'unknown-2']
   )
-  assert.deepEqual(calls, ['selected'])
 })
 
-test('a stale discovery entry that fails HTTP falls back through measured regions', async () => {
-  const calls = []
-  await loadCustomGameList(
-    [node('unknown', null), node('far', 240), node('nearest', 30), node('saved', 50)],
-    'saved',
-    async ({ id }) => {
-      calls.push(id)
-      if (id !== 'far') throw new Error('offline')
-      return { rooms: [], betting: null }
-    }
-  )
-  assert.deepEqual(calls, ['saved', 'nearest', 'far'])
+test('a retired or offline selected server still lists the other servers by ping', async () => {
+  const room = (id, hostNodeId) => ({ id, hostNodeId })
+  for (const selection of ['retired-node-id', 'saved']) {
+    const result = await loadCustomGameList(
+      [node('far', 240), node('saved', 50), node('nearest', 30)],
+      selection,
+      async ({ id }) => {
+        if (id === 'saved') throw new Error('offline')
+        return { rooms: [room(id, id)], betting: null }
+      }
+    )
+    assert.deepEqual(
+      result.rooms.map(({ id }) => id),
+      ['nearest', 'far']
+    )
+  }
 })
 
 test('match capacity does not prevent browsing existing rooms', async () => {
@@ -156,7 +147,9 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
         useWebHelperPromptStore: (select) => select({ nativeReady: false })
       },
       './custom-games.store': { useCustomGamesStore: (select) => select({}) },
-      './custom-room-top-up': { customRoomErrorOffersTopUp: () => false }
+      './custom-room-top-up': { customRoomErrorOffersTopUp: () => false },
+      './room-freeze-time-preference': { savedFreezeTime: () => null },
+      '../auth/auth.store': { useAuthStore: (select) => select({ session: null }) }
     }
     const exports = {}
     new Function('require', 'exports', source)((name) => dependencies[name] ?? {}, exports)

@@ -749,6 +749,11 @@ export const submitManualPayment = async (id: unknown, senderName: unknown, refe
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(validateTransferDetails(senderName, reference))
+    }).catch((error: unknown) => {
+      // Only the message crosses IPC, and the renderer explains this refusal by its code.
+      if ((error as ApiError)?.code === 'PAYMENT_REFERENCE_USED')
+        throw new Error('PAYMENT_REFERENCE_USED')
+      throw error
     })
   )
 export const cancelManualPayment = async (id: unknown) =>

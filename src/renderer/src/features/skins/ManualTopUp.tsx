@@ -10,7 +10,7 @@ import type { ManualOrder } from '../../../../shared/payments'
 
 export function ManualTransferPopup({ order }: { order: ManualOrder }): JSX.Element {
   const { t, language } = useTranslation()
-  const { busy, error, senderName, reference, setTransferDetails, manualAction, closeDetails } =
+  const { busy, error, referenceUsed, senderName, reference, setTransferDetails, manualAction, closeDetails } =
     usePaymentsStore()
   const load = usePaymentsStore((state) => state.load)
   // Such a transfer is credited without a review, so watch for it quietly.
@@ -162,7 +162,7 @@ export function ManualTransferPopup({ order }: { order: ManualOrder }): JSX.Elem
               )}
             </div>
             <div className="h-16 overflow-y-auto text-sm text-rose-300" role="status">
-              {error && t('payments.manualError')}
+              {error && t(referenceUsed ? 'payments.referenceUsed' : 'payments.manualError')}
             </div>
           </div>
         </div>

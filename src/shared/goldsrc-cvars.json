@@ -46,5 +46,277 @@
   "net_graph": [
     0,
     3
+  ],
+  "gamma": [
+    1,
+    3
+  ],
+  "brightness": [
+    0,
+    1000
+  ],
+  "texgamma": [
+    1,
+    3
+  ],
+  "gl_overbright": [
+    0,
+    1
+  ],
+  "gl_dither": [
+    0,
+    1
+  ],
+  "gl_polyoffset": [
+    0,
+    25
+  ],
+  "gl_flipmatrix": [
+    0,
+    1
+  ],
+  "gl_ztrick": [
+    0,
+    1
+  ],
+  "gl_max_size": [
+    128,
+    2048
+  ],
+  "gl_spriteblend": [
+    0,
+    1
+  ],
+  "gl_vsync": [
+    0,
+    1
+  ],
+  "gl_fog": [
+    0,
+    1
+  ],
+  "fps_max": [
+    20,
+    1000
+  ],
+  "fps_override": [
+    0,
+    1
+  ],
+  "viewsize": [
+    30,
+    120
+  ],
+  "fastsprites": [
+    0,
+    2
+  ],
+  "r_dynamic": [
+    0,
+    1
+  ],
+  "r_detailtextures": [
+    0,
+    1
+  ],
+  "r_decals": [
+    0,
+    4096
+  ],
+  "mp_decals": [
+    0,
+    4096
+  ],
+  "max_smokepuffs": [
+    0,
+    500
+  ],
+  "max_shells": [
+    0,
+    500
+  ],
+  "cl_himodels": [
+    0,
+    1
+  ],
+  "cl_minmodels": [
+    0,
+    1
+  ],
+  "cl_shadows": [
+    0,
+    1
+  ],
+  "cl_corpsestay": [
+    0,
+    600
+  ],
+  "cl_weather": [
+    0,
+    3
+  ],
+  "cl_bob": [
+    0,
+    0.05
+  ],
+  "cl_bobcycle": [
+    0.1,
+    2
+  ],
+  "cl_bobup": [
+    0,
+    1
+  ],
+  "crosshair": [
+    0,
+    1
+  ],
+  "cl_observercrosshair": [
+    0,
+    1
+  ],
+  "hud_fastswitch": [
+    0,
+    1
+  ],
+  "hud_drawhistory_time": [
+    0,
+    10
+  ],
+  "hud_saytext_time": [
+    0,
+    30
+  ],
+  "hud_takesshots": [
+    0,
+    1
+  ],
+  "hud_capturemouse": [
+    0,
+    1
+  ],
+  "scr_centertime": [
+    0,
+    10
+  ],
+  "scr_conspeed": [
+    0,
+    10000
+  ],
+  "net_graphpos": [
+    0,
+    3
+  ],
+  "net_graphwidth": [
+    0,
+    1000
+  ],
+  "net_scale": [
+    1,
+    20
+  ],
+  "m_pitch": [
+    0.001,
+    0.1
+  ],
+  "m_yaw": [
+    0.001,
+    0.1
+  ],
+  "m_filter": [
+    0,
+    1
+  ],
+  "m_forward": [
+    0,
+    10
+  ],
+  "m_side": [
+    0,
+    10
+  ],
+  "m_rawinput": [
+    0,
+    1
+  ],
+  "m_customaccel": [
+    0,
+    3
+  ],
+  "m_customaccel_scale": [
+    0,
+    1
+  ],
+  "m_customaccel_max": [
+    0,
+    100
+  ],
+  "m_customaccel_exponent": [
+    0,
+    10
+  ],
+  "m_mousespeed": [
+    0,
+    2
+  ],
+  "lookspring": [
+    0,
+    1
+  ],
+  "lookstrafe": [
+    0,
+    1
+  ],
+  "joystick": [
+    0,
+    1
+  ],
+  "cl_pitchup": [
+    0,
+    89
+  ],
+  "cl_pitchdown": [
+    0,
+    89
+  ],
+  "cl_pitchspeed": [
+    0,
+    1000
+  ],
+  "cl_yawspeed": [
+    0,
+    1000
+  ],
+  "cl_anglespeedkey": [
+    0,
+    10
+  ],
+  "cl_movespeedkey": [
+    0,
+    1
+  ],
+  "cl_upspeed": [
+    0,
+    1000
+  ],
+  "cl_vsmoothing": [
+    0,
+    1
+  ],
+  "mp3volume": [
+    0,
+    1
+  ],
+  "bgmvolume": [
+    0,
+    1
+  ],
+  "hisound": [
+    0,
+    1
+  ],
+  "suitvolume": [
+    0,
+    1
   ]
 }

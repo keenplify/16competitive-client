@@ -19,54 +19,48 @@ export interface CustomGameListResponse {
   betting: CustomGameBetting | null
 }
 
-/** Browse the selected region, recovering to the nearest responding region if it disappears. */
+/**
+ * Browse every region at once. Rooms on the selected server come first, then the
+ * other servers' rooms from the lowest ping to the highest; unmeasured servers are last.
+ */
 export async function loadCustomGameList(
   nodes: MatchmakingNode[],
   selectedNodeId: string | null | undefined,
   load: (node: MatchmakingNode) => Promise<CustomGameListResponse>
 ): Promise<CustomGameListResponse> {
-  if (selectedNodeId) {
-    const latency = (node: MatchmakingNode): number =>
-      typeof node.latencyMs === 'number' && Number.isFinite(node.latencyMs)
-        ? node.latencyMs
-        : Infinity
-    const candidates = [...nodes].sort(
-      (left, right) =>
-        Number(right.id === selectedNodeId) - Number(left.id === selectedNodeId) ||
-        latency(left) - latency(right)
-    )
-    for (const node of candidates) {
-      try {
-        // An empty room list is a successful response. Capacity does not prevent browsing.
-        return await load(node)
-      } catch (error) {
-        // Discovery can lag behind an outage. Try the next measured region.
-        console.warn('[CustomGames] list request failed', { nodeId: node.id, error })
-      }
-    }
-  } else {
-    const results = await Promise.allSettled(nodes.map(load))
-    results.forEach((result, index) => {
-      if (result.status === 'rejected')
-        console.warn('[CustomGames] list request failed', {
-          nodeId: nodes[index].id,
-          error: result.reason
-        })
-    })
-    const successful = results.filter(
-      (result): result is PromiseFulfilledResult<CustomGameListResponse> =>
-        result.status === 'fulfilled'
-    )
-    if (successful.length > 0) {
-      return {
-        rooms: [
-          ...new Map(
-            successful.flatMap(({ value }) => value.rooms).map((room) => [room.id, room])
-          ).values()
-        ],
-        betting: successful.find(({ value }) => value.betting !== null)?.value.betting ?? null
-      }
-    }
+  const latency = (node: MatchmakingNode): number =>
+    typeof node.latencyMs === 'number' && Number.isFinite(node.latencyMs)
+      ? node.latencyMs
+      : Infinity
+  const ordered = [...nodes].sort(
+    (left, right) =>
+      Number(right.id === selectedNodeId) - Number(left.id === selectedNodeId) ||
+      latency(left) - latency(right)
+  )
+  // An empty room list is a successful response. Capacity does not prevent browsing.
+  const results = await Promise.allSettled(ordered.map(load))
+  results.forEach((result, index) => {
+    if (result.status === 'rejected')
+      console.warn('[CustomGames] list request failed', {
+        nodeId: ordered[index].id,
+        error: result.reason
+      })
+  })
+  const successful = results.filter(
+    (result): result is PromiseFulfilledResult<CustomGameListResponse> =>
+      result.status === 'fulfilled'
+  )
+  if (successful.length === 0) throw new Error(CUSTOM_GAME_LIST_UNAVAILABLE)
+  const rank = new Map(ordered.map((node, index) => [node.id, index]))
+  const position = (room: CustomGameRoom): number => rank.get(room.hostNodeId) ?? ordered.length
+  const rooms = [
+    ...new Map(
+      successful.flatMap(({ value }) => value.rooms).map((room) => [room.id, room])
+    ).values()
+  ]
+  return {
+    // The sort is stable, so each server keeps the order its API returned.
+    rooms: rooms.sort((left, right) => position(left) - position(right)),
+    betting: successful.find(({ value }) => value.betting !== null)?.value.betting ?? null
   }
-  throw new Error(CUSTOM_GAME_LIST_UNAVAILABLE)
 }

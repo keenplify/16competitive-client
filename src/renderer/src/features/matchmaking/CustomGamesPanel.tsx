@@ -545,7 +545,7 @@ export function CustomGamesPanel({
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden border border-white/15 bg-neutral-950/85">
             <div className="flex items-center justify-between gap-3 border-b border-white/15 bg-white/5 px-4 py-2">
               <h3 className="text-sm font-bold tracking-wide text-white uppercase">
-                {selectedNodeId === null ? 'Rooms across all servers' : 'Rooms on this server'}
+                Rooms across all servers
               </h3>
               <div className="flex items-center gap-2">
                 <FindMatchButton
@@ -614,9 +614,7 @@ export function CustomGamesPanel({
                 <div className="flex min-h-full flex-col items-center justify-center px-4 py-10 text-center">
                   <p className="text-sm font-semibold text-neutral-300">No rooms found</p>
                   <p className="mt-1 text-xs text-neutral-500">
-                    {selectedNodeId === null
-                      ? 'Create the first room on any available server.'
-                      : 'Create the first room on this server.'}
+                    Create the first room on any available server.
                   </p>
                 </div>
               )}

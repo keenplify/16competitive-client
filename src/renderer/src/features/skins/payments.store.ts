@@ -35,6 +35,8 @@ interface PaymentsState {
   snapshot: PaymentSnapshot | null
   busy: boolean
   error: boolean
+  /** The transfer reference is already claimed by another top-up. */
+  referenceUsed: boolean
   initialize: (ownerId: string | null) => void
   show: () => void
   toggle: () => void
@@ -93,7 +95,7 @@ export const usePaymentsStore = create<PaymentsState>((set, get) => ({
       : undefined
     const usd = method?.localAmounts ? 1 : usdFromPCash(amount)
     if (!ownerId || busy || (action === 'create' && (usd === null || localMinor === null))) return
-    set({ busy: true, error: false })
+    set({ busy: true, error: false, referenceUsed: false })
     const current = () =>
       get().ownerId === ownerId && useAuthStore.getState().session?.player.id === ownerId
     try {
@@ -126,9 +128,13 @@ export const usePaymentsStore = create<PaymentsState>((set, get) => ({
         }))
       const snapshot = await window.api.skins.payments()
       if (current()) set({ snapshot })
-    } catch {
+    } catch (error) {
       if (current()) {
-        set({ error: true })
+        set({
+          error: true,
+          referenceUsed:
+            error instanceof Error && error.message.includes('PAYMENT_REFERENCE_USED')
+        })
         try {
           const snapshot = await window.api.skins.payments()
           if (current()) set({ snapshot })
@@ -146,6 +152,7 @@ export const usePaymentsStore = create<PaymentsState>((set, get) => ({
   snapshot: null,
   busy: false,
   error: false,
+  referenceUsed: false,
   initialize(ownerId) {
     if (get().ownerId === ownerId) return
     set({

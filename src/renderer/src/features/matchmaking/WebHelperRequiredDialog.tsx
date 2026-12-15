@@ -43,6 +43,21 @@ const platforms: {
  * Shown when a community requires the Web Helper and a web player tries to queue or use a
  * custom room without it. It closes itself as soon as the helper is found.
  */
+/** Only the player's own system; every system when it cannot be told (a phone, say). */
+function ownPlatforms(): typeof platforms {
+  const system = `${navigator.platform} ${navigator.userAgent}`
+  const own = /android|iphone|ipad/i.test(system)
+    ? null
+    : /win/i.test(navigator.platform)
+      ? 'windows'
+      : /mac/i.test(navigator.platform)
+        ? 'mac'
+        : /linux/i.test(system)
+          ? 'linux'
+          : null
+  return own ? platforms.filter(({ id }) => id === own) : platforms
+}
+
 export function WebHelperRequiredDialog(): JSX.Element {
   const { t } = useTranslation()
   const theme = useEffectiveLauncherTheme()
@@ -117,7 +132,7 @@ export function WebHelperRequiredDialog(): JSX.Element {
             <WebHelperSetup instructionsOnly className="mt-3" />
           ) : (
             <ul className="mt-3 space-y-3">
-              {platforms.map(({ id, files }) => (
+              {ownPlatforms().map(({ id, files }) => (
                 <li key={id} className="flex flex-wrap items-center justify-between gap-3">
                   <p className="min-w-0 flex-1 basis-64 text-sm leading-6 text-neutral-300">
                     {t(`webHelperRequired.${id}`)}

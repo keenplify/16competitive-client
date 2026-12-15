@@ -43,6 +43,8 @@ export const paymentTranslations = {
     'payments.order': 'Request ID',
     'payments.back': 'Back to amounts',
     'payments.details': 'View details',
+    'payments.referenceUsed':
+      'This reference is already claimed by another top-up, so it cannot be used again. Check the first 5 characters of your own transfer reference. If they are correct, contact support with your receipt.',
     'payments.manualError':
       'Could not update this transfer. Reload the list and check its status. If the reference was already used, contact support.',
     'payments.manual.AWAITING_TRANSFER': 'Awaiting your transfer',
@@ -123,6 +125,8 @@ export const paymentTranslations = {
     'payments.order': 'Номер запроса',
     'payments.back': 'Назад к суммам',
     'payments.details': 'Подробнее',
+    'payments.referenceUsed':
+      'Этот номер перевода уже использован в другом пополнении, повторно его применить нельзя. Проверьте первые 5 символов номера своего перевода. Если они верны, обратитесь в поддержку с чеком.',
     'payments.manualError':
       'Не удалось обновить перевод. Обновите список и проверьте статус. Если номер уже использован, обратитесь в поддержку.',
     'payments.manual.AWAITING_TRANSFER': 'Ожидается ваш перевод',
@@ -204,6 +208,8 @@ export const paymentTranslations = {
     'payments.order': 'Request ID',
     'payments.back': 'Bumalik sa halaga',
     'payments.details': 'Tingnan ang detalye',
+    'payments.referenceUsed':
+      'Na-claim na ang reference na ito sa ibang top-up kaya hindi na ito magagamit ulit. I-check ang unang 5 character ng reference ng sarili mong transfer. Kung tama, i-contact ang support at ipakita ang resibo mo.',
     'payments.manualError':
       'Hindi na-update ang transfer. I-reload ang listahan at tingnan ang status. Kung nagamit na ang reference, kontakin ang support.',
     'payments.manual.AWAITING_TRANSFER': 'Hinihintay ang iyong transfer',
@@ -284,6 +290,8 @@ export const paymentTranslations = {
     'payments.order': 'รหัสคำขอ',
     'payments.back': 'กลับไปเลือกจำนวนเงิน',
     'payments.details': 'ดูรายละเอียด',
+    'payments.referenceUsed':
+      'หมายเลขอ้างอิงนี้ถูกใช้กับการเติมเงินรายการอื่นแล้ว จึงใช้ซ้ำไม่ได้ ตรวจสอบ 5 ตัวแรกของหมายเลขอ้างอิงการโอนของคุณ หากถูกต้องแล้ว โปรดติดต่อฝ่ายสนับสนุนพร้อมใบเสร็จ',
     'payments.manualError':
       'อัปเดตการโอนไม่สำเร็จ โหลดรายการใหม่และตรวจสอบสถานะ หากใช้เลขอ้างอิงแล้ว โปรดติดต่อฝ่ายช่วยเหลือ',
     'payments.manual.AWAITING_TRANSFER': 'รอการโอนจากคุณ',
@@ -365,6 +373,8 @@ export const paymentTranslations = {
     'payments.order': 'ID permintaan',
     'payments.back': 'Kembali ke jumlah',
     'payments.details': 'Lihat detail',
+    'payments.referenceUsed':
+      'Referensi ini sudah diklaim oleh top-up lain sehingga tidak bisa dipakai lagi. Periksa 5 karakter pertama referensi transfer Anda sendiri. Jika sudah benar, hubungi dukungan dengan bukti transfer Anda.',
     'payments.manualError':
       'Transfer gagal diperbarui. Muat ulang dan periksa status. Jika referensi sudah digunakan, hubungi dukungan.',
     'payments.manual.AWAITING_TRANSFER': 'Menunggu transfer Anda',
@@ -445,6 +455,8 @@ export const paymentTranslations = {
     'payments.order': 'अनुरोध ID',
     'payments.back': 'राशि पर वापस जाएँ',
     'payments.details': 'विवरण देखें',
+    'payments.referenceUsed':
+      'यह रेफ़रेंस किसी दूसरे टॉप-अप में पहले ही इस्तेमाल हो चुका है, इसलिए दोबारा इस्तेमाल नहीं हो सकता। अपने ट्रांसफ़र रेफ़रेंस के पहले 5 अक्षर जाँचें। अगर वे सही हैं, तो रसीद के साथ सपोर्ट से संपर्क करें।',
     'payments.manualError':
       'ट्रांसफ़र अपडेट नहीं हुआ। सूची फिर लोड करके स्थिति जाँचें। संदर्भ पहले इस्तेमाल हो चुका हो तो सहायता से संपर्क करें।',
     'payments.manual.AWAITING_TRANSFER': 'आपके ट्रांसफ़र की प्रतीक्षा',
@@ -526,6 +538,8 @@ export const paymentTranslations = {
     'payments.order': 'ID do pedido',
     'payments.back': 'Voltar aos valores',
     'payments.details': 'Ver detalhes',
+    'payments.referenceUsed':
+      'Esta referência já foi usada em outra recarga e não pode ser usada de novo. Confira os 5 primeiros caracteres da referência da sua transferência. Se estiverem corretos, fale com o suporte e envie o comprovante.',
     'payments.manualError':
       'Não foi possível atualizar. Recarregue e confira o status. Se a referência já foi usada, contate o suporte.',
     'payments.manual.AWAITING_TRANSFER': 'Aguardando sua transferência',
@@ -604,6 +618,8 @@ export const paymentTranslations = {
     'payments.order': '申請ID',
     'payments.back': '金額選択に戻る',
     'payments.details': '詳細を表示',
+    'payments.referenceUsed':
+      'この参照番号は別のチャージで使用済みのため、再度使用できません。ご自身の送金の参照番号の先頭5文字を確認してください。正しい場合は、領収書を添えてサポートにお問い合わせください。',
     'payments.manualError':
       '更新できませんでした。一覧を再読み込みして状態を確認してください。取引番号が使用済みの場合はサポートへご連絡ください。',
     'payments.manual.AWAITING_TRANSFER': '送金待ち',
