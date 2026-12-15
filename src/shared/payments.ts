@@ -272,6 +272,8 @@ export interface ManualOrder {
   senderName: string | null
   reviewNote: string | null
   createdAt: string
+  /** The server wants the whole transfer reference, not its first five characters. */
+  fullReference?: boolean
 }
 export interface ManualSnapshot {
   methods: ManualMethod[]
@@ -341,6 +343,7 @@ export const parseManualOrder = (value: unknown): ManualOrder => {
     pCashAmount: integer(o.pCashAmount, 1000000),
     transferMinor: integer(o.transferMinor, 1000000000),
     status: o.status as ManualOrder['status'],
+    ...(o.fullReference === true ? { fullReference: true } : {}),
     reference: o.reference === null ? null : text(o.reference, 120),
     senderName: o.senderName === null ? null : text(o.senderName, 120),
     reviewNote: o.reviewNote === null ? null : text(o.reviewNote, 500),
@@ -367,7 +370,8 @@ export const parseManualSnapshot = (value: unknown): ManualSnapshot => {
 export const validateTransferDetails = (senderName: unknown, reference: unknown) => {
   const sender = text(senderName, 120).trim(),
     ref = text(reference, 120).trim()
-  if (!sender || ref.length !== 5) throw new Error('INVALID_PAYMENT_DETAILS')
+  // Five characters is the older prefix rule; the form asks for what the order needs.
+  if (!sender || ref.length < 5 || ref.length > 64) throw new Error('INVALID_PAYMENT_DETAILS')
   return { senderName: sender, reference: ref }
 }
 

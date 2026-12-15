@@ -118,18 +118,26 @@ export function ManualTransferPopup({ order }: { order: ManualOrder }): JSX.Elem
                     disabled={busy}
                   />
                   <TextField
-                    label={t('payments.referencePrefix')}
+                    label={t(
+                      order.fullReference ? 'payments.referenceFull' : 'payments.referencePrefix'
+                    )}
                     value={reference}
                     onChange={(event) => setTransferDetails('reference', event.target.value)}
-                    minLength={5}
-                    maxLength={5}
+                    minLength={order.fullReference ? 8 : 5}
+                    maxLength={order.fullReference ? 64 : 5}
                     required
                     disabled={busy}
                   />
                   <Button
                     type="submit"
                     className="min-h-11 w-full"
-                    disabled={busy || !senderName.trim() || reference.trim().length !== 5}
+                    disabled={
+                      busy ||
+                      !senderName.trim() ||
+                      (order.fullReference
+                        ? reference.trim().length < 8
+                        : reference.trim().length !== 5)
+                    }
                   >
                     {t('payments.sent')}
                   </Button>
