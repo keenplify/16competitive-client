@@ -1,6 +1,11 @@
 import { isWebRuntime as pguardWebRuntime } from '../../web-runtime'
 import { verifyInstalledNativeHelper } from './native-helper-action'
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
+import {
+  demandWebHelper,
+  ensureRequiredWebHelper,
+  isWebHelperRequiredError
+} from './web-helper-required.store'
 import { toast } from 'react-toastify'
 import { translate, useLanguageStore } from '../i18n/i18n'
 import { friendlyFireMessage } from './friendly-fire-message'
@@ -321,6 +326,7 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     }
   },
   createRoom: async (settings) => {
+    if (!(await ensureRequiredWebHelper(() => void get().createRoom(settings)))) return false
     set({ error: null })
     const feedback = toast.loading(
       translate(useLanguageStore.getState().language, 'customRoom.saving')
@@ -339,6 +345,14 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
       await get().refresh()
       return true
     } catch (error) {
+      if (isWebHelperRequiredError(error)) {
+        // The server last saw the helper too long ago; look for it again.
+        demandWebHelper()
+        const reason = translate(useLanguageStore.getState().language, 'webHelperRequired.title')
+        set({ error: reason })
+        toast.update(feedback, { render: reason, type: 'error', isLoading: false, autoClose: 5000 })
+        return false
+      }
       if (
         error instanceof Error &&
         error.message.includes('Leave your current custom game first')
@@ -404,6 +418,8 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     }
   },
   joinRoom: async (roomId, password, hostApiUrl) => {
+    if (!(await ensureRequiredWebHelper(() => void get().joinRoom(roomId, password, hostApiUrl))))
+      return false
     const t = (key: 'pguard.join' | 'pguard.joined' | 'pguard.roomSetup') => translate(useLanguageStore.getState().language, key)
     const feedback = toast.loading(t('pguard.join'))
     set({ error: null })
@@ -416,6 +432,14 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
       toast.update(feedback, { render: t('pguard.joined'), type: 'success', isLoading: false, autoClose: 3000 })
       return true
     } catch (error) {
+      if (isWebHelperRequiredError(error)) {
+        // The server last saw the helper too long ago; look for it again.
+        demandWebHelper()
+        const reason = translate(useLanguageStore.getState().language, 'webHelperRequired.title')
+        set({ error: reason, errorToast: feedback })
+        toast.update(feedback, { render: reason, type: 'error', isLoading: false, autoClose: 5000 })
+        return false
+      }
       const outdated = error instanceof Error && error.message.includes('PGUARD_REQUIRED')
       if (outdated && pguardWebRuntime())
         useWebHelperPromptStore.setState({ nativeReady: false, competitiveReady: false, status: 'outdated-rust' })

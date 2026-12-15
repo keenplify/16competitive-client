@@ -32,6 +32,7 @@ import './assets/toast.css'
 import { useEffect } from 'react'
 import { AlphaReleaseWatermark } from './components/AlphaReleaseWatermark'
 import { WebHelperController } from './features/matchmaking/WebHelperController'
+import { WebHelperRequiredDialog } from './features/matchmaking/WebHelperRequiredDialog'
 import { QueueWarmupNotice } from './features/matchmaking/QueueWarmupNotice'
 
 function App({ preserveMusic = false, partnerSignInOnly = false }: {
@@ -62,6 +63,7 @@ function App({ preserveMusic = false, partnerSignInOnly = false }: {
         <MatchAssetPreparation />
         <QueueWarmupNotice />
         <WebHelperController />
+        <WebHelperRequiredDialog />
         <AlphaReleaseWatermark />
         <SkinGiftOverlay />
         <RewardInboxController />

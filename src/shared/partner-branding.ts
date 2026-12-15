@@ -27,6 +27,8 @@ export interface PartnerBranding {
   disableEmailCollection?: boolean
   offerCs13Installer?: boolean
   hideNativeHelperSetup?: boolean
+  /** Web players must have the helper running to queue or use custom rooms. */
+  requireWebHelper?: boolean
   desktopAppEnabled?: boolean
   appName?: string | null
   appIcon?: PartnerAppIcon | null
@@ -237,6 +239,8 @@ export const parsePartnerBranding = (
     throw new Error("Invalid partner email collection setting.")
   if (value.hideNativeHelperSetup !== undefined && typeof value.hideNativeHelperSetup !== 'boolean')
     throw new Error('Invalid native helper setup visibility.')
+  if (value.requireWebHelper !== undefined && typeof value.requireWebHelper !== 'boolean')
+    throw new Error('Invalid Web Helper requirement.')
   if (value.desktopAppEnabled !== undefined && typeof value.desktopAppEnabled !== 'boolean')
     throw new Error('Invalid desktop download setting.')
   if (value.hideCommunityChat !== undefined && typeof value.hideCommunityChat !== 'boolean')
@@ -302,6 +306,7 @@ export const parsePartnerBranding = (
       disableEmailCollection: value.disableEmailCollection === true,
       offerCs13Installer: value.offerCs13Installer === true,
       hideNativeHelperSetup: value.hideNativeHelperSetup === true,
+      requireWebHelper: value.requireWebHelper === true,
       ...(value.hideCommunityChat !== undefined
         ? { hideCommunityChat: value.hideCommunityChat as boolean }
         : {}),

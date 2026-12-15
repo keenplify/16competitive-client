@@ -53,6 +53,11 @@ async function harness(overrides = {}, region = { selectedNodeId: 'local' }) {
   const mocks = {
     '../../web-runtime': { isWebRuntime: () => false },
     './native-helper-action': { verifyInstalledNativeHelper: async () => false },
+    './web-helper-required.store': {
+      ensureRequiredWebHelper: async () => true,
+      demandWebHelper: () => undefined,
+      isWebHelperRequiredError: () => false
+    },
     './web-helper-prompt.store': { useWebHelperPromptStore: { setState: () => undefined } },
     zustand: { create },
     './matchmaking-preferences': { saveMatchmakingPreferences: async () => {} },

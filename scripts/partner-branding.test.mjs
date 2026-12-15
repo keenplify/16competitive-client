@@ -35,6 +35,7 @@ const branding = {
   showPapamoGamesLogo: true,
   disableEmailCollection:false,
   hideNativeHelperSetup: false,
+  requireWebHelper: false,
   offerCs13Installer: false,
   customScoreboardEnabled: true,
   communityName: null,
@@ -330,4 +331,16 @@ test('reads the member shop policy and rejects a malformed one', () => {
   assert.throws(() => parseCommunityShop({ pcashOnly: true, pointsPerPcash: 100, pointsDisabled: 1 }))
   assert.throws(() => parseCommunityShop({ pcashOnly: true, pointsPerPcash: 0 }))
   assert.throws(() => parseCommunityShop({ pcashOnly: 'yes', pointsPerPcash: 100 }))
+})
+
+test('the Web Helper requirement is off unless the community turns it on', () => {
+  assert.equal(parsePartnerBranding({ branding }, origin).branding.requireWebHelper, false)
+  assert.equal(
+    parsePartnerBranding({ branding: { ...branding, requireWebHelper: true } }, origin)
+      .branding.requireWebHelper,
+    true
+  )
+  assert.throws(() =>
+    parsePartnerBranding({ branding: { ...branding, requireWebHelper: 'yes' } }, origin)
+  )
 })

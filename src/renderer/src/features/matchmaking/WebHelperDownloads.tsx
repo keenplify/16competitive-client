@@ -4,8 +4,8 @@ import { ButtonLink } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
 
 const releases = 'https://github.com/keenplify/16competitive-client/releases'
-const helperRelease = `${releases}/latest/download/`
-const macRelease = `${releases}/download/mac-helper-v${MAC_STANDALONE_HELPER_VERSION}/competitive16-web-helper-arm64.dmg`
+export const helperRelease = `${releases}/latest/download/`
+export const macRelease = `${releases}/download/mac-helper-v${MAC_STANDALONE_HELPER_VERSION}/competitive16-web-helper-arm64.dmg`
 
 export function WebHelperDownloads({
   onDownload

@@ -743,6 +743,12 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         break
       }
       case 'error':
+        if (event.code === 'WEB_HELPER_REQUIRED') {
+          // The server last saw the helper too long ago; look for it again.
+          set({ queueStatus: get().queueStatus === 'joining' ? 'idle' : get().queueStatus })
+          demandWebHelper()
+          break
+        }
         if (event.code === 'NOT_QUEUED') {
           const state = get()
           if (state.queueStatus === 'ready_check' || state.queueStatus === 'match_found') {
@@ -1279,6 +1285,8 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         selectedMode
       } = get()
       if (connectionStatus !== 'ready' || get().queueStatus !== 'idle') return
+      if (!(await ensureRequiredWebHelper(() => void get().joinQueue(options)))) return
+      if (get().connectionStatus !== 'ready' || get().queueStatus !== 'idle') return
       // Ask while the Join Queue click still has browser user activation.
       if (isWebRuntime() && 'Notification' in window && Notification.permission === 'default') {
         void Notification.requestPermission().catch(() => undefined)
@@ -1546,6 +1554,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
   }
 })
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
+import { demandWebHelper, ensureRequiredWebHelper } from './web-helper-required.store'
 
 useAuthStore.subscribe((state, previous) => {
   if (state.session?.player.id !== previous.session?.player.id) {

@@ -146,6 +146,11 @@ async function harness({
       usePCashBetsStore: { getState: () => ({ load: async () => {} }) }
     },
     '../../diagnostic-logs': { rendererMatchmakingDiagnostics: diagnostics },
+    './web-helper-required.store': {
+      ensureRequiredWebHelper: async () => true,
+      demandWebHelper: () => undefined,
+      isWebHelperRequiredError: () => false
+    },
     './web-helper-prompt.store': {
       useWebHelperPromptStore: { getState: () => ({ competitiveReady: false }) }
     },
