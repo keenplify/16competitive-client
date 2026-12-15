@@ -41,6 +41,11 @@ pub(crate) fn agent_builder() -> ureq::AgentBuilder {
     ureq::AgentBuilder::new().tls_config(config())
 }
 
+/// The same trust for the voice chat WebSocket.
+pub(crate) fn connector() -> tokio_tungstenite::Connector {
+    tokio_tungstenite::Connector::Rustls(config())
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -51,5 +56,6 @@ mod tests {
         #[cfg(windows)]
         assert!(super::roots().len() > bundled);
         let _ = super::agent_builder().build();
+        assert!(matches!(super::connector(), tokio_tungstenite::Connector::Rustls(_)));
     }
 }

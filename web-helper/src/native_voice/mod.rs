@@ -21,7 +21,7 @@ use std::{
 };
 use tokio::{sync::mpsc, time::timeout};
 use tokio_tungstenite::{
-    connect_async_with_config,
+    connect_async_tls_with_config,
     tungstenite::{protocol::WebSocketConfig, Message},
 };
 use webrtc::{
@@ -396,7 +396,7 @@ async fn run(
         .max_frame_size(Some(256 * 1024));
     let (socket, _) = timeout(
         Duration::from_secs(5),
-        connect_async_with_config(url.as_str(), Some(config), false),
+        connect_async_tls_with_config(url.as_str(), Some(config), false, Some(crate::tls::connector())),
     )
     .await
     .map_err(|_| "voice-connect-timeout")?
