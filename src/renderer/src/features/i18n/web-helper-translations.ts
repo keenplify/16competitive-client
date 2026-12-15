@@ -27,7 +27,7 @@ const en = {
   'webHelper.steamCredentialFallback':
     'Steam cannot safely pass this match’s credentials. Use Copy connection and paste the command into the Counter-Strike console.',
   'webHelperRequired.title': 'Web Helper required',
-  'webHelperRequired.body': '{community} requires the Web Helper to queue, create a room or join a room. Install it or start it. This window closes by itself once the helper is found.',
+  'webHelperRequired.body': '{{community}} requires the Web Helper to queue, create a room or join a room. Install it or start it. This window closes by itself once the helper is found.',
   'webHelperRequired.searching': 'Looking for your Web Helper…',
   'webHelperRequired.missing': 'Web Helper was not found on this device.',
   'webHelperRequired.check': 'Check again',
@@ -114,7 +114,7 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam не может корректно передать данные подключения этого матча. Нажмите «Копировать подключение» и вставьте команду в консоль Counter-Strike.',
     'webHelperRequired.title': 'Требуется Web Helper',
-    'webHelperRequired.body': '{community} требует Web Helper, чтобы встать в очередь, создать комнату или войти в неё. Установите или запустите его. Это окно закроется само, когда помощник будет найден.',
+    'webHelperRequired.body': '{{community}} требует Web Helper, чтобы встать в очередь, создать комнату или войти в неё. Установите или запустите его. Это окно закроется само, когда помощник будет найден.',
     'webHelperRequired.searching': 'Ищем ваш Web Helper…',
     'webHelperRequired.missing': 'Web Helper не найден на этом устройстве.',
     'webHelperRequired.check': 'Проверить снова',
@@ -195,7 +195,7 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Hindi maipapasa nang tama ng Steam ang credentials ng match na ito. Gamitin ang Copy connection at i-paste ang command sa Counter-Strike console.',
     'webHelperRequired.title': 'Kailangan ang Web Helper',
-    'webHelperRequired.body': 'Kailangan ng {community} ang Web Helper para mag-queue, gumawa ng room o sumali sa room. I-install o buksan ito. Kusang magsasara ang window na ito kapag nakita na ang helper.',
+    'webHelperRequired.body': 'Kailangan ng {{community}} ang Web Helper para mag-queue, gumawa ng room o sumali sa room. I-install o buksan ito. Kusang magsasara ang window na ito kapag nakita na ang helper.',
     'webHelperRequired.searching': 'Hinahanap ang Web Helper mo…',
     'webHelperRequired.missing': 'Walang nakitang Web Helper sa device na ito.',
     'webHelperRequired.check': 'Suriin ulit',
@@ -276,7 +276,7 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam ไม่สามารถส่งข้อมูลการเชื่อมต่อของแมตช์นี้ได้อย่างถูกต้อง ใช้คัดลอกการเชื่อมต่อแล้ววางคำสั่งในคอนโซล Counter-Strike',
     'webHelperRequired.title': 'ต้องใช้ Web Helper',
-    'webHelperRequired.body': '{community} กำหนดให้ใช้ Web Helper เพื่อเข้าคิว สร้างห้อง หรือเข้าห้อง ติดตั้งหรือเปิดโปรแกรม หน้าต่างนี้จะปิดเองเมื่อพบตัวช่วย',
+    'webHelperRequired.body': '{{community}} กำหนดให้ใช้ Web Helper เพื่อเข้าคิว สร้างห้อง หรือเข้าห้อง ติดตั้งหรือเปิดโปรแกรม หน้าต่างนี้จะปิดเองเมื่อพบตัวช่วย',
     'webHelperRequired.searching': 'กำลังค้นหา Web Helper ของคุณ…',
     'webHelperRequired.missing': 'ไม่พบ Web Helper บนอุปกรณ์นี้',
     'webHelperRequired.check': 'ตรวจสอบอีกครั้ง',
@@ -356,7 +356,7 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam tidak dapat meneruskan kredensial pertandingan ini dengan benar. Gunakan Salin koneksi dan tempel perintah di konsol Counter-Strike.',
     'webHelperRequired.title': 'Web Helper diperlukan',
-    'webHelperRequired.body': '{community} mewajibkan Web Helper untuk mengantre, membuat room, atau bergabung ke room. Pasang atau jalankan. Jendela ini menutup sendiri setelah helper ditemukan.',
+    'webHelperRequired.body': '{{community}} mewajibkan Web Helper untuk mengantre, membuat room, atau bergabung ke room. Pasang atau jalankan. Jendela ini menutup sendiri setelah helper ditemukan.',
     'webHelperRequired.searching': 'Mencari Web Helper Anda…',
     'webHelperRequired.missing': 'Web Helper tidak ditemukan di perangkat ini.',
     'webHelperRequired.check': 'Periksa lagi',
@@ -437,7 +437,7 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'O Steam não consegue transmitir corretamente as credenciais desta partida. Use Copiar conexão e cole o comando no console do Counter-Strike.',
     'webHelperRequired.title': 'Web Helper obrigatório',
-    'webHelperRequired.body': '{community} exige o Web Helper para entrar na fila, criar uma sala ou entrar em uma sala. Instale ou inicie o programa. Esta janela fecha sozinha quando o assistente for encontrado.',
+    'webHelperRequired.body': '{{community}} exige o Web Helper para entrar na fila, criar uma sala ou entrar em uma sala. Instale ou inicie o programa. Esta janela fecha sozinha quando o assistente for encontrado.',
     'webHelperRequired.searching': 'Procurando seu Web Helper…',
     'webHelperRequired.missing': 'O Web Helper não foi encontrado neste dispositivo.',
     'webHelperRequired.check': 'Verificar novamente',
@@ -518,7 +518,7 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam はこのマッチの接続情報を正しく渡せません。「接続をコピー」でコピーしたコマンドを Counter-Strike のコンソールに貼り付けてください。',
     'webHelperRequired.title': 'Web Helper が必要です',
-    'webHelperRequired.body': '{community} では、キュー参加、ルーム作成、ルーム参加に Web Helper が必要です。インストールするか起動してください。ヘルパーが見つかると、このウィンドウは自動で閉じます。',
+    'webHelperRequired.body': '{{community}} では、キュー参加、ルーム作成、ルーム参加に Web Helper が必要です。インストールするか起動してください。ヘルパーが見つかると、このウィンドウは自動で閉じます。',
     'webHelperRequired.searching': 'Web Helper を探しています…',
     'webHelperRequired.missing': 'このデバイスで Web Helper が見つかりませんでした。',
     'webHelperRequired.check': 'もう一度確認',
@@ -599,7 +599,7 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam इस मैच के कनेक्शन विवरण सही तरह से नहीं भेज सकता। कनेक्शन कॉपी करें और कमांड को Counter-Strike कंसोल में पेस्ट करें।',
     'webHelperRequired.title': 'Web Helper ज़रूरी है',
-    'webHelperRequired.body': '{community} में कतार में लगने, रूम बनाने या रूम में शामिल होने के लिए Web Helper ज़रूरी है। इसे इंस्टॉल करें या चालू करें। हेल्पर मिलते ही यह विंडो अपने आप बंद हो जाएगी।',
+    'webHelperRequired.body': '{{community}} में कतार में लगने, रूम बनाने या रूम में शामिल होने के लिए Web Helper ज़रूरी है। इसे इंस्टॉल करें या चालू करें। हेल्पर मिलते ही यह विंडो अपने आप बंद हो जाएगी।',
     'webHelperRequired.searching': 'आपका Web Helper खोजा जा रहा है…',
     'webHelperRequired.missing': 'इस डिवाइस पर Web Helper नहीं मिला।',
     'webHelperRequired.check': 'फिर से जाँचें',

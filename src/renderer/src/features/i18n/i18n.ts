@@ -28,6 +28,7 @@ import { roomSettingsTranslations } from './room-settings-translations'
 import { legacyGameTranslations } from './legacy-game-translations'
 import { nextInstallTranslations } from './next-install-translations'
 import { webHelperTranslations } from './web-helper-translations'
+import { modeExplainerTranslations } from './mode-explainer-translations'
 import { communityMembershipTranslations } from './community-membership-translations'
 import { newsAnnouncementTranslations } from './news-announcement-translations'
 import { matchAssetTranslations } from './match-asset-translations'
@@ -77,6 +78,7 @@ const english = {
   ...nextInstallTranslations.en,
   ...gameVersionTranslations.en,
   ...webHelperTranslations.en,
+  ...modeExplainerTranslations.en,
   ...steamTranslations.en,
   ...communityMembershipTranslations.en,
   ...communityDirectoryTranslations.en,
@@ -274,6 +276,7 @@ const russian: Record<TranslationKey, string> = {
   ...nextInstallTranslations.ru,
   ...gameVersionTranslations.ru,
   ...webHelperTranslations.ru,
+  ...modeExplainerTranslations.ru,
   ...steamTranslations.ru,
   ...communityMembershipTranslations.ru,
   ...communityDirectoryTranslations.ru,
@@ -471,6 +474,7 @@ const taglish: Record<TranslationKey, string> = {
   ...nextInstallTranslations.tl,
   ...gameVersionTranslations.tl,
   ...webHelperTranslations.tl,
+  ...modeExplainerTranslations.tl,
   ...steamTranslations.tl,
   ...communityMembershipTranslations.tl,
   ...communityDirectoryTranslations.tl,
@@ -670,6 +674,7 @@ const thai: Record<TranslationKey, string> = {
   ...nextInstallTranslations.th,
   ...gameVersionTranslations.th,
   ...webHelperTranslations.th,
+  ...modeExplainerTranslations.th,
   ...steamTranslations.th,
   ...communityMembershipTranslations.th,
   ...communityDirectoryTranslations.th,
@@ -865,6 +870,7 @@ const indonesian: Record<TranslationKey, string> = {
   ...nextInstallTranslations.id,
   ...gameVersionTranslations.id,
   ...webHelperTranslations.id,
+  ...modeExplainerTranslations.id,
   ...steamTranslations.id,
   ...communityMembershipTranslations.id,
   ...communityDirectoryTranslations.id,
@@ -1066,6 +1072,7 @@ const portuguese: Record<TranslationKey, string> = {
   ...nextInstallTranslations.pt,
   ...gameVersionTranslations.pt,
   ...webHelperTranslations.pt,
+  ...modeExplainerTranslations.pt,
   ...steamTranslations.pt,
   ...communityMembershipTranslations.pt,
   ...communityDirectoryTranslations.pt,
@@ -1268,6 +1275,7 @@ const japanese: Record<TranslationKey, string> = {
   ...nextInstallTranslations.ja,
   ...gameVersionTranslations.ja,
   ...webHelperTranslations.ja,
+  ...modeExplainerTranslations.ja,
   ...steamTranslations.ja,
   ...communityMembershipTranslations.ja,
   ...communityDirectoryTranslations.ja,
@@ -1468,6 +1476,7 @@ const hindi: Record<TranslationKey, string> = {
   ...nextInstallTranslations.hi,
   ...gameVersionTranslations.hi,
   ...webHelperTranslations.hi,
+  ...modeExplainerTranslations.hi,
   ...steamTranslations.hi,
   ...communityMembershipTranslations.hi,
   ...communityDirectoryTranslations.hi,

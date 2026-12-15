@@ -55,6 +55,7 @@ import { localMapPreviews } from './map-previews'
 import { isWebRuntime } from '../../web-runtime'
 import { useDesktopAppUrl } from '../community/links'
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
+import { ModeExplainerButton } from './ModeExplainerDialog'
 import { useUpdaterStore } from '../updates/updater.store'
 import { guardUpdateTranslations } from '../../../../shared/guard-update-translations'
 
@@ -482,10 +483,13 @@ export function PlayPage({
                     ? 'All players ready'
                     : 'In game'}
             </p>
-            <h1 className="mt-2 text-3xl font-semibold">
-              {match
-                ? `${maps.find((map) => map.id === match.mapId)?.displayName ?? match.mapId} · ${match.mode === 'ffa' ? customModeName(ffaPool(match.mapId), t) : getMatchmakingModeLabel(match.mode)}`
-                : 'Match in progress'}
+            <h1 className="mt-2 flex items-center justify-center gap-2 text-3xl font-semibold">
+              <span>
+                {match
+                  ? `${maps.find((map) => map.id === match.mapId)?.displayName ?? match.mapId} · ${match.mode === 'ffa' ? customModeName(ffaPool(match.mapId), t) : getMatchmakingModeLabel(match.mode)}`
+                  : 'Match in progress'}
+              </span>
+              {match && <ModeExplainerButton matchId={match.matchId} mode={match.mode} />}
             </h1>
             <RankedWarmupNotice
               className="mt-2"
