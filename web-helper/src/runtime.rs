@@ -302,7 +302,7 @@ pub fn ensure() -> Result<PathBuf, String> {
         .map_err(|e| e.to_string())?;
     fs2::FileExt::lock_exclusive(&lock).map_err(|e| e.to_string())?;
     let cached = config.join("runtime-update.json");
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .timeout(Duration::from_secs(120))
         .build();
     let envelope: Envelope = match agent

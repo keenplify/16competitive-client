@@ -153,7 +153,7 @@ pub fn windows_supervisor() -> Result<PathBuf, String> {
         .map_err(|e| e.to_string())?;
     let asset = "competitive16-web-helper.exe";
     let base = format!("{RELEASE_ROOT}/download/v{version}/{asset}");
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .timeout(Duration::from_secs(45))
         .build();
     let envelope: Envelope = serde_json::from_slice(&limited_response(
@@ -231,7 +231,7 @@ pub fn check_and_resume(args: &[String]) -> Result<bool, String> {
     }
     let config: serde_json::Value = serde_json::from_str(include_str!("../../helper-release.json"))
         .map_err(|e| e.to_string())?;
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .timeout(Duration::from_secs(8))
         .build();
     let response = match agent
@@ -263,7 +263,7 @@ pub fn check_and_resume(args: &[String]) -> Result<bool, String> {
     {
         return Ok(false);
     }
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .timeout(Duration::from_secs(45))
         .build();
     // Construct the URL from the pinned repository, validated version and fixed

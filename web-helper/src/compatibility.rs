@@ -138,7 +138,7 @@ fn launch_target(
     let installation = windows_path(runtime, root)?;
     let source = windows_path(runtime, &preference_path()?)?;
     let asset_config_home = windows_path(runtime, &assets::desktop_config_home()?)?;
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .redirects(0)
         .timeout(Duration::from_secs(10))
         .build();

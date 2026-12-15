@@ -293,7 +293,7 @@ fn approve(config: &ReleaseConfig, envelope: &Envelope) -> Result<(), ApprovalEr
             config.version
         ))
         .map_err(|_| ApprovalError::Rejected)?;
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .redirects(0)
         .timeout(Duration::from_secs(10))
         .build();

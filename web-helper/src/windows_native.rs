@@ -57,7 +57,7 @@ pub(crate) fn digest(bytes: &[u8]) -> String {
 // Only consulted after the updater has replaced our host with different bytes.
 // A web deployment can approve another upstream distribution for the same host.
 fn compatible_nextclient_update(host: &str, original: &str) -> Result<bool, String> {
-    let response = ureq::AgentBuilder::new()
+    let response = crate::tls::agent_builder()
         .redirects(0)
         .timeout(std::time::Duration::from_secs(5))
         .build()

@@ -459,7 +459,7 @@ pub(crate) fn api_with_timeout(origin: &str, token: &str, timeout: Duration) -> 
     {
         return Err("Invalid asset session".into());
     }
-    Ok(ureq::AgentBuilder::new()
+    Ok(crate::tls::agent_builder()
         .redirects(0)
         .timeout(timeout)
         .build())
@@ -760,7 +760,7 @@ mod tests {
                     write!(socket, "HTTP/1.1 {status} Test\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}").unwrap();
                 }
             });
-            let result = request_manifest(&ureq::AgentBuilder::new().build(), &url, "fixture");
+            let result = request_manifest(&crate::tls::agent_builder().build(), &url, "fixture");
             if let Some(error) = expected { assert_eq!(result.unwrap_err(), error); }
             else { assert_eq!(result.unwrap(), b"{}"); }
             server.join().unwrap();

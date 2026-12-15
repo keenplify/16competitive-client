@@ -34,7 +34,7 @@ impl std::ops::Deref for HelperToken {
 
 impl Drop for HelperToken {
     fn drop(&mut self) {
-        let agent = ureq::AgentBuilder::new()
+        let agent = crate::tls::agent_builder()
             .redirects(0)
             .timeout(Duration::from_secs(3))
             .build();
@@ -66,7 +66,7 @@ fn classify(status: u16) -> Authorization {
 }
 
 pub(crate) fn check(api: &str, token: &str, match_id: &str) -> Authorization {
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .redirects(0)
         .timeout(Duration::from_secs(5))
         .build();

@@ -19,7 +19,7 @@ const TRANSFER_BUDGET: Duration = Duration::from_secs(90);
 fn audio_agent() -> ureq::Agent {
     // ureq's overall timeout overrides its read timeout. Keep stalled reads
     // short so joining this owned worker cannot wait on a 90-second socket read.
-    ureq::AgentBuilder::new()
+    crate::tls::agent_builder()
         .redirects(0)
         .timeout_connect(Duration::from_secs(5))
         .timeout_read(Duration::from_secs(5))

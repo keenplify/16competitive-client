@@ -154,7 +154,7 @@ fn fetch(origin: &str) -> Result<Option<Branding>, String> {
 fn fetch_partner(id: &str, origin: &str) -> Result<Option<Branding>, String> {
     if uuid::Uuid::parse_str(id).is_err() { return Err("Invalid partner".into()); }
     let api = "https://16competitive.papamo.dev";
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .timeout(Duration::from_secs(8))
         .redirects(0)
         .build();
@@ -225,7 +225,7 @@ impl Lease {
         let api = api.to_owned();
         let token = token.to_owned();
         Self::start_worker("helper-game-branding.json", None, move || {
-            let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(8)).redirects(0).build();
+            let agent = crate::tls::agent_builder().timeout(Duration::from_secs(8)).redirects(0).build();
             let mut bytes = Vec::new();
             agent.get(&format!("{api}/partners/branding/me"))
                 .set("Authorization", &format!("Bearer {token}"))

@@ -55,7 +55,7 @@ struct Feed {
     custom_scoreboard: bool,
 }
 fn fetch_feed(api: &str, token: &str, match_id: &str) -> Option<Feed> {
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .redirects(0)
         .timeout(Duration::from_secs(5))
         .build();

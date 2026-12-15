@@ -88,7 +88,7 @@ pub fn upload(api: &str, token: &str, report: &str, id: &str) -> Result<Value,St
     upload_snapshot(api, token, report, snapshot)
 }
 fn upload_snapshot(api: &str, token: &str, report: &str, snapshot: &Snapshot) -> Result<Value,String> {
-    let agent = ureq::AgentBuilder::new().redirects(0).timeout(Duration::from_secs(30)).build();
+    let agent = crate::tls::agent_builder().redirects(0).timeout(Duration::from_secs(30)).build();
     let base = format!("{api}/auth/issue-reports/{report}/compatibility");
     let auth = format!("Bearer {token}");
     let Some(response) = upload_response(agent.post(&base).set("Authorization",&auth).send_json(json!({"files":snapshot.files})))? else {

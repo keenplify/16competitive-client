@@ -30,7 +30,7 @@ pub struct Server {
     pub connection_id: Option<String>,
 }
 pub(crate) fn request(api: &str, token: &str, path: &str, post: bool) -> Result<Value, String> {
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .redirects(0)
         .timeout(Duration::from_secs(10))
         .build();
@@ -193,7 +193,7 @@ pub fn authorized(
     } else {
         "/auth/session"
     };
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .redirects(0)
         .timeout(Duration::from_secs(5))
         .build();

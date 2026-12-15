@@ -133,7 +133,7 @@ pub(crate) fn report_fallback(api: &str, token: &str, connection: &Connection) {
 }
 fn submit_report(api: &str, token: &str, game: &str, payload: Value, root: Option<PathBuf>) {
     if competitive16_web_helper::allowed_api_origin(api, cfg!(debug_assertions)).as_deref() != Some(api) { return; }
-    let agent = ureq::AgentBuilder::new().redirects(0).timeout(std::time::Duration::from_secs(5)).build();
+    let agent = crate::tls::agent_builder().redirects(0).timeout(std::time::Duration::from_secs(5)).build();
     // Same stable key across repeated clicks; backend deduplicates per account.
     for _ in 0..2 {
         match agent.post(&format!("{api}/auth/issue-reports"))

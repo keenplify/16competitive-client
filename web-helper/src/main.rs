@@ -7,6 +7,7 @@ mod cs13_menu_fix;
 
 use competitive16_web_helper::{parse_check_link, parse_launch_link, Connection, SessionResponse};
 mod assets;
+mod tls;
 mod join_info;
 mod native_bundle;
 mod inspector;
@@ -683,7 +684,7 @@ fn choose_installation(game: &str) -> Result<(PathBuf, PathBuf, String), String>
 }
 
 fn session(api: &str, handoff: &str) -> Result<session_authorization::HelperToken, String> {
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .redirects(0)
         .timeout(Duration::from_secs(10))
         .build();
@@ -722,7 +723,7 @@ fn session_request_error(error: ureq::Error) -> String {
 mod philippines_lan;
 
 fn connection(api: &str, token: &str, match_id: &str) -> Result<Connection, String> {
-    let agent = ureq::AgentBuilder::new()
+    let agent = crate::tls::agent_builder()
         .redirects(0)
         .timeout(Duration::from_secs(10))
         .build();

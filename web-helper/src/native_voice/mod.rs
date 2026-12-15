@@ -186,7 +186,7 @@ fn ptt(directory: &Path) -> [bool; 2] {
 
 fn party_members(api: &str, token: &str) -> HashSet<String> {
     let result = (|| -> Option<HashSet<String>> {
-        let response = ureq::AgentBuilder::new()
+        let response = crate::tls::agent_builder()
             .redirects(0)
             .timeout(Duration::from_secs(3))
             .build()
