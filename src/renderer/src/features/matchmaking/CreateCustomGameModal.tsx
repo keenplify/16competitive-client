@@ -96,6 +96,9 @@ export function CreateCustomGameModal({
       ...(remembered.fadeToBlack && selectedMode !== 'ffa' && selectedMode !== 'arena'
         ? { fadeToBlack: true }
         : {}),
+      ...(remembered.disableBreaks && selectedMode !== 'ffa' && selectedMode !== 'arena'
+        ? { disableBreaks: true }
+        : {}),
       ...(remembered.friendlyFire !== undefined && selectedMode !== 'arena'
         ? { friendlyFire: remembered.friendlyFire }
         : {}),

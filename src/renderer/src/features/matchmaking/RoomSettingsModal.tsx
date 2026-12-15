@@ -86,6 +86,7 @@ export function RoomSettingsModal({
   const [legacyMode, setLegacyMode] = useState(room.legacyMode === true)
   const [technicalTimeouts, setTechnicalTimeouts] = useState(room.technicalTimeouts ?? true)
   const [fadeToBlack, setFadeToBlack] = useState(room.fadeToBlack === true)
+  const [disableBreaks, setDisableBreaks] = useState(room.disableBreaks === true)
   const [friendlyFire, setFriendlyFire] = useState(room.friendlyFire ?? room.mode !== 'arena')
   const [customMoney, setCustomMoney] = useState((room.startingMoney ?? 800) !== 800)
   const [startingMoney, setStartingMoney] = useState(String(room.startingMoney ?? 800))
@@ -194,6 +195,7 @@ export function RoomSettingsModal({
                   : {}),
                 technicalTimeouts,
                 fadeToBlack: selectedMode !== 'ffa' && selectedMode !== 'arena' && fadeToBlack,
+                disableBreaks: selectedMode !== 'ffa' && selectedMode !== 'arena' && disableBreaks,
                 ...(bulkDifficulty && showBotDifficulty ? { botDifficulty: bulkDifficulty } : {}),
                 friendlyFire,
                 legacyMode: allowsLegacyMode && legacyMode,
@@ -211,6 +213,7 @@ export function RoomSettingsModal({
                     mapId: selectedMapId,
                     technicalTimeouts,
                     ...(selectedMode !== 'ffa' && selectedMode !== 'arena' ? { fadeToBlack } : {}),
+                    ...(selectedMode !== 'ffa' && selectedMode !== 'arena' ? { disableBreaks } : {}),
                     ...(selectedMode !== 'arena' ? { friendlyFire } : {}),
                     ...(allowsMoney
                       ? { startingMoney: customMoney ? Number(startingMoney) : null }
@@ -421,6 +424,21 @@ export function RoomSettingsModal({
                     {t('customRoom.fadeToBlack')}
                   </label>
                   <HelpTooltip text={t('customRoom.fadeToBlackHint')} />
+                </div>
+              )}
+              {selectedMode !== 'ffa' && selectedMode !== 'arena' && (
+                <div className="flex items-center gap-2">
+                  <label className={toggleClass}>
+                    <input
+                      type="checkbox"
+                      className={checkboxClass}
+                      checked={disableBreaks}
+                      disabled={saving || disabled}
+                      onChange={(event) => setDisableBreaks(event.target.checked)}
+                    />
+                    {t('customRoom.disableBreaks')}
+                  </label>
+                  <HelpTooltip text={t('customRoom.disableBreaksHint')} />
                 </div>
               )}
               {allowsMoney && (

@@ -93,6 +93,7 @@ export interface CustomGameRoom {
   technicalTimeouts?: boolean
   /** mp_fadetoblack: a dead player sees a black screen until the next round. */
   fadeToBlack?: boolean
+  disableBreaks?: boolean
   friendlyFire?: boolean
   legacyMode?: boolean
   state: CustomGameState
@@ -158,6 +159,7 @@ export interface CustomGameSettings {
   technicalTimeouts?: boolean
   /** mp_fadetoblack: a dead player sees a black screen until the next round. */
   fadeToBlack?: boolean
+  disableBreaks?: boolean
   friendlyFire?: boolean
   legacyMode?: boolean
   name: string

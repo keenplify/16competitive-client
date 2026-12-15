@@ -68,6 +68,7 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
   (value.requirePguard === undefined || typeof value.requirePguard === 'boolean') &&
   (value.technicalTimeouts === undefined || typeof value.technicalTimeouts === 'boolean') &&
   (value.fadeToBlack === undefined || typeof value.fadeToBlack === 'boolean') &&
+  (value.disableBreaks === undefined || typeof value.disableBreaks === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
   (value.legacyMode === undefined || typeof value.legacyMode === 'boolean') &&
   value.maxPlayers === 18 &&
@@ -127,6 +128,8 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   if (technicalTimeouts !== undefined && typeof technicalTimeouts !== 'boolean') throw new Error('Invalid technical timeout setting')
   const fadeToBlack = value.fadeToBlack
   if (fadeToBlack !== undefined && typeof fadeToBlack !== 'boolean') throw new Error('Invalid fade to black setting')
+  const disableBreaks = value.disableBreaks
+  if (disableBreaks !== undefined && typeof disableBreaks !== 'boolean') throw new Error('Invalid disable breaks setting')
   const friendlyFire = value.friendlyFire
   if (friendlyFire !== undefined && typeof friendlyFire !== 'boolean')
     throw new Error('Invalid friendly fire setting')
@@ -150,6 +153,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
     ...(value.requirePguard === true ? { requirePguard: true } : {}),
     ...(technicalTimeouts === undefined ? {} : { technicalTimeouts }),
     ...(fadeToBlack === undefined ? {} : { fadeToBlack }),
+    ...(disableBreaks === undefined ? {} : { disableBreaks }),
     ...(friendlyFire === undefined ? {} : { friendlyFire }),
     ...(legacyMode === undefined ? {} : { legacyMode }),
     ...(botDifficulty === undefined ? {} : { botDifficulty }),
@@ -187,6 +191,10 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
   if (value.fadeToBlack !== undefined) {
     if (typeof value.fadeToBlack !== 'boolean') throw new Error('Invalid fade to black setting')
     update.fadeToBlack = value.fadeToBlack
+  }
+  if (value.disableBreaks !== undefined) {
+    if (typeof value.disableBreaks !== 'boolean') throw new Error('Invalid disable breaks setting')
+    update.disableBreaks = value.disableBreaks
   }
   if (value.botDifficulty !== undefined) {
     if (!isBotDifficulty(value.botDifficulty)) throw new Error('Invalid bot difficulty')
