@@ -647,6 +647,8 @@ Agents and application code must never read, write, create, replace, append to, 
 
 Use launcher-owned files such as `16competitive_match.cfg`, process arguments, or isolated native/server mechanisms instead. A fix that requires touching `config.cfg` is not an acceptable fix in this repository.
 
+One exception (owner decision, December 15, 2026): when a community turns on `unlockGameConfig`, the launcher (`src/main/game/config-unlock.ts`) and the web helper (`web-helper/src/config_unlock.rs`) clear the read-only attribute of an existing `config.cfg` before a game starts, because that community's installer ships the file read-only. Only the attribute changes. The file is still never opened, read, written, created, renamed or deleted, and a link is left alone. Do not widen this exception.
+
 ## Counter-Strike 1.3 menu fix on Windows (DxWnd)
 
 Owner decision on December 14, 2026: on Windows the launcher runs the bundled DxWnd v2.06.16 beside Counter-Strike 1.3, because on Windows 11 the game shows a black screen when its menu opens. DxWnd loads its DLL into `hl.exe`; this is an explicit, owner-requested exception to the rule against injection and hooks, for this game and platform only. Do not extend it to CS 1.6 or other platforms.

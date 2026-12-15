@@ -1,3 +1,4 @@
+import { unlockGameConfigIfRequested } from './config-unlock'
 import { matchmakingDiagnostics } from '../matchmaking-diagnostics'
 import { requestAdminRestart } from './admin-restart'
 import { parseNativeVoicePreferences, type NativeVoicePreferences } from '../../shared/native-voice'
@@ -340,6 +341,14 @@ async function launchStandaloneTargetInner(
   delete environment.ELECTRON_RUN_AS_NODE
   delete environment.LD_PRELOAD
   delete environment.PAPAMO_SKIN_PROBE_SESSION
+  // The setting names either the game folder or its cstrike folder.
+  await unlockGameConfigIfRequested(
+    legacy
+      ? [join(legacy.folderPath, legacy.modDirectory), join(legacy.folderPath, 'cstrike')]
+      : settings.cs16FolderPath
+        ? [settings.cs16FolderPath, join(settings.cs16FolderPath, 'cstrike')]
+        : []
+  )
   const child = spawn(helper, ['--desktop-session'], {
     detached: true,
     windowsHide: true,

@@ -189,6 +189,22 @@ async function harness() {
       usePCashBetsStore: { getState: () => ({ load: async () => {} }) }
     },
     '../../diagnostic-logs': { rendererMatchmakingDiagnostics: diagnostics },
+    '../../../../shared/queue-left-reason': {
+      queueLeftNoticeKey: (reason, requeued = false) =>
+        reason === 'ADMIN_REMOVED'
+          ? 'matchmaking.adminRemoved'
+          : reason === 'OFFLINE_EXPIRED'
+            ? requeued
+              ? 'matchmaking.offlineExpiredRequeued'
+              : 'matchmaking.offlineExpired'
+            : null,
+      queueLeftReasonForErrorCode: (code) =>
+        code === 'ADMIN_QUEUE_REMOVED'
+          ? 'ADMIN_REMOVED'
+          : code === 'QUEUE_OFFLINE_EXPIRED'
+            ? 'OFFLINE_EXPIRED'
+            : null
+    },
     './web-helper-required.store': {
       ensureRequiredWebHelper: async () => true,
       demandWebHelper: () => undefined,

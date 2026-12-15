@@ -29,6 +29,8 @@ export interface PartnerBranding {
   hideNativeHelperSetup?: boolean
   /** Web players must have the helper running to queue or use custom rooms. */
   requireWebHelper?: boolean
+  /** Clear the read-only attribute of config.cfg before a game starts. */
+  unlockGameConfig?: boolean
   desktopAppEnabled?: boolean
   appName?: string | null
   appIcon?: PartnerAppIcon | null
@@ -241,6 +243,8 @@ export const parsePartnerBranding = (
     throw new Error('Invalid native helper setup visibility.')
   if (value.requireWebHelper !== undefined && typeof value.requireWebHelper !== 'boolean')
     throw new Error('Invalid Web Helper requirement.')
+  if (value.unlockGameConfig !== undefined && typeof value.unlockGameConfig !== 'boolean')
+    throw new Error('Invalid game config setting.')
   if (value.desktopAppEnabled !== undefined && typeof value.desktopAppEnabled !== 'boolean')
     throw new Error('Invalid desktop download setting.')
   if (value.hideCommunityChat !== undefined && typeof value.hideCommunityChat !== 'boolean')
@@ -307,6 +311,7 @@ export const parsePartnerBranding = (
       offerCs13Installer: value.offerCs13Installer === true,
       hideNativeHelperSetup: value.hideNativeHelperSetup === true,
       requireWebHelper: value.requireWebHelper === true,
+      unlockGameConfig: value.unlockGameConfig === true,
       ...(value.hideCommunityChat !== undefined
         ? { hideCommunityChat: value.hideCommunityChat as boolean }
         : {}),

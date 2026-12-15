@@ -22,7 +22,7 @@ await build({
         builder.onResolve(
           {
             filter:
-              /^(electron|\.\.\/matchmaking-diagnostics|\.\.\/auth|\.\.\/config|\.\.\/\.\.\/shared\/crosshair)$/
+              /^(electron|\.\.\/matchmaking-diagnostics|\.\.\/auth|\.\.\/config|\.\/config-unlock|\.\.\/\.\.\/shared\/crosshair)$/
           },
           (args) => ({ path: args.path, namespace: 'host' })
         )
@@ -32,6 +32,7 @@ await build({
       export const BrowserWindow = { getAllWindows: () => [] };
       export const matchmakingDiagnostics = { setOwner:()=>{},record:(...args)=>globalThis.fixtureDiagnostics?.push(args),flush:async()=>{} };
       export const getSessionUsername = () => 'fixture-player';
+      export const unlockGameConfigIfRequested = async () => {};
       export const getSessionToken = () => 'desktop-token';
       export const API_BASE_URL = 'https://16competitive.papamo.dev';
       export const serializeCrosshairConfig = () => '255 255 255 1 4 1 0 100 0 0\\n';

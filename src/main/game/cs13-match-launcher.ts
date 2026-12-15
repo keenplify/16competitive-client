@@ -1,3 +1,4 @@
+import { unlockGameConfigIfRequested } from './config-unlock'
 import { loadGoldsrcLaunchArgs } from './goldsrc-cvars'
 import type { GameSettings } from '../../shared/game-settings'
 import type { CrosshairProfile } from '../../shared/crosshair'
@@ -148,6 +149,10 @@ export async function launchCs13Match(
         process.platform,
         cs13ServerModDirectory(connection.gameDirectory)
       ))
+    await unlockGameConfigIfRequested([
+      join(installation.folderPath, installation.modDirectory),
+      join(installation.folderPath, 'cstrike')
+    ])
     if (
       process.platform === 'win32' &&
       !process.argv.includes('--native-helper-runtime') &&

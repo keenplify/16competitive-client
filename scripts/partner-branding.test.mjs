@@ -36,6 +36,7 @@ const branding = {
   disableEmailCollection:false,
   hideNativeHelperSetup: false,
   requireWebHelper: false,
+  unlockGameConfig: false,
   offerCs13Installer: false,
   customScoreboardEnabled: true,
   communityName: null,

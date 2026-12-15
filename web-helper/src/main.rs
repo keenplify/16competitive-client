@@ -33,6 +33,7 @@ mod linux_startup_notice;
 mod compatibility;
 mod partner;
 mod managed_installations;
+mod config_unlock;
 mod native_session;
 mod music;
 mod persistent_native;
@@ -194,6 +195,7 @@ fn helper_fingerprint() -> String {
         include_bytes!("compatibility.rs").as_slice(),
         include_bytes!("partner.rs").as_slice(),
         include_bytes!("managed_installations.rs").as_slice(),
+        include_bytes!("config_unlock.rs").as_slice(),
         include_bytes!("../assets/sticker-baker.js").as_slice(),
         include_bytes!("notice_throttle.rs").as_slice(),
         include_bytes!("windows_native.rs").as_slice(),
@@ -972,6 +974,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         &pattern.cs16
     };
     let (root, exe, mut mod_dir) = managed_installations::choose(api, token, connection.game()).map_err(|e| desktop_session::preparation_error(&e, "INSTALLATION_SELECTION_FAILED"))?;
+    config_unlock::apply(api, token, &root, &mod_dir);
     #[cfg(windows)]
     let wrapper_engine = managed_installations::wrapper_engine(&exe, &root, connection.game())?;
     // The process that becomes the game: a partner starter hands over to its engine and exits.

@@ -333,6 +333,7 @@ pub fn launch(
     launch.validate()?;
     let server = resolve(api, token, launch)?;
     let (root, executable, mod_dir) = managed_installations::choose(api, token, &server.game)?;
+    crate::config_unlock::apply(api, token, &root, &mod_dir);
     if server.game == "cs13" {
         return launch_legacy_partner(api, token, launch, &server, &root, &executable, &mod_dir, ready);
     }
