@@ -19,6 +19,7 @@ import { I18nRuntime } from './features/i18n/I18nRuntime'
 import { ConnectionBanner } from './features/matchmaking/ConnectionBanner'
 import { MatchAbandonNotice } from './features/matchmaking/MatchAbandonNotice'
 import { UpdateBanner } from './features/updates/UpdateBanner'
+import { OutdatedBanner } from './features/updates/OutdatedBanner'
 import { SkinAssetSyncIndicator } from './features/skins/SkinAssetSyncIndicator'
 import { ThumbnailWarmup } from './features/skins/ThumbnailWarmup'
 import { SkinGiftOverlay } from './features/skins/SkinGiftOverlay'
@@ -55,6 +56,7 @@ function App({ preserveMusic = false, partnerSignInOnly = false }: {
         <ChatTranslationInitializer />
         <AudioController preserveMusic={preserveMusic} />
         <UpdateBanner />
+        <OutdatedBanner />
         <ConnectionBanner />
         <AntiCheatMatchCancellationNotice />
         <MatchAbandonNotice />

@@ -241,6 +241,7 @@ import {
 } from './skins'
 import {
   checkForAppUpdates,
+  newerReleaseVersion,
   checkForPostGameUpdateAtLobby,
   ensureLatestClientForMatchmaking,
   getAppUpdateStatus,
@@ -1505,6 +1506,7 @@ app.whenReady().then(async () => {
     return saveSelectedFolder(event.sender, folderPath)
   })
   ipcMain.handle(UPDATE_CHANNELS.getStatus, () => getAppUpdateStatus())
+  ipcMain.handle(UPDATE_CHANNELS.getNewerVersion, () => newerReleaseVersion())
   ipcMain.handle(UPDATE_CHANNELS.checkAfterGameAtLobby, () => checkForPostGameUpdateAtLobby())
   ipcMain.handle(UPDATE_CHANNELS.getCurrentVersion, () => effectiveClientVersion())
   ipcMain.handle(UPDATE_CHANNELS.restartAndInstall, () => restartAndInstallUpdate())

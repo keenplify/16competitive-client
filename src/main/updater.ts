@@ -236,6 +236,35 @@ function forceRestartAndInstall(): void {
   }, 500)
 }
 
+const LATEST_RELEASE_FEED =
+  'https://github.com/keenplify/16competitive-client/releases/latest/download/latest.yml'
+const NEWER_RELEASE_FRESH_MS = 5 * 60_000
+let newerRelease: { at: number; version: string | null } | null = null
+
+/**
+ * Reads the version of the latest public release without starting a download, so the
+ * launcher can tell a player it is outdated while they stay in control of when to update.
+ */
+export async function newerReleaseVersion(): Promise<string | null> {
+  if (!supportsSelfUpdate()) return null
+  if (newerRelease && Date.now() - newerRelease.at < NEWER_RELEASE_FRESH_MS)
+    return newerRelease.version
+  try {
+    const response = await fetch(LATEST_RELEASE_FEED, { signal: AbortSignal.timeout(10_000) })
+    if (!response.ok) return newerRelease?.version ?? null
+    const latest = /^version:\s*['"]?([0-9.]{1,32})['"]?\s*$/m.exec(
+      (await response.text()).slice(0, 4096)
+    )?.[1]
+    newerRelease = {
+      at: Date.now(),
+      version: latest && newerVersion(latest, effectiveClientVersion()) ? latest : null
+    }
+    return newerRelease.version
+  } catch {
+    return newerRelease?.version ?? null
+  }
+}
+
 /** Checks public GitHub Releases in packaged, self-updatable installations. */
 export function checkForAppUpdates(): void {
   if (!supportsSelfUpdate()) return

@@ -1,6 +1,7 @@
 export const UPDATE_CHANNELS = {
   getCurrentVersion: 'updater:get-current-version',
   getStatus: 'updater:get-status',
+  getNewerVersion: 'updater:get-newer-version',
   checkAfterGameAtLobby: 'updater:check-after-game-at-lobby',
   restartAndInstall: 'updater:restart-and-install',
   retry: 'updater:retry',
@@ -32,6 +33,11 @@ export type AppUpdateStatus =
 export interface UpdaterApi {
   getCurrentVersion(): Promise<string>
   getStatus(): Promise<AppUpdateStatus>
+  /**
+   * A release newer than the running client, or null. The launcher answers with its version;
+   * the web app answers with a marker, as a page refresh is all it needs.
+   */
+  getNewerVersion(): Promise<string | null>
   checkAfterGameAtLobby(): Promise<void>
   restartAndInstall(): Promise<void>
   retry(): Promise<void>

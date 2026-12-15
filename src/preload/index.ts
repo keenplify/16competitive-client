@@ -387,6 +387,7 @@ const skins: SkinsApi = {
 const updater: UpdaterApi = {
   getCurrentVersion: () => ipcRenderer.invoke(UPDATE_CHANNELS.getCurrentVersion),
   getStatus: () => ipcRenderer.invoke(UPDATE_CHANNELS.getStatus),
+  getNewerVersion: () => ipcRenderer.invoke(UPDATE_CHANNELS.getNewerVersion),
   checkAfterGameAtLobby: () => ipcRenderer.invoke(UPDATE_CHANNELS.checkAfterGameAtLobby),
   restartAndInstall: () => ipcRenderer.invoke(UPDATE_CHANNELS.restartAndInstall),
   retry: () => ipcRenderer.invoke(UPDATE_CHANNELS.retry),

@@ -1568,6 +1568,25 @@ const api: Window['api'] = {
     async getStatus() {
       return { state: 'idle' }
     },
+    async getNewerVersion() {
+      // A deploy replaces the entry script's hashed name; a refresh then loads the new build.
+      const entry = /assets\/index-[A-Za-z0-9_-]+\.js/
+      const running = Array.from(document.scripts)
+        .map((script) => entry.exec(script.src)?.[0])
+        .find(Boolean)
+      if (!running) return null
+      try {
+        const response = await fetch(new URL('index.html', document.baseURI), {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(10_000)
+        })
+        if (!response.ok) return null
+        const served = entry.exec(await response.text())?.[0]
+        return served && served !== running ? 'web' : null
+      } catch {
+        return null
+      }
+    },
     async checkAfterGameAtLobby() {
       return
     },
