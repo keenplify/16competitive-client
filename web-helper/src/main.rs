@@ -1627,7 +1627,11 @@ fn run(game_branding: &mut Option<branding::Lease>) -> Result<(), String> {
     let token = session(&launch.api_origin, &launch.handoff)?;
     *game_branding = Some(branding::Lease::start_game(&launch.api_origin, &token));
     let connection = connection(&launch.api_origin, &token, &launch.match_id)?;
+    let started = std::time::Instant::now();
     let result = launch_match(&connection, &launch.api_origin, &token);
+    if result.is_ok() && started.elapsed() >= FINISHED_MATCH_MIN_PLAY {
+        remember_finished_match(&launch.match_id);
+    }
     #[cfg(windows)]
     if let Err(error) = &result {
         if admin_restart::web_retry_allowed(&desktop_session::failure_snapshot(error)) {
@@ -1635,6 +1639,46 @@ fn run(game_branding: &mut Option<branding::Lease>) -> Result<(), String> {
         }
     }
     result
+}
+
+/// A game that ran this long and closed without an error was played, not a failed start.
+const FINISHED_MATCH_MIN_PLAY: Duration = Duration::from_secs(60);
+/// A page can keep offering a match for a while after its game closed.
+const FINISHED_MATCH_QUIET_MS: u128 = 15 * 60 * 1000;
+
+fn finished_match_path() -> Option<PathBuf> {
+    user_config_dir().ok().map(|directory| directory.join("last-finished-match"))
+}
+
+fn epoch_ms() -> u128 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_millis())
+}
+
+fn finished_match_record(match_id: &str, now_ms: u128) -> String {
+    format!("{match_id}\n{now_ms}")
+}
+
+fn finished_match_is_quiet(record: &str, match_id: &str, now_ms: u128) -> bool {
+    let mut lines = record.lines();
+    lines.next() == Some(match_id)
+        && lines.next().and_then(|at| at.parse::<u128>().ok())
+            .is_some_and(|at| now_ms >= at && now_ms - at <= FINISHED_MATCH_QUIET_MS)
+}
+
+fn remember_finished_match(match_id: &str) {
+    if let Some(path) = finished_match_path() {
+        let _ = std::fs::write(path, finished_match_record(match_id, epoch_ms()));
+    }
+}
+
+/// A launch link for the match whose game just closed normally. Its failures stay silent:
+/// the player already played it, so a dialog about a spent link only confuses.
+fn link_for_finished_match() -> bool {
+    let Some(record) = finished_match_path().and_then(|path| std::fs::read_to_string(path).ok()) else { return false };
+    env::args().skip(1).any(|argument| {
+        parse_launch_link(&argument, cfg!(debug_assertions))
+            .is_some_and(|launch| finished_match_is_quiet(&record, &launch.match_id, epoch_ms()))
+    })
 }
 
 fn main() {
@@ -1666,6 +1710,8 @@ fn main() {
             if let Some(_permit) = permit {
                 notice(&error);
             }
+        } else if link_for_finished_match() {
+            eprintln!("Launch for a finished match ended: {error}");
         } else {
             if error == "GAME_SPAWN_FAILED" {
                 notice(&desktop_session::failure_notice(&error, &sys_locale::get_locale().unwrap_or_default()));
@@ -1730,6 +1776,16 @@ mod launch_tests {
             else { assert_eq!(result.unwrap().mode, "ffa"); }
             worker.join().unwrap();
         }
+    }
+    #[test]
+    fn only_the_match_that_just_finished_is_quiet() {
+        let record = super::finished_match_record("match-1", 1_000_000);
+        assert!(super::finished_match_is_quiet(&record, "match-1", 1_000_000));
+        assert!(super::finished_match_is_quiet(&record, "match-1", 1_000_000 + super::FINISHED_MATCH_QUIET_MS));
+        assert!(!super::finished_match_is_quiet(&record, "match-1", 1_000_001 + super::FINISHED_MATCH_QUIET_MS));
+        assert!(!super::finished_match_is_quiet(&record, "match-2", 1_000_000));
+        assert!(!super::finished_match_is_quiet(&record, "match-1", 999_999));
+        assert!(!super::finished_match_is_quiet("match-1", "match-1", 1_000_000));
     }
     #[test]
     #[cfg(target_os = "linux")]
