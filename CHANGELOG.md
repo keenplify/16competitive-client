@@ -5975,3 +5975,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - The launcher checks again for the required Web Helper when starting a game.
 - Launch settings have more space.
+
+## v2026.1215.4 — 2026-12-15
+
+### Matchmaking
+
+- Reconnect is now immediate when the Web Helper isn’t required.
