@@ -19,16 +19,25 @@
   align-items: start;
 }
 .room-main-grid {
+  /* Shares the spare height with the chat, and keeps all of it once the chat is at its limit. */
+  flex: 1 1 auto;
   min-height: 7rem;
   overflow-y: auto;
-  align-content: start;
-  grid-auto-rows: max-content;
+  align-items: stretch;
+  grid-auto-rows: minmax(max-content, 1fr);
   grid-template-columns: minmax(160px, 0.72fr) repeat(2, minmax(0, 1fr));
 }
 .room-bottom-grid {
-  flex: none;
+  /* The chat grows from its old height up to a limit; the buttons sit at the bottom. */
+  --room-chat-min: clamp(10rem, 25vh, 18rem);
+  flex: 1 0 auto;
+  max-height: 24rem;
   align-items: stretch;
   grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  grid-template-rows: minmax(var(--room-chat-min), 1fr);
+}
+.room-actions {
+  margin-top: auto;
 }
 .room-map-card {
   position: relative;
@@ -56,9 +65,47 @@
   background: linear-gradient(0deg, #080e16 2%, #080e16cc 30%, transparent 85%);
   text-shadow: 0 1px 3px #000;
 }
+.room-main-grid .room-roster {
+  flex: 1;
+}
 .room-roster {
+  display: flex;
+  flex-direction: column;
   border: 1px solid #ffffff26;
   background: #141d29;
+}
+.room-main-grid > div {
+  display: flex;
+  flex-direction: column;
+}
+/* Blocked seats fill only spare height. They are laid over this box so they never make the
+   roster taller, and a row that does not fit whole wraps out of view instead of being cut. */
+.room-blocked-seats {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.room-blocked-seats > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+}
+.room-blocked-seat {
+  flex: none;
+  width: 100%;
+  height: var(--room-seat-height);
+  border-top: 1px solid #ffffff14;
+  font-size: 13px;
+  color: #ffffff59;
+  background: repeating-linear-gradient(135deg, #ffffff05 0 6px, transparent 6px 12px);
+  text-align: left;
+}
+button.room-blocked-seat:not(:disabled):hover {
+  color: #ffffffb3;
+  background-color: #ffffff0d;
 }
 .room-roster-head {
   min-height: 56px;
@@ -93,18 +140,20 @@
 .room-ffa {
   grid-column: span 2;
 }
+/* Laid over the dock, so a long conversation scrolls inside it and never stretches the row. */
 .room-chat-dock .lobby-chat-panel {
-  position: relative;
-  inset: auto;
+  position: absolute;
+  inset: 0;
   width: 100%;
   max-width: none;
   height: 100%;
   z-index: auto;
 }
 .room-chat-dock {
+  position: relative;
   align-self: stretch;
   min-width: 0;
-  height: clamp(10rem, 25vh, 18rem);
+  min-height: 0;
 }
 :root[data-launcher-theme='vgui2'] .custom-room-board {
   --vgui-face: #283848;
@@ -240,6 +289,10 @@
     grid-column: 1/-1;
     min-height: 110px;
   }
+  /* The map banner keeps its height here; only the roster rows take spare height. */
+  .room-main-grid {
+    grid-template-rows: max-content;
+  }
   :root:not([data-launcher-theme='vgui2']) .room-map-caption,
   .room-map-caption {
     min-height: 110px;
@@ -255,6 +308,14 @@
   .room-main-grid,
   .room-bottom-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Stacked: the chat row still grows, the spectators and buttons keep their own height. */
+  .room-bottom-grid {
+    grid-template-rows: minmax(var(--room-chat-min), 1fr) auto;
+    max-height: none;
+  }
+  .room-main-grid {
+    grid-auto-rows: max-content;
   }
   .room-ffa {
     grid-column: auto;

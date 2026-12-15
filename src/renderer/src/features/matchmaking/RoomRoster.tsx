@@ -163,6 +163,31 @@ export function RoomRoster({
           )
         })}
       </div>
+      {tone !== 'spectators' && maximum !== 16 && maximum > capacity && (
+        <div className="room-blocked-seats">
+          <div>
+            {Array.from({ length: maximum - capacity }, (_, index) =>
+              onIncrease ? (
+                <button
+                  key={index}
+                  type="button"
+                  className="room-blocked-seat flex items-center gap-2 px-3"
+                  disabled={busy}
+                  title={t('roomLobby.increase')}
+                  onClick={onIncrease}
+                >
+                  {t('roomLobby.blockedSlot')}
+                  <Plus size={13} className="ml-auto" aria-hidden="true" />
+                </button>
+              ) : (
+                <div key={index} className="room-blocked-seat flex items-center gap-2 px-3">
+                  {t('roomLobby.blockedSlot')}
+                </div>
+              )
+            )}
+          </div>
+        </div>
+      )}
     </section>
   )
 }
