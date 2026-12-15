@@ -2,6 +2,10 @@ import { ffaPool, type FfaPool } from './winter-ffa-label'
 import { configuredGames } from '../settings/game-availability'
 import { requestBotMatch } from '../../../../shared/bot-match-request'
 import { gameForMode } from '../../../../shared/game-version'
+import {
+  queueLeftNoticeKey,
+  queueLeftReasonForErrorCode
+} from '../../../../shared/queue-left-reason'
 import { usePCashBetsStore } from './pcash-bets.store'
 import { matchmakingRegionSelection } from '../../../../shared/matchmaking-region-selection'
 import type { MatchmakingActivity } from '../../../../shared/matchmaking-activity'
@@ -290,9 +294,11 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     rendererMatchmakingDiagnostics.record('renderer_received', event)
     useQueueWarmupStore.getState().handleEvent(event, get().selectedMode)
     if (event.whileQueued) {
-      if (event.type === 'error' && event.code === 'ADMIN_QUEUE_REMOVED') {
-        toast.info(translate(useLanguageStore.getState().language, 'matchmaking.adminRemoved'), {
-          toastId: 'admin-queue-removed'
+      const endedSearch = event.type === 'error' ? queueLeftReasonForErrorCode(event.code) : null
+      const endedSearchNotice = endedSearch ? queueLeftNoticeKey(endedSearch, true) : null
+      if (endedSearchNotice) {
+        toast.info(translate(useLanguageStore.getState().language, endedSearchNotice), {
+          toastId: endedSearch === 'ADMIN_REMOVED' ? 'admin-queue-removed' : 'queue-offline-expired'
         })
       }
       if (
@@ -422,10 +428,13 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         )
         break
       case 'queue_left':
-        if (event.reason === 'ADMIN_REMOVED') {
-          toast.info(translate(useLanguageStore.getState().language, 'matchmaking.adminRemoved'), {
-            toastId: `admin-queue-removed:${event.queueEntryId ?? 'queue'}`
-          })
+        {
+          const notice = queueLeftNoticeKey(event.reason)
+          if (notice) {
+            toast.info(translate(useLanguageStore.getState().language, notice), {
+              toastId: `${event.reason === 'ADMIN_REMOVED' ? 'admin-queue-removed' : 'queue-offline-expired'}:${event.queueEntryId ?? 'queue'}`
+            })
+          }
         }
         set({
           queueStatus: 'idle',

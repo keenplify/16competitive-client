@@ -1,5 +1,9 @@
 export const queueWarmupTranslations = {
   en: {
+    'matchmaking.offlineExpired':
+      'Your search ended because you were offline for a long time. Join the queue again when you are ready.',
+    'matchmaking.offlineExpiredRequeued':
+      'Your earlier search ended while you were offline. You are searching again.',
     'matchmaking.adminRemoved':
       'An administrator removed your previous search from the queue. You can join again.',
     'warmup.startMatch': 'Start match',
@@ -45,6 +49,10 @@ export const queueWarmupTranslations = {
     'warmup.bots': 'Empty slots are filled with bots. Your queue position stays the same.'
   },
   ru: {
+    'matchmaking.offlineExpired':
+      'Поиск завершён, потому что вы долго были не в сети. Встаньте в очередь снова, когда будете готовы.',
+    'matchmaking.offlineExpiredRequeued':
+      'Ваш прежний поиск завершился, пока вы были не в сети. Поиск начат заново.',
     'matchmaking.adminRemoved':
       'Администратор удалил ваш предыдущий поиск из очереди. Вы можете встать в очередь снова.',
     'warmup.startMatch': 'Начать матч',
@@ -90,6 +98,10 @@ export const queueWarmupTranslations = {
     'warmup.bots': 'Пустые места займут боты. Ваше место в очереди сохранится.'
   },
   tl: {
+    'matchmaking.offlineExpired':
+      'Natapos ang search mo dahil matagal kang offline. Sumali ulit sa queue kapag handa ka na.',
+    'matchmaking.offlineExpiredRequeued':
+      'Natapos ang dati mong search habang offline ka. Naghahanap ka na ulit.',
     'matchmaking.adminRemoved':
       'Inalis ng administrator ang dati mong search sa queue. Puwede kang sumali ulit.',
     'warmup.startMatch': 'Simulan ang match',
@@ -135,6 +147,10 @@ export const queueWarmupTranslations = {
     'warmup.bots': 'Bots ang pupuno sa bakanteng slots. Hindi magbabago ang puwesto mo sa queue.'
   },
   th: {
+    'matchmaking.offlineExpired':
+      'การค้นหาของคุณสิ้นสุดลงเพราะคุณออฟไลน์เป็นเวลานาน เข้าคิวอีกครั้งเมื่อพร้อม',
+    'matchmaking.offlineExpiredRequeued':
+      'การค้นหาก่อนหน้าของคุณสิ้นสุดลงขณะที่คุณออฟไลน์ ตอนนี้กำลังค้นหาอีกครั้ง',
     'matchmaking.adminRemoved':
       'ผู้ดูแลนำการค้นหาก่อนหน้าของคุณออกจากคิวแล้ว คุณสามารถเข้าคิวได้อีกครั้ง',
     'warmup.startMatch': 'เริ่มแมตช์',
@@ -179,6 +195,10 @@ export const queueWarmupTranslations = {
     'warmup.bots': 'บอตจะเติมช่องว่าง ลำดับคิวของคุณจะคงเดิม'
   },
   id: {
+    'matchmaking.offlineExpired':
+      'Pencarian Anda berakhir karena Anda lama offline. Masuk antrean lagi saat Anda siap.',
+    'matchmaking.offlineExpiredRequeued':
+      'Pencarian Anda sebelumnya berakhir saat Anda offline. Anda sedang mencari lagi.',
     'matchmaking.adminRemoved':
       'Administrator menghapus pencarian sebelumnya dari antrean. Anda dapat bergabung lagi.',
     'warmup.startMatch': 'Mulai pertandingan',
@@ -224,6 +244,10 @@ export const queueWarmupTranslations = {
     'warmup.bots': 'Slot kosong diisi bot. Posisi antreanmu tetap sama.'
   },
   pt: {
+    'matchmaking.offlineExpired':
+      'Sua busca terminou porque você ficou offline por muito tempo. Entre na fila novamente quando estiver pronto.',
+    'matchmaking.offlineExpiredRequeued':
+      'Sua busca anterior terminou enquanto você estava offline. Você está buscando novamente.',
     'matchmaking.adminRemoved':
       'Um administrador removeu sua busca anterior da fila. Você pode entrar novamente.',
     'warmup.startMatch': 'Iniciar partida',
@@ -269,6 +293,10 @@ export const queueWarmupTranslations = {
     'warmup.bots': 'Bots preenchem as vagas. Sua posição na fila não muda.'
   },
   ja: {
+    'matchmaking.offlineExpired':
+      '長時間オフラインだったため、検索を終了しました。準備ができたら再度キューに参加してください。',
+    'matchmaking.offlineExpiredRequeued':
+      'オフラインの間に以前の検索が終了しました。現在、再度検索しています。',
     'matchmaking.adminRemoved': '管理者が以前の検索をキューから削除しました。再度参加できます。',
     'warmup.startMatch': 'マッチを開始',
     'warmup.rankedMode': '対戦 · MR8',
@@ -312,6 +340,10 @@ export const queueWarmupTranslations = {
     'warmup.bots': '空き枠はボットが埋めます。キューの順番は変わりません。'
   },
   hi: {
+    'matchmaking.offlineExpired':
+      'आप लंबे समय तक ऑफ़लाइन थे, इसलिए आपकी खोज समाप्त हो गई। तैयार होने पर फिर से कतार में जुड़ें।',
+    'matchmaking.offlineExpiredRequeued':
+      'आपके ऑफ़लाइन रहने के दौरान आपकी पिछली खोज समाप्त हो गई। आप फिर से खोज रहे हैं।',
     'matchmaking.adminRemoved':
       'व्यवस्थापक ने आपकी पिछली खोज को कतार से हटा दिया है। आप फिर से जुड़ सकते हैं।',
     'warmup.startMatch': 'मैच शुरू करें',

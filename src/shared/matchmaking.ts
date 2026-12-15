@@ -1,4 +1,5 @@
 import type { ChatAnnouncement } from './friends'
+import type { QueueLeftReason } from './queue-left-reason'
 import type { GameLaunchProgress } from './game-launch-progress'
 import type {
   NativeHelperSettings,
@@ -405,7 +406,7 @@ export type MatchmakingServerMessage = { whileQueued?: boolean } & (
       type: 'queue_left'
       mode: MatchmakingMode
       mapIds: string[]
-      reason?: 'ADMIN_REMOVED'
+      reason?: QueueLeftReason
       queueEntryId?: string
     }
   | { type: 'party_invitation_received' }

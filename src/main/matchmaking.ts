@@ -1,5 +1,6 @@
 import { isStandaloneHandoffCommitted, isStandaloneLauncherRetained } from './game/standalone-session'
 import { isChatAnnouncement } from '../shared/friends'
+import { isQueueLeftReason } from '../shared/queue-left-reason'
 import { matchNotificationCopy } from '../shared/match-notification-copy'
 import { Notification } from 'electron'
 import { isCs13ActiveForMatch, launchCs13Match, shutdownCs13Game } from './game/cs13-match-launcher'
@@ -359,7 +360,7 @@ const isServerMessage = (value: unknown, endpoint: string): value is Matchmaking
       return (
         isMatchmakingMode(message.mode) &&
         isMapIds(message.mapIds) &&
-        (message.reason === undefined || message.reason === 'ADMIN_REMOVED') &&
+        (message.reason === undefined || isQueueLeftReason(message.reason)) &&
         (message.queueEntryId === undefined ||
           (typeof message.queueEntryId === 'string' &&
             /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
