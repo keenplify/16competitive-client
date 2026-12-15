@@ -5939,3 +5939,18 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Hidden the Legacy mode option from room settings.
 - Restored the full-screen menu fix.
+
+## v2026.1215.2 — 2026-12-15
+
+### Matchmaking
+
+- See when a search ends because you went offline.
+- Review each mode’s rules while waiting for a server.
+
+### Community Support
+
+- Communities can ask the launcher to unlock a read-only game configuration file.
+
+### Web Matches
+
+- Get prompted to install the Web Helper when your community requires it.
