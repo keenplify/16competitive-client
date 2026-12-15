@@ -149,6 +149,7 @@ test('reconnect resolves one pending toast for success and declined approval', a
       useLanguageStore: { getState: () => ({ language: 'en' }) },
       translate: (_language, key) => key,
       readableError: (error) => error.message,
+      webHelperRequiredByCommunity: () => false,
       toast: {
         loading: (value) => {
           feedback.push(['pending', value])

@@ -1397,7 +1397,12 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
 
     reconnectGame: async () => {
       if (get().reconnectingGame) return
-      if (!(await ensureRequiredWebHelper(() => void get().reconnectGame(), true))) return
+      // Waits only where the helper is required, so the busy flag is otherwise set at once.
+      if (
+        webHelperRequiredByCommunity() &&
+        !(await ensureRequiredWebHelper(() => void get().reconnectGame(), true))
+      )
+        return
       const language = useLanguageStore.getState().language
       const feedback = toast.loading(translate(language, 'match.launch.processing'))
       set({ error: null, reconnectingGame: true })
@@ -1567,7 +1572,11 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
   }
 })
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
-import { demandWebHelper, ensureRequiredWebHelper } from './web-helper-required.store'
+import {
+  demandWebHelper,
+  ensureRequiredWebHelper,
+  webHelperRequiredByCommunity
+} from './web-helper-required.store'
 
 useAuthStore.subscribe((state, previous) => {
   if (state.session?.player.id !== previous.session?.player.id) {

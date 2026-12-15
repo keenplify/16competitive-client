@@ -164,6 +164,7 @@ async function harness({
     },
     './web-helper-required.store': {
       ensureRequiredWebHelper: async () => true,
+      webHelperRequiredByCommunity: () => false,
       demandWebHelper: () => undefined,
       isWebHelperRequiredError: () => false
     },
