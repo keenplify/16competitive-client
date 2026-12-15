@@ -29,7 +29,7 @@ import type { MatchmakingMap } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
 import { useCustomGamesStore } from './custom-games.store'
-import { rememberFreezeTime } from './room-freeze-time-preference'
+import { rememberFreezeTime, rememberRoomSettings } from './room-freeze-time-preference'
 import { useMatchmakingStore } from './matchmaking.store'
 
 const fieldClass =
@@ -203,6 +203,19 @@ export function RoomSettingsModal({
               }).then((saved) => {
                 // FFA has no freeze time; switching to it must not forget the owner's choice.
                 if (saved && allowsRoundTime) rememberFreezeTime(room.ownerId, chosenFreezeTime)
+                if (saved)
+                  rememberRoomSettings(room.ownerId, {
+                    name: name.trim(),
+                    mapId: selectedMapId,
+                    technicalTimeouts,
+                    ...(selectedMode !== 'arena' ? { friendlyFire } : {}),
+                    ...(allowsMoney
+                      ? { startingMoney: customMoney ? Number(startingMoney) : null }
+                      : {}),
+                    ...(allowsRoundTime
+                      ? { roundTimeMinutes: customRoundTime ? Number(roundTime) : null }
+                      : {})
+                  })
               })
             }
           }}

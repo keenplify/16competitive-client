@@ -18,7 +18,7 @@ import type { MatchmakingMap } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
 import { FindMatchButton } from './FindMatchButton'
 import { useCustomGamesStore } from './custom-games.store'
-import { savedFreezeTime } from './room-freeze-time-preference'
+import { savedFreezeTime, savedRoomSettings } from './room-freeze-time-preference'
 import { useAuthStore } from '../auth/auth.store'
 import { useMatchmakingStore } from './matchmaking.store'
 import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
@@ -46,9 +46,12 @@ export function CreateCustomGameModal({
   const vipLocked = vip?.customGamesVipOnly === true && !vip.active
   const close = useCustomGamesStore((state) => state.closeCreateModal)
   const createRoom = useCustomGamesStore((state) => state.createRoom)
-  const freezeTime = savedFreezeTime(useAuthStore((state) => state.session?.player.id))
+  const ownerId = useAuthStore((state) => state.session?.player.id)
+  const freezeTime = savedFreezeTime(ownerId)
+  // What this owner last saved in room settings on this device; the password is never kept.
+  const [remembered] = useState(() => savedRoomSettings(ownerId))
   const error = useCustomGamesStore((state) => state.error)
-  const [name, setName] = useState(t('customGames.defaultName'))
+  const [name, setName] = useState(remembered.name ?? t('customGames.defaultName'))
   const availableModes = roomModeChoices(
     CUSTOM_GAME_MODES.filter(
       (mode) =>
@@ -71,6 +74,7 @@ export function CreateCustomGameModal({
   const supportedMaps = maps.filter((map) => supportsChoice(map, mode))
   const selectedMapId =
     mapId ??
+    supportedMaps.find((map) => map.id === remembered.mapId)?.id ??
     supportedMaps.find((map) => map.id === (mode === 'winter_ffa' ? 'cs_office' : 'de_dust2'))
       ?.id ??
     supportedMaps[0]?.id ??
@@ -85,7 +89,19 @@ export function CreateCustomGameModal({
       name: name.trim() || t('customGames.defaultName'),
       mode: selectedMode,
       mapId: selectedMapId,
-      // The owner's last freeze time on this device carries into the new room.
+      // The owner's last settings on this device carry into the new room where the mode has them.
+      ...(remembered.technicalTimeouts !== undefined
+        ? { technicalTimeouts: remembered.technicalTimeouts }
+        : {}),
+      ...(remembered.friendlyFire !== undefined && selectedMode !== 'arena'
+        ? { friendlyFire: remembered.friendlyFire }
+        : {}),
+      ...(remembered.startingMoney != null && selectedMode !== 'ffa' && selectedMode !== 'arena'
+        ? { startingMoney: remembered.startingMoney }
+        : {}),
+      ...(remembered.roundTimeMinutes != null && selectedMode !== 'ffa'
+        ? { roundTimeMinutes: remembered.roundTimeMinutes }
+        : {}),
       ...(selectedMode !== 'ffa' && freezeTime !== null ? { freezeTimeSeconds: freezeTime } : {}),
       ...(password ? { password } : {})
     }).then((created) => {

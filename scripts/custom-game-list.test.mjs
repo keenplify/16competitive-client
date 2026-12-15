@@ -148,7 +148,10 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
       },
       './custom-games.store': { useCustomGamesStore: (select) => select({}) },
       './custom-room-top-up': { customRoomErrorOffersTopUp: () => false },
-      './room-freeze-time-preference': { savedFreezeTime: () => null },
+      './room-freeze-time-preference': {
+        savedFreezeTime: () => null,
+        savedRoomSettings: () => ({})
+      },
       '../auth/auth.store': { useAuthStore: (select) => select({ session: null }) }
     }
     const exports = {}

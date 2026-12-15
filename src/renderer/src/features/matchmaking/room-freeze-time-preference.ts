@@ -27,3 +27,73 @@ export function rememberFreezeTime(
     // Storage can be unavailable; the room keeps the chosen value either way.
   }
 }
+
+/**
+ * The other room settings an owner last saved, remembered the same way. The password is
+ * never kept, and neither are the mode, the bet or a bot difficulty change.
+ */
+export interface RememberedRoomSettings {
+  name?: string
+  mapId?: string
+  technicalTimeouts?: boolean
+  friendlyFire?: boolean
+  /** null means the default amount. */
+  startingMoney?: number | null
+  /** null means the mode and map default. */
+  roundTimeMinutes?: number | null
+}
+
+const settingsKey = (playerId: string): string => `16competitive.custom-room.settings.${playerId}`
+
+export function savedRoomSettings(playerId: string | null | undefined): RememberedRoomSettings {
+  if (!playerId) return {}
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(settingsKey(playerId)) ?? 'null')
+    if (!raw || typeof raw !== 'object') return {}
+    const value = raw as Record<string, unknown>
+    const money = value.startingMoney
+    const round = value.roundTimeMinutes
+    // Stored text can be edited by hand, so every field is checked again before use.
+    return {
+      ...(typeof value.name === 'string' && value.name.trim().length >= 3 && value.name.length <= 48
+        ? { name: value.name }
+        : {}),
+      ...(typeof value.mapId === 'string' && /^[a-z0-9_]{1,64}$/.test(value.mapId)
+        ? { mapId: value.mapId }
+        : {}),
+      ...(typeof value.technicalTimeouts === 'boolean'
+        ? { technicalTimeouts: value.technicalTimeouts }
+        : {}),
+      ...(typeof value.friendlyFire === 'boolean' ? { friendlyFire: value.friendlyFire } : {}),
+      ...(money === null ||
+      (typeof money === 'number' && Number.isInteger(money) && money >= 800 && money <= 16000)
+        ? { startingMoney: money }
+        : {}),
+      ...(round === null ||
+      (typeof round === 'number' &&
+        round >= 0.1 &&
+        round <= 60 &&
+        Number.isInteger(Math.round(round * 1e8) / 1e6))
+        ? { roundTimeMinutes: round }
+        : {})
+    }
+  } catch {
+    return {}
+  }
+}
+
+export function rememberRoomSettings(
+  playerId: string | null | undefined,
+  settings: RememberedRoomSettings
+): void {
+  if (!playerId) return
+  try {
+    // Settings a mode does not have are left out, so they keep their last saved value.
+    localStorage.setItem(
+      settingsKey(playerId),
+      JSON.stringify({ ...savedRoomSettings(playerId), ...settings })
+    )
+  } catch {
+    // Storage can be unavailable; the room keeps the chosen values either way.
+  }
+}

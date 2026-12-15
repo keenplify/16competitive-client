@@ -76,7 +76,12 @@ async function formHarness(
       specifier === './custom-room-top-up'
         ? { customRoomErrorOffersTopUp: () => false }
         : specifier === './room-freeze-time-preference'
-        ? { savedFreezeTime: () => null, rememberFreezeTime: () => {} }
+        ? {
+            savedFreezeTime: () => null,
+            savedRoomSettings: () => ({}),
+            rememberFreezeTime: () => {},
+            rememberRoomSettings: () => {}
+          }
         : specifier === '../auth/auth.store'
         ? { useAuthStore: (select) => select({ session: null }) }
         : specifier === '../../web-runtime'
