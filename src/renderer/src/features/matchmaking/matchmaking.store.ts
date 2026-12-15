@@ -1365,6 +1365,8 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     },
 
     respondReady: async (accepted) => {
+      if (accepted && !(await ensureRequiredWebHelper(() => void get().respondReady(true), true)))
+        return
       const matchId = get().match?.matchId
       const previousResponse = get().readyResponse
       const declineAt = get().readyDeclineAvailableAt
@@ -1395,6 +1397,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
 
     reconnectGame: async () => {
       if (get().reconnectingGame) return
+      if (!(await ensureRequiredWebHelper(() => void get().reconnectGame(), true))) return
       const language = useLanguageStore.getState().language
       const feedback = toast.loading(translate(language, 'match.launch.processing'))
       set({ error: null, reconnectingGame: true })
@@ -1428,6 +1431,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     },
 
     copyConnection: async () => {
+      if (!(await ensureRequiredWebHelper(() => void get().copyConnection(), true))) return
       const matchMode = get().match?.mode
       const rankedWebEnabled =
         isCs16RankedMode(matchMode) && get().maps.some((map) => map.webModes.includes(matchMode))

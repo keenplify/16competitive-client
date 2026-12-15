@@ -468,6 +468,7 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
   startRoom: async () => {
     const room = get().currentRoom
     if (!room || get().savingSettings || get().settingsModalOpen) return
+    if (!(await ensureRequiredWebHelper(() => void get().startRoom(), true))) return
     set({ error: null })
     try {
       set({ currentRoom: await window.api.customGames.start(room.id, room.hostApiUrl) })

@@ -46,7 +46,8 @@ export const useWebHelperRequiredStore = create<WebHelperRequiredState>((set) =>
 
 useWebHelperPromptStore.subscribe((state) => {
   const required = useWebHelperRequiredStore.getState()
-  if (!required.open || !webHelperDetected(state)) return
+  // While a check runs the store still holds the previous answer, which may be out of date.
+  if (!required.open || state.status === 'checking' || !webHelperDetected(state)) return
   const pending = required.pending
   useWebHelperRequiredStore.setState({ open: false, pending: null, verifiedAt: Date.now() })
   pending?.()
@@ -62,11 +63,14 @@ export function demandWebHelper(retry?: () => void): void {
 /**
  * Communities can require the Web Helper for web players. Returns true when the action may
  * continue now; otherwise the popup is open and `retry` runs once the helper is found.
+ * `fresh` looks for the helper again even after a recent check: starting or entering a game
+ * must not trust a helper that was removed since the player joined the room.
  */
-export async function ensureRequiredWebHelper(retry?: () => void): Promise<boolean> {
+export async function ensureRequiredWebHelper(retry?: () => void, fresh = false): Promise<boolean> {
   if (!webHelperRequiredByCommunity()) return true
   const prompt = useWebHelperPromptStore.getState()
   if (
+    !fresh &&
     webHelperDetected(prompt) &&
     Date.now() - useWebHelperRequiredStore.getState().verifiedAt < FRESH_MS
   )
@@ -83,8 +87,9 @@ export async function ensureRequiredWebHelper(retry?: () => void): Promise<boole
     useWebHelperRequiredStore.setState({ verifiedAt: Date.now() })
     return true
   }
-  // The check found a helper while the timer was settling.
-  if (webHelperDetected(useWebHelperPromptStore.getState())) {
+  // The check found a helper while the timer was settling. A fresh check cannot use this:
+  // the store may still hold the answer from before the helper was removed.
+  if (!fresh && webHelperDetected(useWebHelperPromptStore.getState())) {
     useWebHelperRequiredStore.setState({ verifiedAt: Date.now() })
     return true
   }
