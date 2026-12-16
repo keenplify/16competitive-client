@@ -63,3 +63,79 @@ test('closing the voice stream does not disable the shared settings bridge', asy
     globalThis.fetch = original
   }
 })
+
+test('relaunch checks the live bridge and spends a new handoff only on the game', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { default: vm } = await import('node:vm')
+  const { default: ts } = await import('typescript')
+  const source = await readFile(new URL('../src/web/local-play.ts', import.meta.url), 'utf8')
+  const { outputText } = ts.transpileModule(source.replaceAll('import.meta.env.DEV', 'false'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }
+  })
+  const storage = new Map()
+  const navigations = []
+  let session = 'player-one'
+  let challenges = 0
+  let channel
+  const api = {}
+  const mocks = {
+    './local-bridge': { LocalBridge },
+    './native-readiness-requests': { NativeReadinessRequests: class {} },
+    './browser-session': {
+      currentApiOrigin: () => 'https://example.com',
+      getWebSessionToken: () => session,
+      requestJson: async (path) => path.endsWith('/status')
+        ? { verified: true, clientKind: 'rust', clientVersion: 'fingerprint' }
+        : { token: String(++challenges).repeat(43), expiresAt: new Date(Date.now() + 60000).toISOString() }
+    },
+    '../shared/web-helper-link': {
+      isMacWebPlay: () => false,
+      webHelperCheckUrl: ({ localSettings }) => {
+        channel = localSettings
+        return 'check'
+      },
+      webHelperLaunchUrl: ({ handoff }) => 'launch-' + handoff[0]
+    }
+  }
+  vm.runInNewContext(outputText, {
+    exports: api, require: (name) => mocks[name] ?? {}, crypto,
+    __SIXTEEN_COMPETITIVE_HELPER_FINGERPRINT__: 'fingerprint',
+    window: {
+      setTimeout: (callback) => callback(),
+      location: { origin: 'https://example.com', set href(value) { navigations.push(value) } }
+    },
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value)
+    }
+  })
+  const requests = []
+  let live = true
+  const original = globalThis.fetch
+  globalThis.fetch = async (url, init) => {
+    requests.push([url, init.headers.authorization, JSON.parse(init.body), init.redirect])
+    return Response.json({ bridgeReady: live })
+  }
+  try {
+    assert.equal(await api.checkLocalLauncher('rust'), 'rust')
+    for (const match of ['competitive', 'custom']) {
+      assert.equal(await api.checkLocalLauncher('rust'), 'rust')
+      await api.launchWithLocalLauncher(match, 'rust')
+    }
+    assert.deepEqual(navigations, ['check', 'launch-2', 'launch-3'])
+    assert.equal(requests.length, 2)
+    for (const request of requests) assert.deepEqual(request, [
+      `http://127.0.0.1:${channel.port}/settings`, `Bearer ${channel.token}`, { action: 'bridgeReady' }, 'error'
+    ])
+    live = false
+    await api.checkLocalLauncher('rust')
+    assert.equal(navigations.at(-1), 'check')
+    session = 'player-two'
+    live = true
+    await api.checkLocalLauncher('rust')
+    assert.equal(requests.length, 3)
+    assert.equal(challenges, 5)
+  } finally {
+    globalThis.fetch = original
+  }
+})

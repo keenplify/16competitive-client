@@ -34,6 +34,14 @@ import { withinHelperSupportWindow } from './helper-support-window'
 import { NativeReadinessRequests } from './native-readiness-requests'
 
 const localBridge = new LocalBridge()
+// Only reuse the bridge established by this page's verified Rust handoff.
+// Renew server evidence well inside the backend's 12-hour window.
+let verifiedHelper: { session: string; version: string; until: number } | null = null
+
+function authorizeHelper(session: string, version: string): void {
+  localBridge.authorize()
+  verifiedHelper = { session, version, until: Date.now() + 6 * 60 * 60_000 }
+}
 
 export type LocalLauncher = 'electron' | 'rust'
 export type LocalLauncherCheck = LocalLauncher | 'outdated-electron' | 'outdated-rust' | null
@@ -126,6 +134,7 @@ export function nativeDeviceStatus(): DeviceStatus {
 export async function logoutNativeHelper(accountId: string | null): Promise<void> {
   const { useNativeVoiceStore } = await import('../renderer/src/features/voice/native-voice.store')
   useNativeVoiceStore.setState({ requestedPartnerId: null })
+  verifiedHelper = null
   readiness = null
   for (const listener of readinessListeners) listener()
   if (localChannel && accountId)
@@ -657,7 +666,10 @@ async function probe(
   standalone = false
 ): Promise<'ready' | 'outdated' | 'unavailable'> {
   const apiOrigin = currentApiOrigin()
+  const session = getWebSessionToken()
+  if (!session) return 'unavailable'
   const handoff = await challenge(apiOrigin)
+  if (getWebSessionToken() !== session) return 'unavailable'
   window.location.href = webHelperCheckUrl(
     { apiOrigin, handoff, ...(target === 'rust' ? { localSettings: settingsChannel() } : {}) },
     import.meta.env.DEV,
@@ -682,9 +694,10 @@ async function probe(
         if (status.clientKind !== target) return 'unavailable'
         if (target === 'rust') {
           const version = await rustCompatibilityVersion(status.clientVersion)
+          if (getWebSessionToken() !== session) return 'unavailable'
           if (!version) return 'outdated'
           localStorage.setItem(PREFERENCE_VERSION_KEY, version)
-          localBridge.authorize()
+          authorizeHelper(session, version)
           return 'ready'
         }
         if (status.clientVersion !== expectedVersion(target, standalone) &&
@@ -708,12 +721,29 @@ export async function checkLocalLauncher(
   const standalone = mac && (requested ? requested === 'rust' : usesStandaloneMacHelper() || !localStorage.getItem(PREFERENCE_KEY))
   const target = mac ? 'electron' : requested ?? 'rust'
   const protocol = target === 'rust' || standalone ? WEB_NATIVE_HELPER_PROTOCOL : WEB_HELPER_PROTOCOL
+  const verified = verifiedHelper
+  // A second protocol navigation for the check can prevent the browser from
+  // opening the actual launch link on the same Reconnect click.
+  if (
+    target === 'rust' &&
+    verified &&
+    verified.session === getWebSessionToken() &&
+    verified.until > Date.now() &&
+    preferredLocalLauncher() === 'rust' &&
+    localStorage.getItem(PREFERENCE_VERSION_KEY) === verified.version &&
+    localChannel &&
+    (await localBridge.isRunning(localChannel))
+  ) {
+    if (verified !== verifiedHelper || verified.session !== getWebSessionToken()) return null
+    return 'rust'
+  }
   const result = await probe(protocol, target, standalone)
   if (result === 'ready') {
     if (mac) localStorage.setItem(MAC_HANDLER_KEY, standalone ? 'standalone' : 'desktop')
     localStorage.setItem(PREFERENCE_KEY, target)
     return target
   }
+  verifiedHelper = null
   readiness = null
   for (const listener of readinessListeners) listener()
   if (result === 'outdated') {
@@ -810,6 +840,8 @@ export async function waitForNativeHelperSetup(setup: {
     WEB_NATIVE_HELPER_PROTOCOL
   )
   if (!link) throw new Error('Invalid native helper setup link')
+  const session = getWebSessionToken()
+  if (!session) return null
   const generation = ++setupGeneration
   const deadline = Math.min(Date.parse(setup.expiresAt), Date.now() + 120_000)
   while (generation === setupGeneration && Date.now() < deadline) {
@@ -833,7 +865,8 @@ export async function waitForNativeHelperSetup(setup: {
         const version = await rustCompatibilityVersion(status.clientVersion)
         if (generation !== setupGeneration) return null
         if (!version) return 'outdated-rust'
-        localBridge.authorize()
+        if (getWebSessionToken() !== session) return null
+        authorizeHelper(session, version)
         localStorage.setItem(PREFERENCE_KEY, 'rust')
         localStorage.setItem(PREFERENCE_VERSION_KEY, version)
         return 'rust'

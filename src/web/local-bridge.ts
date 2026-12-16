@@ -13,6 +13,26 @@ export class LocalBridge {
     this.enabled = true
   }
 
+  async isRunning(channel: { port: number; token: string }): Promise<boolean> {
+    if (!this.enabled) return false
+    try {
+      const response = await this.request(`http://127.0.0.1:${channel.port}/settings`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${channel.token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'bridgeReady' }),
+        signal: AbortSignal.timeout(1200),
+        credentials: 'omit',
+        redirect: 'error'
+      })
+      if (!response.ok) return false
+      const value: unknown = await response.json()
+      return !!value && typeof value === 'object' && 'bridgeReady' in value && value.bridgeReady === true
+    } catch {
+      // An idle bridge may have exited. Fall back to a full protocol handoff.
+      return false
+    }
+  }
+
   async request(url: string, init: RequestInit): Promise<Response> {
     if (!this.enabled) throw new Error('Native helper bridge unavailable')
     try {

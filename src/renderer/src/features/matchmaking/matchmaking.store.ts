@@ -1406,12 +1406,15 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
 
     reconnectGame: async () => {
       if (get().reconnectingGame) return
-      // Waits only where the helper is required, so the busy flag is otherwise set at once.
-      if (
-        webHelperRequiredByCommunity() &&
-        !(await ensureRequiredWebHelper(() => void get().reconnectGame(), true))
-      )
-        return
+      if (webHelperRequiredByCommunity()) {
+        const matchId = get().match?.matchId
+        const retry = (): void => {
+          if (get().match?.matchId === matchId) void get().reconnectGame()
+        }
+        if (!(await ensureRequiredWebHelper(retry, true))) return
+        // Multiple clicks can share the same check, or the match may have ended.
+        if (get().reconnectingGame || get().match?.matchId !== matchId) return
+      }
       const language = useLanguageStore.getState().language
       const feedback = toast.loading(translate(language, 'match.launch.processing'))
       set({ error: null, reconnectingGame: true })

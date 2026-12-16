@@ -172,3 +172,25 @@ test('reconnect resolves one pending toast for success and declined approval', a
     assert.equal(feedback[1][1].type, declined ? 'error' : 'success')
   }
 })
+
+test('a required helper check cannot launch twice or reconnect a replacement match', async () => {
+  const state = { match: { matchId: 'first' }, reconnectingGame: false }
+  let launches = 0
+  const context = vm.createContext({
+    get: () => state,
+    set: (update) => Object.assign(state, update),
+    useLanguageStore: { getState: () => ({ language: 'en' }) },
+    translate: (_language, key) => key,
+    webHelperRequiredByCommunity: () => true,
+    ensureRequiredWebHelper: async (_retry, fresh) => fresh,
+    toast: { loading: () => 1, update: () => {} },
+    window: { api: { matchmaking: { reconnectGame: async () => { launches++ } } } }
+  })
+  vm.runInContext(reconnectCode, context)
+  await Promise.all([context.reconnect(), context.reconnect()])
+  assert.equal(launches, 1)
+  const checking = context.reconnect()
+  state.match = { matchId: 'second' }
+  await checking
+  assert.equal(launches, 1)
+})
