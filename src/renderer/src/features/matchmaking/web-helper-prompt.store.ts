@@ -33,7 +33,7 @@ let generation = 0
 let pendingCheck: Promise<HelperStatus> | null = null
 
 export function linuxHelperSetupCommand(arch: 'x64' | 'arm64', checkUrl?: string): string {
-  return `cd ~/Downloads\nhelper="$(find . -maxdepth 1 -type f -regextype posix-extended -regex './competitive16-web-helper-linux${arch === 'arm64' ? '-arm64' : ''}(\\([0-9]+\\))?' -printf '%T@ %f\\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"\nchmod +x -- "$helper" && "./$helper" ${checkUrl ? ` '${checkUrl}'` : ''}`
+  return `cd ~/Downloads\nhelper="$(find . -maxdepth 1 -type f -regextype posix-extended -regex './competitive16-web-helper-linux${arch === 'arm64' ? '-arm64' : ''}(-v[0-9]{4}[.][0-9]{3,4}[.][0-9]+)?( ?\\([0-9]+\\))?' -printf '%T@ %f\\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"\nchmod +x -- "$helper" && "./$helper" ${checkUrl ? ` '${checkUrl}'` : ''}`
 }
 
 export const useWebHelperPromptStore = create<WebHelperPromptState>((set, get) => {

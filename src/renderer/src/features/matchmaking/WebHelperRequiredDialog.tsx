@@ -1,13 +1,11 @@
-import { useEffect, type JSX } from 'react'
+import { useEffect, useState, type JSX } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { MAC_STANDALONE_HELPER_VERSION } from '../../../../shared/web-helper-link'
 import { Button, ButtonLink } from '../../components/ui/Button'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { useTranslation } from '../i18n/i18n'
-import { useAppName } from '../partner-branding/partner-identity'
-import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 import { useEffectiveLauncherTheme } from '../settings/use-effective-launcher-theme'
-import { helperRelease, macRelease } from './WebHelperDownloads'
+import { helperDownload, macFile } from './WebHelperDownloads'
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
 import { useWebHelperRequiredStore } from './web-helper-required.store'
 import { WebHelperSetup } from './WebHelperSetup'
@@ -20,14 +18,14 @@ const platforms: {
 }[] = [
   {
     id: 'windows',
-    files: [{ href: `${helperRelease}competitive16-web-helper.exe`, label: 'Windows', arch: null }]
+    files: [{ href: 'competitive16-web-helper.exe', label: 'Windows', arch: null }]
   },
   {
     id: 'linux',
     files: [
-      { href: `${helperRelease}competitive16-web-helper-linux`, label: 'Linux x64', arch: 'x64' },
+      { href: 'competitive16-web-helper-linux', label: 'Linux x64', arch: 'x64' },
       {
-        href: `${helperRelease}competitive16-web-helper-linux-arm64`,
+        href: 'competitive16-web-helper-linux-arm64',
         label: 'Linux ARM64',
         arch: 'arm64'
       }
@@ -35,7 +33,7 @@ const platforms: {
   },
   {
     id: 'mac',
-    files: [{ href: macRelease, label: `macOS ${MAC_STANDALONE_HELPER_VERSION}`, arch: null }]
+    files: [{ href: macFile, label: `macOS ${MAC_STANDALONE_HELPER_VERSION}`, arch: null }]
   }
 ]
 
@@ -61,14 +59,12 @@ function ownPlatforms(): typeof platforms {
 export function WebHelperRequiredDialog(): JSX.Element {
   const { t } = useTranslation()
   const theme = useEffectiveLauncherTheme()
-  const appName = useAppName()
-  const community =
-    usePartnerBrandingStore((state) => state.branding?.communityName) ??
-    appName ??
-    '1.6 Competitive'
   const open = useWebHelperRequiredStore((state) => state.open)
   const close = useWebHelperRequiredStore((state) => state.close)
   const status = useWebHelperPromptStore((state) => state.status)
+  const awaitingInstall = useWebHelperPromptStore((state) => state.awaitingInstall)
+  const [downloadName, setDownloadName] = useState('competitive16-web-helper-v….exe')
+  const targets = ownPlatforms().flatMap(({ files }) => files)
   const setupOpen = useWebHelperPromptStore((state) => state.setupOpen)
   useEffect(() => {
     if (!open) return undefined
@@ -94,15 +90,12 @@ export function WebHelperRequiredDialog(): JSX.Element {
       onClose={close}
       label={t('webHelperRequired.title')}
       role="alertdialog"
-      className="max-w-xl"
+      className="max-w-md"
     >
       <div className="space-y-4 p-6 text-white sm:p-8">
         <h2 className="text-xl font-semibold">{t('webHelperRequired.title')}</h2>
-        <p className="text-sm leading-6 text-neutral-200">
-          {t('webHelperRequired.body', { community })}
-        </p>
         <p
-          className="flex min-h-12 items-start gap-2 text-sm leading-6 text-neutral-300"
+          className="flex min-h-6 items-start gap-2 text-sm leading-6 text-neutral-300"
           role="status"
         >
           <LoaderCircle
@@ -126,40 +119,46 @@ export function WebHelperRequiredDialog(): JSX.Element {
             </Button>
           )}
         </div>
-        <section className="border-t border-white/10 pt-4">
-          <h3 className="text-sm font-semibold">{t('webHelperRequired.howTo')}</h3>
+        <section className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
           {setupOpen ? (
-            <WebHelperSetup instructionsOnly className="mt-3" />
+            <WebHelperSetup instructionsOnly className="w-full" />
+          ) : awaitingInstall ? (
+            <p role="status" className="text-sm">
+              {t('webHelperRequired.openFile', { file: downloadName })}
+            </p>
           ) : (
-            <ul className="mt-3 space-y-3">
-              {ownPlatforms().map(({ id, files }) => (
-                <li key={id} className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="min-w-0 flex-1 basis-64 text-sm leading-6 text-neutral-300">
-                    {t(`webHelperRequired.${id}`)}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {files.map(({ href, label, arch }) => (
-                      <ButtonLink
-                        key={href}
-                        variant="secondary"
-                        className="h-auto min-h-9 px-3 py-1 text-xs"
-                        href={href}
-                        download
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => {
-                          const prompt = useWebHelperPromptStore.getState()
-                          if (arch) void prompt.prepareSetup(arch)
-                          else prompt.awaitInstall()
-                        }}
-                      >
-                        {t('webHelperRequired.download')} · {label}
-                      </ButtonLink>
-                    ))}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <>
+              <h3 className="text-sm font-semibold">{t('webHelperRequired.howTo')}</h3>
+              <div className="flex flex-wrap gap-2">
+                {targets.map(({ href, label, arch }) => (
+                  <ButtonLink
+                    key={href}
+                    variant="secondary"
+                    className="h-auto min-h-9 px-3 py-1 text-xs"
+                    href={helperDownload(href)}
+                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(event) => {
+                      const prompt = useWebHelperPromptStore.getState()
+                      if (prompt.awaitingInstall) {
+                        event.preventDefault()
+                        void prompt.checkNative()
+                      } else if (arch) void prompt.prepareSetup(arch)
+                      else {
+                        setDownloadName(
+                          href === macFile ? macFile : 'competitive16-web-helper-v….exe'
+                        )
+                        prompt.awaitInstall()
+                      }
+                    }}
+                  >
+                    {t('webHelperRequired.download')}
+                    {targets.length > 1 ? ` · ${label}` : ''}
+                  </ButtonLink>
+                ))}
+              </div>
+            </>
           )}
         </section>
       </div>

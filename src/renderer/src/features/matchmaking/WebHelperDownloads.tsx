@@ -1,11 +1,14 @@
+import { partnerApiOrigin } from '../../../../web/partner-runtime'
 import { isMacWebPlay, MAC_STANDALONE_HELPER_VERSION } from '../../../../shared/web-helper-link'
 import type { JSX } from 'react'
 import { ButtonLink } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
 
-const releases = 'https://github.com/keenplify/16competitive-client/releases'
-export const helperRelease = `${releases}/latest/download/`
-export const macRelease = `${releases}/download/mac-helper-v${MAC_STANDALONE_HELPER_VERSION}/competitive16-web-helper-arm64.dmg`
+export function helperDownload(file: string): string {
+  return new URL('/web-helper/download/' + file, partnerApiOrigin()).href
+}
+
+export const macFile = `competitive16-web-helper-arm64-v${MAC_STANDALONE_HELPER_VERSION}.dmg`
 
 export function WebHelperDownloads({
   onDownload
@@ -15,7 +18,7 @@ export function WebHelperDownloads({
   const { t } = useTranslation()
   if (isMacWebPlay())
     return (
-      <ButtonLink variant="primary" href={macRelease}>
+      <ButtonLink variant="primary" href={helperDownload(macFile)}>
         Download Mac Web Helper (unnotarized preview)
       </ButtonLink>
     )
@@ -32,7 +35,7 @@ export function WebHelperDownloads({
           key={file}
           variant="primary"
           className="h-auto min-h-11 py-2 text-center"
-          href={`${helperRelease}${file}`}
+          href={helperDownload(file)}
           download
           target="_blank"
           rel="noopener noreferrer"

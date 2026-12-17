@@ -267,7 +267,7 @@ test(
     const directory = await mkdtemp(join(tmpdir(), 'native-helper-downloads-'))
     try {
       const old = join(directory, 'competitive16-web-helper-linux')
-      const current = join(directory, 'competitive16-web-helper-linux(2)')
+      const current = join(directory, 'competitive16-web-helper-linux-v2026.1217.1 (2)')
       await writeFile(old, '#!/bin/sh\nprintf "old:%s\\n" "$1"\n')
       await writeFile(current, '#!/bin/sh\nprintf "current:%s\\n" "$1"\n')
       await utimes(old, new Date(1_700_000_000_000), new Date(1_700_000_000_000))
@@ -303,7 +303,7 @@ test(
         '#!/bin/sh\nprintf "x64\\n"\n'
       )
       await writeFile(
-        join(directory, 'competitive16-web-helper-linux-arm64'),
+        join(directory, 'competitive16-web-helper-linux-arm64-v2026.1217.1'),
         '#!/bin/sh\nprintf "arm64:%s\\n" "$1"\n'
       )
       const pending = store.getState().prepareSetup('arm64')
