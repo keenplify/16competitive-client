@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { createEarlyAssetSync } from '../src/shared/early-asset-sync.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
