@@ -11,6 +11,7 @@ import { WebHelperSetup } from '../matchmaking/WebHelperSetup'
 import { MatchNotificationSettings } from './MatchNotificationSettings'
 import { LauncherThemeSetting } from './LauncherThemeSetting'
 import { CommunitySettings } from '../partner-branding/CommunitySettings'
+import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 import { LightweightHudSetting } from './LightweightHudSetting'
 import { LegacyGameSettings } from './LegacyGameSettings'
 import { GameVersionSwitch } from '../../components/ui/GameVersionSwitch'
@@ -139,6 +140,9 @@ export function SettingsPage(): JSX.Element {
   const currentVersion = useUpdaterStore((state) => state.currentVersion)
   const cs13Key = useCs13SetupKey()
   const webRuntime = isWebRuntime()
+  const webHelperRequired = usePartnerBrandingStore(
+    (state) => state.branding?.requireWebHelper === true
+  )
   // A partner login can limit the account to one game; the other game's setup is then hidden.
   const partnerGame = usePartnerGamePreferenceStore((state) => state.game)
   const selectedGame = useSettingsGameStore((state) => state.game)
@@ -615,7 +619,9 @@ export function SettingsPage(): JSX.Element {
               {webRuntime ? (
                 <>
                   <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
-                    <h3 className="text-lg font-semibold">{t('webHelper.title')}</h3>
+                    <h3 className="text-lg font-semibold">
+                      {t(webHelperRequired ? 'webHelperRequired.title' : 'webHelper.title')}
+                    </h3>
                     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
                       {t('webHelper.description')}
                     </p>
