@@ -6014,3 +6014,12 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Updates
 
 - A yellow banner now appears when a newer client is available, with options to Update now or Refresh.
+
+## v2026.1218.1 — 2026-12-17
+
+- Allow untyped helpers in the custom game installation test
+- Offer race to 30 in custom rooms and retire MR12
+- Reflect community Web Helper requirements in Settings
+- Offer one Windows permission retry when CS 1.3 times out before client startup
+- Refer to the player's version in the web update banner
+- Return to Custom Game after creating or joining a room across regions
