@@ -165,6 +165,11 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
       walk(node.props?.children)
     }
     walk(tree)
-    assert.deepEqual(options, enabled)
+    assert.deepEqual(
+      options,
+      enabled.flatMap((mode) =>
+        mode === 'unrated' || mode === 'cs13_3v3' ? [mode, mode + '_mr12'] : [mode]
+      )
+    )
   }
 })

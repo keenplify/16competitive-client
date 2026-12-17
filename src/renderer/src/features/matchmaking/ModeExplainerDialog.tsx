@@ -12,13 +12,13 @@ import { RoundFormatExplainer } from './RoundFormatExplainer'
 import { ffaPool } from './winter-ffa-label'
 
 function useMatchModeFormat(matchId: string, mode: MatchmakingMode): ModeFormat | null {
-  const legacyRules = useCustomGamesStore(
-    (state) => state.currentRoom?.matchId === matchId && state.currentRoom.legacyMode === true
+  const halfRounds = useCustomGamesStore((state) =>
+    state.currentRoom?.matchId === matchId ? state.currentRoom.halfRounds : undefined
   )
   const winter = useMatchmakingStore(
     (state) => state.match?.matchId === matchId && ffaPool(state.match.mapId) === 'winter_ffa'
   )
-  return modeFormat(mode, { legacyRules, winter })
+  return modeFormat(mode, { halfRounds, winter })
 }
 
 /** The help icon beside the mode name; it reopens the explainer at any time. */

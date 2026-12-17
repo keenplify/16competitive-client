@@ -2,6 +2,7 @@ import { customRoomErrorOffersTopUp } from './custom-room-top-up'
 import { TopUpNow } from '../skins/TopUpNow'
 import {
   backendMode,
+  roomHalfRounds,
   roomModeChoices,
   supportsChoice,
   type RoomModeChoice
@@ -18,7 +19,11 @@ import type { MatchmakingMap } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
 import { FindMatchButton } from './FindMatchButton'
 import { useCustomGamesStore } from './custom-games.store'
-import { savedFreezeTime, savedRoomSettings } from './room-freeze-time-preference'
+import {
+  rememberRoomSettings,
+  savedFreezeTime,
+  savedRoomSettings
+} from './room-freeze-time-preference'
 import { useAuthStore } from '../auth/auth.store'
 import { useMatchmakingStore } from './matchmaking.store'
 import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
@@ -60,6 +65,7 @@ export function CreateCustomGameModal({
     maps
   )
   const [mode, setMode] = useState<RoomModeChoice>(() => {
+    if (remembered.mode && availableModes.includes(remembered.mode)) return remembered.mode
     const selected = useMatchmakingStore.getState().selectedMode
     if (isCustomGameMode(selected) && availableModes.includes(selected)) return selected
     return availableModes[0] ?? (preferredGame === 'cs13' ? 'cs13_3v3' : 'unrated')
@@ -88,6 +94,7 @@ export function CreateCustomGameModal({
     void createRoom({
       name: name.trim() || t('customGames.defaultName'),
       mode: selectedMode,
+      ...(roomHalfRounds(mode) ? { halfRounds: roomHalfRounds(mode) } : {}),
       mapId: selectedMapId,
       // The owner's last settings on this device carry into the new room where the mode has them.
       ...(remembered.technicalTimeouts !== undefined
@@ -112,7 +119,10 @@ export function CreateCustomGameModal({
       ...(password ? { password } : {})
     }).then((created) => {
       setSubmitting(false)
-      if (created) close()
+      if (created) {
+        rememberRoomSettings(ownerId, { mode })
+        close()
+      }
     })
   }
 
@@ -187,7 +197,7 @@ export function CreateCustomGameModal({
                 )}
                 {availableModes.map((availableMode) => (
                   <option key={availableMode} value={availableMode}>
-                    {customModeName(availableMode, t)}
+                    {customModeName(availableMode, t, availableModes)}
                   </option>
                 ))}
               </select>

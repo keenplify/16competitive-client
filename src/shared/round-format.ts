@@ -23,22 +23,22 @@ export type ModeFormat = RoundFormat | FfaFormat
 
 /** Mirrors the backend's rounds-to-win table. */
 const ROUNDS_TO_WIN: Partial<Record<MatchmakingMode, number>> = {
-  '3v3': 9,
-  '5v5': 13,
-  unrated: 9,
+  '3v3': 16,
+  '5v5': 16,
+  unrated: 16,
   legacy: 9,
   legacy_3v3: 9,
-  cs13_3v3: 13,
-  cs13_1v1: 13,
+  cs13_3v3: 16,
+  cs13_1v1: 16,
   arena: 9
 }
 const FFA_TARGET = 50
 const WINTER_FFA_TARGET = 30
 
-/** Custom rooms with Legacy rules always play first to 13; `winter` marks a Winter FFA map. */
+/** Custom team rooms may choose MR12; `winter` marks a Winter FFA map. */
 export function modeFormat(
   mode: MatchmakingMode,
-  options: { legacyRules?: boolean; winter?: boolean } = {}
+  options: { halfRounds?: 12 | 15; winter?: boolean } = {}
 ): ModeFormat | null {
   if (mode === 'ffa')
     return options.winter
@@ -46,7 +46,9 @@ export function modeFormat(
       : { kind: 'ffa', target: FFA_TARGET, leaderBounty: false }
   const arena = mode === 'arena'
   const roundsToWin =
-    options.legacyRules && !arena && ROUNDS_TO_WIN[mode] ? 13 : ROUNDS_TO_WIN[mode]
+    options.halfRounds && !arena && ROUNDS_TO_WIN[mode]
+      ? options.halfRounds + 1
+      : ROUNDS_TO_WIN[mode]
   return roundsToWin
     ? {
         kind: 'halves',

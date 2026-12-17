@@ -22,7 +22,8 @@ async function formHarness(
   selectedMode = 'arena',
   roomMode = 'unrated',
   hideDesktop = false,
-  game = null
+  game = null,
+  remembered = {}
 ) {
   const source = ts.transpileModule(
     await readFile(
@@ -78,7 +79,7 @@ async function formHarness(
         : specifier === './room-freeze-time-preference'
         ? {
             savedFreezeTime: () => null,
-            savedRoomSettings: () => ({}),
+            savedRoomSettings: () => remembered,
             rememberFreezeTime: () => {},
             rememberRoomSettings: () => {}
           }
@@ -274,3 +275,33 @@ for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
     })
   }
 }
+
+for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
+  for (const mode of ['unrated', 'cs13_3v3']) {
+    test(component + ' sends MR12 separately from ' + mode, async () => {
+      const h = await formHarness(component, mode, mode)
+      const catalog = [{ ...maps[0], customModes: [mode] }]
+      h.state.customModes = [mode]
+      const select = find(h.render(catalog), (node) => node.type === 'select')
+      assert.equal(select.props.value, mode)
+      select.props.onChange({ target: { value: mode + '_mr12' } })
+      const tree = h.render(catalog)
+      find(tree, (node) => node.type === 'form').props.onSubmit({ preventDefault: noop })
+      assert.equal(h.submitted[0].mode, mode)
+      assert.equal(h.submitted[0].halfRounds, 12)
+      assert.equal(h.submitted[0].mapId, 'de_mirage')
+    })
+  }
+}
+
+test('the saved mode wins over the queue only while it is available', async () => {
+  for (const [game, expected] of [
+    ['cs16', 'unrated_mr12'],
+    ['cs13', 'cs13_3v3']
+  ]) {
+    const h = await formHarness('CreateCustomGameModal', 'arena', 'unrated', false, game, {
+      mode: 'unrated_mr12'
+    })
+    assert.equal(find(h.render(), (node) => node.type === 'select').props.value, expected)
+  }
+})

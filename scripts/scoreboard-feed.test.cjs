@@ -49,8 +49,8 @@ test('v12 carries per-player buy-zone state alongside health and the overtime he
   assert.equal(parseSnapshot(header + row).players[0].health, 73)
 })
 
-test('v13 carries round events through MR12 and MR8 overtime', () => {
-  for (const half of [12, 8]) {
+test('v13 carries round events through MR15, MR12 and MR8 overtime', () => {
+  for (const half of [15, 12, 8]) {
     const regulation = 'CT'.repeat(half)
     const events = 'K'.repeat(half * 2) + 'DBCHU'
     const round = half * 2 + 6

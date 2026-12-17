@@ -971,7 +971,7 @@ test('MR8 completion validates and focuses the launcher without leaving the queu
 })
 
 /* eslint-disable react/prop-types -- Props in these fixtures come from the typed lobby. */
-test('MR8 results share the lobby with friends and dismiss without changing the MR12 queue', async () => {
+test('MR8 results share the lobby with friends and dismiss without changing the MR15 queue', async () => {
   const { create } = await import('zustand')
   const { store: warmup } = await warmupStoreHarness()
   const result = { matchId: 'mr8-result', mode: '5v5' }
@@ -1019,7 +1019,7 @@ test('MR8 results share the lobby with friends and dismiss without changing the 
     },
     '../party/LobbySocialSidebar': {
       LobbySocialSidebar: ({ collapsed }) =>
-        React.createElement('aside', { 'data-collapsed': collapsed }, 'Friends and MR12 queue')
+        React.createElement('aside', { 'data-collapsed': collapsed }, 'Friends and MR15 queue')
     },
     './MatchResultsPage': {
       MatchResultsPage: ({ match }) =>
@@ -1082,7 +1082,7 @@ test('MR8 results share the lobby with friends and dismiss without changing the 
   const html = renderToStaticMarkup(React.createElement(module.namespace.LobbyPage))
   assert.match(html, /data-results="mr8-result"/)
   assert.match(html, /data-collapsed="false"/)
-  assert.match(html, /Friends and MR12 queue/)
+  assert.match(html, /Friends and MR15 queue/)
   assert.doesNotMatch(html, /<dialog|aria-modal="true"/)
   assert.equal(windows.at(-1).fitContent, true)
   onNavigate('lobby')

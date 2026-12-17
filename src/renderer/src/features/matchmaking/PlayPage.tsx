@@ -1,4 +1,4 @@
-import { ffaPool } from './winter-ffa-label'
+import { ffaPool, roomModeChoice } from './winter-ffa-label'
 import { customModeName } from './custom-mode-name'
 import { fundsMessage } from '../skins/funds-message'
 import { gameModeFallback } from '../../../../shared/game-mode-preference'
@@ -355,6 +355,12 @@ export function PlayPage({
   const retryWindowOpen = copyWaitSeconds === 0
   const customMatch =
     !!match && (match.isCustomRoom === true || currentCustomRoom?.matchId === match.matchId)
+  const activeRoom = match && currentCustomRoom?.matchId === match.matchId ? currentCustomRoom : null
+  const activeModeLabel = activeRoom
+    ? customModeName(roomModeChoice(activeRoom.mode, activeRoom.mapId, activeRoom.halfRounds), t)
+    : match?.mode === 'ffa'
+      ? customModeName(ffaPool(match.mapId), t)
+      : match && getMatchmakingModeLabel(match.mode)
   const legacyCustomWeb = webRuntime && customMatch && gameForMode(match.mode) === 'cs13'
   const leaveCustomMatchControl = (
     <div className="mt-1 border-t border-white/10 pt-3 text-center">
@@ -486,7 +492,7 @@ export function PlayPage({
             <h1 className="mt-2 flex items-center justify-center gap-2 text-3xl font-semibold">
               <span>
                 {match
-                  ? `${maps.find((map) => map.id === match.mapId)?.displayName ?? match.mapId} · ${match.mode === 'ffa' ? customModeName(ffaPool(match.mapId), t) : getMatchmakingModeLabel(match.mode)}`
+                  ? `${maps.find((map) => map.id === match.mapId)?.displayName ?? match.mapId} · ${activeModeLabel}`
                   : 'Match in progress'}
               </span>
               {match && <ModeExplainerButton matchId={match.matchId} mode={match.mode} />}

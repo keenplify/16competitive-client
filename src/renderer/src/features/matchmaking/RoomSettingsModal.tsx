@@ -5,6 +5,7 @@ import { gameForMode } from '../../../../shared/game-version'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
 import {
   backendMode,
+  roomHalfRounds,
   roomModeChoices,
   supportsChoice,
   roomModeChoice,
@@ -76,7 +77,9 @@ export function RoomSettingsModal({
   const enabledModes = useMatchmakingStore((state) => state.customModes)
   const catalogUnavailable = useMatchmakingStore((state) => state.mapsStatus !== 'ready')
   const [name, setName] = useState(room.name)
-  const [mode, setMode] = useState<RoomModeChoice>(roomModeChoice(room.mode, room.mapId))
+  const [mode, setMode] = useState<RoomModeChoice>(
+    roomModeChoice(room.mode, room.mapId, room.halfRounds)
+  )
   const [mapId, setMapId] = useState(room.mapId)
   const [bulkDifficulty, setBulkDifficulty] = useState<BotDifficulty | ''>('')
   const [password, setPassword] = useState('')
@@ -106,7 +109,7 @@ export function RoomSettingsModal({
     maps
   )
   const selectedMode = backendMode(mode)
-  const currentChoice = roomModeChoice(room.mode, room.mapId)
+  const currentChoice = roomModeChoice(room.mode, room.mapId, room.halfRounds)
   if (
     catalogUnavailable &&
     (!preferredGame || gameForMode(room.mode) === preferredGame) &&
@@ -115,7 +118,7 @@ export function RoomSettingsModal({
     modes.push(currentChoice)
   const modeAvailable = modes.includes(mode)
   const showModes = modes.length > 1 || !modeAvailable
-  const allowsLegacyMode = mode !== 'cs13_3v3' && mode !== 'cs13_1v1'
+  const allowsLegacyMode = selectedMode !== 'cs13_3v3' && selectedMode !== 'cs13_1v1'
   const allowsMoney = selectedMode !== 'ffa' && selectedMode !== 'arena'
   const allowsRoundTime = selectedMode !== 'ffa'
   const freezeTimeValid =
@@ -189,6 +192,7 @@ export function RoomSettingsModal({
               void save({
                 name: name.trim(),
                 mode: selectedMode,
+                ...(roomHalfRounds(mode) ? { halfRounds: roomHalfRounds(mode) } : {}),
                 mapId: selectedMapId,
                 ...((gameForMode(selectedMode) === 'cs16' && requirePguard) !== !!room.requirePguard
                   ? { requirePguard: gameForMode(selectedMode) === 'cs16' && requirePguard }
@@ -209,11 +213,14 @@ export function RoomSettingsModal({
                 if (saved && allowsRoundTime) rememberFreezeTime(room.ownerId, chosenFreezeTime)
                 if (saved)
                   rememberRoomSettings(room.ownerId, {
+                    mode,
                     name: name.trim(),
                     mapId: selectedMapId,
                     technicalTimeouts,
                     ...(selectedMode !== 'ffa' && selectedMode !== 'arena' ? { fadeToBlack } : {}),
-                    ...(selectedMode !== 'ffa' && selectedMode !== 'arena' ? { disableBreaks } : {}),
+                    ...(selectedMode !== 'ffa' && selectedMode !== 'arena'
+                      ? { disableBreaks }
+                      : {}),
                     ...(selectedMode !== 'arena' ? { friendlyFire } : {}),
                     ...(allowsMoney
                       ? { startingMoney: customMoney ? Number(startingMoney) : null }
@@ -262,7 +269,7 @@ export function RoomSettingsModal({
                       )}
                       {modes.map((candidate) => (
                         <option key={candidate} value={candidate}>
-                          {customModeName(candidate, t)}
+                          {customModeName(candidate, t, modes)}
                         </option>
                       ))}
                     </select>

@@ -21,7 +21,7 @@ test(
           contents: `
 import React from 'react';import {createRoot} from 'react-dom/client';
 import {RoomSettingsModal} from './src/renderer/src/features/matchmaking/RoomSettingsModal';
-window.theme='modern';window.room={id:'room',name:'Custom Game',mode:'unrated',mapId:'de_dust2',state:'WAITING',friendlyFire:true,defaultBotDifficulty:'normal'};
+window.theme='modern';window.room={id:'room',ownerId:'test-owner',name:'Custom Game',mode:'unrated',mapId:'de_dust2',state:'WAITING',friendlyFire:true,defaultBotDifficulty:'normal'};
 window.saved=[];const root=createRoot(document.getElementById('root'));
 window.render=()=>root.render(<RoomSettingsModal key={window.room.mode} room={window.room} maps={[]}/>);window.render();
 `
@@ -73,7 +73,7 @@ window.render=()=>root.render(<RoomSettingsModal key={window.room.mode} room={wi
         join(dir, 'main.cjs'),
         `
 const {app,BrowserWindow}=require('electron'),assert=require('node:assert/strict'),fs=require('node:fs');
-app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,height:900,webPreferences:{contextIsolation:true,sandbox:true,backgroundThrottling:false}});const run=s=>w.webContents.executeJavaScript(s),pause=()=>new Promise(r=>setTimeout(r,200));try{
+app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,height:900,webPreferences:{contextIsolation:true,sandbox:true,backgroundThrottling:false}});const run=s=>w.webContents.executeJavaScript(s).catch(e=>{console.error(s);throw e}),pause=()=>new Promise(r=>setTimeout(r,200));try{
  await w.loadFile(${JSON.stringify(join(dir, 'index.html'))});w.show();w.focus();w.webContents.focus();await pause();
  for(const theme of ['modern','vgui2']){
   await run('window.theme='+JSON.stringify(theme)+';document.documentElement.dataset.launcherTheme='+JSON.stringify(theme)+';window.room.mode="unrated";window.render()');await pause();
@@ -81,6 +81,8 @@ app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,
   assert.equal(await run('[...document.querySelectorAll("dialog button")].filter(b=>/^(Close room settings|Close|Cancel)$/i.test(b.getAttribute("aria-label") || b.textContent.trim())).length'),1);
   await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Legacy Mode")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
   assert.equal(await run('window.saved.at(-1).legacyMode'),true);
+  assert.equal(await run('window.saved.at(-1).halfRounds'),15);
+  assert.equal(await run('JSON.parse(localStorage.getItem("16competitive.custom-room.settings.test-owner")).mode'),'unrated');
   await run('window.__SIXTEEN_COMPETITIVE_WEB__=true;window.helperReady=false;window.render()');await pause();
   const guard='[...document.querySelectorAll("label")].find(e=>e.textContent.includes("pguard.require")).querySelector("input")';
   assert.equal(await run(guard+'.disabled'),true);
@@ -109,7 +111,7 @@ app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,
   await run('settings.setState({savingSettings:false,error:"offline"})');await pause();assert.equal(await geometry(),before);
   await run('settings.setState({error:null});window.room.mode="cs13_3v3";window.render()');await pause();
   assert.equal(await run('document.querySelector("button[type=submit]").disabled'),false,'current room saves with missing catalog');
-  assert.equal(await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Legacy Mode")).querySelector("input").disabled'),true);
+  assert.equal(await run('[...document.querySelectorAll("label")].some(e=>e.textContent.includes("Legacy Mode"))'),false);
   await run('document.querySelector("button[type=submit]").click()');await pause();assert.equal(await run('window.saved.at(-1).legacyMode'),false);
  }
  w.destroy();app.exit(0);

@@ -18,7 +18,6 @@ import { toast } from 'react-toastify'
 import {
   BOT_DIFFICULTIES,
   isBotDifficulty,
-  CUSTOM_GAME_MODE_LABELS,
   type CustomGameMember,
   type CustomGameRoom
 } from '../../../../shared/custom-games'
@@ -262,7 +261,7 @@ export function CustomGamesPanel({
   const editable = owner && room?.state === 'WAITING'
   const currentMember = room?.members.find(({ id }) => id === currentPlayerId)
   const playingMembers = room?.members.filter(({ team }) => team !== 0) ?? []
-  const roomMode = room && roomModeChoice(room.mode, room.mapId)
+  const roomMode = room && roomModeChoice(room.mode, room.mapId, room.halfRounds)
   const ffaCapacity = room ? room.teamOneCapacity + room.teamTwoCapacity : 16
   const teamOnePlayingCount = room?.members.filter(({ team }) => team === 1).length ?? 0
   const teamTwoPlayingCount = room?.members.filter(({ team }) => team === 2).length ?? 0
@@ -651,8 +650,11 @@ export function CustomGamesPanel({
                           {candidate.requirePguard && <PguardBadge />}
                         </p>
                         <p className="mt-1 text-[10px] text-neutral-500 md:hidden">
-                          {CUSTOM_GAME_MODE_LABELS[candidate.mode]} · {mapName} ·{' '}
-                          {candidate.members.length}/
+                          {customModeName(
+                            roomModeChoice(candidate.mode, candidate.mapId, candidate.halfRounds),
+                            t
+                          )}{' '}
+                          · {mapName} · {candidate.members.length}/
                           {candidate.teamOneCapacity + candidate.teamTwoCapacity + 2}
                         </p>
                         <p
@@ -662,7 +664,10 @@ export function CustomGamesPanel({
                         </p>
                       </div>
                       <span className="hidden text-xs text-neutral-300 md:block">
-                        {CUSTOM_GAME_MODE_LABELS[candidate.mode]}
+                        {customModeName(
+                          roomModeChoice(candidate.mode, candidate.mapId, candidate.halfRounds),
+                          t
+                        )}
                       </span>
                       <span className="hidden truncate font-mono text-xs text-neutral-300 md:block">
                         {mapName}

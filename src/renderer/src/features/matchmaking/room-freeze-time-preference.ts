@@ -1,3 +1,5 @@
+import type { RoomModeChoice } from './winter-ffa-label'
+
 /**
  * The freeze time a room owner last chose, remembered on this device for
  * that account so their next room starts with it. The server still validates.
@@ -30,9 +32,10 @@ export function rememberFreezeTime(
 
 /**
  * The other room settings an owner last saved, remembered the same way. The password is
- * never kept, and neither are the mode, the bet or a bot difficulty change.
+ * never kept, and neither are the bet or a bot difficulty change.
  */
 export interface RememberedRoomSettings {
+  mode?: RoomModeChoice
   name?: string
   mapId?: string
   technicalTimeouts?: boolean
@@ -57,6 +60,15 @@ export function savedRoomSettings(playerId: string | null | undefined): Remember
     const round = value.roundTimeMinutes
     // Stored text can be edited by hand, so every field is checked again before use.
     return {
+      ...(value.mode === 'unrated' ||
+      value.mode === 'cs13_3v3' ||
+      value.mode === 'unrated_mr12' ||
+      value.mode === 'cs13_3v3_mr12' ||
+      value.mode === 'ffa' ||
+      value.mode === 'winter_ffa' ||
+      value.mode === 'arena'
+        ? { mode: value.mode }
+        : {}),
       ...(typeof value.name === 'string' && value.name.trim().length >= 3 && value.name.length <= 48
         ? { name: value.name }
         : {}),

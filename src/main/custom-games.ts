@@ -70,6 +70,7 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
   (value.fadeToBlack === undefined || typeof value.fadeToBlack === 'boolean') &&
   (value.disableBreaks === undefined || typeof value.disableBreaks === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
+  (value.halfRounds === undefined || value.halfRounds === 12 || value.halfRounds === 15) &&
   (value.legacyMode === undefined || typeof value.legacyMode === 'boolean') &&
   value.maxPlayers === 18 &&
   Number.isInteger(value.teamOneCapacity) &&
@@ -120,6 +121,9 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   const password = validatePassword(value.password) as string | undefined
   const botDifficulty = value.botDifficulty
   if (botDifficulty !== undefined && !isBotDifficulty(botDifficulty)) throw new Error('Invalid bot difficulty')
+  const halfRounds = value.halfRounds
+  if (halfRounds !== undefined && halfRounds !== 12 && halfRounds !== 15)
+    throw new Error('Invalid round format')
   const legacyMode = value.legacyMode
   if (legacyMode !== undefined && typeof legacyMode !== 'boolean')
     throw new Error('Invalid Legacy Mode setting')
@@ -155,6 +159,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
     ...(fadeToBlack === undefined ? {} : { fadeToBlack }),
     ...(disableBreaks === undefined ? {} : { disableBreaks }),
     ...(friendlyFire === undefined ? {} : { friendlyFire }),
+    ...(halfRounds === undefined ? {} : { halfRounds }),
     ...(legacyMode === undefined ? {} : { legacyMode }),
     ...(botDifficulty === undefined ? {} : { botDifficulty }),
     name,
@@ -171,6 +176,10 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
   if (value.requirePguard !== undefined) {
     if (typeof value.requirePguard !== 'boolean') throw new Error('Invalid pGuard setting')
     update.requirePguard = value.requirePguard
+  }
+  if (value.halfRounds !== undefined) {
+    if (value.halfRounds !== 12 && value.halfRounds !== 15) throw new Error('Invalid round format')
+    update.halfRounds = value.halfRounds
   }
   if (value.legacyMode !== undefined) {
     if (typeof value.legacyMode !== 'boolean') throw new Error('Invalid Legacy Mode setting')

@@ -95,6 +95,7 @@ export interface CustomGameRoom {
   fadeToBlack?: boolean
   disableBreaks?: boolean
   friendlyFire?: boolean
+  halfRounds?: 12 | 15
   legacyMode?: boolean
   state: CustomGameState
   maxPlayers: 18
@@ -161,6 +162,7 @@ export interface CustomGameSettings {
   fadeToBlack?: boolean
   disableBreaks?: boolean
   friendlyFire?: boolean
+  halfRounds?: 12 | 15
   legacyMode?: boolean
   name: string
   mode: CustomGameMode

@@ -103,7 +103,9 @@ export const preferredCs16RankedMode = (available: readonly string[]): Cs16Ranke
 export const isRankedBotSessionMode = (warmupMode: unknown, queuedMode?: unknown): boolean =>
   isCs16RankedMode(warmupMode) && (queuedMode == null || queuedMode === warmupMode)
 
-export type MatchmakingModeNames = Partial<Record<MatchmakingMode, string>>
+export type MatchmakingModeNames = Partial<
+  Record<MatchmakingMode | 'unrated_mr12' | 'cs13_3v3_mr12', string>
+>
 
 let communityModeNames: MatchmakingModeNames = {}
 
@@ -113,7 +115,9 @@ export const setCommunityModeNames = (names: MatchmakingModeNames): void => {
 }
 
 export const communityModeName = (mode: string): string | undefined =>
-  isMatchmakingMode(mode) ? communityModeNames[mode] : undefined
+  isMatchmakingMode(mode) || mode === 'unrated_mr12' || mode === 'cs13_3v3_mr12'
+    ? communityModeNames[mode]
+    : undefined
 
 export const getMatchmakingModeLabel = (mode: string): string =>
   isMatchmakingMode(mode) ? (communityModeNames[mode] ?? MATCHMAKING_MODE_LABELS[mode]) : mode
