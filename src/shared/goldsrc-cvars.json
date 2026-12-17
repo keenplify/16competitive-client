@@ -318,5 +318,65 @@
   "suitvolume": [
     0,
     1
+  ],
+  "ex_interp": [
+    0,
+    0.1
+  ],
+  "ex_extrapmax": [
+    0,
+    2
+  ],
+  "gl_monolights": [
+    0,
+    1
+  ],
+  "cl_updaterate": [
+    10,
+    101
+  ],
+  "cl_cmdrate": [
+    10,
+    101
+  ],
+  "cl_timeout": [
+    10,
+    120
+  ],
+  "cl_idealpitchscale": [
+    0,
+    2
+  ],
+  "cl_dlmax": [
+    16,
+    1024
+  ],
+  "cl_lw": [
+    0,
+    1
+  ],
+  "cl_lc": [
+    0,
+    1
+  ],
+  "c_maxpitch": [
+    0,
+    90
+  ],
+  "c_minpitch": [
+    0,
+    90
+  ],
+  "fps_modem": [
+    0,
+    101
+  ],
+  "v_centerspeed": [
+    0,
+    1000
+  ],
+  "r_mmx": [
+    0,
+    1
   ]
 }
