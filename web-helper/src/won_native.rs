@@ -13,6 +13,85 @@ fn repair_error(error: std::io::Error) -> String {
     } else { format!("WON installation could not be prepared: {error}") }
 }
 
+// Machine-wide compatibility is limited to hl.exe in the validated WON installation.
+// Check with read-only access first so an already configured PC needs no UAC.
+const LAYERS: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers";
+
+fn merged_layers(current: &str) -> Option<String> {
+    let mut flags: Vec<_> = current.split_ascii_whitespace().collect();
+    let has = |name: &str| flags.iter().any(|flag| flag.eq_ignore_ascii_case(name));
+    if has("DisableNXShowUI") && has("WINXPSP3") { return None; }
+    // Only one OS version can be selected. Keep unrelated compatibility options.
+    let versions = ["WIN95", "WIN98", "WINNT4SP5", "WIN2000", "WINXPSP2", "WINXPSP3",
+        "VISTARTM", "VISTASP1", "VISTASP2", "WIN7RTM", "WIN8RTM"];
+    flags.retain(|flag| !versions.iter().any(|name| flag.eq_ignore_ascii_case(name))
+        && !flag.eq_ignore_ascii_case("DisableNXShowUI"));
+    if !flags.contains(&"~") { flags.insert(0, "~"); }
+    flags.extend(["DisableNXShowUI", "WINXPSP3"]);
+    Some(flags.join(" "))
+}
+
+fn configure_layers(parent: windows_sys::Win32::System::Registry::HKEY, path: &str, executable: &str) -> Result<bool, u32> {
+    use std::ptr::{null, null_mut};
+    use windows_sys::Win32::{Foundation::*, System::Registry::*};
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<_>>();
+    let path = wide(path);
+    let name = wide(executable);
+    let mut buf = [0u16; 2048];
+    let mut size = std::mem::size_of_val(&buf) as u32;
+    let result = unsafe { RegGetValueW(parent, path.as_ptr(), name.as_ptr(),
+        RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, null_mut(), buf.as_mut_ptr().cast(), &mut size) };
+    let current = match result {
+        ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND => String::new(),
+        ERROR_SUCCESS => {
+            let len = buf.iter().position(|&c| c == 0).ok_or(ERROR_INVALID_DATA)?;
+            String::from_utf16(&buf[..len]).map_err(|_| ERROR_INVALID_DATA)?
+        }
+        code => return Err(code),
+    };
+    let Some(updated) = merged_layers(&current) else { return Ok(false); };
+    let data = wide(&updated);
+    let mut key = null_mut();
+    let result = unsafe { RegCreateKeyExW(parent, path.as_ptr(), 0, null(), 0,
+        KEY_SET_VALUE | KEY_WOW64_64KEY, null(), &mut key, null_mut()) };
+    if result != ERROR_SUCCESS { return Err(result); }
+    let result = unsafe {
+        let code = RegSetValueExW(key, name.as_ptr(), 0, REG_SZ, data.as_ptr().cast(), (data.len()*2) as u32);
+        RegCloseKey(key);
+        code
+    };
+    if result != ERROR_SUCCESS { return Err(result); }
+    Ok(true)
+}
+
+pub(crate) fn prepare_compatibility(root: &Path) -> Result<(), String> {
+    let executable = root.canonicalize().map_err(repair_error)?.join("hl.exe");
+    let path = executable.to_str().ok_or("Invalid WON engine path")?;
+    let name = if let Some(share) = path.strip_prefix(r"\\?\UNC\") {
+        format!(r"\\{share}")
+    } else {
+        path.strip_prefix(r"\\?\").unwrap_or(path).to_owned()
+    };
+    configure_layers(windows_sys::Win32::System::Registry::HKEY_LOCAL_MACHINE, LAYERS, &name)
+        .map_err(|code| repair_error(std::io::Error::from_raw_os_error(code as i32)))?;
+    Ok(())
+}
+
+#[test]
+fn won_compatibility_is_scoped_and_idempotent() {
+    use windows_sys::Win32::System::Registry::*;
+    assert_eq!(merged_layers("").as_deref(), Some("~ DisableNXShowUI WINXPSP3"));
+    assert_eq!(merged_layers("~ WIN7RTM HIGHDPIAWARE").as_deref(), Some("~ HIGHDPIAWARE DisableNXShowUI WINXPSP3"));
+    assert_eq!(merged_layers("~ winxpsp3 DisableNXShowUI"), None);
+    let path = format!(r"Software\16CompetitiveTests\{}", uuid::Uuid::new_v4());
+    let created = configure_layers(HKEY_CURRENT_USER, &path, r"D:\Games\Half-Life\hl.exe");
+    let again = configure_layers(HKEY_CURRENT_USER, &path, r"D:\Games\Half-Life\hl.exe");
+    let wide = path.encode_utf16().chain([0]).collect::<Vec<_>>();
+    unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, wide.as_ptr()); }
+    assert_eq!(created, Ok(true));
+    assert_eq!(again, Ok(false));
+}
+
 /// Explicit match launch authorizes replacement of this exact supported game.
 /// No recursive attribute changes, ACL rewriting, or arbitrary game-file repair.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
