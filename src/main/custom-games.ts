@@ -14,7 +14,13 @@ import type {
   CustomGameSettings,
   CustomGameSettingsUpdate
 } from '../shared/custom-games'
-import { isBotDifficulty, isCustomGameChatMessage, isCustomGameMode } from '../shared/custom-games'
+import {
+  isBotDifficulty,
+  isCustomGameChatMessage,
+  isCustomGameMode,
+  isCustomHalfRounds,
+  isSelectableHalfRounds
+} from '../shared/custom-games'
 import { parseCustomGameBetting } from '../shared/custom-game-bets'
 import type { CustomGameListResponse } from '../shared/custom-game-list'
 
@@ -70,7 +76,7 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
   (value.fadeToBlack === undefined || typeof value.fadeToBlack === 'boolean') &&
   (value.disableBreaks === undefined || typeof value.disableBreaks === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
-  (value.halfRounds === undefined || value.halfRounds === 12 || value.halfRounds === 15) &&
+  (value.halfRounds === undefined || isCustomHalfRounds(value.halfRounds)) &&
   (value.legacyMode === undefined || typeof value.legacyMode === 'boolean') &&
   value.maxPlayers === 18 &&
   Number.isInteger(value.teamOneCapacity) &&
@@ -122,7 +128,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   const botDifficulty = value.botDifficulty
   if (botDifficulty !== undefined && !isBotDifficulty(botDifficulty)) throw new Error('Invalid bot difficulty')
   const halfRounds = value.halfRounds
-  if (halfRounds !== undefined && halfRounds !== 12 && halfRounds !== 15)
+  if (halfRounds !== undefined && !isSelectableHalfRounds(halfRounds))
     throw new Error('Invalid round format')
   const legacyMode = value.legacyMode
   if (legacyMode !== undefined && typeof legacyMode !== 'boolean')
@@ -178,7 +184,7 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
     update.requirePguard = value.requirePguard
   }
   if (value.halfRounds !== undefined) {
-    if (value.halfRounds !== 12 && value.halfRounds !== 15) throw new Error('Invalid round format')
+    if (!isSelectableHalfRounds(value.halfRounds)) throw new Error('Invalid round format')
     update.halfRounds = value.halfRounds
   }
   if (value.legacyMode !== undefined) {

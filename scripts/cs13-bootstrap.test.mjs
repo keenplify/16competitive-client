@@ -87,23 +87,25 @@ test('a community name for a mode replaces its label and invalid names are dropp
   const { modeNames } = parseMatchmakingMapCatalog({
     maps: [],
     modeNames: {
-      cs13_3v3: '  RACE   TO 30 ',
-      cs13_3v3_mr12: 'RACE TO 13',
-      arena_mr12: 'Ignored',
+      cs13_3v3: '  MR   15 ',
+      cs13_3v3_race30: 'RACE TO 30',
+      cs13_3v3_mr12: 'Retired',
+      arena_race30: 'Ignored',
       '5v5': 'x'.repeat(33),
       ffa: 'FFA\u202e',
       unknown_mode: 'Ignored',
       unrated: 7
     }
   })
-  assert.deepEqual({ ...modeNames }, { cs13_3v3: 'RACE TO 30', cs13_3v3_mr12: 'RACE TO 13' })
+  assert.deepEqual({ ...modeNames }, { cs13_3v3: 'MR 15', cs13_3v3_race30: 'RACE TO 30' })
   assert.deepEqual({ ...parseMatchmakingMapCatalog({ maps: [] }).modeNames }, {})
   assert.deepEqual({ ...parseMatchmakingMapCatalog({ maps: [], modeNames: ['x'] }).modeNames }, {})
   const original = getMatchmakingModeLabel('cs13_3v3')
-  setCommunityModeNames({ cs13_3v3: 'RACE TO 30', cs13_3v3_mr12: 'RACE TO 13' })
-  assert.equal(getMatchmakingModeLabel('cs13_3v3'), 'RACE TO 30')
-  assert.equal(communityModeName('cs13_3v3'), 'RACE TO 30')
-  assert.equal(communityModeName('cs13_3v3_mr12'), 'RACE TO 13')
+  setCommunityModeNames({ cs13_3v3: 'MR15', cs13_3v3_race30: 'RACE TO 30' })
+  assert.equal(getMatchmakingModeLabel('cs13_3v3'), 'MR15')
+  assert.equal(communityModeName('cs13_3v3'), 'MR15')
+  assert.equal(communityModeName('cs13_3v3_race30'), 'RACE TO 30')
+  assert.equal(communityModeName('cs13_3v3_mr12'), undefined)
   assert.equal(communityModeName('5v5'), undefined)
   setCommunityModeNames({})
   assert.equal(getMatchmakingModeLabel('cs13_3v3'), original)

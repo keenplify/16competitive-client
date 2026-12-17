@@ -65,7 +65,9 @@ export function ModeExplainerContent({
         description={
           format.kind === 'ffa'
             ? t('modeExplainer.ffaTag', { target: format.target })
-            : `MR${format.halfRounds}`
+            : format.race
+              ? t('modeExplainer.raceTag', { target: format.roundsToWin })
+              : `MR${format.halfRounds}`
         }
         descriptionId="mode-explainer-description"
         closeLabel={t('modeExplainer.close')}

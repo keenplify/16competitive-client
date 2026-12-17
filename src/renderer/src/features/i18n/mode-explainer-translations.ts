@@ -27,7 +27,11 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaBonus': '+1 bonus point',
     'modeExplainer.ffaTargetQ': 'Someone has {{target}} points?',
     'modeExplainer.ffaContinue': 'Keep fighting',
-    'modeExplainer.ffaRespawn': 'You respawn 3 seconds after dying.'
+    'modeExplainer.ffaRespawn': 'You respawn 3 seconds after dying.',
+    'modeExplainer.raceTag': 'Race to {{target}}',
+    'modeExplainer.raceSecondHalf': 'Until a team has {{target}}',
+    'modeExplainer.flowRoundsPlayed': '{{count}} rounds played?',
+    'modeExplainer.raceSwapRule': 'Swap sides once. Scores carry over. There is no overtime.'
   },
   ru: {
     'modeExplainer.title': 'Как проходит этот матч',
@@ -57,7 +61,11 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaBonus': '+1 бонусное очко',
     'modeExplainer.ffaTargetQ': 'У кого-то {{target}} очков?',
     'modeExplainer.ffaContinue': 'Продолжайте бой',
-    'modeExplainer.ffaRespawn': 'Возрождение через 3 секунды после смерти.'
+    'modeExplainer.ffaRespawn': 'Возрождение через 3 секунды после смерти.',
+    'modeExplainer.raceTag': 'До {{target}} побед',
+    'modeExplainer.raceSecondHalf': 'Пока команда не наберёт {{target}}',
+    'modeExplainer.flowRoundsPlayed': 'Сыграно {{count}} раундов?',
+    'modeExplainer.raceSwapRule': 'Одна смена сторон. Счёт сохраняется. Овертайма нет.'
   },
   tl: {
     'modeExplainer.title': 'Paano ang match na ito',
@@ -87,7 +95,11 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaBonus': '+1 bonus na puntos',
     'modeExplainer.ffaTargetQ': 'May umabot na sa {{target}} puntos?',
     'modeExplainer.ffaContinue': 'Tuloy ang laban',
-    'modeExplainer.ffaRespawn': 'Magre-respawn ka 3 segundo pagkamatay.'
+    'modeExplainer.ffaRespawn': 'Magre-respawn ka 3 segundo pagkamatay.',
+    'modeExplainer.raceTag': 'Race to {{target}}',
+    'modeExplainer.raceSecondHalf': 'Hanggang may team na maka-{{target}}',
+    'modeExplainer.flowRoundsPlayed': '{{count}} rounds na ang nalaro?',
+    'modeExplainer.raceSwapRule': 'Isang beses lang magpapalit ng side. Tuloy ang score. Walang overtime.'
   },
   th: {
     'modeExplainer.title': 'แมตช์นี้เล่นอย่างไร',
@@ -117,7 +129,11 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaBonus': '+1 แต้มโบนัส',
     'modeExplainer.ffaTargetQ': 'มีคนได้ {{target}} แต้มแล้ว?',
     'modeExplainer.ffaContinue': 'สู้ต่อ',
-    'modeExplainer.ffaRespawn': 'คุณจะเกิดใหม่ 3 วินาทีหลังตาย'
+    'modeExplainer.ffaRespawn': 'คุณจะเกิดใหม่ 3 วินาทีหลังตาย',
+    'modeExplainer.raceTag': 'แข่งถึง {{target}}',
+    'modeExplainer.raceSecondHalf': 'จนกว่าทีมหนึ่งจะได้ {{target}}',
+    'modeExplainer.flowRoundsPlayed': 'เล่นครบ {{count}} รอบแล้ว?',
+    'modeExplainer.raceSwapRule': 'สลับฝั่งครั้งเดียว สกอร์นับต่อ ไม่มีโอเวอร์ไทม์'
   },
   id: {
     'modeExplainer.title': 'Cara kerja pertandingan ini',
@@ -147,7 +163,11 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaBonus': '+1 poin bonus',
     'modeExplainer.ffaTargetQ': 'Ada yang mencapai {{target}} poin?',
     'modeExplainer.ffaContinue': 'Terus bertarung',
-    'modeExplainer.ffaRespawn': 'Anda respawn 3 detik setelah mati.'
+    'modeExplainer.ffaRespawn': 'Anda respawn 3 detik setelah mati.',
+    'modeExplainer.raceTag': 'Race to {{target}}',
+    'modeExplainer.raceSecondHalf': 'Sampai satu tim mencapai {{target}}',
+    'modeExplainer.flowRoundsPlayed': 'Sudah {{count}} ronde dimainkan?',
+    'modeExplainer.raceSwapRule': 'Tukar sisi sekali. Skor berlanjut. Tidak ada overtime.'
   },
   pt: {
     'modeExplainer.title': 'Como funciona esta partida',
@@ -177,7 +197,11 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaBonus': '+1 ponto de bônus',
     'modeExplainer.ffaTargetQ': 'Alguém tem {{target}} pontos?',
     'modeExplainer.ffaContinue': 'Continue lutando',
-    'modeExplainer.ffaRespawn': 'Você renasce 3 segundos depois de morrer.'
+    'modeExplainer.ffaRespawn': 'Você renasce 3 segundos depois de morrer.',
+    'modeExplainer.raceTag': 'Corrida até {{target}}',
+    'modeExplainer.raceSecondHalf': 'Até um time chegar a {{target}}',
+    'modeExplainer.flowRoundsPlayed': '{{count}} rodadas jogadas?',
+    'modeExplainer.raceSwapRule': 'Troca de lados uma vez. O placar continua. Não há prorrogação.'
   },
   ja: {
     'modeExplainer.title': 'この試合のルール',
@@ -207,7 +231,11 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaBonus': '+1 ボーナスポイント',
     'modeExplainer.ffaTargetQ': '誰かが {{target}} ポイントに到達?',
     'modeExplainer.ffaContinue': '戦闘を続行',
-    'modeExplainer.ffaRespawn': '死亡の 3 秒後にリスポーンします。'
+    'modeExplainer.ffaRespawn': '死亡の 3 秒後にリスポーンします。',
+    'modeExplainer.raceTag': '{{target}}先取',
+    'modeExplainer.raceSecondHalf': 'どちらかが{{target}}勝するまで',
+    'modeExplainer.flowRoundsPlayed': '{{count}}ラウンド経過?',
+    'modeExplainer.raceSwapRule': 'サイド交代は1回。スコアは引き継がれます。延長戦はありません。'
   },
   hi: {
     'modeExplainer.title': 'यह मैच कैसे चलता है',
@@ -237,6 +265,10 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaBonus': '+1 बोनस अंक',
     'modeExplainer.ffaTargetQ': 'किसी के {{target}} अंक हो गए?',
     'modeExplainer.ffaContinue': 'लड़ते रहें',
-    'modeExplainer.ffaRespawn': 'मरने के 3 सेकंड बाद आप रीस्पॉन होते हैं।'
+    'modeExplainer.ffaRespawn': 'मरने के 3 सेकंड बाद आप रीस्पॉन होते हैं।',
+    'modeExplainer.raceTag': '{{target}} तक की रेस',
+    'modeExplainer.raceSecondHalf': 'जब तक कोई टीम {{target}} तक न पहुँचे',
+    'modeExplainer.flowRoundsPlayed': '{{count}} राउंड खेले जा चुके?',
+    'modeExplainer.raceSwapRule': 'साइड एक बार बदलेगी। स्कोर जारी रहेगा। ओवरटाइम नहीं है।'
   }
 } as const

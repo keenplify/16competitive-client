@@ -103,21 +103,23 @@ export const preferredCs16RankedMode = (available: readonly string[]): Cs16Ranke
 export const isRankedBotSessionMode = (warmupMode: unknown, queuedMode?: unknown): boolean =>
   isCs16RankedMode(warmupMode) && (queuedMode == null || queuedMode === warmupMode)
 
-export type MatchmakingModeNames = Partial<
-  Record<MatchmakingMode | 'unrated_mr12' | 'cs13_3v3_mr12', string>
->
+/** Custom-room format names; display settings only, never queue or map pool mode IDs. */
+export const FORMAT_NAME_KEYS = ['unrated_race30', 'cs13_3v3_race30'] as const
+export type FormatNameKey = (typeof FORMAT_NAME_KEYS)[number]
+export const isFormatNameKey = (mode: string): mode is FormatNameKey =>
+  (FORMAT_NAME_KEYS as readonly string[]).includes(mode)
+
+export type MatchmakingModeNames = Partial<Record<MatchmakingMode | FormatNameKey, string>>
 
 let communityModeNames: MatchmakingModeNames = {}
 
-/** Names the player's community shows for its modes, such as "RACE TO 13". */
+/** Names the player's community shows for its modes, such as "MR15". */
 export const setCommunityModeNames = (names: MatchmakingModeNames): void => {
   communityModeNames = { ...names }
 }
 
 export const communityModeName = (mode: string): string | undefined =>
-  isMatchmakingMode(mode) || mode === 'unrated_mr12' || mode === 'cs13_3v3_mr12'
-    ? communityModeNames[mode]
-    : undefined
+  isMatchmakingMode(mode) || isFormatNameKey(mode) ? communityModeNames[mode] : undefined
 
 export const getMatchmakingModeLabel = (mode: string): string =>
   isMatchmakingMode(mode) ? (communityModeNames[mode] ?? MATCHMAKING_MODE_LABELS[mode]) : mode

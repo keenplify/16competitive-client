@@ -59,11 +59,14 @@ export function savedRoomSettings(playerId: string | null | undefined): Remember
     const money = value.startingMoney
     const round = value.roundTimeMinutes
     // Stored text can be edited by hand, so every field is checked again before use.
+    // A saved MR12 choice predates its retirement and becomes the mode's MR15.
+    if (value.mode === 'unrated_mr12' || value.mode === 'cs13_3v3_mr12')
+      value.mode = value.mode.slice(0, -'_mr12'.length)
     return {
       ...(value.mode === 'unrated' ||
       value.mode === 'cs13_3v3' ||
-      value.mode === 'unrated_mr12' ||
-      value.mode === 'cs13_3v3_mr12' ||
+      value.mode === 'unrated_race30' ||
+      value.mode === 'cs13_3v3_race30' ||
       value.mode === 'ffa' ||
       value.mode === 'winter_ffa' ||
       value.mode === 'arena'

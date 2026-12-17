@@ -64,7 +64,7 @@ function Across({ label }: { label: string }): JSX.Element {
 
 function Halves({ format }: { format: RoundFormat }): JSX.Element {
   const { t } = useTranslation()
-  const { halfRounds, roundsToWin, overtimeHalfRounds } = format
+  const { halfRounds, roundsToWin, overtimeHalfRounds, race } = format
   return (
     <>
       <div className="flex items-stretch gap-2">
@@ -79,8 +79,12 @@ function Halves({ format }: { format: RoundFormat }): JSX.Element {
         </div>
         <Half
           label={t('modeExplainer.secondHalf')}
-          rounds={halfRounds}
-          caption={t('modeExplainer.rounds', { count: halfRounds })}
+          rounds={race ? 0 : halfRounds}
+          caption={
+            race
+              ? t('modeExplainer.raceSecondHalf', { target: roundsToWin })
+              : t('modeExplainer.rounds', { count: halfRounds })
+          }
         />
       </div>
       {format.pickupsOnly && (
@@ -96,13 +100,27 @@ function Halves({ format }: { format: RoundFormat }): JSX.Element {
         <Step className="border-sky-400/60 bg-sky-400/10">{t('modeExplainer.flowMatchOver')}</Step>
         <Down label={t('modeExplainer.no')} />
         <span className="col-span-2" />
-        <Question>{t('modeExplainer.flowTied', { half: halfRounds })}</Question>
+        <Question>
+          {race
+            ? t('modeExplainer.flowRoundsPlayed', { count: halfRounds })
+            : t('modeExplainer.flowTied', { half: halfRounds })}
+        </Question>
         <Across label={t('modeExplainer.yes')} />
         <Step className="row-span-3 flex-col items-start justify-start gap-1 border-amber-400/60 bg-amber-400/5 text-left">
           <span className="text-xs font-bold tracking-[0.22em] text-amber-400 uppercase">
-            {t(overtimeHalfRounds ? 'modeExplainer.overtime' : 'modeExplainer.decider')}
+            {t(
+              race
+                ? 'modeExplainer.swap'
+                : overtimeHalfRounds
+                  ? 'modeExplainer.overtime'
+                  : 'modeExplainer.decider'
+            )}
           </span>
-          {overtimeHalfRounds ? (
+          {race ? (
+            <span className="font-normal leading-5 text-neutral-200">
+              {t('modeExplainer.raceSwapRule')}
+            </span>
+          ) : overtimeHalfRounds ? (
             <>
               <span className="font-normal leading-5 text-neutral-200">
                 {t('modeExplainer.overtimeRule', {

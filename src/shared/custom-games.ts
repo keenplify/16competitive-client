@@ -95,7 +95,7 @@ export interface CustomGameRoom {
   fadeToBlack?: boolean
   disableBreaks?: boolean
   friendlyFire?: boolean
-  halfRounds?: 12 | 15
+  halfRounds?: CustomHalfRounds
   legacyMode?: boolean
   state: CustomGameState
   maxPlayers: 18
@@ -162,7 +162,7 @@ export interface CustomGameSettings {
   fadeToBlack?: boolean
   disableBreaks?: boolean
   friendlyFire?: boolean
-  halfRounds?: 12 | 15
+  halfRounds?: SelectableHalfRounds
   legacyMode?: boolean
   name: string
   mode: CustomGameMode
@@ -219,3 +219,18 @@ export interface CustomGamesApi {
     hostApiUrl?: string
   ): Promise<CustomGameChatMessage>
 }
+
+/**
+ * Rounds before the side switch in a custom team room: 15 is MR15 (first to 16,
+ * with overtime) and 30 is race to 30 (switch after 30 rounds played, first team
+ * to 30 wins, no overtime). MR12 (12) was retired; a backend that has not been
+ * updated yet may still report it, so received rooms accept it.
+ */
+export type CustomHalfRounds = 12 | 15 | 30
+export type SelectableHalfRounds = 15 | 30
+
+export const isCustomHalfRounds = (value: unknown): value is CustomHalfRounds =>
+  value === 12 || value === 15 || value === 30
+
+export const isSelectableHalfRounds = (value: unknown): value is SelectableHalfRounds =>
+  value === 15 || value === 30

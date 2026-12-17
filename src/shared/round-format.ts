@@ -9,6 +9,11 @@ export interface RoundFormat {
   overtimeHalfRounds: number
   /** Arena: nothing is bought, guns are picked up on the map. */
   pickupsOnly: boolean
+  /**
+   * Race to 30: teams swap once after `halfRounds` rounds played, whatever the
+   * score, and play on until a team has `roundsToWin`. No tie, no overtime.
+   */
+  race: boolean
 }
 
 /** Free-for-all: no teams or rounds, first player to `target` points. */
@@ -35,16 +40,25 @@ const ROUNDS_TO_WIN: Partial<Record<MatchmakingMode, number>> = {
 const FFA_TARGET = 50
 const WINTER_FFA_TARGET = 30
 
-/** Custom team rooms may choose MR12; `winter` marks a Winter FFA map. */
+/** Custom team rooms may choose race to 30 (12 is the retired MR12); `winter` marks a Winter FFA map. */
 export function modeFormat(
   mode: MatchmakingMode,
-  options: { halfRounds?: 12 | 15; winter?: boolean } = {}
+  options: { halfRounds?: 12 | 15 | 30; winter?: boolean } = {}
 ): ModeFormat | null {
   if (mode === 'ffa')
     return options.winter
       ? { kind: 'ffa', target: WINTER_FFA_TARGET, leaderBounty: true }
       : { kind: 'ffa', target: FFA_TARGET, leaderBounty: false }
   const arena = mode === 'arena'
+  if (options.halfRounds === 30 && !arena && ROUNDS_TO_WIN[mode])
+    return {
+      kind: 'halves',
+      halfRounds: 30,
+      roundsToWin: 30,
+      overtimeHalfRounds: 0,
+      pickupsOnly: false,
+      race: true
+    }
   const roundsToWin =
     options.halfRounds && !arena && ROUNDS_TO_WIN[mode]
       ? options.halfRounds + 1
@@ -55,7 +69,8 @@ export function modeFormat(
         halfRounds: roundsToWin - 1,
         roundsToWin,
         overtimeHalfRounds: arena ? 0 : 3,
-        pickupsOnly: arena
+        pickupsOnly: arena,
+        race: false
       }
     : null
 }

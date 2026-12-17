@@ -1,4 +1,5 @@
 import {
+  isFormatNameKey,
   isMatchmakingMode,
   type MatchmakingMap,
   type MatchmakingMapCatalog,
@@ -55,11 +56,7 @@ function parseModeNames(value: unknown): MatchmakingModeNames {
   if (!isObject(value) || Array.isArray(value)) return {}
   const names: MatchmakingModeNames = {}
   for (const [mode, name] of Object.entries(value)) {
-    if (
-      (!isMatchmakingMode(mode) && mode !== 'unrated_mr12' && mode !== 'cs13_3v3_mr12') ||
-      typeof name !== 'string'
-    )
-      continue
+    if ((!isMatchmakingMode(mode) && !isFormatNameKey(mode)) || typeof name !== 'string') continue
     const trimmed = name.replace(/\s+/g, ' ').trim()
     if (trimmed && [...trimmed].length <= MODE_NAME_MAX_LENGTH && !/[\p{Cc}\p{Cf}]/u.test(trimmed))
       names[mode] = trimmed
