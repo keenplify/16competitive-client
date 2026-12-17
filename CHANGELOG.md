@@ -5981,3 +5981,36 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Matchmaking
 
 - Reconnect is now immediate when the Web Helper isn’t required.
+
+## v2026.1217.1 — 2026-12-17
+
+### Matchmaking
+
+- MR15 matchmaking is now available, with your custom MR15 or MR12 choice remembered.
+- Match-found alerts and sounds wait until you can accept.
+- Reconnects reuse the verified web helper when possible.
+- Expired handoffs and unreachable servers now show different messages.
+- Launch failures stay quiet when the match has already ended.
+
+### Custom Rooms
+
+- Added Disable breaks and Fade to black room options.
+- Custom room settings are remembered for your next room, except the password.
+- Room chat can expand up to a limit.
+- Room controls stay visible, and blocked slots are clearly shown.
+- Join dialogs now offer Top up now when needed.
+
+### Counter-Strike 1.3
+
+- Added more CS 1.3 preferences to GoldSrc settings.
+- Windows compatibility is applied automatically to validated CS 1.3 installations before launch.
+
+### Web Helper
+
+- Voice chat now uses the same certificate trust as the rest of the helper.
+- The web helper trusts the system certificate store, like your browser.
+- Setup recognizes versioned helper downloads and simplifies recovery.
+
+### Updates
+
+- A yellow banner now appears when a newer client is available, with options to Update now or Refresh.
