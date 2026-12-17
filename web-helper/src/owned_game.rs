@@ -138,13 +138,16 @@ mod windows {
             Self::prepare(&self.executable, &self.game).map(|_| ())
         }
         pub fn wait(self) -> Result<Owned, String> {
-            self.wait_for_image(None)
+            self.wait_for_image(None, "Counter-Strike startup timed out")
+        }
+        pub fn wait_for_won(self) -> Result<Owned, String> {
+            self.wait_for_image(None, "WON_STARTUP_TIMEOUT")
         }
         // The spawning Child handle stays alive while we match its direct engine child.
         pub fn wait_for_wrapper(self, child: &std::process::Child, engine: &Path) -> Result<Owned, String> {
-            Self { executable: engine.to_owned(), game: self.game }.wait_for_image(Some(child.id()))
+            Self { executable: engine.to_owned(), game: self.game }.wait_for_image(Some(child.id()), "Counter-Strike startup timed out")
         }
-        fn wait_for_image(self, parent: Option<u32>) -> Result<Owned, String> {
+        fn wait_for_image(self, parent: Option<u32>, timeout_error: &str) -> Result<Owned, String> {
             let deadline = Instant::now() + Duration::from_secs(45);
             loop {
                 let mut candidates = matching_parent(&self.executable, parent)?;
@@ -159,7 +162,7 @@ mod windows {
                     }
                 }
                 if Instant::now() >= deadline {
-                    return Err("Counter-Strike startup timed out".into());
+                    return Err(timeout_error.into());
                 }
                 std::thread::sleep(Duration::from_millis(100));
             }

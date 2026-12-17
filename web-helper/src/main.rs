@@ -1386,7 +1386,11 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     let mut owned_game = None;
     let wait_result = (|| -> Result<(), String> {
         #[cfg(windows)]
-        let discovered = match &wrapper_engine { Some(engine) => game_startup.wait_for_wrapper(&child, engine), None => game_startup.wait() };
+        let discovered = match &wrapper_engine {
+            Some(engine) => game_startup.wait_for_wrapper(&child, engine),
+            None if connection.game() == "cs13" => game_startup.wait_for_won(),
+            None => game_startup.wait(),
+        };
         #[cfg(not(windows))]
         let discovered = game_startup.wait();
         owned_game = Some(discovered.map_err(|e| desktop_session::preparation_error(&e, "GAME_STARTUP_FAILED"))?);
@@ -1718,7 +1722,7 @@ fn main() {
         } else {
             if error == "GAME_SPAWN_FAILED" {
                 notice(&desktop_session::failure_notice(&error, &sys_locale::get_locale().unwrap_or_default()));
-            } else if matches!(error.as_str(), match_recovery::REQUIRED | "VOICE_OWNERSHIP_FAILED" | "ADMIN_RESTART_CANCELLED" | "ADMIN_RESTART_FAILED") {
+            } else if matches!(error.as_str(), match_recovery::REQUIRED | "WON_STARTUP_TIMEOUT" | "VOICE_OWNERSHIP_FAILED" | "ADMIN_RESTART_CANCELLED" | "ADMIN_RESTART_FAILED") {
                 notice(&desktop_session::failure_notice(&error, &sys_locale::get_locale().unwrap_or_default()));
             } else {
                 notice(&error);

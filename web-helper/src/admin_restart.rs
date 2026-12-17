@@ -1,4 +1,4 @@
-//! One-time Windows UAC restart after ERROR_ELEVATION_REQUIRED. No login,
+//! One-time Windows UAC restart for launch permission and WON startup recovery. No login,
 //! match credentials or arbitrary commands cross the desktop elevation boundary.
 //! Web retries pass only a fresh, short-lived, single-use web handoff.
 use crate::{desktop_session::Reopen, *};
@@ -236,6 +236,9 @@ mod tests {
 
 pub(crate) fn web_retry_allowed(frame: &serde_json::Value) -> bool {
     ((frame["code"] == "GAME_SPAWN_FAILED" && frame["osError"] == 740)
+        // Compatibility setup already uses UAC on the first launch. Later launches may
+        // spawn successfully but never load the WON client under a standard token.
+        || frame["code"] == "WON_STARTUP_TIMEOUT"
         || frame["code"] == "WON_REPAIR_ELEVATION_REQUIRED" || frame["code"] == "NATIVE_REPAIR_ELEVATION_REQUIRED")
         && frame["elevated"] == false && frame.get("cleanupCodes").is_none()
 }
@@ -314,6 +317,26 @@ mod web_tests {
             let mut rejected = frame.clone(); rejected[key] = value;
             assert!(!web_retry_allowed(&rejected));
         }
+    }
+    #[test]
+    fn won_timeout_only_retries_an_unelevated_web_launch_after_cleanup() {
+        let mut frame = desktop_session::failure_snapshot("WON_STARTUP_TIMEOUT");
+        assert_eq!(frame["code"], "WON_STARTUP_TIMEOUT");
+        assert!(frame.get("elevated").is_some());
+        frame["elevated"] = serde_json::json!(false);
+        assert!(web_retry_allowed(&frame));
+        for code in ["GAME_STARTUP_FAILED", "GAME_ALREADY_RUNNING", "GAME_CLIENT_NOT_LOADED", "GAME_PROCESS_NOT_FOUND"] {
+            let mut other = frame.clone();
+            other["code"] = serde_json::json!(code);
+            assert!(!web_retry_allowed(&other));
+        }
+        for value in [serde_json::json!(true), serde_json::Value::Null] {
+            let mut blocked = frame.clone();
+            blocked["elevated"] = value;
+            assert!(!web_retry_allowed(&blocked));
+        }
+        frame["cleanupCodes"] = serde_json::json!("NATIVE_CLEANUP_FAILED");
+        assert!(!web_retry_allowed(&frame));
     }
     #[test]
     fn retry_requires_740_unelevated_and_successful_cleanup() {
