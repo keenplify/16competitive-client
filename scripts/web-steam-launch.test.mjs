@@ -45,6 +45,7 @@ async function harness(requestJson = async () => connection, hosted = false, hel
   const location = {
     origin: 'https://example.test',
     href: '',
+    assign: (url) => { location.href = url },
     reload: () => {
       reloads++
     }
@@ -58,6 +59,7 @@ async function harness(requestJson = async () => connection, hosted = false, hel
       setInterval: () => 1,
       clearInterval: () => {}
     },
+    history: { replaceState: (_, __, hash) => { location.hash = hash } },
     WebSocket: FakeSocket,
     navigator: { language: 'en', platform, clipboard: { writeText: async text => copied.push(text) } },
     document: {
@@ -334,6 +336,26 @@ test('partner region selection preserves its custom page and reloads with the ch
   assert.equal(h.reloads(), 1)
   assert.equal(h.stored.get('16competitive.web.partner-api-origin'), 'https://warsaw.example.com')
   assert.equal(h.stored.get('16competitive.web.selected-node'), 'warsaw')
+})
+
+test('switching hosts after a room action restores Custom Game only on the destination', async () => {
+  const partner = await harness(undefined, true)
+  await partner.api.navigateToNode('https://ph.example.com', 'ph', 'custom')
+  assert.equal(partner.location.hash, '#custom-game')
+  assert.equal(partner.reloads(), 1)
+  assert.equal(partner.stored.get('16competitive.web.partner-api-origin'), 'https://ph.example.com')
+
+  const standard = await harness(async () => ({ token: 'one-time' }))
+  await standard.api.navigateToNode('https://ph.example.com', null, 'custom')
+  const target = new URL(standard.location.href)
+  assert.equal(target.hash, '#custom-game')
+  assert.equal(target.searchParams.get('handoff'), 'one-time')
+  assert.equal(target.searchParams.get('selectedNode'), 'automatic')
+
+  const local = await harness(undefined, true)
+  await local.api.navigateToNode(local.location.origin, 'local', 'custom')
+  assert.equal(local.reloads(), 0)
+  assert.equal(local.location.hash, undefined)
 })
 
 test('verified helper auto-launches a match once when connection is replayed', async () => {

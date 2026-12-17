@@ -403,7 +403,7 @@ const customGames: CustomGamesApi = {
       init: { method: 'POST', body: JSON.stringify(settings) }
     })
     if (new URL(target.publicApiUrl).origin !== window.location.origin) {
-      await navigateToNode(target.publicApiUrl, preferences.selectedNodeId)
+      await navigateToNode(target.publicApiUrl, preferences.selectedNodeId, 'custom')
     }
     return result.room
   },
@@ -434,7 +434,7 @@ const customGames: CustomGamesApi = {
     )
     if (host && new URL(host).origin !== window.location.origin) {
       const preferences = await browserMatchmakingApi.getPreferences()
-      await navigateToNode(host, preferences.selectedNodeId)
+      await navigateToNode(host, preferences.selectedNodeId, 'custom')
     }
     return result.room
   },

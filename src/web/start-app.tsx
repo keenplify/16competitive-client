@@ -2,6 +2,9 @@ import { partnerWorkerPath } from './partner-runtime'
 import './partner-login-capture'
 import { WebApp } from './WebApp'
 import './browser-api'
+import { resumeCustomGame } from './browser-session'
+import { useNavigationStore } from '../renderer/src/features/navigation/navigation.store'
+import { useCustomGamesStore } from '../renderer/src/features/matchmaking/custom-games.store'
 import '../renderer/src/features/i18n/detect-initial-language'
 import '../renderer/src/assets/main.css'
 
@@ -20,6 +23,10 @@ const mobileOrTablet =
 if (mobileOrTablet) {
   document.documentElement.classList.add('web-mobile-gate')
 } else {
+  if (resumeCustomGame) {
+    useCustomGamesStore.setState({ playView: 'custom', playViewManuallySelected: true })
+    useNavigationStore.getState().navigate('play')
+  }
   installDiagnosticLogCapture()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

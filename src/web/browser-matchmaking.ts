@@ -212,9 +212,11 @@ const createHandoffUrl = async (
 
 export const navigateToNode = async (
   publicApiUrl: string,
-  selectedNodeId?: string | null
+  selectedNodeId?: string | null,
+  destination?: 'custom'
 ): Promise<void> => {
   if (sameOrigin(publicApiUrl)) return
+  const roomHash = destination === 'custom' ? '#custom-game' : ''
   if (isPartnerHost()) {
     // Sessions are already shared by regional APIs. Preserve the partner URL.
     setPartnerApiOrigin(publicApiUrl)
@@ -223,6 +225,7 @@ export const navigateToNode = async (
     navigating = true
     clearTimers()
     socket?.close()
+    if (roomHash) history.replaceState(history.state, '', roomHash)
     window.location.reload()
     return
   }
@@ -230,7 +233,7 @@ export const navigateToNode = async (
   navigating = true
   clearTimers()
   socket?.close()
-  window.location.assign(targetUrl)
+  window.location.assign(targetUrl + roomHash)
 }
 
 let manualConnectionMatchId: string | null = null

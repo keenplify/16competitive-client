@@ -74,8 +74,16 @@ window.addEventListener?.('storage', (event: StorageEvent) => {
   window.location.reload()
 })
 
+// A room was created or joined before switching regional APIs. Only restore the view.
+// Membership is still looked up on the destination server.
+export const resumeCustomGame = window.location.hash === '#custom-game'
+
 const consumeHandoff = async (): Promise<void> => {
   const url = new URL(window.location.href)
+  if (resumeCustomGame) {
+    url.hash = ''
+    history.replaceState(history.state, '', url.pathname + url.search)
+  }
   const promoCode = url.searchParams.get('redeem')
   if (promoCode && /^[A-Z0-9][A-Z0-9_-]{2,63}$/.test(promoCode)) {
     sessionStorage.setItem('store-promo-code', promoCode)

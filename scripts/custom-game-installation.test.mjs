@@ -26,6 +26,8 @@ test('browser create, join, update and polling send fresh installation readiness
   let reads = 0
   let folder = 'C:/private/game'
   const calls = []
+  const switches = []
+  let host = 'https://fixture.test'
   const window = { location: { origin: 'https://fixture.test' } }
   const source = ts.transpileModule(
     readFileSync(new URL('../src/web/browser-api.ts', import.meta.url), 'utf8'),
@@ -53,10 +55,11 @@ test('browser create, join, update and polling send fresh installation readiness
         return {
           browserMatchmakingApi: {
             getNodes: async () => [
-              { id: 'node', available: true, publicApiUrl: window.location.origin }
+              { id: 'node', available: true, publicApiUrl: host }
             ],
             getPreferences: async () => ({ selectedNodeId: 'node' })
           },
+          navigateToNode: async (...args) => switches.push(args),
           browserPartyRealtime: {}
         }
       return {}
@@ -68,6 +71,14 @@ test('browser create, join, update and polling send fresh installation readiness
   const api = window.api.customGames
   await api.create({ mode: 'cs13_3v3', mapId: 'de_dust2' })
   await api.join('room')
+  assert.deepEqual(switches, [])
+  host = 'https://ph.fixture.test'
+  await api.create({ mode: 'cs13_3v3', mapId: 'de_dust2' })
+  await api.join('room', undefined, host)
+  assert.deepEqual(switches, [
+    [host, 'node', 'custom'],
+    [host, 'node', 'custom']
+  ])
   await api.update('room', { mode: 'cs13_3v3' })
   await api.mine()
   for (const call of calls) {
@@ -83,4 +94,47 @@ test('browser create, join, update and polling send fresh installation readiness
   folder = null
   await api.mine()
   assert.equal(calls.at(-1).options.init.headers.get('x-cs13-installed'), 'false')
+})
+
+test('the regional handoff opens Play > Custom once, before rendering', async () => {
+  const location = new URL('https://partner.test/?selectedNode=ph#custom-game')
+  const compile = (name) =>
+    ts.transpileModule(readFileSync(new URL('../src/web/' + name, import.meta.url), 'utf8'), {
+      fileName: name,
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+        jsx: ts.JsxEmit.ReactJSX
+      }
+    }).outputText
+  const boot = async () => {
+    const session = {}
+    const state = { page: 'lobby', playView: 'matchmaking' }
+    const history = { replaceState: (_, __, url) => { location.href = new URL(url, location).href } }
+    new Function('require', 'exports', 'window', 'history', 'localStorage', compile('browser-session.ts'))(
+      () => ({ hasIncomingPartnerLogin: () => false }),
+      session,
+      { location },
+      history,
+      { getItem: () => null, setItem: () => {} }
+    )
+    await session.webHandoffReady
+    new Function('require', 'exports', 'window', 'document', 'navigator', compile('start-app.tsx'))(
+      (name) => name === './browser-session' ? session : {
+        useNavigationStore: { getState: () => ({ navigate: (page) => { state.page = page } }) },
+        useCustomGamesStore: { setState: (patch) => Object.assign(state, patch) },
+        installDiagnosticLogCapture: () => {},
+        createRoot: () => ({ render: () => {} }),
+        jsx: () => null
+      },
+      {},
+      { matchMedia: () => ({ matches: false }) },
+      { getElementById: () => null },
+      { userAgent: 'Desktop' }
+    )
+    return state
+  }
+  assert.deepEqual(await boot(), { page: 'play', playView: 'custom', playViewManuallySelected: true })
+  assert.equal(location.href, 'https://partner.test/')
+  assert.equal((await boot()).page, 'lobby')
 })
