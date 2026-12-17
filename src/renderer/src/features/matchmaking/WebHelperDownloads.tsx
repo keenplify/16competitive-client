@@ -1,14 +1,8 @@
-import { partnerApiOrigin } from '../../../../web/partner-runtime'
-import { isMacWebPlay, MAC_STANDALONE_HELPER_VERSION } from '../../../../shared/web-helper-link'
+import { helperDownload, macFile } from './web-helper-download'
+import { isMacWebPlay } from '../../../../shared/web-helper-link'
 import type { JSX } from 'react'
 import { ButtonLink } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
-
-export function helperDownload(file: string): string {
-  return new URL('/web-helper/download/' + file, partnerApiOrigin()).href
-}
-
-export const macFile = `competitive16-web-helper-arm64-v${MAC_STANDALONE_HELPER_VERSION}.dmg`
 
 export function WebHelperDownloads({
   onDownload
