@@ -6042,3 +6042,15 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Web Helper
 
 - Added an option to retry when the Web Helper doesn’t open.
+
+## v2026.1218.4 — 2026-12-18
+
+### Custom Rooms
+
+- New CS 1.3 rooms default to Race to 30.
+- Your saved room selections are preserved.
+
+### Race to 30
+
+- The scoreboard now splits when the first team reaches 15 wins.
+- The side change at 15 wins is clearly explained.
