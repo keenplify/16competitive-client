@@ -6054,3 +6054,7 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - The scoreboard now splits when the first team reaches 15 wins.
 - The side change at 15 wins is clearly explained.
+
+## v2026.1218.5 — 2026-12-18
+
+- Retry CS 1.3 startup soon after the WON launch exits instead of waiting 45 seconds
