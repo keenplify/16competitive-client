@@ -74,6 +74,16 @@
 ${StrStr}
 
 !macro customInstall
+  ; Downloads from the 1.3 Competitive page are named ...--game-cs13[--partner-<id>].exe.
+  ; The launcher reads this file to put Counter-Strike 1.3 first in onboarding.
+  ${StrStr} $R1 "$EXEFILE" "--game-cs13"
+  StrCmp $R1 "" preferred_game_done
+  ClearErrors
+  FileOpen $R3 "$INSTDIR\resources\install-preference.json" w
+  IfErrors preferred_game_done
+  FileWrite $R3 '{"game":"cs13"}'
+  FileClose $R3
+  preferred_game_done:
   ; Content remains signed. Only the public referral ID is carried in the filename.
   ${StrStr} $R1 "$EXEFILE" "--partner-"
   StrCmp $R1 "" partner_attribution_done

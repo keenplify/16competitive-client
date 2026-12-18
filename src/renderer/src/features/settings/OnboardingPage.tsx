@@ -42,6 +42,8 @@ export function OnboardingPage(): JSX.Element {
   const transferBusy = useCommunityMembershipStore((state) => state.deciding)
   const games = useOnboardingStore((s) => s.games)
   const toggleGame = useOnboardingStore((s) => s.toggleGame)
+  const priorityGame = useOnboardingStore((s) => s.priorityGame)
+  const setPriorityGame = useOnboardingStore((s) => s.setPriorityGame)
   const wantsCs13 = useOnboardingStore((state) => state.wantsCs13)
   const legacyProfile = useLegacyGameStore((state) => state.profile)
   const legacyStatus = useLegacyGameStore((state) => state.status)
@@ -96,6 +98,19 @@ export function OnboardingPage(): JSX.Element {
   }, [playerId, resetOnboarding])
 
   useEffect(() => () => cancelNextClientDetection(), [cancelNextClientDetection])
+
+  useEffect(() => {
+    let current = true
+    void window.api.legacyGame
+      .preferredGame?.()
+      .then((game) => {
+        if (current && game) setPriorityGame(game)
+      })
+      .catch(() => undefined)
+    return () => {
+      current = false
+    }
+  }, [setPriorityGame])
 
   useEffect(() => {
     if (!playerId) return
@@ -346,7 +361,10 @@ export function OnboardingPage(): JSX.Element {
 
             {step === 'games' && (
               <div className="space-y-3">
-                {(['cs16', 'cs13', 'both'] as const).map((game) => (
+                {(priorityGame === 'cs13'
+                  ? (['cs13', 'cs16', 'both'] as const)
+                  : (['cs16', 'cs13', 'both'] as const)
+                ).map((game) => (
                   <ChoiceCard
                     key={game}
                     title={

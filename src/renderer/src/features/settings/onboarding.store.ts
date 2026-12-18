@@ -12,6 +12,9 @@ type OnboardingStep =
   | 'review'
 
 interface OnboardingState {
+  /** Set by an installer from the 1.3 Competitive page: list 1.3 first and start with it chosen. */
+  priorityGame: 'cs13' | null
+  setPriorityGame: (game: 'cs13' | null) => void
   games: 'cs16' | 'cs13' | 'both' | null
   toggleGame: (game: 'cs16' | 'cs13' | 'both') => void
   wantsCs13: boolean | null
@@ -28,6 +31,14 @@ interface OnboardingState {
 }
 
 export const useOnboardingStore = create<OnboardingState>((set) => ({
+  priorityGame: null,
+  // Preselect only while the player has not chosen yet.
+  setPriorityGame: (priorityGame) =>
+    set(({ games, step }) =>
+      priorityGame && games === null && step === 'games'
+        ? { priorityGame, games: priorityGame, wantsCs13: true }
+        : { priorityGame }
+    ),
   games: null,
   toggleGame: (game) => set(({ games }) => {
     let cs16 = games === 'cs16' || games === 'both'
@@ -59,11 +70,11 @@ export const useOnboardingStore = create<OnboardingState>((set) => ({
     window.setTimeout(() => set({ completionPhase: 'done' }), reduceMotion ? 150 : 950)
   },
   reset: () =>
-    set({
-      games: null,
-      wantsCs13: null,
+    set(({ priorityGame }) => ({
+      games: priorityGame,
+      wantsCs13: priorityGame ? true : null,
       step: 'games',
       mode: 'recommended',
       completionPhase: 'idle'
-    })
+    }))
 }))

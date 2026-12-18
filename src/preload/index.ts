@@ -479,7 +479,8 @@ const legacyGame: LegacyGameApi = {
   launch: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.launch),
   openDownload: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.openDownload),
   editDisplayFix: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.editDisplayFix),
-  resetDisplayFix: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.resetDisplayFix)
+  resetDisplayFix: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.resetDisplayFix),
+  preferredGame: () => ipcRenderer.invoke(LEGACY_GAME_CHANNELS.preferredGame)
 }
 
 const pCashBets: PCashBetsApi = {

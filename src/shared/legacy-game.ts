@@ -1,4 +1,5 @@
 import type { NextClientInstallProgress } from './game-settings'
+import type { PreferredGame } from './install-preference'
 
 export const LEGACY_GAME_CHANNELS = {
   get: 'legacy-game:get',
@@ -8,7 +9,8 @@ export const LEGACY_GAME_CHANNELS = {
   launch: 'legacy-game:launch',
   openDownload: 'legacy-game:open-download',
   editDisplayFix: 'legacy-game:edit-display-fix',
-  resetDisplayFix: 'legacy-game:reset-display-fix'
+  resetDisplayFix: 'legacy-game:reset-display-fix',
+  preferredGame: 'legacy-game:preferred-game'
 } as const
 
 export const CS13_DOWNLOAD_URL =
@@ -60,4 +62,6 @@ export interface LegacyGameApi {
   editDisplayFix?(): Promise<LegacyGameResult<null>>
   /** Windows only: puts the launcher's own DxWnd profile back. */
   resetDisplayFix?(): Promise<LegacyGameResult<null>>
+  /** Desktop only: the game the downloaded installer asked onboarding to put first. */
+  preferredGame?(): Promise<PreferredGame | null>
 }

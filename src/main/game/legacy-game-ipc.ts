@@ -10,6 +10,7 @@ import {
 import { matchmakingConnection } from '../matchmaking'
 import { resolveServiceApiUrl } from '../matchmaking-regions'
 import { isCs13InstallOffered } from '../partner-branding'
+import { detectPreferredGame } from '../install-preference'
 import { cs13Adapter, LegacyInstallationError } from './adapters/cs13'
 import { launchOrdinaryCounterStrike } from './cs16-launcher'
 import { LegacyGameService } from './legacy-game-service'
@@ -102,6 +103,7 @@ export function registerLegacyGameIpc(): void {
     }
   }))
   ipcMain.handle(LEGACY_GAME_CHANNELS.launch, () => service.launch())
+  ipcMain.handle(LEGACY_GAME_CHANNELS.preferredGame, () => detectPreferredGame().catch(() => null))
   // The DxWnd profile is the player's to change. Both actions end the hidden DxWnd, so they wait
   // until no match is being played.
   const displayFix = async (action: 'edit' | 'reset'): Promise<LegacyGameResult<null>> => {
