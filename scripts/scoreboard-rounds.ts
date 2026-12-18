@@ -1,11 +1,35 @@
+// Winners are recorded by physical side. Count only up to the first swap.
+export function raceSwapRound(history: string) {
+  let ct = 0
+  let t = 0
+  for (const winner of history) {
+    if (winner === 'C') ct++
+    if (winner === 'T') t++
+    if (ct === 15 || t === 15) return ct + t
+  }
+  return 59 // No divider until the first team has 15 wins.
+}
+
 // Ranked CS 1.6 uses MR3 overtime; winTarget comes from the server feed.
 export function scoreboardRounds(
   round: number,
   halfRounds: number,
   winTarget: number,
   overtimeHalf = 3,
-  suddenDeath = false
+  suddenDeath = false,
+  history = ''
 ) {
+  if (halfRounds === 30 && winTarget === 30) {
+    return {
+      overtime: false,
+      start: 0,
+      total: 59,
+      current: Math.max(1, Math.min(round, 59)),
+      half: raceSwapRound(history),
+      label: round ? `ROUND ${round} / 59` : 'WAITING FOR ROUND',
+      details: 'FIRST TO 30'
+    }
+  }
   const regulationRounds = halfRounds * 2 + (suddenDeath ? 1 : 0)
   const overtime = !suddenDeath && halfRounds > 0 && winTarget > halfRounds + 1
   const overtimeNumber = overtime
@@ -53,7 +77,7 @@ export function targetRoundMarkers(
 
 export function sideAtRound(index: number, half: number, overtimeHalf = 3) {
   if (index < half) return 0
-  if (index < half * 2) return 1
+  if (overtimeHalf === 0 || index < half * 2) return 1
   return 1 + Math.floor((index - half * 2 + overtimeHalf) / (overtimeHalf * 2))
 }
 
@@ -85,10 +109,11 @@ export function scoreByHalf(
   sidesSwapped?: boolean,
   suddenDeath = false
 ) {
+  const end = overtimeHalf === 0 ? history.length : half * 2 + (suddenDeath ? 1 : 0)
   return [
     { label: '1st', start: 0, end: half },
-    { label: '2nd', start: half, end: half * 2 + (suddenDeath ? 1 : 0) },
-    { label: 'OT', start: half * 2 + (suddenDeath ? 1 : 0), end: history.length }
+    { label: '2nd', start: half, end },
+    { label: 'OT', start: end, end: history.length }
   ].map(({ label, start, end }) => {
     let ct = 0,
       t = 0

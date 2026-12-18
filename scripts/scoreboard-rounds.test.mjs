@@ -78,3 +78,19 @@ test('Arena displays its deciding seventeenth round without overtime', () => {
     { label: '2nd', ct: 0, t: 9 }
   ])
 })
+
+test('Race to 30 uses the first 15 wins and never swaps a second time', () => {
+  const first = 'CT'.repeat(8) + 'C'.repeat(7)
+  assert.equal(scoreboardRounds(29, 30, 30, 3, false, 'CT'.repeat(14)).half, 59)
+  assert.equal(scoreboardRounds(16, 30, 30, 3, false, 'T'.repeat(15)).half, 15)
+  const history = first + 'C'.repeat(21) + 'T'.repeat(15)
+  const phase = scoreboardRounds(59, 30, 30, 3, false, history)
+  assert.equal(phase.half, 23)
+  assert.equal(phase.total, 59)
+  assert.equal(phase.overtime, false)
+  assert.deepEqual(scoreByHalf(history, phase.half, 58, 0, true), [
+    { label: '1st', ct: 8, t: 15 },
+    { label: '2nd', ct: 21, t: 15 },
+    { label: 'OT', ct: 0, t: 0 }
+  ])
+})

@@ -153,15 +153,19 @@ function RoundTrack({
     halfRounds,
     winTarget,
     overtimeHalfRounds,
-    straightScoreLine
+    straightScoreLine,
+    roundWinners ?? ''
   )
+  const race = halfRounds === 30 && winTarget === 30
+  const split = race ? phase.half : halfRounds
+  const overtime = race ? 0 : overtimeHalfRounds
   const current = phase.current
   const currentIndex = Math.max(phase.start, round - 1)
   const splits = scoreByHalf(
     roundWinners ?? '',
-    halfRounds,
+    split,
     currentIndex,
-    overtimeHalfRounds,
+    overtime,
     sidesSwapped,
     straightScoreLine
   )
@@ -194,8 +198,8 @@ function RoundTrack({
                   roundWinner,
                   historyIndex,
                   currentIndex,
-                  halfRounds,
-                  overtimeHalfRounds,
+                  split,
+                  overtime,
                   sidesSwapped
                 )
               return (
