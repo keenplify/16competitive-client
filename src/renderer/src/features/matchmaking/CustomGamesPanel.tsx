@@ -40,6 +40,7 @@ import {
 import { useTranslation } from '../i18n/i18n'
 import { roomModeChoice } from './winter-ffa-label'
 import { customModeName } from './custom-mode-name'
+import { CustomGameModeHelp } from './CustomGameModeHelp'
 import { CreateCustomGameModal } from './CreateCustomGameModal'
 import { JoinCustomGameModal } from './JoinCustomGameModal'
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
@@ -262,6 +263,7 @@ export function CustomGamesPanel({
   const currentMember = room?.members.find(({ id }) => id === currentPlayerId)
   const playingMembers = room?.members.filter(({ team }) => team !== 0) ?? []
   const roomMode = room && roomModeChoice(room.mode, room.mapId, room.halfRounds)
+  const roomModeName = roomMode ? customModeName(roomMode, t) : ''
   const ffaCapacity = room ? room.teamOneCapacity + room.teamTwoCapacity : 16
   const teamOnePlayingCount = room?.members.filter(({ team }) => team === 1).length ?? 0
   const teamTwoPlayingCount = room?.members.filter(({ team }) => team === 2).length ?? 0
@@ -360,14 +362,20 @@ export function CustomGamesPanel({
                   {t('customRoom.map')}
                 </span>
                 <h2 className="text-2xl font-bold">{map?.displayName ?? room.mapId}</h2>
-                <p className="mt-2 text-sm">
-                  {customModeName(roomMode ?? room.mode, t)} ·{' '}
-                  {room.mode === 'ffa'
-                    ? t('matchmaking.ffaKillTarget').replace(
-                        '{kills}',
-                        roomMode === 'winter_ffa' ? '30' : '50'
-                      )
-                    : `${room.teamOneCapacity}v${room.teamTwoCapacity}`}
+                <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm">
+                  <span className="inline-flex min-w-0 items-center gap-1">
+                    <span className="wrap-anywhere">{roomModeName}</span>
+                    {roomMode && <CustomGameModeHelp mode={roomMode} modeName={roomModeName} />}
+                  </span>
+                  <span>
+                    ·{' '}
+                    {room.mode === 'ffa'
+                      ? t('matchmaking.ffaKillTarget').replace(
+                          '{kills}',
+                          roomMode === 'winter_ffa' ? '30' : '50'
+                        )
+                      : `${room.teamOneCapacity}v${room.teamTwoCapacity}`}
+                  </span>
                 </p>
                 <p className="mt-1 text-xs uppercase">
                   {room.region} ·{' '}
@@ -630,6 +638,18 @@ export function CustomGamesPanel({
                   const serverNode = nodes.find((node) => node.id === candidate.hostNodeId)
                   const latencyMs = nodeLatency(serverNode)
                   const serverLabel = `${regionLabel(candidate.region)} · ${candidate.hostNodeId}`
+                  const mode = roomModeChoice(candidate.mode, candidate.mapId, candidate.halfRounds)
+                  const modeName = customModeName(mode, t)
+                  const modeWithHelp = (
+                    <span className="inline-flex max-w-full min-w-0 items-center gap-1">
+                      <span className="wrap-anywhere">{modeName}</span>
+                      <CustomGameModeHelp
+                        mode={mode}
+                        modeName={modeName}
+                        className="text-neutral-300/80 hover:text-neutral-100"
+                      />
+                    </span>
+                  )
                   return (
                     <div
                       key={candidate.id}
@@ -649,13 +669,12 @@ export function CustomGamesPanel({
                           <span className="truncate">{candidate.name}</span>
                           {candidate.requirePguard && <PguardBadge />}
                         </p>
-                        <p className="mt-1 text-[10px] text-neutral-500 md:hidden">
-                          {customModeName(
-                            roomModeChoice(candidate.mode, candidate.mapId, candidate.halfRounds),
-                            t
-                          )}{' '}
-                          · {mapName} · {candidate.members.length}/
-                          {candidate.teamOneCapacity + candidate.teamTwoCapacity + 2}
+                        <p className="mt-1 flex flex-wrap items-center gap-x-1 text-[10px] text-neutral-500 md:hidden">
+                          {modeWithHelp}
+                          <span>
+                            · {mapName} · {candidate.members.length}/
+                            {candidate.teamOneCapacity + candidate.teamTwoCapacity + 2}
+                          </span>
                         </p>
                         <p
                           className={`mt-1 truncate font-mono text-[10px] ${serverTextClass(latencyMs, serverNode?.available ?? false)}`}
@@ -663,11 +682,8 @@ export function CustomGamesPanel({
                           {serverLabel}
                         </p>
                       </div>
-                      <span className="hidden text-xs text-neutral-300 md:block">
-                        {customModeName(
-                          roomModeChoice(candidate.mode, candidate.mapId, candidate.halfRounds),
-                          t
-                        )}
+                      <span className="hidden min-w-0 text-xs text-neutral-300 md:block">
+                        {modeWithHelp}
                       </span>
                       <span className="hidden truncate font-mono text-xs text-neutral-300 md:block">
                         {mapName}

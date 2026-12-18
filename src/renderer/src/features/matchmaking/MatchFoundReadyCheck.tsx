@@ -13,6 +13,7 @@ import {
 import { Button } from '../../components/ui/Button'
 import { ProfileRankInsignia } from '../../components/ui/ProfileRankInsignia'
 import { useReadyPlayerRanksStore } from './ready-player-ranks.store'
+import { MatchModePreviewButton } from './ModeExplainerDialog'
 
 interface MatchFoundReadyCheckProps {
   acceptedPlayerIds: string[]
@@ -114,6 +115,7 @@ export function MatchFoundReadyCheck({
   }
   const mapName = match.mapId.replace(/^de_/, '').replace(/_/g, ' ')
   const mapDisplayName = mapName.replace(/\b\w/g, (letter) => letter.toUpperCase())
+  const modeName = getMatchmakingModeLabel(match.mode)
   const timeLeft = `${Math.floor(secondsRemaining / 60)}:${String(secondsRemaining % 60).padStart(2, '0')}`
   const decisionState =
     readyResponse !== 'accepted'
@@ -134,8 +136,17 @@ export function MatchFoundReadyCheck({
             >
               YOUR MATCH IS READY!
             </h1>
-            <p className="match-ready-map mt-3 text-sm font-medium text-emerald-200/85">
-              {getMatchmakingModeLabel(match.mode)} · {mapDisplayName}
+            <p className="match-ready-map mt-3 flex flex-wrap items-center justify-center gap-x-1.5 text-sm font-medium text-emerald-200/85">
+              <span className="inline-flex min-w-0 items-center gap-1">
+                <span className="wrap-anywhere">{modeName}</span>
+                <MatchModePreviewButton
+                  key={match.matchId}
+                  matchId={match.matchId}
+                  mode={match.mode}
+                  modeName={modeName}
+                />
+              </span>
+              <span>· {mapDisplayName}</span>
             </p>
           </header>
 

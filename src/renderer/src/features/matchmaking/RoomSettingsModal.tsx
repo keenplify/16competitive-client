@@ -11,7 +11,7 @@ import {
   roomModeChoice,
   type RoomModeChoice
 } from './winter-ffa-label'
-import { customModeName } from './custom-mode-name'
+import { CustomGameModePicker } from './CustomGameModePicker'
 import { HelpTooltip } from '../../components/ui/HelpTooltip'
 import { ModalHeader } from '../../components/ui/ModalHeader'
 import { ModalDialog } from '../../components/ui/ModalDialog'
@@ -247,33 +247,20 @@ export function RoomSettingsModal({
                   onChange={(event) => setName(event.target.value)}
                 />
               </Field>
-              <div className={twMerge('grid gap-3', showModes && 'sm:grid-cols-2')}>
+              <div className={twMerge('grid items-end gap-3', showModes && 'sm:grid-cols-2')}>
                 {/* One mode leaves nothing to choose. */}
                 {showModes && (
-                  <Field label={t('customRoom.mode')}>
-                    <select
-                      className={fieldClass}
-                      value={mode}
-                      disabled={saving}
-                      onChange={(event) => {
-                        const nextMode = event.target.value as RoomModeChoice
-                        setMode(nextMode)
-                        if (!maps.some((map) => map.id === mapId && supportsChoice(map, nextMode)))
-                          setMapId(maps.find((map) => supportsChoice(map, nextMode))?.id ?? '')
-                      }}
-                    >
-                      {!modeAvailable && (
-                        <option value={mode} disabled hidden>
-                          {customModeName(mode, t)}
-                        </option>
-                      )}
-                      {modes.map((candidate) => (
-                        <option key={candidate} value={candidate}>
-                          {customModeName(candidate, t, modes)}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
+                  <CustomGameModePicker
+                    mode={mode}
+                    choices={modes}
+                    disabled={saving}
+                    selectClassName={fieldClass}
+                    onChange={(nextMode) => {
+                      setMode(nextMode)
+                      if (!maps.some((map) => map.id === mapId && supportsChoice(map, nextMode)))
+                        setMapId(maps.find((map) => supportsChoice(map, nextMode))?.id ?? '')
+                    }}
+                  />
                 )}
                 <Field label={t('customRoom.map')}>
                   <select

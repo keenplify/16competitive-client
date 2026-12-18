@@ -17,15 +17,8 @@ const maps = [
   { id: 'fy_ankara', displayName: 'Ankara', customModes: ['arena'] }
 ]
 
-async function formHarness(
-  component,
-  selectedMode = 'arena',
-  roomMode = 'unrated',
-  hideDesktop = false,
-  game = null,
-  remembered = {}
-) {
-  const source = ts.transpileModule(
+async function componentSource(component) {
+  return ts.transpileModule(
     await readFile(
       new URL(`../src/renderer/src/features/matchmaking/${component}.tsx`, import.meta.url),
       'utf8'
@@ -38,6 +31,20 @@ async function formHarness(
       }
     }
   ).outputText
+}
+
+async function formHarness(
+  component,
+  selectedMode = 'arena',
+  roomMode = 'unrated',
+  hideDesktop = false,
+  game = null,
+  remembered = {}
+) {
+  const [source, pickerSource] = await Promise.all([
+    componentSource(component),
+    componentSource('CustomGameModePicker')
+  ])
   const state = { selectedMode, mapsStatus: 'ready', customModes: [...modes] }
   const submitted = []
   const room = { id: 'room', name: 'Existing room', mode: roomMode, mapId: 'de_mirage' }
@@ -69,10 +76,13 @@ async function formHarness(
   }
   const matchmaking = (select) => select(state)
   matchmaking.getState = () => state
-  const jsx = (type, props) => ({ type, props })
   const context = vm.createContext({ console })
+  const picker = new vm.SourceTextModule(pickerSource, { context })
+  const jsx = (type, props) =>
+    type === picker.namespace.CustomGameModePicker ? type(props) : { type, props }
   const module = new vm.SourceTextModule(source, { context })
   await module.link((specifier) => {
+    if (specifier === './CustomGameModePicker') return picker
     const exports =
       specifier === './custom-room-top-up'
         ? { customRoomErrorOffersTopUp: () => false }
@@ -98,7 +108,7 @@ async function formHarness(
                 : specifier === 'react/jsx-runtime'
                   ? { jsx, jsxs: jsx, Fragment: 'fragment' }
                   : specifier === 'react'
-                    ? { useState, useRef: () => ({ current: null }) }
+                    ? { useState, useRef: () => ({ current: null }), useId: () => 'mode' }
                     : specifier.includes('custom-games.store')
                       ? { useCustomGamesStore: (select) => select(roomState) }
                       : specifier.includes('matchmaking.store')
@@ -116,7 +126,7 @@ async function formHarness(
                               : specifier === 'tailwind-merge'
                                 ? { twMerge: (...values) => values.filter(Boolean).join(' ') }
                                 : Object.fromEntries(
-                                    [...source.matchAll(/import \{ ([\w]+) \} from/g)].map(
+                                    [...`${source}\n${pickerSource}`.matchAll(/import \{ ([\w]+) \} from/g)].map(
                                       (match) => [match[1], match[1]]
                                     )
                                   )

@@ -7,7 +7,7 @@ import {
   supportsChoice,
   type RoomModeChoice
 } from './winter-ffa-label'
-import { customModeName } from './custom-mode-name'
+import { CustomGameModePicker } from './CustomGameModePicker'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
 import { gameForMode } from '../../../../shared/game-version'
 import { ModalDialog } from '../../components/ui/ModalDialog'
@@ -181,30 +181,18 @@ export function CreateCustomGameModal({
             />
           </label>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="grid gap-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase">
-              {t('customRoom.mode')}
-              <select
-                className={fieldClass}
-                value={mode}
-                disabled={submitting || availableModes.length === 0}
-                onChange={(event) => {
-                  setMode(event.target.value as RoomModeChoice)
-                  setMapId(null)
-                }}
-              >
-                {!modeAvailable && (
-                  <option value={mode} disabled hidden>
-                    {customModeName(mode, t)}
-                  </option>
-                )}
-                {availableModes.map((availableMode) => (
-                  <option key={availableMode} value={availableMode}>
-                    {customModeName(availableMode, t, availableModes)}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div className="grid items-end gap-4 sm:grid-cols-2">
+            <CustomGameModePicker
+              mode={mode}
+              choices={availableModes}
+              disabled={submitting || availableModes.length === 0}
+              className="gap-2 tracking-wide uppercase"
+              selectClassName={`${fieldClass} tracking-normal normal-case`}
+              onChange={(nextMode) => {
+                setMode(nextMode)
+                setMapId(null)
+              }}
+            />
             <label className="grid gap-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase">
               {t('customRoom.map')}
               <select

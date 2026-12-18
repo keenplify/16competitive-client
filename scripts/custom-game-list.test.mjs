@@ -112,9 +112,7 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
     const jsx = (type, props) => ({ type, props })
     const dependencies = {
       './winter-ffa-label': winterModes,
-      './custom-mode-name': {
-        customModeName: (choice, t) => t(winterModes.customModeLabel(choice))
-      },
+      './CustomGameModePicker': { CustomGameModePicker: 'mode-picker' },
       '../partner-branding/partner-branding.store': {
         usePartnerBrandingStore: (select) => select({ vip: null })
       },
@@ -161,7 +159,7 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
     const walk = (node) => {
       if (Array.isArray(node)) return node.forEach(walk)
       if (!node || typeof node !== 'object') return
-      if (node.type === 'option' && node.props.value) options.push(node.props.value)
+      if (node.type === 'mode-picker') options.push(...node.props.choices)
       walk(node.props?.children)
     }
     walk(tree)

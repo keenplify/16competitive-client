@@ -1446,6 +1446,9 @@
 :root[data-launcher-theme='vgui2'] .launcher-tab-help > button {
   width: 16px;
   height: 16px;
+}
+
+:root[data-launcher-theme='vgui2'] .dialog-help-button {
   border: 0;
   background: transparent;
   box-shadow: none;

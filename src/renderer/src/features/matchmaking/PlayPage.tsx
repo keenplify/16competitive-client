@@ -26,6 +26,7 @@ import { toast } from 'react-toastify'
 import { twMerge } from 'tailwind-merge'
 import {
   allowsManualMatchConnection,
+  communityModeName,
   CS16_RANKED_MODES,
   getMatchmakingModeLabel,
   isCs16RankedMode
@@ -56,6 +57,7 @@ import { isWebRuntime } from '../../web-runtime'
 import { useDesktopAppUrl } from '../community/links'
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
 import { ModeExplainerButton } from './ModeExplainerDialog'
+import { useModeExplainerStore } from './mode-explainer.store'
 import { useUpdaterStore } from '../updates/updater.store'
 import { guardUpdateTranslations } from '../../../../shared/guard-update-translations'
 
@@ -83,6 +85,7 @@ export function PlayPage({
   const showHelperPrompt = useWebHelperPromptStore((state) => state.show)
   const hideDesktopOnlyFeatures = webRuntime && desktopAppUrl === null
   const { t, language } = useTranslation()
+  const showModePreview = useModeExplainerStore((state) => state.showPreview)
   const theme = useEffectiveLauncherTheme()
   const communityText = useCommunityText()
   const sessionText = usePartnerSessionText()
@@ -349,6 +352,7 @@ export function PlayPage({
     mapsStatus === 'ready'
       ? competitiveModes.length > 0
       : preferredGame !== 'cs13' && (!hideDesktopOnlyFeatures || competitiveModes.length > 0)
+  const competitiveModeName = communityModeName(competitiveMode) ?? competitiveMode
   const copyWaitSeconds = matchReadyAt
     ? Math.max(0, Math.ceil((matchReadyAt + 10_000 - clockNow) / 1_000))
     : 10
@@ -417,6 +421,7 @@ export function PlayPage({
       )
   )
   const ffaTabModes = noncompetitiveModes.filter((mode) => mode !== 'arena')
+  const arenaModeName = t('customRoom.mode.arena')
   const activePlayTab =
     visiblePlayView !== 'matchmaking'
       ? visiblePlayView
@@ -428,12 +433,17 @@ export function PlayPage({
             : activeFfaTab
         : 'competitive'
   const legacyFirst = branding?.partnerId === '583704ab-6fc5-4b58-8fc2-d91cf1d7c051'
-  const legacyTabs = cs13Modes.length
+  const cs13Mode = cs13Modes[0]
+  const cs13ModeName = getMatchmakingModeLabel('cs13_3v3')
+  const legacyTabs = cs13Mode
     ? [
         {
           value: 'cs13',
-          label: getMatchmakingModeLabel('cs13_3v3'),
-          helpText: t('play.legacy13Help'),
+          label: t('play.competitiveMode', { mode: cs13ModeName }),
+          help: {
+            label: `${t('modeExplainer.title')} (${cs13ModeName})`,
+            onClick: () => showModePreview(cs13Mode)
+          },
           disabled: (isSearching && activePlayTab !== 'cs13') || (!isSearching && !isLeader)
         }
       ]
@@ -686,12 +696,11 @@ export function PlayPage({
                 ? [
                     {
                       value: 'competitive',
-                      label: t('play.competitive'),
-                      helpText: t(
-                        competitiveMode === '3v3'
-                          ? 'matchmaking.modeHelp3v3'
-                          : 'matchmaking.modeHelp5v5'
-                      ),
+                      label: t('play.competitiveMode', { mode: competitiveModeName }),
+                      help: {
+                        label: `${t('modeExplainer.title')} (${competitiveModeName})`,
+                        onClick: () => showModePreview(competitiveMode)
+                      },
                       disabled:
                         (isSearching && !isCs16RankedMode(selectedMode)) ||
                         (!isSearching && !isLeader)
@@ -708,16 +717,27 @@ export function PlayPage({
                         (partyRequiresWeb ? map.webModes : map.supportedModes).includes('ffa')
                     )
                 )
-                .map((pool) => ({
-                  value: pool,
-                  label: customModeName(pool, t),
-                  disabled: (isSearching && activePlayTab !== pool) || (!isSearching && !isLeader)
-                })),
+                .map((pool) => {
+                  const label = customModeName(pool, t)
+                  return {
+                    value: pool,
+                    label,
+                    help: {
+                      label: `${t('modeExplainer.title')} (${label})`,
+                      onClick: () => showModePreview('ffa', { winter: pool === 'winter_ffa' })
+                    },
+                    disabled: (isSearching && activePlayTab !== pool) || (!isSearching && !isLeader)
+                  }
+                }),
               ...(noncompetitiveModes.includes('arena')
                 ? [
                     {
                       value: 'arena',
-                      label: t('customRoom.mode.arena'),
+                      label: arenaModeName,
+                      help: {
+                        label: `${t('modeExplainer.title')} (${arenaModeName})`,
+                        onClick: () => showModePreview('arena')
+                      },
                       disabled:
                         (isSearching && selectedMode !== 'arena') || (!isSearching && !isLeader)
                     }
@@ -736,7 +756,7 @@ export function PlayPage({
                 if (view === 'competitive') selectMode(competitiveMode)
                 else if (view === 'arena') selectMode('arena')
                 else if (view === 'cs13') {
-                  if (cs13Modes[0]) selectMode(cs13Modes[0])
+                  if (cs13Mode) selectMode(cs13Mode)
                 } else if (view === 'ffa' || view === 'winter_ffa') selectMode('ffa', view)
               }
             }}

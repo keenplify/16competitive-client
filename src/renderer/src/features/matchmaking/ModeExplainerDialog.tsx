@@ -1,7 +1,8 @@
-import type { JSX } from 'react'
+import { useId, useState, type JSX, type ReactNode } from 'react'
 import { CircleHelp } from 'lucide-react'
 import type { MatchmakingMode } from '../../../../shared/matchmaking'
 import { modeFormat, type ModeFormat } from '../../../../shared/round-format'
+import { DialogHelpButton } from '../../components/ui/DialogHelpButton'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { ModalHeader } from '../../components/ui/ModalHeader'
 import { useTranslation } from '../i18n/i18n'
@@ -45,23 +46,57 @@ export function ModeExplainerButton({
   )
 }
 
-export function ModeExplainerContent({
+export function MatchModePreviewButton({
+  matchId,
+  mode,
+  modeName
+}: {
+  matchId: string
+  mode: MatchmakingMode
+  modeName: string
+}): JSX.Element | null {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const format = useMatchModeFormat(matchId, mode)
+  if (!format) return null
+
+  return (
+    <>
+      <DialogHelpButton
+        label={`${t('modeExplainer.title')} (${modeName})`}
+        onClick={() => setOpen(true)}
+      />
+      <ModeExplainerModal format={format} open={open} onClose={() => setOpen(false)} />
+    </>
+  )
+}
+
+function ModeExplainerModal({
   format,
-  hidden,
-  onHiddenChange,
+  open,
+  children,
   onClose
 }: {
   format: ModeFormat
-  hidden: boolean
-  onHiddenChange: (hidden: boolean) => void
+  open: boolean
+  children?: ReactNode
   onClose: () => void
 }): JSX.Element {
   const { t } = useTranslation()
+  const titleId = useId()
+  const descriptionId = useId()
   return (
-    <>
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      labelledBy={titleId}
+      describedBy={descriptionId}
+      className="max-w-xl"
+      vguiTitlebar={false}
+    >
       <ModalHeader
         title={t('modeExplainer.title')}
-        titleId="mode-explainer-title"
+        titleId={titleId}
         description={
           format.kind === 'ffa'
             ? t('modeExplainer.ffaTag', { target: format.target })
@@ -69,29 +104,26 @@ export function ModeExplainerContent({
               ? t('modeExplainer.raceTag', { target: format.roundsToWin })
               : `MR${format.halfRounds}`
         }
-        descriptionId="mode-explainer-description"
+        descriptionId={descriptionId}
         closeLabel={t('modeExplainer.close')}
         onClose={onClose}
       />
       <div className="space-y-5 p-6">
         <RoundFormatExplainer format={format} />
-        <label className="mx-auto flex w-fit cursor-pointer items-center gap-2 text-sm text-neutral-300">
-          <input
-            type="checkbox"
-            className="size-4 rounded-none accent-sky-400"
-            checked={hidden}
-            onChange={(event) => onHiddenChange(event.currentTarget.checked)}
-          />
-          {t('modeExplainer.dontShow')}
-        </label>
+        {children}
       </div>
-    </>
+    </ModalDialog>
   )
 }
 
 /** Opens once per match after the ready check closes, while the player waits for the server. */
 export function ModeExplainerDialog(): JSX.Element | null {
   const match = useMatchmakingStore((state) => state.match)
+  const previewFormat = useModeExplainerStore((state) => state.previewFormat)
+  const closePreview = useModeExplainerStore((state) => state.closePreview)
+  if (previewFormat) {
+    return <ModeExplainerModal format={previewFormat} open onClose={closePreview} />
+  }
   return match && match.warmupPhase !== 'WARMUP' ? (
     <MatchModeExplainer matchId={match.matchId} mode={match.mode} />
   ) : null
@@ -104,6 +136,7 @@ function MatchModeExplainer({
   matchId: string
   mode: MatchmakingMode
 }): JSX.Element | null {
+  const { t } = useTranslation()
   const waiting = useMatchmakingStore((state) =>
     ['countdown', 'starting_server', 'server_ready'].includes(state.queueStatus)
   )
@@ -115,20 +148,20 @@ function MatchModeExplainer({
   const close = useModeExplainerStore((state) => state.close)
   if (!format) return null
   return (
-    <ModalDialog
+    <ModeExplainerModal
+      format={format}
       open={reopenedMatchId === matchId || (waiting && !hidden && seenMatchId !== matchId)}
       onClose={() => close(matchId)}
-      labelledBy="mode-explainer-title"
-      describedBy="mode-explainer-description"
-      className="max-w-xl"
-      vguiTitlebar={false}
     >
-      <ModeExplainerContent
-        format={format}
-        hidden={hidden}
-        onHiddenChange={setHidden}
-        onClose={() => close(matchId)}
-      />
-    </ModalDialog>
+      <label className="mx-auto flex w-fit cursor-pointer items-center gap-2 text-sm text-neutral-300">
+        <input
+          type="checkbox"
+          className="size-4 rounded-none accent-sky-400"
+          checked={hidden}
+          onChange={(event) => setHidden(event.currentTarget.checked)}
+        />
+        {t('modeExplainer.dontShow')}
+      </label>
+    </ModeExplainerModal>
   )
 }

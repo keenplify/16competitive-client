@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process'
 import electron from 'electron'
 
 test(
-  'preparing match can close, ready actions work, and modal releases background in both themes',
+  'ready check previews rules without responding and releases the background in both themes',
   { timeout: 60000 },
   async () => {
     const dir = await mkdtemp(join(tmpdir(), '16c-ready-recovery-'))
@@ -37,7 +37,7 @@ createRoot(document.getElementById('root')).render(<><button id='background' sty
               b.onResolve(
                 {
                   filter:
-                    /matchmaking\.store$|queue-warmup\.store$|pcash-bets\.store$|ready-player-ranks\.store$|\/PCashStakePanel$|i18n\/i18n$|use-effective-launcher-theme$|partner-identity$/
+                    /matchmaking\.store$|custom-games\.store$|queue-warmup\.store$|pcash-bets\.store$|ready-player-ranks\.store$|\/PCashStakePanel$|i18n\/i18n$|use-effective-launcher-theme$|partner-identity$/
                 },
                 (args) => ({ path: args.path, namespace: 'fixture' })
               )
@@ -51,13 +51,15 @@ createRoot(document.getElementById('root')).render(<><button id='background' sty
                     : args.path.endsWith('partner-identity')
                       ? 'export const useAppName=()=>"1.6 Competitive"'
                       : args.path.endsWith('i18n/i18n')
-                        ? 'export const useTranslation=()=>({t:(key)=>key==="icafe.close"?"Close":key})'
+                        ? 'export const useTranslation=()=>({t:(key,params)=>key==="icafe.close"?"Close":key==="modeExplainer.raceTag"?"Race to "+params.target:key})'
                         : args.path.endsWith('matchmaking.store')
                           ? `import {create} from 'zustand';
 const player=(id)=>({id,username:id,mmr:1000,isBot:id!=='human'});
 window.fixture={matchId:'fixture',mode:'cs13_3v3',mapId:'de_dust',teams:{teamA:['human','b1','b2','b3','b4'].map(player),teamB:['b5','b6','b7','b8','b9'].map(player)}};
 export const useMatchmakingStore=create((set,get)=>({match:window.fixture,queueStatus:'match_found',readyDeadline:null,readyDeclineAvailableAt:null,acceptedPlayerIds:[],readyPlayersRequired:0,readyResponse:'pending',error:null,dismissedReadyMatchId:null,dismissPreparingReadyCheck:()=>set({dismissedReadyMatchId:get().match.matchId}),respondReady:async(accepted)=>set({readyResponse:accepted?'accepted':'declined'})}));window.queue=useMatchmakingStore;`
-                          : args.path.endsWith('queue-warmup.store')
+                          : args.path.endsWith('custom-games.store')
+                            ? `import {create} from 'zustand';export const useCustomGamesStore=create(()=>({currentRoom:null}));window.rooms=useCustomGamesStore;`
+                            : args.path.endsWith('queue-warmup.store')
                             ? `import {create} from 'zustand';export const useQueueWarmupStore=create(()=>({matchId:null,status:'idle'}))`
                             : args.path.endsWith('pcash-bets.store')
                               ? `import {create} from 'zustand';export const usePCashBetsStore=create(()=>({busy:false,matchId:null,amount:'0',snapshot:null}))`
@@ -67,7 +69,9 @@ export const useMatchmakingStore=create((set,get)=>({match:window.fixture,queueS
           }
         ]
       })
-      const css = (await readdir('dist-web/assets')).find((name) => /^index-.*\.css$/.test(name))
+      const css = (await readdir('dist-web/assets')).find((name) =>
+        /^(?:start-app|index)-.*\.css$/.test(name)
+      )
       assert.ok(css, 'build web first')
       await writeFile(
         join(dir, 'index.html'),
@@ -85,12 +89,25 @@ for(const theme of ['modern','vgui2']){
  assert.equal(await run('document.querySelector(".match-ready-actions button").disabled'),true);
  await click('button[aria-label="Close"]');assert.equal(await run('document.querySelector("dialog")'),null);
  await click('#background');assert.equal(await run('window.clicks'),1);
- await run('queue.setState({queueStatus:"ready_check",dismissedReadyMatchId:null,readyDeadline:new Date(Date.now()+120000).toISOString(),acceptedPlayerIds:[],readyPlayersRequired:10})');await pause();
+ await run('rooms.setState({currentRoom:{matchId:fixture.matchId,halfRounds:30}});queue.setState({queueStatus:"ready_check",dismissedReadyMatchId:null,readyDeadline:new Date(Date.now()+120000).toISOString(),acceptedPlayerIds:[],readyPlayersRequired:10})');await pause();
  assert.equal(await run('document.querySelector(".match-ready-actions button").disabled'),false);
- const height=await run('document.querySelector("dialog").getBoundingClientRect().height');await click('.match-ready-actions button');
+ const help='.match-ready-map button[aria-haspopup="dialog"]';
+ const rules='dialog:not(.match-ready-dialog)';
+ const height=await run('document.querySelector(".match-ready-dialog").getBoundingClientRect().height');
+ await click(help);
+ assert.equal(await run('queue.getState().readyResponse'),'pending');
+ assert.equal(await run('document.querySelectorAll("dialog[open]").length'),2);
+ assert.equal(await run('document.querySelector('+JSON.stringify(rules+' p')+').textContent'),'Race to 30');
+ assert.deepEqual(await run('[document.querySelectorAll('+JSON.stringify(rules+' button')+').length,document.querySelectorAll('+JSON.stringify(rules+' input')+').length]'),[1,0]);
+ await click(rules+' button');
+ assert.equal(await run('document.activeElement.matches('+JSON.stringify(help)+')'),true);
+ assert.equal(await run('document.querySelector(".match-ready-dialog").getBoundingClientRect().height'),height);
+ await click('.match-ready-actions button');
  assert.equal(await run('queue.getState().readyResponse'),'accepted');
  assert.equal(await run('document.querySelector("dialog").getBoundingClientRect().height'),height);
  fs.writeFileSync(${JSON.stringify(join(tmpdir(), '16c-ready-recovery-'))}+theme+'.png',(await w.webContents.capturePage()).toPNG());
+ await click(help);
+ assert.equal(await run('document.querySelectorAll("dialog[open]").length'),2);
  await run('queue.setState({match:null,queueStatus:"idle"})');await pause();assert.equal(await run('document.querySelector("dialog")'),null);
  await click('#background');assert.equal(await run('window.clicks'),2);assert.equal(await run('document.body.style.overflow'),'');
 }w.destroy();app.exit(0);}catch(e){console.error(e);w.destroy();app.exit(1)}});
