@@ -29,3 +29,11 @@ export function parseGoldsrcCvars(input: unknown): Record<string, number> {
   }
   return result
 }
+
+/**
+ * Some repacks ship `setinfo lefthand 1`. Play right-handed unless the player
+ * chose left-handed (`cl_righthand 0`) in their account settings.
+ */
+export function handednessLaunchArgs(cvars: Readonly<Record<string, number>> = {}): string[] {
+  return ['+setinfo', 'lefthand', cvars.cl_righthand === 0 ? '1' : '0']
+}

@@ -10,6 +10,7 @@ fn arguments(bytes: &[u8]) -> Result<Vec<String>, String> {
         serde_json::from_str(include_str!("../../src/shared/goldsrc-cvars.json"))
             .map_err(|_| "INVALID_CVAR_CATALOG")?;
     let mut args = Vec::new();
+    let right_hand = profile.cvars.get("cl_righthand").copied();
     for (name, value) in profile.cvars {
         let [min, max] = *ranges.get(&name).ok_or("INVALID_CVAR")?;
         let text = value.to_string();
@@ -32,12 +33,32 @@ fn arguments(bytes: &[u8]) -> Result<Vec<String>, String> {
         }
         args.extend([format!("+{name}"), text]);
     }
+    args.extend(handedness(right_hand));
     Ok(args)
+}
+
+// Some repacks ship `setinfo lefthand 1`. Play right-handed unless the
+// player chose left-handed (`cl_righthand 0`) in their account settings.
+fn handedness(right_hand: Option<f64>) -> [String; 3] {
+    let left = if right_hand == Some(0.0) { "1" } else { "0" };
+    ["+setinfo".into(), "lefthand".into(), left.into()]
 }
 
 #[cfg(windows)]
 pub fn config_commands(validated_args: &[String]) -> String {
-    validated_args.chunks_exact(2).map(|pair| format!("{} {}\n", pair[0].trim_start_matches('+'), pair[1])).collect()
+    // Values are validated numbers, so every `+` token starts a new command.
+    let mut commands = String::new();
+    for arg in validated_args {
+        match arg.strip_prefix('+') {
+            Some(command) => {
+                if !commands.is_empty() { commands.push('\n'); }
+                commands.push_str(command);
+            }
+            None => { commands.push(' '); commands.push_str(arg); }
+        }
+    }
+    if !commands.is_empty() { commands.push('\n'); }
+    commands
 }
 
 fn fetch(api: &str, token: &str) -> Result<Vec<String>, String> {
@@ -50,7 +71,7 @@ fn fetch(api: &str, token: &str) -> Result<Vec<String>, String> {
 pub fn load(api: &str, token: &str) -> Vec<String> {
     fetch(api, token).unwrap_or_else(|_| {
         eprintln!("GoldSrc account settings unavailable; continuing with game defaults");
-        Vec::new()
+        handedness(None).into()
     })
 }
 
@@ -61,7 +82,7 @@ mod tests {
     fn startup_arguments_only_contain_known_numeric_assignments() {
         assert_eq!(
             arguments(br#"{"cvars":{"cl_sidespeed":400,"sensitivity":2.5}}"#).unwrap(),
-            ["+cl_sidespeed", "400", "+sensitivity", "2.5"]
+            ["+cl_sidespeed", "400", "+sensitivity", "2.5", "+setinfo", "lefthand", "0"]
         );
         for profile in [
             r#"{"cvars":{"exec":1}}"#,
@@ -70,5 +91,21 @@ mod tests {
         ] {
             assert!(arguments(profile.as_bytes()).is_err());
         }
+    }
+
+    #[test]
+    fn lefthand_defaults_to_right_unless_the_player_chose_left() {
+        let tail = |profile: &str| arguments(profile.as_bytes()).unwrap()[..].last_chunk::<3>().unwrap().clone();
+        assert_eq!(tail(r#"{"cvars":{}}"#), ["+setinfo", "lefthand", "0"]);
+        assert_eq!(tail(r#"{"cvars":{"cl_righthand":1}}"#), ["+setinfo", "lefthand", "0"]);
+        assert_eq!(tail(r#"{"cvars":{"cl_righthand":0}}"#), ["+setinfo", "lefthand", "1"]);
+        assert_eq!(handedness(None), ["+setinfo", "lefthand", "0"]);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn config_commands_keep_multi_word_commands_together() {
+        let args = arguments(br#"{"cvars":{"sensitivity":2.5}}"#).unwrap();
+        assert_eq!(config_commands(&args), "sensitivity 2.5\nsetinfo lefthand 0\n");
     }
 }
