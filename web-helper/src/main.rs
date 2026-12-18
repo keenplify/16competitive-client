@@ -1388,7 +1388,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         #[cfg(windows)]
         let discovered = match &wrapper_engine {
             Some(engine) => game_startup.wait_for_wrapper(&child, engine),
-            None if connection.game() == "cs13" => game_startup.wait_for_won(),
+            None if connection.game() == "cs13" => game_startup.wait_for_won(&mut child),
             None => game_startup.wait(),
         };
         #[cfg(not(windows))]

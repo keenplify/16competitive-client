@@ -138,17 +138,18 @@ mod windows {
             Self::prepare(&self.executable, &self.game).map(|_| ())
         }
         pub fn wait(self) -> Result<Owned, String> {
-            self.wait_for_image(None, "Counter-Strike startup timed out")
+            self.wait_for_image(None, None, "Counter-Strike startup timed out")
         }
-        pub fn wait_for_won(self) -> Result<Owned, String> {
-            self.wait_for_image(None, "WON_STARTUP_TIMEOUT")
+        pub fn wait_for_won(self, child: &mut std::process::Child) -> Result<Owned, String> {
+            self.wait_for_image(None, Some(child), "WON_STARTUP_TIMEOUT")
         }
         // The spawning Child handle stays alive while we match its direct engine child.
         pub fn wait_for_wrapper(self, child: &std::process::Child, engine: &Path) -> Result<Owned, String> {
-            Self { executable: engine.to_owned(), game: self.game }.wait_for_image(Some(child.id()), "Counter-Strike startup timed out")
+            Self { executable: engine.to_owned(), game: self.game }.wait_for_image(Some(child.id()), None, "Counter-Strike startup timed out")
         }
-        fn wait_for_image(self, parent: Option<u32>, timeout_error: &str) -> Result<Owned, String> {
+        fn wait_for_image(self, parent: Option<u32>, mut won_child: Option<&mut std::process::Child>, timeout_error: &str) -> Result<Owned, String> {
             let deadline = Instant::now() + Duration::from_secs(45);
+            let mut missing_since = None;
             loop {
                 let mut candidates = matching_parent(&self.executable, parent)?;
                 if candidates.len() > 1 {
@@ -157,8 +158,17 @@ mod windows {
                 if let Some((pid, handle)) = candidates.pop() {
                     // Steam/bootstrap executables may exit before creating the actual
                     // game. A loaded client module distinguishes the game from them.
+                    missing_since = None;
                     if client_loaded(pid, &self.game) {
                         return Ok(Owned { pid, handle });
+                    }
+                } else if let Some(child) = won_child.as_mut() {
+                    // A WON launcher may hand off to another hl.exe. Allow a short
+                    // gap, but don't wait 45 seconds to retry a dead launch.
+                    if matches!(child.try_wait(), Ok(Some(_)))
+                        && missing_since.get_or_insert_with(Instant::now).elapsed() >= Duration::from_secs(2)
+                    {
+                        return Err(timeout_error.into());
                     }
                 }
                 if Instant::now() >= deadline {
@@ -200,6 +210,24 @@ mod windows {
     #[cfg(test)]
     mod tests {
         use super::*;
+        #[test]
+        fn exited_won_child_reaches_recovery_without_full_timeout() {
+            let root = std::env::temp_dir().join(format!("16c-won-{}", uuid::Uuid::new_v4()));
+            std::fs::create_dir(&root).unwrap();
+            let exe = root.join("hl.exe");
+            std::fs::copy(std::env::current_exe().unwrap(), &exe).unwrap();
+            let startup = Startup::prepare(&exe, &root).unwrap();
+            let mut child = std::process::Command::new(&exe).arg("--list")
+                .stdout(std::process::Stdio::null()).spawn().unwrap();
+            child.wait().unwrap();
+            let start = Instant::now();
+            let error = startup.wait_for_won(&mut child).err().unwrap();
+            let elapsed = start.elapsed();
+            drop(child);
+            std::fs::remove_dir_all(root).unwrap();
+            assert_eq!(error, "WON_STARTUP_TIMEOUT");
+            assert!(elapsed >= Duration::from_secs(2) && elapsed < Duration::from_secs(10));
+        }
         #[test]
         fn replacement_process_fixture() {
             if std::env::var_os("SIXTEEN_REPLACEMENT_FIXTURE").is_some() {
