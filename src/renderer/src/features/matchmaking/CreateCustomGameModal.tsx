@@ -67,8 +67,11 @@ export function CreateCustomGameModal({
   const [mode, setMode] = useState<RoomModeChoice>(() => {
     if (remembered.mode && availableModes.includes(remembered.mode)) return remembered.mode
     const selected = useMatchmakingStore.getState().selectedMode
-    if (isCustomGameMode(selected) && availableModes.includes(selected)) return selected
-    return availableModes[0] ?? (preferredGame === 'cs13' ? 'cs13_3v3' : 'unrated')
+    const initial =
+      isCustomGameMode(selected) && availableModes.includes(selected)
+        ? selected
+        : availableModes[0] ?? (preferredGame === 'cs13' ? 'cs13_3v3' : 'unrated')
+    return initial === 'cs13_3v3' ? 'cs13_3v3_race30' : initial
   })
   const [mapId, setMapId] = useState<string | null>(null)
   const [password, setPassword] = useState('')

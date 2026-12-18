@@ -295,11 +295,24 @@ for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
 test('the saved mode wins over the queue only while it is available', async () => {
   for (const [game, expected] of [
     ['cs16', 'unrated_race30'],
-    ['cs13', 'cs13_3v3']
+    ['cs13', 'cs13_3v3_race30']
   ]) {
     const h = await formHarness('CreateCustomGameModal', 'arena', 'unrated', false, game, {
       mode: 'unrated_race30'
     })
     assert.equal(find(h.render(), (node) => node.type === 'select').props.value, expected)
+  }
+})
+
+test('CS 1.3 defaults to Race to 30 and respects a saved MR15 choice', async () => {
+  for (const saved of [undefined, 'cs13_3v3']) {
+    const h = await formHarness('CreateCustomGameModal', 'cs13_3v3', 'unrated', false, 'cs13', {
+      mode: saved
+    })
+    const tree = h.render([{ ...maps[0], customModes: ['cs13_3v3'] }])
+    assert.equal(find(tree, (node) => node.type === 'select').props.value, saved ?? 'cs13_3v3_race30')
+    find(tree, (node) => node.type === 'form').props.onSubmit({ preventDefault: noop })
+    assert.equal(h.submitted[0].mode, 'cs13_3v3')
+    assert.equal(h.submitted[0].halfRounds, saved ? 15 : 30)
   }
 })
