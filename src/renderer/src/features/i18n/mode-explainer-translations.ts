@@ -30,7 +30,7 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaRespawn': 'You respawn 3 seconds after dying.',
     'modeExplainer.raceTag': 'Race to {{target}}',
     'modeExplainer.raceSecondHalf': 'Until a team has {{target}}',
-    'modeExplainer.flowRoundsPlayed': '{{count}} rounds played?',
+    'modeExplainer.flowRaceSwap': 'First team to {{count}} wins?',
     'modeExplainer.raceSwapRule': 'Swap sides once. Scores carry over. There is no overtime.'
   },
   ru: {
@@ -64,7 +64,7 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaRespawn': 'Возрождение через 3 секунды после смерти.',
     'modeExplainer.raceTag': 'До {{target}} побед',
     'modeExplainer.raceSecondHalf': 'Пока команда не наберёт {{target}}',
-    'modeExplainer.flowRoundsPlayed': 'Сыграно {{count}} раундов?',
+    'modeExplainer.flowRaceSwap': 'Одна из команд первой набрала {{count}} побед?',
     'modeExplainer.raceSwapRule': 'Одна смена сторон. Счёт сохраняется. Овертайма нет.'
   },
   tl: {
@@ -98,7 +98,7 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaRespawn': 'Magre-respawn ka 3 segundo pagkamatay.',
     'modeExplainer.raceTag': 'Race to {{target}}',
     'modeExplainer.raceSecondHalf': 'Hanggang may team na maka-{{target}}',
-    'modeExplainer.flowRoundsPlayed': '{{count}} rounds na ang nalaro?',
+    'modeExplainer.flowRaceSwap': 'May unang team na bang naka-{{count}} panalo?',
     'modeExplainer.raceSwapRule': 'Isang beses lang magpapalit ng side. Tuloy ang score. Walang overtime.'
   },
   th: {
@@ -132,7 +132,7 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaRespawn': 'คุณจะเกิดใหม่ 3 วินาทีหลังตาย',
     'modeExplainer.raceTag': 'แข่งถึง {{target}}',
     'modeExplainer.raceSecondHalf': 'จนกว่าทีมหนึ่งจะได้ {{target}}',
-    'modeExplainer.flowRoundsPlayed': 'เล่นครบ {{count}} รอบแล้ว?',
+    'modeExplainer.flowRaceSwap': 'มีทีมที่ชนะครบ {{count}} รอบเป็นทีมแรกแล้วหรือยัง?',
     'modeExplainer.raceSwapRule': 'สลับฝั่งครั้งเดียว สกอร์นับต่อ ไม่มีโอเวอร์ไทม์'
   },
   id: {
@@ -166,7 +166,7 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaRespawn': 'Anda respawn 3 detik setelah mati.',
     'modeExplainer.raceTag': 'Race to {{target}}',
     'modeExplainer.raceSecondHalf': 'Sampai satu tim mencapai {{target}}',
-    'modeExplainer.flowRoundsPlayed': 'Sudah {{count}} ronde dimainkan?',
+    'modeExplainer.flowRaceSwap': 'Tim pertama mencapai {{count}} kemenangan?',
     'modeExplainer.raceSwapRule': 'Tukar sisi sekali. Skor berlanjut. Tidak ada overtime.'
   },
   pt: {
@@ -200,7 +200,7 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaRespawn': 'Você renasce 3 segundos depois de morrer.',
     'modeExplainer.raceTag': 'Corrida até {{target}}',
     'modeExplainer.raceSecondHalf': 'Até um time chegar a {{target}}',
-    'modeExplainer.flowRoundsPlayed': '{{count}} rodadas jogadas?',
+    'modeExplainer.flowRaceSwap': 'Um time chegou primeiro a {{count}} vitórias?',
     'modeExplainer.raceSwapRule': 'Troca de lados uma vez. O placar continua. Não há prorrogação.'
   },
   ja: {
@@ -234,7 +234,7 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaRespawn': '死亡の 3 秒後にリスポーンします。',
     'modeExplainer.raceTag': '{{target}}先取',
     'modeExplainer.raceSecondHalf': 'どちらかが{{target}}勝するまで',
-    'modeExplainer.flowRoundsPlayed': '{{count}}ラウンド経過?',
+    'modeExplainer.flowRaceSwap': 'どちらかが先に{{count}}勝した？',
     'modeExplainer.raceSwapRule': 'サイド交代は1回。スコアは引き継がれます。延長戦はありません。'
   },
   hi: {
@@ -268,7 +268,7 @@ export const modeExplainerTranslations = {
     'modeExplainer.ffaRespawn': 'मरने के 3 सेकंड बाद आप रीस्पॉन होते हैं।',
     'modeExplainer.raceTag': '{{target}} तक की रेस',
     'modeExplainer.raceSecondHalf': 'जब तक कोई टीम {{target}} तक न पहुँचे',
-    'modeExplainer.flowRoundsPlayed': '{{count}} राउंड खेले जा चुके?',
+    'modeExplainer.flowRaceSwap': 'क्या कोई टीम पहले {{count}} राउंड जीत गई?',
     'modeExplainer.raceSwapRule': 'साइड एक बार बदलेगी। स्कोर जारी रहेगा। ओवरटाइम नहीं है।'
   }
 } as const

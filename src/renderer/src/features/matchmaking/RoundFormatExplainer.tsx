@@ -71,7 +71,11 @@ function Halves({ format }: { format: RoundFormat }): JSX.Element {
         <Half
           label={t('modeExplainer.firstHalf')}
           rounds={halfRounds}
-          caption={t('modeExplainer.rounds', { count: halfRounds })}
+          caption={
+            race
+              ? t('modeExplainer.raceTag', { target: halfRounds })
+              : t('modeExplainer.rounds', { count: halfRounds })
+          }
         />
         <div className="flex w-16 shrink-0 flex-col items-center justify-center gap-1 text-center text-[11px] leading-4 text-neutral-300">
           <ArrowLeftRight className="size-5 text-amber-400" aria-hidden="true" />
@@ -102,7 +106,7 @@ function Halves({ format }: { format: RoundFormat }): JSX.Element {
         <span className="col-span-2" />
         <Question>
           {race
-            ? t('modeExplainer.flowRoundsPlayed', { count: halfRounds })
+            ? t('modeExplainer.flowRaceSwap', { count: halfRounds })
             : t('modeExplainer.flowTied', { half: halfRounds })}
         </Question>
         <Across label={t('modeExplainer.yes')} />

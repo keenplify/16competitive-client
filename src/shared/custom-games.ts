@@ -221,8 +221,8 @@ export interface CustomGamesApi {
 }
 
 /**
- * Rounds before the side switch in a custom team room: 15 is MR15 (first to 16,
- * with overtime) and 30 is race to 30 (switch after 30 rounds played, first team
+ * Custom team room format: 15 is MR15 (first to 16,
+ * with overtime) and 30 is race to 30 (switch when either team reaches 15 wins, first team
  * to 30 wins, no overtime). MR12 (12) was retired; a backend that has not been
  * updated yet may still report it, so received rooms accept it.
  */

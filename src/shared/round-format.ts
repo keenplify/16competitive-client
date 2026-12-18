@@ -1,6 +1,6 @@
 import type { MatchmakingMode } from './matchmaking'
 
-/** A match of two halves: first to `roundsToWin`, teams swap after `halfRounds`. */
+/** A match of two halves: first to `roundsToWin`, `halfRounds` counts wins for a race and rounds for MR. */
 export interface RoundFormat {
   kind: 'halves'
   halfRounds: number
@@ -10,8 +10,7 @@ export interface RoundFormat {
   /** Arena: nothing is bought, guns are picked up on the map. */
   pickupsOnly: boolean
   /**
-   * Race to 30: teams swap once after `halfRounds` rounds played, whatever the
-   * score, and play on until a team has `roundsToWin`. No tie, no overtime.
+   * Race to 30: teams swap once when either team reaches `halfRounds` wins and play on until a team has `roundsToWin`. No tie, no overtime.
    */
   race: boolean
 }
@@ -53,7 +52,7 @@ export function modeFormat(
   if (options.halfRounds === 30 && !arena && ROUNDS_TO_WIN[mode])
     return {
       kind: 'halves',
-      halfRounds: 30,
+      halfRounds: 15,
       roundsToWin: 30,
       overtimeHalfRounds: 0,
       pickupsOnly: false,

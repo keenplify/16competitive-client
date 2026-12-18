@@ -2,11 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { modeFormat } from '../src/shared/round-format.ts'
 
-test('race to 30 swaps after 30 rounds played and has no overtime', () => {
+test('race to 30 swaps when either team reaches 15 wins and has no overtime', () => {
   for (const mode of ['unrated', 'cs13_3v3'])
     assert.deepEqual(modeFormat(mode, { halfRounds: 30 }), {
       kind: 'halves',
-      halfRounds: 30,
+      halfRounds: 15,
       roundsToWin: 30,
       overtimeHalfRounds: 0,
       pickupsOnly: false,
