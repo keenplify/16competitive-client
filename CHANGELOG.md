@@ -6023,3 +6023,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Offer one Windows permission retry when CS 1.3 times out before client startup
 - Refer to the player's version in the web update banner
 - Return to Custom Game after creating or joining a room across regions
+
+## v2026.1218.2 — 2026-12-18
+
+### Issue reports
+
+- Signed-out players can now report issues.
+- Issue reports can include compatibility and launcher diagnostics when available.
