@@ -6030,3 +6030,15 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Signed-out players can now report issues.
 - Issue reports can include compatibility and launcher diagnostics when available.
+
+## v2026.1218.3 — 2026-12-18
+
+### Counter-Strike 1.3
+
+- Counter-Strike 1.3 now appears first during onboarding for 1.3 installers.
+- The CS 1.3 mod files now install into `cstrike` for Half-Life (WON).
+- Updated the CS 1.3 kit instructions.
+
+### Web Helper
+
+- Added an option to retry when the Web Helper doesn’t open.
