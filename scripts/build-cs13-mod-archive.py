@@ -20,7 +20,9 @@ with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as result:
                 continue
             if not member.isfile():
                 raise ValueError("Unexpected mod entry")
-            with archive.extractfile(member) as source, result.open(prefix + member.name, "w") as dest:
+            # CS 1.3 runs from the stock cstrike folder; the pinned mod archive names it cstrk13.
+            name = "/".join(("cstrike",) + parts[1:])
+            with archive.extractfile(member) as source, result.open(prefix + name, "w") as dest:
                 shutil.copyfileobj(source, dest)
             count += 1
         if count != 1046:
