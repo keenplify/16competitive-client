@@ -6058,3 +6058,7 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ## v2026.1218.5 — 2026-12-18
 
 - Retry CS 1.3 startup soon after the WON launch exits instead of waiting 45 seconds
+
+## v2026.1218.6 — 2026-12-18
+
+- Launch right-handed with setinfo lefthand 0 unless the player chose cl_righthand 0
