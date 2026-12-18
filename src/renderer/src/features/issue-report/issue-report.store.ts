@@ -21,6 +21,7 @@ const attachmentErrorText = (error: unknown): string => {
   )
 }
 let generation = 0
+const signedIn = (): boolean => Boolean(useAuthStore.getState().session)
 const consentKey = () => {
   const id = useAuthStore.getState().session?.player.id
   return id ? 'compatibility-report-consent-v1:' + id : null
@@ -38,6 +39,8 @@ type Attachment = ReportImage & { id: string }
 type State = {
   open: boolean
   description: string
+  /** How a signed-out player can be reached; never sent with a signed-in report. */
+  contact: string
   images: Attachment[]
   compatibility: CompatibilityPreview | null
   compatibilityPreview: CompatibilityPreview | null
@@ -57,6 +60,7 @@ type State = {
 export const useIssueReport = create<State>((set, get) => ({
   open: false,
   description: '',
+  contact: '',
   images: [],
   compatibility: null,
   compatibilityPreview: null,
@@ -213,7 +217,8 @@ export const useIssueReport = create<State>((set, get) => ({
       return
     }
     const current = generation
-    if (window.api.diagnosticLogs.compatibility && !get().consentDecided) {
+    // Game files are tied to an account, so a signed-out report goes without them.
+    if (window.api.diagnosticLogs.compatibility && signedIn() && !get().consentDecided) {
       if (get().consentError || rememberedConsent() !== true) {
         get().openCompatibility()
         return
@@ -241,12 +246,18 @@ export const useIssueReport = create<State>((set, get) => ({
       logs.push(
         `[CatalogLoadingSnapshot] ${JSON.stringify({ page: useNavigationStore.getState().page, playView: useCustomGamesStore.getState().playView, status: sync?.status ?? 'unavailable', completedFiles: sync?.completedFiles ?? null, totalFiles: sync?.totalFiles ?? null })}`
       )
+      const account = signedIn()
       await window.api.diagnosticLogs.report(
         get().description.trim(),
         logs,
-        match.match?.matchId ?? match.connectionDetails?.matchId ?? match.completedMatch?.matchId,
+        account
+          ? (match.match?.matchId ??
+              match.connectionDetails?.matchId ??
+              match.completedMatch?.matchId)
+          : undefined,
         get().images.map(({ mime, data }) => ({ mime, data })),
-        get().compatibility?.id
+        account ? get().compatibility?.id : undefined,
+        account ? undefined : get().contact.trim().slice(0, 200) || undefined
       )
       if (current !== generation) {
         toast.dismiss(id)
@@ -254,6 +265,7 @@ export const useIssueReport = create<State>((set, get) => ({
       }
       set({
         description: '',
+        contact: '',
         images: [],
         compatibility: null,
         compatibilityPreview: null,
@@ -305,6 +317,7 @@ useAuthStore.subscribe((state, previous) => {
     useIssueReport.setState({
       open: false,
       description: '',
+      contact: '',
       images: [],
       compatibility: null,
       compatibilityPreview: null,

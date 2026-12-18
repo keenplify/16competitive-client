@@ -954,8 +954,11 @@ app.whenReady().then(async () => {
       rendererLogs: unknown,
       matchId: unknown,
       images: unknown,
-      compatibilityId: unknown
+      compatibilityId: unknown,
+      contact: unknown
     ) => {
+      if (contact !== undefined && (typeof contact !== 'string' || contact.length > 200))
+        throw new Error('Contact is invalid.')
       if (
         compatibilityId !== undefined &&
         (typeof compatibilityId !== 'string' || !/^[a-f0-9-]{36}$/i.test(compatibilityId))
@@ -981,7 +984,8 @@ app.whenReady().then(async () => {
         matchId,
         undefined,
         validateReportImages(images),
-        compatibilityId as string | undefined
+        compatibilityId as string | undefined,
+        { allowSignedOut: true, contact: contact as string | undefined }
       )
     }
   )

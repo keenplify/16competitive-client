@@ -1645,7 +1645,12 @@ const api: Window['api'] = {
 
   diagnosticLogs: createWebDiagnosticReports({
     session: getWebSessionToken,
-    post: (body) => jsonPost('/auth/issue-reports', body),
+    post: (body, signedIn) =>
+      signedIn
+        ? jsonPost('/auth/issue-reports', body)
+        : requestJson('/auth/issue-reports', {
+            init: { method: 'POST', body: JSON.stringify(body) }
+          }),
     logs: nativeDiagnosticLogs,
     prepare: nativeCompatibilityPreview,
     upload: nativeCompatibilityUpload

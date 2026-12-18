@@ -5,8 +5,10 @@ import { Button } from '../../components/ui/Button'
 import { useLanguageStore } from '../i18n/i18n'
 import labels from '../../../../shared/issue-report-translations.json'
 import { useIssueReport } from './issue-report.store'
+import { useAuthStore } from '../auth/auth.store'
 export function IssueReportForm() {
   const state = useIssueReport()
+  const signedOut = useAuthStore((s) => !s.session)
   const language = useLanguageStore((s) => s.language)
   const t = labels[language]
   const input = useRef<HTMLInputElement>(null)
@@ -28,6 +30,27 @@ export function IssueReportForm() {
         className="w-full resize-none border border-slate-700 bg-slate-900 p-2 text-xs text-white"
         placeholder={t.placeholder}
       />
+      {signedOut && (
+        <>
+          <label htmlFor="issue-contact" className="mt-2 mb-1 block font-medium">
+            {t.contact}
+          </label>
+          <input
+            id="issue-contact"
+            type="text"
+            disabled={state.busy}
+            value={state.contact}
+            onChange={(e) => useIssueReport.setState({ contact: e.target.value })}
+            maxLength={200}
+            autoComplete="email"
+            aria-describedby="issue-contact-hint"
+            className="w-full rounded-none border border-slate-700 bg-slate-900 p-2 text-xs text-white"
+          />
+          <p id="issue-contact-hint" className="mt-1 mb-2 text-xs text-slate-300">
+            {t.signedOutHint}
+          </p>
+        </>
+      )}
       <input
         ref={input}
         type="file"

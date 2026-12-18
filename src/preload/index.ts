@@ -429,14 +429,15 @@ const operations: OperationsApi = {
 const diagnosticLogs: DiagnosticLogsApi = {
   compatibility: (game) => ipcRenderer.invoke(DIAGNOSTIC_LOG_CHANNELS.compatibility, game),
   get: () => ipcRenderer.invoke(DIAGNOSTIC_LOG_CHANNELS.get),
-  report: (description, rendererLogs, matchId, images, compatibilityId) =>
+  report: (description, rendererLogs, matchId, images, compatibilityId, contact) =>
     ipcRenderer.invoke(
       DIAGNOSTIC_LOG_CHANNELS.report,
       description,
       rendererLogs,
       matchId,
       images,
-      compatibilityId
+      compatibilityId,
+      contact
     )
 }
 

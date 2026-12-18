@@ -72,19 +72,31 @@ export async function reportDiagnosticIssue(
   matchId?: string,
   apiUrl = API_BASE_URL,
   images?: ReportImage[],
-  compatibilityId?: string
+  compatibilityId?: string,
+  options: { allowSignedOut?: boolean; contact?: string } = {}
 ) {
   const token = getSessionToken()
-  if (!token) throw new Error('Sign in again before reporting an issue.')
-  const compatibility = compatibilityId ? getCompatibilityFiles(compatibilityId, token) : undefined
+  if (!token) {
+    // A player who cannot sign in can still send a report from the sign-in
+    // screen. It carries no account, match or game files. Automatic reports
+    // stay account-only.
+    if (!options.allowSignedOut) throw new Error('Sign in again before reporting an issue.')
+    if (compatibilityId) throw new Error('COMPATIBILITY_ACCOUNT_CHANGED')
+    deduplicationKey = undefined
+    matchId = undefined
+  }
+  const compatibility =
+    token && compatibilityId ? getCompatibilityFiles(compatibilityId, token) : undefined
   if (compatibilityId) deduplicationKey = `compatibility:${compatibilityId}`
   const logs = await collectDiagnosticIssueLogs(rendererLogs, matchId)
   if (token !== getSessionToken()) throw new Error('Sign in again before reporting an issue.')
+  const contact = token ? undefined : options.contact?.trim().slice(0, 200)
   const response = await postDiagnosticReport(apiUrl, token, {
     description,
     images,
     ...(deduplicationKey ? { deduplicationKey } : {}),
     ...(matchId ? { matchId } : {}),
+    ...(contact ? { contact } : {}),
     logs: logs || 'No diagnostic logs recorded.',
     clientVersion: app.getVersion()
   })
@@ -94,7 +106,7 @@ export async function reportDiagnosticIssue(
     throw new Error(`Could not report issue (${response.status}).`)
   }
   const report = (await response.json()) as { id: string; createdAt: string }
-  if (compatibility) {
+  if (token && compatibility) {
     if (!/^[a-f0-9-]{36}$/i.test(report.id)) throw new Error('INVALID_REPORT_RESPONSE')
     await uploadCompatibilityFiles(
       apiUrl,

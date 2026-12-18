@@ -4,13 +4,14 @@ type DiagnosticReportBody = {
   description: string
   deduplicationKey?: string
   matchId?: string
+  contact?: string
   logs: string
   clientVersion: string
 }
 
 export async function postDiagnosticReport(
   apiUrl: string,
-  token: string,
+  token: string | null,
   body: DiagnosticReportBody,
   request: typeof fetch = fetch
 ): Promise<Response> {
@@ -18,7 +19,10 @@ export async function postDiagnosticReport(
     request(`${apiUrl}/auth/issue-reports`, {
       method: 'POST',
       redirect: 'error',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      headers: {
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+        'content-type': 'application/json'
+      },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(45_000)
     })

@@ -25,7 +25,9 @@
     "filesExcluded": "Game files will not be included.",
     "filesRetry": "Retry game files",
     "filesLimit": "Game-file upload limit reached. Choose Not now to send logs only, or try again tomorrow.",
-    "filesInvalid": "A game file could not be verified. Choose Not now to send logs only, or retry the game files."
+    "filesInvalid": "A game file could not be verified. Choose Not now to send logs only, or retry the game files.",
+    "contact": "Discord name or email (optional)",
+    "signedOutHint": "You're not signed in. Add a way to reach you so we can reply."
   },
   "ru": {
     "title": "Сообщить о проблеме",
@@ -53,7 +55,9 @@
     "filesExcluded": "Файлы игры не будут приложены.",
     "filesRetry": "Повторить сбор файлов",
     "filesLimit": "Достигнут лимит загрузки файлов игры. Выберите «Не сейчас», чтобы отправить только логи, или повторите завтра.",
-    "filesInvalid": "Не удалось проверить файл игры. Выберите «Не сейчас», чтобы отправить только логи, или повторите сбор файлов."
+    "filesInvalid": "Не удалось проверить файл игры. Выберите «Не сейчас», чтобы отправить только логи, или повторите сбор файлов.",
+    "contact": "Имя в Discord или email (необязательно)",
+    "signedOutHint": "Вы не вошли в аккаунт. Укажите, как с вами связаться, чтобы мы могли ответить."
   },
   "tl": {
     "title": "Mag-report ng Issue",
@@ -81,7 +85,9 @@
     "filesExcluded": "Hindi isasama ang mga file ng laro.",
     "filesRetry": "Subukan muli ang game files",
     "filesLimit": "Naabot ang limit sa pag-upload ng game files. Piliin ang Hindi ngayon para logs lang, o subukan bukas.",
-    "filesInvalid": "Hindi ma-verify ang isang game file. Piliin ang Hindi ngayon para logs lang, o subukan muli ang game files."
+    "filesInvalid": "Hindi ma-verify ang isang game file. Piliin ang Hindi ngayon para logs lang, o subukan muli ang game files.",
+    "contact": "Discord name o email (opsyonal)",
+    "signedOutHint": "Hindi ka naka-sign in. Maglagay ng paraan para makontak ka namin at masagot ka."
   },
   "th": {
     "title": "รายงานปัญหา",
@@ -109,7 +115,9 @@
     "filesExcluded": "จะไม่แนบไฟล์เกม",
     "filesRetry": "ลองไฟล์เกมอีกครั้ง",
     "filesLimit": "ถึงขีดจำกัดการอัปโหลดไฟล์เกมแล้ว เลือกไม่ใช่ตอนนี้เพื่อส่งเฉพาะบันทึก หรือลองอีกครั้งพรุ่งนี้",
-    "filesInvalid": "ตรวจสอบไฟล์เกมไม่สำเร็จ เลือกไม่ใช่ตอนนี้เพื่อส่งเฉพาะบันทึก หรือลองไฟล์เกมอีกครั้ง"
+    "filesInvalid": "ตรวจสอบไฟล์เกมไม่สำเร็จ เลือกไม่ใช่ตอนนี้เพื่อส่งเฉพาะบันทึก หรือลองไฟล์เกมอีกครั้ง",
+    "contact": "ชื่อ Discord หรืออีเมล (ไม่บังคับ)",
+    "signedOutHint": "คุณยังไม่ได้ลงชื่อเข้าใช้ เพิ่มช่องทางติดต่อเพื่อให้เราตอบกลับได้"
   },
   "id": {
     "title": "Laporkan Masalah",
@@ -137,7 +145,9 @@
     "filesExcluded": "Berkas game tidak akan disertakan.",
     "filesRetry": "Coba lagi file game",
     "filesLimit": "Batas unggahan file game tercapai. Pilih Nanti untuk mengirim log saja, atau coba lagi besok.",
-    "filesInvalid": "File game tidak dapat diverifikasi. Pilih Nanti untuk mengirim log saja, atau coba lagi file game."
+    "filesInvalid": "File game tidak dapat diverifikasi. Pilih Nanti untuk mengirim log saja, atau coba lagi file game.",
+    "contact": "Nama Discord atau email (opsional)",
+    "signedOutHint": "Anda belum masuk. Tambahkan cara menghubungi Anda agar kami bisa membalas."
   },
   "hi": {
     "title": "समस्या की रिपोर्ट करें",
@@ -165,7 +175,9 @@
     "filesExcluded": "गेम फ़ाइलें शामिल नहीं की जाएँगी।",
     "filesRetry": "गेम फ़ाइलें फिर आज़माएँ",
     "filesLimit": "गेम फ़ाइल अपलोड सीमा पूरी हो गई। केवल लॉग भेजने के लिए अभी नहीं चुनें, या कल फिर कोशिश करें।",
-    "filesInvalid": "गेम फ़ाइल सत्यापित नहीं हो सकी। केवल लॉग भेजने के लिए अभी नहीं चुनें, या गेम फ़ाइलें फिर आज़माएँ।"
+    "filesInvalid": "गेम फ़ाइल सत्यापित नहीं हो सकी। केवल लॉग भेजने के लिए अभी नहीं चुनें, या गेम फ़ाइलें फिर आज़माएँ।",
+    "contact": "Discord नाम या ईमेल (वैकल्पिक)",
+    "signedOutHint": "आपने साइन इन नहीं किया है। हमें जवाब देने के लिए संपर्क का तरीका जोड़ें।"
   },
   "pt": {
     "title": "Reportar um Problema",
@@ -193,7 +205,9 @@
     "filesExcluded": "Os arquivos do jogo não serão incluídos.",
     "filesRetry": "Tentar arquivos novamente",
     "filesLimit": "Limite de envio de arquivos do jogo atingido. Escolha Agora não para enviar só os logs ou tente amanhã.",
-    "filesInvalid": "Não foi possível verificar um arquivo do jogo. Escolha Agora não para enviar só os logs ou tente os arquivos novamente."
+    "filesInvalid": "Não foi possível verificar um arquivo do jogo. Escolha Agora não para enviar só os logs ou tente os arquivos novamente.",
+    "contact": "Nome no Discord ou e-mail (opcional)",
+    "signedOutHint": "Você não está conectado. Informe um contato para podermos responder."
   },
   "ja": {
     "title": "問題を報告",
@@ -221,6 +235,8 @@
     "filesExcluded": "ゲームファイルは含まれません。",
     "filesRetry": "ゲームファイルを再試行",
     "filesLimit": "ゲームファイルのアップロード上限に達しました。「今はしない」でログのみを送信するか、明日再試行してください。",
-    "filesInvalid": "ゲームファイルを検証できませんでした。「今はしない」でログのみを送信するか、ゲームファイルを再試行してください。"
+    "filesInvalid": "ゲームファイルを検証できませんでした。「今はしない」でログのみを送信するか、ゲームファイルを再試行してください。",
+    "contact": "Discord名またはメール（任意）",
+    "signedOutHint": "サインインしていません。返信できるよう連絡先を入力してください。"
   }
 }

@@ -31,7 +31,9 @@ export interface DiagnosticLogsApi {
     rendererLogs: string[],
     matchId?: string,
     images?: ReportImage[],
-    compatibilityId?: string
+    compatibilityId?: string,
+    /** Discord name or email, sent only with a signed-out report. */
+    contact?: string
   ) => Promise<{ id: string; createdAt: string }>
 }
 

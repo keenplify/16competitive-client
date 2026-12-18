@@ -70,3 +70,28 @@ test('account changes prevent attaching another session snapshot', async () => {
   )
   assert.equal(calls.length, 0)
 })
+test('a signed-out player can report without an account, match or game files', async () => {
+  const calls = []
+  const api = createWebDiagnosticReports({
+    session: () => null,
+    post: async (body, signedIn) => {
+      calls.push([body, signedIn])
+      return { id: 'report', createdAt: 'now' }
+    },
+    logs: async () => 'helper logs',
+    prepare: async () => ({ id: 'preview', files: [], totalBytes: 0 }),
+    upload: async () => assert.fail('signed-out reports never upload game files')
+  })
+  await api.report('cannot sign in with Steam', [], 'match', [], undefined, '  player#1 ')
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0][1], false)
+  assert.equal(calls[0][0].matchId, undefined)
+  assert.equal(calls[0][0].contact, 'player#1')
+  await assert.rejects(api.report('issue', [], undefined, [], 'preview'), /ACCOUNT_CHANGED/)
+  assert.equal(calls.length, 1)
+})
+test('a signed-in report never carries a contact', async () => {
+  const { deps, calls } = fixture()
+  await createWebDiagnosticReports(deps).report('issue', [], undefined, [], undefined, 'x')
+  assert.equal(calls[0][1].contact, undefined)
+})

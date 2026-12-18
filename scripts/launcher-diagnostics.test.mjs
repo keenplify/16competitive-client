@@ -49,6 +49,23 @@ test('a failed public-game join can report diagnostics without claiming match me
   assert.equal(body.matchId, 'attempted-match')
 })
 
+test('a signed-out report is sent without an authorization header', async () => {
+  const calls = []
+  const response = await postDiagnosticReport(
+    'https://regional.example',
+    null,
+    { description: 'Steam sign-in fails', logs: 'logs', clientVersion: 'test', contact: 'p#1' },
+    async (url, options) => {
+      calls.push({ url, ...options })
+      return Response.json({ id: 'saved' }, { status: 201 })
+    }
+  )
+  assert.equal(response.status, 201)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].headers.authorization, undefined)
+  assert.equal(JSON.parse(calls[0].body).contact, 'p#1')
+})
+
 test('report fallback does not retry authentication, network or unrelated access failures', async () => {
   for (const [status, error, matchId] of [
     [401, 'INVALID_CREDENTIALS', 'match'],
