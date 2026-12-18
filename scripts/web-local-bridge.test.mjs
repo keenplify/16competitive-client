@@ -78,15 +78,27 @@ test('relaunch checks the live bridge and spends a new handoff only on the game'
   let challenges = 0
   let channel
   const api = {}
+  const blocked = []
+  const blockedStore = {
+    show: (matchId) => blocked.push(['show', matchId]),
+    clear: (matchId) => blocked.push(['clear', matchId])
+  }
   const mocks = {
+    '../renderer/src/features/matchmaking/helper-launch-blocked.store': {
+      useHelperLaunchBlockedStore: { getState: () => blockedStore }
+    },
     './local-bridge': { LocalBridge },
     './native-readiness-requests': { NativeReadinessRequests: class {} },
     './browser-session': {
       currentApiOrigin: () => 'https://example.com',
       getWebSessionToken: () => session,
-      requestJson: async (path) => path.endsWith('/status')
-        ? { verified: true, clientKind: 'rust', clientVersion: 'fingerprint' }
-        : { token: String(++challenges).repeat(43), expiresAt: new Date(Date.now() + 60000).toISOString() }
+      requestJson: async (path) =>
+        path.endsWith('/status')
+          ? { verified: true, clientKind: 'rust', clientVersion: 'fingerprint' }
+          : {
+              token: String(++challenges).repeat(43),
+              expiresAt: new Date(Date.now() + 60000).toISOString()
+            }
     },
     '../shared/web-helper-link': {
       isMacWebPlay: () => false,
@@ -98,11 +110,18 @@ test('relaunch checks the live bridge and spends a new handoff only on the game'
     }
   }
   vm.runInNewContext(outputText, {
-    exports: api, require: (name) => mocks[name] ?? {}, crypto,
+    exports: api,
+    require: (name) => mocks[name] ?? {},
+    crypto,
     __SIXTEEN_COMPETITIVE_HELPER_FINGERPRINT__: 'fingerprint',
     window: {
       setTimeout: (callback) => callback(),
-      location: { origin: 'https://example.com', set href(value) { navigations.push(value) } }
+      location: {
+        origin: 'https://example.com',
+        set href(value) {
+          navigations.push(value)
+        }
+      }
     },
     localStorage: {
       getItem: (key) => storage.get(key) ?? null,
@@ -123,10 +142,18 @@ test('relaunch checks the live bridge and spends a new handoff only on the game'
       await api.launchWithLocalLauncher(match, 'rust')
     }
     assert.deepEqual(navigations, ['check', 'launch-2', 'launch-3'])
+    // The helper redeemed each launch handoff, so no blocked-launch notice is shown.
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    assert.ok(blocked.length > 0)
+    assert.ok(blocked.every(([action]) => action === 'clear'))
     assert.equal(requests.length, 2)
-    for (const request of requests) assert.deepEqual(request, [
-      `http://127.0.0.1:${channel.port}/settings`, `Bearer ${channel.token}`, { action: 'bridgeReady' }, 'error'
-    ])
+    for (const request of requests)
+      assert.deepEqual(request, [
+        `http://127.0.0.1:${channel.port}/settings`,
+        `Bearer ${channel.token}`,
+        { action: 'bridgeReady' },
+        'error'
+      ])
     live = false
     await api.checkLocalLauncher('rust')
     assert.equal(navigations.at(-1), 'check')
@@ -138,4 +165,78 @@ test('relaunch checks the live bridge and spends a new handoff only on the game'
   } finally {
     globalThis.fetch = original
   }
+})
+
+test('a launch the helper never redeems shows the blocked notice, and redeeming it later hides it', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { default: vm } = await import('node:vm')
+  const { default: ts } = await import('typescript')
+  const source = await readFile(new URL('../src/web/local-play.ts', import.meta.url), 'utf8')
+  const { outputText } = ts.transpileModule(source.replaceAll('import.meta.env.DEV', 'false'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }
+  })
+  let clock = 0
+  let statusChecks = 0
+  const events = []
+  const store = {
+    show: (matchId) => events.push(['show', matchId, clock]),
+    clear: (matchId) => events.push(['clear', matchId ?? null, clock])
+  }
+  const api = {}
+  vm.runInNewContext(outputText, {
+    exports: api,
+    require: (name) =>
+      ({
+        '../renderer/src/features/matchmaking/helper-launch-blocked.store': {
+          useHelperLaunchBlockedStore: { getState: () => store }
+        },
+        './local-bridge': { LocalBridge },
+        './native-readiness-requests': { NativeReadinessRequests: class {} },
+        './browser-session': {
+          currentApiOrigin: () => 'https://example.com',
+          getWebSessionToken: () => 'player-one',
+          // Redeemed only on the 30th status check (about 30 seconds after launch).
+          requestJson: async (path) =>
+            path.endsWith('/status')
+              ? { verified: ++statusChecks >= 30 }
+              : { token: 'a'.repeat(43), expiresAt: new Date(Date.now() + 60000).toISOString() }
+        },
+        '../shared/web-helper-link': {
+          isMacWebPlay: () => false,
+          webHelperLaunchUrl: () => 'launch'
+        }
+      })[name] ?? {},
+    crypto,
+    Date: Object.assign(
+      function FakeDate(...args) {
+        return new Date(...args)
+      },
+      { now: () => clock, parse: Date.parse }
+    ),
+    __SIXTEEN_COMPETITIVE_HELPER_FINGERPRINT__: 'fingerprint',
+    window: {
+      setTimeout: (callback, ms) => {
+        clock += ms
+        callback()
+      },
+      location: {
+        origin: 'https://example.com',
+        set href(value) {
+          void value
+        }
+      }
+    },
+    localStorage: { getItem: () => null, setItem: () => {} }
+  })
+  await api.launchWithLocalLauncher('match-1', 'rust')
+  for (
+    let i = 0;
+    i < 100 && !events.some(([action, id]) => action === 'clear' && id === 'match-1');
+    i++
+  )
+    await new Promise((resolve) => setImmediate(resolve))
+  const firstShow = events.find(([action]) => action === 'show')
+  assert.deepEqual(firstShow?.slice(0, 2), ['show', 'match-1'])
+  assert.ok(firstShow[2] >= 15_000 && firstShow[2] < 17_000, `shown at ${firstShow[2]} ms`)
+  assert.deepEqual(events.at(-1).slice(0, 2), ['clear', 'match-1'])
 })

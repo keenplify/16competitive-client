@@ -27,7 +27,8 @@ const en = {
   'webHelper.steamCredentialFallback':
     'Steam cannot safely pass this match’s credentials. Use Copy connection and paste the command into the Counter-Strike console.',
   'webHelperRequired.title': 'Web Helper Required',
-  'webHelperRequired.searching': 'Looking for your Web Helper…',
+  'webHelperRequired.searching':
+    'Looking for your Web Helper… If your browser asks, choose Open and tick Always allow.',
   'webHelperRequired.missing': 'Web Helper was not found on this device.',
   'webHelperRequired.check': 'Check again',
   'webHelperRequired.howTo': 'Game not starting yet?',
@@ -57,7 +58,8 @@ const en = {
   'webHelper.download': 'Download native helper',
   'webHelper.viewSourceCode': 'View Source Code',
   'webHelper.update': 'Update native helper',
-  'webHelper.checking': 'Checking native helper…',
+  'webHelper.checking':
+    'Checking native helper… If your browser asks, choose Open and tick Always allow.',
   'webHelper.success': 'Helper setup successfully',
   'webHelper.electronReady': 'Desktop app is ready.',
   'webHelper.rustReady': 'Native helper is ready.',
@@ -73,6 +75,15 @@ const en = {
     'This native helper is outdated. Download and open the current helper once, then check again.',
   'webHelper.unavailable':
     'The native helper did not respond. Download it, or continue with Steam where supported.',
+  'webHelper.launchBlockedTitle': 'The Web Helper did not open',
+  'webHelper.launchBlockedBody':
+    'Your browser may have blocked it, or it is still asking. Press Open game, choose Open, and tick Always allow so the game opens by itself next time.',
+  'webHelper.launchBlockedRetry': 'Open game',
+  'webHelper.launchBlockedClose': 'Close',
+  'webHelper.launchBlockedOpening': 'Opening the Web Helper…',
+  'webHelper.launchBlockedOpened': 'Sent to the Web Helper.',
+  'webHelper.launchBlockedFailed':
+    'Could not open the game. Refresh the page and press Launch on the match.',
   'webHelper.notNow': 'Not now',
   'webHelper.never': 'Never show again',
   'webHelper.back': 'Back',
@@ -111,7 +122,8 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam не может корректно передать данные подключения этого матча. Нажмите «Копировать подключение» и вставьте команду в консоль Counter-Strike.',
     'webHelperRequired.title': 'Требуется Web Helper',
-    'webHelperRequired.searching': 'Ищем ваш Web Helper…',
+    'webHelperRequired.searching':
+      'Ищем ваш Web Helper… Если браузер спросит, нажмите «Открыть» и отметьте «Всегда разрешать».',
     'webHelperRequired.missing': 'Web Helper не найден на этом устройстве.',
     'webHelperRequired.check': 'Проверить снова',
     'webHelperRequired.howTo': 'Игра не запускается?',
@@ -128,7 +140,8 @@ export const webHelperTranslations: Record<
     'pguard.joined': 'Вы вошли в комнату.',
     'webHelper.cs13Required': 'Для загрузки файлов этого сервера CS 1.3 нужен Web Helper.',
     'webHelper.check': 'Проверить запуск',
-    'webHelper.checking': 'Проверка нативного помощника…',
+    'webHelper.checking':
+      'Проверка нативного помощника… Если браузер спросит, нажмите «Открыть» и отметьте «Всегда разрешать».',
     'webHelper.success': 'Помощник успешно настроен',
     'webHelper.checkDesktop': 'Проверить приложение',
     'webHelper.checkRust': 'Проверить помощник',
@@ -156,6 +169,15 @@ export const webHelperTranslations: Record<
       'Помощник устарел. Скачайте и один раз откройте новую версию, затем проверьте снова.',
     'webHelper.unavailable':
       'Нативный помощник не ответил. Скачайте его или продолжите через Steam, где это поддерживается.',
+    'webHelper.launchBlockedTitle': 'Web Helper не открылся',
+    'webHelper.launchBlockedBody':
+      'Браузер мог заблокировать его или всё ещё ждёт ответа. Нажмите «Открыть игру», выберите «Открыть» и отметьте «Всегда разрешать», чтобы в следующий раз игра открылась сама.',
+    'webHelper.launchBlockedRetry': 'Открыть игру',
+    'webHelper.launchBlockedClose': 'Закрыть',
+    'webHelper.launchBlockedOpening': 'Открываем Web Helper…',
+    'webHelper.launchBlockedOpened': 'Отправлено в Web Helper.',
+    'webHelper.launchBlockedFailed':
+      'Не удалось открыть игру. Обновите страницу и нажмите «Запустить» в матче.',
     'webHelper.notNow': 'Не сейчас',
     'webHelper.never': 'Больше не показывать',
     'webHelper.back': 'Назад',
@@ -189,7 +211,8 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Hindi maipapasa nang tama ng Steam ang credentials ng match na ito. Gamitin ang Copy connection at i-paste ang command sa Counter-Strike console.',
     'webHelperRequired.title': 'Kailangan ang Web Helper',
-    'webHelperRequired.searching': 'Hinahanap ang Web Helper mo…',
+    'webHelperRequired.searching':
+      'Hinahanap ang Web Helper mo… Kung magtanong ang browser, piliin ang Open at i-check ang Always allow.',
     'webHelperRequired.missing': 'Walang nakitang Web Helper sa device na ito.',
     'webHelperRequired.check': 'Suriin ulit',
     'webHelperRequired.howTo': 'Hindi pa rin nagsisimula ang laro?',
@@ -206,7 +229,8 @@ export const webHelperTranslations: Record<
     'pguard.joined': 'Nakasali ka na sa room.',
     'webHelper.cs13Required': 'Kailangan ng CS 1.3 ang Web Helper para i-download ang game files ng server na ito.',
     'webHelper.check': 'Suriin ang launcher',
-    'webHelper.checking': 'Sinusuri ang native helper…',
+    'webHelper.checking':
+      'Sinusuri ang native helper… Kung magtanong ang browser, piliin ang Open at i-check ang Always allow.',
     'webHelper.success': 'Matagumpay ang setup ng helper',
     'webHelper.checkDesktop': 'Suriin ang desktop app',
     'webHelper.checkRust': 'Suriin ang helper',
@@ -235,6 +259,15 @@ export const webHelperTranslations: Record<
       'Luma na ang native helper. I-download at buksan nang isang beses ang bago, saka suriin muli.',
     'webHelper.unavailable':
       'Hindi tumugon ang native helper. I-download ito o magpatuloy sa Steam kung suportado.',
+    'webHelper.launchBlockedTitle': 'Hindi nag-open ang Web Helper',
+    'webHelper.launchBlockedBody':
+      'Baka na-block ng browser mo, o nagtatanong pa ito. Pindutin ang Open game, piliin ang Open, at i-check ang Always allow para kusa nang mag-open ang game sa susunod.',
+    'webHelper.launchBlockedRetry': 'Open game',
+    'webHelper.launchBlockedClose': 'Isara',
+    'webHelper.launchBlockedOpening': 'Binubuksan ang Web Helper…',
+    'webHelper.launchBlockedOpened': 'Naipadala na sa Web Helper.',
+    'webHelper.launchBlockedFailed':
+      'Hindi ma-open ang game. I-refresh ang page at pindutin ang Launch sa match.',
     'webHelper.notNow': 'Huwag muna',
     'webHelper.never': 'Huwag nang ipakita',
     'webHelper.back': 'Bumalik',
@@ -267,7 +300,8 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam ไม่สามารถส่งข้อมูลการเชื่อมต่อของแมตช์นี้ได้อย่างถูกต้อง ใช้คัดลอกการเชื่อมต่อแล้ววางคำสั่งในคอนโซล Counter-Strike',
     'webHelperRequired.title': 'ต้องใช้ Web Helper',
-    'webHelperRequired.searching': 'กำลังค้นหา Web Helper ของคุณ…',
+    'webHelperRequired.searching':
+      'กำลังค้นหา Web Helper ของคุณ… หากเบราว์เซอร์ถาม ให้เลือก เปิด และติ๊ก อนุญาตเสมอ',
     'webHelperRequired.missing': 'ไม่พบ Web Helper บนอุปกรณ์นี้',
     'webHelperRequired.check': 'ตรวจสอบอีกครั้ง',
     'webHelperRequired.howTo': 'เกมยังไม่เริ่มใช่ไหม',
@@ -284,7 +318,8 @@ export const webHelperTranslations: Record<
     'pguard.joined': 'เข้าร่วมห้องแล้ว',
     'webHelper.cs13Required': 'CS 1.3 ต้องใช้ Web Helper เพื่อดาวน์โหลดไฟล์เกมของเซิร์ฟเวอร์นี้',
     'webHelper.check': 'ตรวจสอบตัวเปิดเกม',
-    'webHelper.checking': 'กำลังตรวจสอบตัวช่วยเนทีฟ…',
+    'webHelper.checking':
+      'กำลังตรวจสอบตัวช่วยเนทีฟ… หากเบราว์เซอร์ถาม ให้เลือก เปิด และติ๊ก อนุญาตเสมอ',
     'webHelper.success': 'ตั้งค่าตัวช่วยสำเร็จแล้ว',
     'webHelper.checkDesktop': 'ตรวจสอบแอปเดสก์ท็อป',
     'webHelper.checkRust': 'ตรวจสอบตัวช่วย',
@@ -311,6 +346,14 @@ export const webHelperTranslations: Record<
     'webHelper.rustOutdated':
       'ตัวช่วยล้าสมัยแล้ว ดาวน์โหลดและเปิดรุ่นใหม่หนึ่งครั้ง แล้วตรวจสอบอีกครั้ง',
     'webHelper.unavailable': 'ตัวช่วยเนทีฟไม่ตอบสนอง ดาวน์โหลดตัวช่วยหรือใช้ Steam เมื่อรองรับ',
+    'webHelper.launchBlockedTitle': 'Web Helper ไม่ได้เปิด',
+    'webHelper.launchBlockedBody':
+      'เบราว์เซอร์อาจบล็อกไว้ หรือยังรอให้คุณตอบอยู่ กด เปิดเกม แล้วเลือก เปิด และติ๊ก อนุญาตเสมอ เพื่อให้ครั้งต่อไปเกมเปิดเอง',
+    'webHelper.launchBlockedRetry': 'เปิดเกม',
+    'webHelper.launchBlockedClose': 'ปิด',
+    'webHelper.launchBlockedOpening': 'กำลังเปิด Web Helper…',
+    'webHelper.launchBlockedOpened': 'ส่งไปยัง Web Helper แล้ว',
+    'webHelper.launchBlockedFailed': 'เปิดเกมไม่ได้ รีเฟรชหน้าแล้วกดเปิดเกมในแมตช์',
     'webHelper.notNow': 'ยังไม่ตอนนี้',
     'webHelper.never': 'ไม่ต้องแสดงอีก',
     'webHelper.back': 'ย้อนกลับ',
@@ -344,7 +387,8 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam tidak dapat meneruskan kredensial pertandingan ini dengan benar. Gunakan Salin koneksi dan tempel perintah di konsol Counter-Strike.',
     'webHelperRequired.title': 'Web Helper diperlukan',
-    'webHelperRequired.searching': 'Mencari Web Helper Anda…',
+    'webHelperRequired.searching':
+      'Mencari Web Helper Anda… Jika browser bertanya, pilih Buka dan centang Selalu izinkan.',
     'webHelperRequired.missing': 'Web Helper tidak ditemukan di perangkat ini.',
     'webHelperRequired.check': 'Periksa lagi',
     'webHelperRequired.howTo': 'Game belum dimulai?',
@@ -361,7 +405,8 @@ export const webHelperTranslations: Record<
     'pguard.joined': 'Berhasil bergabung.',
     'webHelper.cs13Required': 'CS 1.3 memerlukan Web Helper untuk mengunduh berkas game server ini.',
     'webHelper.check': 'Periksa peluncur',
-    'webHelper.checking': 'Memeriksa helper native…',
+    'webHelper.checking':
+      'Memeriksa helper native… Jika browser bertanya, pilih Buka dan centang Selalu izinkan.',
     'webHelper.success': 'Helper berhasil disiapkan',
     'webHelper.checkDesktop': 'Periksa aplikasi desktop',
     'webHelper.checkRust': 'Periksa helper',
@@ -390,6 +435,15 @@ export const webHelperTranslations: Record<
       'Helper sudah lama. Unduh dan buka versi terbaru sekali, lalu periksa lagi.',
     'webHelper.unavailable':
       'Helper native tidak merespons. Unduh helper atau lanjutkan dengan Steam jika didukung.',
+    'webHelper.launchBlockedTitle': 'Web Helper tidak terbuka',
+    'webHelper.launchBlockedBody':
+      'Browser mungkin memblokirnya, atau masih menunggu jawaban. Tekan Buka game, pilih Buka, lalu centang Selalu izinkan agar game terbuka sendiri lain kali.',
+    'webHelper.launchBlockedRetry': 'Buka game',
+    'webHelper.launchBlockedClose': 'Tutup',
+    'webHelper.launchBlockedOpening': 'Membuka Web Helper…',
+    'webHelper.launchBlockedOpened': 'Terkirim ke Web Helper.',
+    'webHelper.launchBlockedFailed':
+      'Tidak dapat membuka game. Muat ulang halaman lalu tekan Luncurkan di pertandingan.',
     'webHelper.notNow': 'Jangan sekarang',
     'webHelper.never': 'Jangan tampilkan lagi',
     'webHelper.back': 'Kembali',
@@ -422,7 +476,8 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'O Steam não consegue transmitir corretamente as credenciais desta partida. Use Copiar conexão e cole o comando no console do Counter-Strike.',
     'webHelperRequired.title': 'Web Helper obrigatório',
-    'webHelperRequired.searching': 'Procurando seu Web Helper…',
+    'webHelperRequired.searching':
+      'Procurando seu Web Helper… Se o navegador perguntar, escolha Abrir e marque Sempre permitir.',
     'webHelperRequired.missing': 'O Web Helper não foi encontrado neste dispositivo.',
     'webHelperRequired.check': 'Verificar novamente',
     'webHelperRequired.howTo': 'O jogo ainda não iniciou?',
@@ -439,7 +494,8 @@ export const webHelperTranslations: Record<
     'pguard.joined': 'Você entrou na sala.',
     'webHelper.cs13Required': 'O CS 1.3 precisa do Web Helper para baixar os arquivos deste servidor.',
     'webHelper.check': 'Verificar iniciador',
-    'webHelper.checking': 'Verificando o helper nativo…',
+    'webHelper.checking':
+      'Verificando o helper nativo… Se o navegador perguntar, escolha Abrir e marque Sempre permitir.',
     'webHelper.success': 'Helper configurado com sucesso',
     'webHelper.checkDesktop': 'Verificar aplicativo',
     'webHelper.checkRust': 'Verificar auxiliar',
@@ -468,6 +524,15 @@ export const webHelperTranslations: Record<
       'O auxiliar está desatualizado. Baixe e abra a versão atual uma vez, depois verifique novamente.',
     'webHelper.unavailable':
       'O helper nativo não respondeu. Baixe-o ou continue com o Steam quando disponível.',
+    'webHelper.launchBlockedTitle': 'O Web Helper não abriu',
+    'webHelper.launchBlockedBody':
+      'O navegador pode ter bloqueado ou ainda está perguntando. Clique em Abrir jogo, escolha Abrir e marque Sempre permitir para o jogo abrir sozinho da próxima vez.',
+    'webHelper.launchBlockedRetry': 'Abrir jogo',
+    'webHelper.launchBlockedClose': 'Fechar',
+    'webHelper.launchBlockedOpening': 'Abrindo o Web Helper…',
+    'webHelper.launchBlockedOpened': 'Enviado ao Web Helper.',
+    'webHelper.launchBlockedFailed':
+      'Não foi possível abrir o jogo. Atualize a página e clique em Iniciar na partida.',
     'webHelper.notNow': 'Agora não',
     'webHelper.never': 'Não mostrar novamente',
     'webHelper.back': 'Voltar',
@@ -500,7 +565,8 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam はこのマッチの接続情報を正しく渡せません。「接続をコピー」でコピーしたコマンドを Counter-Strike のコンソールに貼り付けてください。',
     'webHelperRequired.title': 'Web Helper が必要です',
-    'webHelperRequired.searching': 'Web Helper を探しています…',
+    'webHelperRequired.searching':
+      'Web Helper を探しています… ブラウザーに確認されたら「開く」を選び、「常に許可」にチェックしてください。',
     'webHelperRequired.missing': 'このデバイスで Web Helper が見つかりませんでした。',
     'webHelperRequired.check': 'もう一度確認',
     'webHelperRequired.howTo': 'ゲームが起動しませんか？',
@@ -517,7 +583,8 @@ export const webHelperTranslations: Record<
     'pguard.joined': 'ルームに参加しました。',
     'webHelper.cs13Required': 'CS 1.3 でこのサーバーのゲームファイルをダウンロードするには Web Helper が必要です。',
     'webHelper.check': 'ランチャーを確認',
-    'webHelper.checking': 'ネイティブヘルパーを確認中…',
+    'webHelper.checking':
+      'ネイティブヘルパーを確認中… ブラウザーに確認されたら「開く」を選び、「常に許可」にチェックしてください。',
     'webHelper.success': 'ヘルパーの設定が完了しました',
     'webHelper.checkDesktop': 'デスクトップアプリを確認',
     'webHelper.checkRust': 'ヘルパーを確認',
@@ -546,6 +613,15 @@ export const webHelperTranslations: Record<
       'ヘルパーが古いです。最新版をダウンロードして一度開き、再確認してください。',
     'webHelper.unavailable':
       'ネイティブヘルパーから応答がありません。ダウンロードするか、対応している場合はSteamで続行してください。',
+    'webHelper.launchBlockedTitle': 'Web Helper が開きませんでした',
+    'webHelper.launchBlockedBody':
+      'ブラウザーがブロックしたか、まだ確認中の可能性があります。「ゲームを開く」を押して「開く」を選び、「常に許可」にチェックすると、次回からは自動で開きます。',
+    'webHelper.launchBlockedRetry': 'ゲームを開く',
+    'webHelper.launchBlockedClose': '閉じる',
+    'webHelper.launchBlockedOpening': 'Web Helper を開いています…',
+    'webHelper.launchBlockedOpened': 'Web Helper に送りました。',
+    'webHelper.launchBlockedFailed':
+      'ゲームを開けませんでした。ページを更新して、試合画面から起動してください。',
     'webHelper.notNow': '今はしない',
     'webHelper.never': '今後表示しない',
     'webHelper.back': '戻る',
@@ -578,7 +654,8 @@ export const webHelperTranslations: Record<
     'webHelper.steamCredentialFallback':
       'Steam इस मैच के कनेक्शन विवरण सही तरह से नहीं भेज सकता। कनेक्शन कॉपी करें और कमांड को Counter-Strike कंसोल में पेस्ट करें।',
     'webHelperRequired.title': 'Web Helper ज़रूरी है',
-    'webHelperRequired.searching': 'आपका Web Helper खोजा जा रहा है…',
+    'webHelperRequired.searching':
+      'आपका Web Helper खोजा जा रहा है… अगर ब्राउज़र पूछे, तो Open चुनें और Always allow पर टिक करें।',
     'webHelperRequired.missing': 'इस डिवाइस पर Web Helper नहीं मिला।',
     'webHelperRequired.check': 'फिर से जाँचें',
     'webHelperRequired.howTo': 'गेम अभी तक शुरू नहीं हुआ?',
@@ -595,7 +672,8 @@ export const webHelperTranslations: Record<
     'pguard.joined': 'रूम में शामिल हो गए।',
     'webHelper.cs13Required': 'इस सर्वर की गेम फ़ाइलें डाउनलोड करने के लिए CS 1.3 को Web Helper चाहिए।',
     'webHelper.check': 'लॉन्चर जाँचें',
-    'webHelper.checking': 'नेटिव हेल्पर की जाँच हो रही है…',
+    'webHelper.checking':
+      'नेटिव हेल्पर की जाँच हो रही है… अगर ब्राउज़र पूछे, तो Open चुनें और Always allow पर टिक करें।',
     'webHelper.success': 'हेल्पर सफलतापूर्वक सेट हो गया',
     'webHelper.checkDesktop': 'डेस्कटॉप ऐप जाँचें',
     'webHelper.checkRust': 'हेल्पर जाँचें',
@@ -623,6 +701,14 @@ export const webHelperTranslations: Record<
       'हेल्पर पुराना है। नया संस्करण डाउनलोड करके एक बार खोलें, फिर दोबारा जाँचें।',
     'webHelper.unavailable':
       'नेटिव हेल्पर ने जवाब नहीं दिया। इसे डाउनलोड करें या जहाँ समर्थित हो वहाँ Steam से जारी रखें।',
+    'webHelper.launchBlockedTitle': 'Web Helper नहीं खुला',
+    'webHelper.launchBlockedBody':
+      'हो सकता है ब्राउज़र ने इसे रोक दिया हो, या वह अभी भी पूछ रहा हो। Open game दबाएँ, Open चुनें और Always allow पर टिक करें, ताकि अगली बार गेम अपने आप खुले।',
+    'webHelper.launchBlockedRetry': 'Open game',
+    'webHelper.launchBlockedClose': 'बंद करें',
+    'webHelper.launchBlockedOpening': 'Web Helper खोला जा रहा है…',
+    'webHelper.launchBlockedOpened': 'Web Helper को भेज दिया गया।',
+    'webHelper.launchBlockedFailed': 'गेम नहीं खुल सका। पेज रीफ़्रेश करें और मैच में Launch दबाएँ।',
     'webHelper.notNow': 'अभी नहीं',
     'webHelper.never': 'फिर कभी न दिखाएँ',
     'webHelper.back': 'वापस',

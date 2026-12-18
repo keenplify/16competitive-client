@@ -2,6 +2,7 @@ import { readCustomScoreboard } from './browser-scoreboard'
 import { getPttKeys } from './browser-ptt-keys'
 import type { CompatibilityPreview } from '../shared/diagnostic-logs'
 import { usePartnerGamePreferenceStore } from '../renderer/src/features/settings/partner-game-preference.store'
+import { useHelperLaunchBlockedStore } from '../renderer/src/features/matchmaking/helper-launch-blocked.store'
 import type {
   NativeHelperReadiness,
   NativeHelperSettings,
@@ -809,6 +810,55 @@ export async function launchWithLocalLauncher(
     import.meta.env.DEV,
     protocol
   )
+  void watchHelperLaunch(apiOrigin, handoff, matchId)
+}
+
+/** Long enough for a player to answer the browser's "Open the Web Helper?" prompt. */
+const HELPER_LAUNCH_NOTICE_MS = 15_000
+/** The one-time handoff lasts a few minutes; stop watching well before that. */
+const HELPER_LAUNCH_WATCH_MS = 120_000
+let launchWatch = 0
+
+/**
+ * The helper redeems the launch handoff as soon as it starts. If it has not after
+ * HELPER_LAUNCH_NOTICE_MS, the browser most likely blocked or is still asking about the
+ * helper link, so the player is offered a retry. The notice closes once it starts.
+ */
+async function watchHelperLaunch(
+  apiOrigin: string,
+  handoff: string,
+  matchId: string
+): Promise<void> {
+  const watch = ++launchWatch
+  const session = getWebSessionToken()
+  const blocked = useHelperLaunchBlockedStore.getState()
+  blocked.clear()
+  const started = Date.now()
+  while (Date.now() - started < HELPER_LAUNCH_WATCH_MS) {
+    await sleep(1_000)
+    if (watch !== launchWatch) return
+    if (getWebSessionToken() !== session) {
+      blocked.clear(matchId)
+      return
+    }
+    try {
+      const status = await requestJson<{ verified: boolean }>('/auth/web-handoff/status', {
+        baseUrl: apiOrigin,
+        authenticated: true,
+        clearOnUnauthorized: false,
+        init: { method: 'POST', body: JSON.stringify({ token: handoff }) },
+        timeoutMs: 3_000
+      })
+      if (watch !== launchWatch) return
+      if (status.verified === true) {
+        blocked.clear(matchId)
+        return
+      }
+    } catch {
+      /* The regional API may be reconnecting; keep watching until the deadline. */
+    }
+    if (Date.now() - started >= HELPER_LAUNCH_NOTICE_MS) blocked.show(matchId)
+  }
 }
 
 let setupGeneration = 0

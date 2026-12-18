@@ -34,6 +34,7 @@ import { useEffect } from 'react'
 import { AlphaReleaseWatermark } from './components/AlphaReleaseWatermark'
 import { WebHelperController } from './features/matchmaking/WebHelperController'
 import { WebHelperRequiredDialog } from './features/matchmaking/WebHelperRequiredDialog'
+import { HelperLaunchBlockedDialog } from './features/matchmaking/HelperLaunchBlockedDialog'
 import { ModeExplainerDialog } from './features/matchmaking/ModeExplainerDialog'
 import { QueueWarmupNotice } from './features/matchmaking/QueueWarmupNotice'
 
@@ -67,6 +68,7 @@ function App({ preserveMusic = false, partnerSignInOnly = false }: {
         <QueueWarmupNotice />
         <WebHelperController />
         <WebHelperRequiredDialog />
+        <HelperLaunchBlockedDialog />
         <ModeExplainerDialog />
         <AlphaReleaseWatermark />
         <SkinGiftOverlay />
