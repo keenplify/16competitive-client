@@ -75,3 +75,18 @@ test('a fast invitation is not missed and transport errors reject', async () => 
   await assert.rejects(requestBotMatch(failed.api), /offline/)
   assert.equal(failed.listeners.size, 0)
 })
+
+test('a community that turned bots off ends the request with its own code', async () => {
+  for (const warmupMode of [undefined, '5v5']) {
+    const h = fixture()
+    const pending = requestBotMatch(h.api, { warmupMode })
+    h.emit({
+      type: 'error',
+      code: 'PLAY_WITH_BOTS_DISABLED',
+      whileQueued: true,
+      message: 'Play with Bots is off.'
+    })
+    await assert.rejects(pending, { message: 'PLAY_WITH_BOTS_DISABLED' })
+    assert.equal(h.listeners.size, 0)
+  }
+})

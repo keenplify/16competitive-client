@@ -1,4 +1,4 @@
-import type { ReactNode, JSX } from 'react'
+import type { ReactNode, JSX, DragEvent } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { DialogHelpButton } from './DialogHelpButton'
 
@@ -16,16 +16,30 @@ interface TabListProps<T extends string> {
   items: readonly TabListItem<T>[]
   ariaLabel: string
   onChange: (value: T) => void
+  /** Lets the player drag a tab onto another to put it there. */
+  onReorder?: (value: T, target: T) => void
   className?: string
 }
+
+const DRAG_TYPE = 'application/x-launcher-tab'
 
 export function TabList<T extends string>({
   value,
   items,
   ariaLabel,
   onChange,
+  onReorder,
   className
 }: TabListProps<T>): JSX.Element {
+  const draggedValue = (event: DragEvent): T | undefined => {
+    const dragged = event.dataTransfer.getData(DRAG_TYPE)
+    return items.find((item) => item.value === dragged)?.value
+  }
+  // The drop marker is a data attribute, so dragging never re-renders or shifts the tabs.
+  const markDropTarget = (event: DragEvent<HTMLElement>, active: boolean): void => {
+    if (active) event.currentTarget.setAttribute('data-drop-target', '')
+    else event.currentTarget.removeAttribute('data-drop-target')
+  }
   return (
     <div
       className={twMerge(
@@ -42,7 +56,38 @@ export function TabList<T extends string>({
             key={item.value}
             role="presentation"
             data-selected={selected ? '' : undefined}
-            className="relative shrink-0"
+            className="relative shrink-0 data-drop-target:outline-1 data-drop-target:-outline-offset-1 data-drop-target:outline-sky-300/70 data-drop-target:outline-dashed"
+            draggable={onReorder ? true : undefined}
+            onDragStart={
+              onReorder
+                ? (event) => {
+                    event.dataTransfer.setData(DRAG_TYPE, item.value)
+                    event.dataTransfer.effectAllowed = 'move'
+                  }
+                : undefined
+            }
+            onDragOver={
+              onReorder
+                ? (event) => {
+                    if (!event.dataTransfer.types.includes(DRAG_TYPE)) return
+                    event.preventDefault()
+                    event.dataTransfer.dropEffect = 'move'
+                    markDropTarget(event, true)
+                  }
+                : undefined
+            }
+            onDragLeave={onReorder ? (event) => markDropTarget(event, false) : undefined}
+            onDrop={
+              onReorder
+                ? (event) => {
+                    markDropTarget(event, false)
+                    const dragged = draggedValue(event)
+                    if (!dragged) return
+                    event.preventDefault()
+                    if (dragged !== item.value) onReorder(dragged, item.value)
+                  }
+                : undefined
+            }
           >
             <button
               type="button"

@@ -13,9 +13,14 @@ import { RoundFormatExplainer } from './RoundFormatExplainer'
 import { ffaPool } from './winter-ffa-label'
 
 function useMatchModeFormat(matchId: string, mode: MatchmakingMode): ModeFormat | null {
-  const halfRounds = useCustomGamesStore((state) =>
-    state.currentRoom?.matchId === matchId ? state.currentRoom.halfRounds : undefined
+  const room = useCustomGamesStore((state) =>
+    state.currentRoom?.matchId === matchId ? state.currentRoom : null
   )
+  const customRoom = useMatchmakingStore(
+    (state) => state.match?.matchId === matchId && state.match.isCustomRoom === true
+  )
+  // Custom rooms play MR15 unless they chose race to 30; matchmaking itself is MR12.
+  const halfRounds = room?.halfRounds ?? (room || customRoom ? 15 : undefined)
   const winter = useMatchmakingStore(
     (state) => state.match?.matchId === matchId && ffaPool(state.match.mapId) === 'winter_ffa'
   )

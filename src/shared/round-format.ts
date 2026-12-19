@@ -27,13 +27,13 @@ export type ModeFormat = RoundFormat | FfaFormat
 
 /** Mirrors the backend's rounds-to-win table. */
 const ROUNDS_TO_WIN: Partial<Record<MatchmakingMode, number>> = {
-  '3v3': 16,
-  '5v5': 16,
-  unrated: 16,
+  '3v3': 13,
+  '5v5': 13,
+  unrated: 13,
   legacy: 9,
   legacy_3v3: 9,
-  cs13_3v3: 16,
-  cs13_1v1: 16,
+  cs13_3v3: 13,
+  cs13_1v1: 13,
   arena: 9
 }
 const FFA_TARGET = 50

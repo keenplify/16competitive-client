@@ -157,8 +157,11 @@ export const useQueueWarmupStore = create<WarmupState>((set, get) => ({
               set({ status: 'ready' })
           }, 10_000)
         } else set({ status: 'playing' })
-      } else if (event.type === 'error') set({ status: 'error' })
-      else if (
+      } else if (event.type === 'error') {
+        // A refused Play with Bots request leaves an idle warmup idle.
+        if (event.code !== 'PLAY_WITH_BOTS_DISABLED' || get().status === 'starting')
+          set({ status: 'error' })
+      } else if (
         (event.type === 'match_finished' ||
           event.type === 'match_cancelled' ||
           event.type === 'game_process_exited') &&

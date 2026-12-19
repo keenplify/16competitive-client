@@ -752,6 +752,17 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         break
       }
       case 'error':
+        if (event.code === 'PLAY_WITH_BOTS_DISABLED') {
+          // A pending Play with Bots request reports this in its own toast; the search goes on.
+          if (!get().botMatchPending)
+            toast.error(
+              translate(useLanguageStore.getState().language, 'activity.playBotsDisabled'),
+              {
+                toastId: 'play-with-bots-disabled'
+              }
+            )
+          break
+        }
         if (event.code === 'WEB_HELPER_REQUIRED') {
           // The server last saw the helper too long ago; look for it again.
           set({ queueStatus: get().queueStatus === 'joining' ? 'idle' : get().queueStatus })
@@ -1217,9 +1228,15 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         })
       } catch (error) {
         console.warn('[Matchmaking] bot match request failed', error)
-        set({ error: translate(language, 'activity.playBotsError') })
+        // The community turned bots off: say so in this toast; the search continues.
+        const disabled = error instanceof Error && error.message === 'PLAY_WITH_BOTS_DISABLED'
+        const message = translate(
+          language,
+          disabled ? 'activity.playBotsDisabled' : 'activity.playBotsError'
+        )
+        if (!disabled) set({ error: message })
         toast.update(feedback, {
-          render: translate(language, 'activity.playBotsError'),
+          render: message,
           type: 'error',
           isLoading: false,
           autoClose: 6000

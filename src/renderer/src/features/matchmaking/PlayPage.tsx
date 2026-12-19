@@ -32,7 +32,15 @@ import {
   isCs16RankedMode
 } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
-import { TabList } from '../../components/ui/TabList'
+import { TabList, type TabListItem } from '../../components/ui/TabList'
+import { TabOrderMenu } from '../../components/ui/TabOrderMenu'
+import {
+  defaultPlayTabOrder,
+  isPlayTabId,
+  resolvePlayTabOrder,
+  sortPlayTabs
+} from './play-tab-order'
+import { usePlayTabOrderStore } from './play-tab-order.store'
 import { NotificationContent } from '../../components/ui/NotificationContent'
 import { useTranslation } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
@@ -148,6 +156,12 @@ export function PlayPage({
   const clearUnavailableCommunityServers = useCustomGamesStore(
     (state) => state.clearUnavailableCommunityServers
   )
+  const savedTabOrder = usePlayTabOrderStore((state) => state.saved)
+  const loadTabOrder = usePlayTabOrderStore((state) => state.load)
+  const movePlayTab = usePlayTabOrderStore((state) => state.move)
+  const placePlayTab = usePlayTabOrderStore((state) => state.place)
+  const resetTabOrder = usePlayTabOrderStore((state) => state.reset)
+  useEffect(() => loadTabOrder(player?.id), [player?.id, loadTabOrder])
   useEffect(() => {
     // The play tab, selected mode and selected maps persist across reloads.
     const savedView = readMatchmakingPreferences(player?.id).playView
@@ -230,7 +244,13 @@ export function PlayPage({
     // so the same error never shows twice.
     const shown = useCustomGamesStore.getState().errorToast
     if (shown !== null && toast.isActive(shown))
-      toast.update(shown, { render: content, type: 'error', isLoading: false, autoClose: 5000, closeButton: true })
+      toast.update(shown, {
+        render: content,
+        type: 'error',
+        isLoading: false,
+        autoClose: 5000,
+        closeButton: true
+      })
     else toast.error(content)
   }, [customRoomError, t])
 
@@ -359,7 +379,8 @@ export function PlayPage({
   const retryWindowOpen = copyWaitSeconds === 0
   const customMatch =
     !!match && (match.isCustomRoom === true || currentCustomRoom?.matchId === match.matchId)
-  const activeRoom = match && currentCustomRoom?.matchId === match.matchId ? currentCustomRoom : null
+  const activeRoom =
+    match && currentCustomRoom?.matchId === match.matchId ? currentCustomRoom : null
   const activeModeLabel = activeRoom
     ? customModeName(roomModeChoice(activeRoom.mode, activeRoom.mapId, activeRoom.halfRounds), t)
     : match?.mode === 'ffa'
@@ -448,6 +469,74 @@ export function PlayPage({
         }
       ]
     : []
+  const rawPlayTabs: TabListItem<string>[] = [
+    ...(hasCommunityServers
+      ? [
+          {
+            value: 'partner' as const,
+            label: communityText('servers'),
+            disabled: isSearching
+          }
+        ]
+      : []),
+    ...(showCompetitive
+      ? [
+          {
+            value: 'competitive',
+            label: t('play.competitiveMode', { mode: competitiveModeName }),
+            help: {
+              label: `${t('modeExplainer.title')} (${competitiveModeName})`,
+              onClick: () => showModePreview(competitiveMode)
+            },
+            disabled:
+              (isSearching && !isCs16RankedMode(selectedMode)) || (!isSearching && !isLeader)
+          }
+        ]
+      : []),
+    ...(['winter_ffa', 'ffa'] as const)
+      .filter(
+        (pool) =>
+          ffaTabModes.includes('ffa') &&
+          maps.some(
+            (map) =>
+              ffaPool(map.id) === pool &&
+              (partyRequiresWeb ? map.webModes : map.supportedModes).includes('ffa')
+          )
+      )
+      .map((pool) => {
+        const label = customModeName(pool, t)
+        return {
+          value: pool,
+          label,
+          help: {
+            label: `${t('modeExplainer.title')} (${label})`,
+            onClick: () => showModePreview('ffa', { winter: pool === 'winter_ffa' })
+          },
+          disabled: (isSearching && activePlayTab !== pool) || (!isSearching && !isLeader)
+        }
+      }),
+    ...(noncompetitiveModes.includes('arena')
+      ? [
+          {
+            value: 'arena',
+            label: arenaModeName,
+            help: {
+              label: `${t('modeExplainer.title')} (${arenaModeName})`,
+              onClick: () => showModePreview('arena')
+            },
+            disabled: (isSearching && selectedMode !== 'arena') || (!isSearching && !isLeader)
+          }
+        ]
+      : []),
+    ...legacyTabs,
+    { value: 'custom', label: t('play.customGame') }
+  ]
+  const defaultTabOrder = defaultPlayTabOrder({ legacyFirst, modeOrder })
+  // The player's own order wins; tabs it does not mention follow the default order.
+  const playTabs = sortPlayTabs(
+    rawPlayTabs,
+    resolvePlayTabOrder(savedTabOrder ?? undefined, defaultTabOrder)
+  )
   const matchMapPreview = match
     ? maps.find((map) => map.id === match.mapId)?.previewUrl || localMapPreviews[match.mapId]
     : null
@@ -677,90 +766,54 @@ export function PlayPage({
     >
       <div className="mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col">
         <header className="flex shrink-0 flex-col gap-2 md:flex-row md:items-end md:gap-4">
-          <TabList
-            className="min-w-0 flex-1"
-            ariaLabel={communityText('playModes')}
-            value={activePlayTab}
-            items={[
-              ...(legacyFirst ? legacyTabs : []),
-              ...(hasCommunityServers
-                ? [
-                    {
-                      value: 'partner' as const,
-                      label: communityText('servers'),
-                      disabled: isSearching
-                    }
-                  ]
-                : []),
-              ...(showCompetitive
-                ? [
-                    {
-                      value: 'competitive',
-                      label: t('play.competitiveMode', { mode: competitiveModeName }),
-                      help: {
-                        label: `${t('modeExplainer.title')} (${competitiveModeName})`,
-                        onClick: () => showModePreview(competitiveMode)
-                      },
-                      disabled:
-                        (isSearching && !isCs16RankedMode(selectedMode)) ||
-                        (!isSearching && !isLeader)
-                    }
-                  ]
-                : []),
-              ...(['winter_ffa', 'ffa'] as const)
-                .filter(
-                  (pool) =>
-                    ffaTabModes.includes('ffa') &&
-                    maps.some(
-                      (map) =>
-                        ffaPool(map.id) === pool &&
-                        (partyRequiresWeb ? map.webModes : map.supportedModes).includes('ffa')
-                    )
-                )
-                .map((pool) => {
-                  const label = customModeName(pool, t)
-                  return {
-                    value: pool,
-                    label,
-                    help: {
-                      label: `${t('modeExplainer.title')} (${label})`,
-                      onClick: () => showModePreview('ffa', { winter: pool === 'winter_ffa' })
-                    },
-                    disabled: (isSearching && activePlayTab !== pool) || (!isSearching && !isLeader)
-                  }
-                }),
-              ...(noncompetitiveModes.includes('arena')
-                ? [
-                    {
-                      value: 'arena',
-                      label: arenaModeName,
-                      help: {
-                        label: `${t('modeExplainer.title')} (${arenaModeName})`,
-                        onClick: () => showModePreview('arena')
-                      },
-                      disabled:
-                        (isSearching && selectedMode !== 'arena') || (!isSearching && !isLeader)
-                    }
-                  ]
-                : []),
-              ...(!legacyFirst ? legacyTabs : []),
-              { value: 'custom', label: t('play.customGame') }
-            ]}
-            onChange={(view) => {
-              if (view === 'custom' || view === 'partner') {
-                setPlayView(view)
-                return
-              }
-              setPlayView('matchmaking')
-              if (!isSearching) {
-                if (view === 'competitive') selectMode(competitiveMode)
-                else if (view === 'arena') selectMode('arena')
-                else if (view === 'cs13') {
-                  if (cs13Mode) selectMode(cs13Mode)
-                } else if (view === 'ffa' || view === 'winter_ffa') selectMode('ffa', view)
-              }
-            }}
-          />
+          <div className="flex min-w-0 flex-1 items-end gap-1">
+            <TabList
+              className="min-w-0 flex-1"
+              ariaLabel={communityText('playModes')}
+              value={activePlayTab}
+              onReorder={(tab, target) => {
+                if (isPlayTabId(tab) && isPlayTabId(target))
+                  placePlayTab(tab, target, defaultTabOrder)
+              }}
+              items={playTabs}
+              onChange={(view) => {
+                if (view === 'custom' || view === 'partner') {
+                  setPlayView(view)
+                  return
+                }
+                setPlayView('matchmaking')
+                if (!isSearching) {
+                  if (view === 'competitive') selectMode(competitiveMode)
+                  else if (view === 'arena') selectMode('arena')
+                  else if (view === 'cs13') {
+                    if (cs13Mode) selectMode(cs13Mode)
+                  } else if (view === 'ffa' || view === 'winter_ffa') selectMode('ffa', view)
+                }
+              }}
+            />
+            <TabOrderMenu
+              items={playTabs}
+              isDefault={!savedTabOrder}
+              labels={{
+                open: t('play.tabOrder.open'),
+                title: t('play.tabOrder.title'),
+                hint: t('play.tabOrder.hint'),
+                moveEarlier: (tab) => t('play.tabOrder.moveEarlier', { tab }),
+                moveLater: (tab) => t('play.tabOrder.moveLater', { tab }),
+                reset: t('play.tabOrder.reset')
+              }}
+              onMove={(tab, direction) => {
+                if (isPlayTabId(tab))
+                  movePlayTab(
+                    tab,
+                    direction,
+                    playTabs.map((item) => item.value).filter(isPlayTabId),
+                    defaultTabOrder
+                  )
+              }}
+              onReset={resetTabOrder}
+            />
+          </div>
           {visiblePlayView !== 'partner' && (
             <div className="flex max-w-full shrink-0 items-center gap-3 self-end">
               <div className="flex flex-col items-end gap-0.5 text-xs text-neutral-200">

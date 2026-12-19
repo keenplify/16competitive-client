@@ -9,7 +9,7 @@ export const queueWarmupTranslations = {
     'warmup.startMatch': 'Start match',
     'warmup.rankedMode': 'Competitive · MR8',
     'warmup.rankedBotsHelp':
-      'Play MR8 with bots for 50% MMR while staying queued. When there are sufficient players, accept the MR15 match in-game to switch without an MR8 penalty.',
+      'Play MR8 with bots for 50% MMR while staying queued. When there are sufficient players, accept the MR12 match in-game to switch without an MR8 penalty.',
     'ffa.empty': 'No players connected.',
     'ffa.players': 'Players',
     'ffa.leave': 'Leave match',
@@ -57,7 +57,7 @@ export const queueWarmupTranslations = {
     'warmup.startMatch': 'Начать матч',
     'warmup.rankedMode': 'Соревновательный · MR8',
     'warmup.rankedBotsHelp':
-      'Играйте MR8 с ботами за 50% MMR, оставаясь в очереди. Когда наберётся достаточно игроков, примите MR15 в игре, чтобы перейти без штрафа за MR8.',
+      'Играйте MR8 с ботами за 50% MMR, оставаясь в очереди. Когда наберётся достаточно игроков, примите MR12 в игре, чтобы перейти без штрафа за MR8.',
     'ffa.empty': 'Нет подключённых игроков.',
     'ffa.players': 'Игроки',
     'ffa.leave': 'Покинуть матч',
@@ -105,7 +105,7 @@ export const queueWarmupTranslations = {
     'warmup.startMatch': 'Simulan ang match',
     'warmup.rankedMode': 'Kompetitibo · MR8',
     'warmup.rankedBotsHelp':
-      'Maglaro ng MR8 kasama ang bots para sa 50% MMR habang naka-queue. Kapag sapat na ang players, tanggapin ang MR15 sa game para lumipat nang walang MR8 penalty.',
+      'Maglaro ng MR8 kasama ang bots para sa 50% MMR habang naka-queue. Kapag sapat na ang players, tanggapin ang MR12 sa game para lumipat nang walang MR8 penalty.',
     'ffa.empty': 'Walang nakakonektang manlalaro.',
     'ffa.players': 'Mga manlalaro',
     'ffa.leave': 'Umalis sa match',
@@ -153,7 +153,7 @@ export const queueWarmupTranslations = {
     'warmup.startMatch': 'เริ่มแมตช์',
     'warmup.rankedMode': 'แข่งขัน · MR8',
     'warmup.rankedBotsHelp':
-      'เล่น MR8 กับบอตเพื่อรับ MMR 50% ระหว่างรอคิว เมื่อมีผู้เล่นเพียงพอ ให้ยอมรับ MR15 ในเกมเพื่อย้ายไปเล่นโดยไม่ถูกลงโทษจาก MR8',
+      'เล่น MR8 กับบอตเพื่อรับ MMR 50% ระหว่างรอคิว เมื่อมีผู้เล่นเพียงพอ ให้ยอมรับ MR12 ในเกมเพื่อย้ายไปเล่นโดยไม่ถูกลงโทษจาก MR8',
     'ffa.empty': 'ยังไม่มีผู้เล่นเชื่อมต่อ',
     'ffa.players': 'ผู้เล่น',
     'ffa.leave': 'ออกจากแมตช์',
@@ -200,7 +200,7 @@ export const queueWarmupTranslations = {
     'warmup.startMatch': 'Mulai pertandingan',
     'warmup.rankedMode': 'Kompetitif · MR8',
     'warmup.rankedBotsHelp':
-      'Main MR8 dengan bot untuk 50% MMR sambil tetap mengantre. Saat pemain cukup, terima MR15 dalam game untuk pindah tanpa penalti MR8.',
+      'Main MR8 dengan bot untuk 50% MMR sambil tetap mengantre. Saat pemain cukup, terima MR12 dalam game untuk pindah tanpa penalti MR8.',
     'ffa.empty': 'Belum ada pemain yang terhubung.',
     'ffa.players': 'Pemain',
     'ffa.leave': 'Keluar pertandingan',
@@ -248,7 +248,7 @@ export const queueWarmupTranslations = {
     'warmup.startMatch': 'Iniciar partida',
     'warmup.rankedMode': 'Competitivo · MR8',
     'warmup.rankedBotsHelp':
-      'Jogue MR8 com bots por 50% do MMR sem sair da fila. Quando houver jogadores suficientes, aceite o MR15 no jogo para mudar sem penalidade pelo MR8.',
+      'Jogue MR8 com bots por 50% do MMR sem sair da fila. Quando houver jogadores suficientes, aceite o MR12 no jogo para mudar sem penalidade pelo MR8.',
     'ffa.empty': 'Nenhum jogador conectado.',
     'ffa.players': 'Jogadores',
     'ffa.leave': 'Sair da partida',
@@ -295,7 +295,7 @@ export const queueWarmupTranslations = {
     'warmup.startMatch': 'マッチを開始',
     'warmup.rankedMode': '対戦 · MR8',
     'warmup.rankedBotsHelp':
-      '検索を続けながら、ボットとのMR8で通常の50%のMMRを獲得できます。十分な人数が集まったら、ゲーム内でMR15を承諾するとMR8のペナルティなしで移動できます。',
+      '検索を続けながら、ボットとのMR8で通常の50%のMMRを獲得できます。十分な人数が集まったら、ゲーム内でMR12を承諾するとMR8のペナルティなしで移動できます。',
     'ffa.empty': '接続中のプレイヤーはいません。',
     'ffa.players': 'プレイヤー',
     'ffa.leave': 'マッチを退出',
@@ -342,7 +342,7 @@ export const queueWarmupTranslations = {
     'warmup.startMatch': 'मैच शुरू करें',
     'warmup.rankedMode': 'प्रतिस्पर्धी · MR8',
     'warmup.rankedBotsHelp':
-      'कतार में रहते हुए बॉट के साथ MR8 खेलें और 50% MMR पाएँ। पर्याप्त खिलाड़ी होने पर गेम में MR15 स्वीकार करें और बिना MR8 पेनल्टी के जुड़ें।',
+      'कतार में रहते हुए बॉट के साथ MR8 खेलें और 50% MMR पाएँ। पर्याप्त खिलाड़ी होने पर गेम में MR12 स्वीकार करें और बिना MR8 पेनल्टी के जुड़ें।',
     'ffa.empty': 'कोई खिलाड़ी कनेक्ट नहीं है।',
     'ffa.players': 'खिलाड़ी',
     'ffa.leave': 'मैच छोड़ें',

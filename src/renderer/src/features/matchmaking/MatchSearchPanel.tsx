@@ -12,6 +12,7 @@ import { isWebRuntime } from '../../web-runtime'
 import { useTranslation } from '../i18n/i18n'
 import { usePartyStore } from '../party/party.store'
 import { useAuthStore } from '../auth/auth.store'
+import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 
 interface MatchSearchPanelProps {
   className?: string
@@ -30,8 +31,8 @@ export function MatchSearchPanel({
 }: MatchSearchPanelProps): JSX.Element | null {
   const botFillOptIn = useMatchmakingStore((state) => state.botFillOptIn)
   const botMatchPending = useMatchmakingStore((state) => state.botMatchPending)
-  const warmupBusy = useQueueWarmupStore((state) =>
-    Boolean(state.matchId) || state.status === 'starting' || state.status === 'leaving'
+  const warmupBusy = useQueueWarmupStore(
+    (state) => Boolean(state.matchId) || state.status === 'starting' || state.status === 'leaving'
   )
   const playWithBots = useMatchmakingStore((state) => state.playWithBots)
   const queueStatus = useMatchmakingStore((state) => state.queueStatus)
@@ -46,12 +47,17 @@ export function MatchSearchPanel({
   const { t } = useTranslation()
   const party = usePartyStore((state) => state.party)
   const playerId = useAuthStore((state) => state.session?.player.id)
+  // A community can turn Play with Bots off; branding without the setting keeps it on.
+  const botsEnabled = usePartnerBrandingStore(
+    (state) => state.branding?.playWithBotsEnabled !== false
+  )
   const [now, setNow] = useState(serverClockNow)
 
   const isJoining = queueStatus === 'joining'
   const isLeaving = queueStatus === 'leaving'
   const isSearching = isJoining || queueStatus === 'queued' || isLeaving
   const canPlayWithBots =
+    botsEnabled &&
     queueStatus === 'queued' &&
     !botFillOptIn &&
     !botMatchPending &&
@@ -79,7 +85,11 @@ export function MatchSearchPanel({
   const selectedMapNames = selectedMapIds.map(
     (mapId) => maps.find((map) => map.id === mapId)?.displayName ?? mapId
   )
-  const botHelp = t(!isWebRuntime() && isCs16RankedMode(selectedMode) ? 'warmup.rankedBotsHelp' : 'activity.playBotsHint')
+  const botHelp = t(
+    !isWebRuntime() && isCs16RankedMode(selectedMode)
+      ? 'warmup.rankedBotsHelp'
+      : 'activity.playBotsHint'
+  )
   const isFillingRemainingSlots = botFillOptIn
   const searchScope = isJoining
     ? 'Joining the matchmaking queue'
@@ -140,20 +150,22 @@ export function MatchSearchPanel({
             <X className="size-3.5" aria-hidden="true" />
           </button>
         </div>
-        {selectedMode !== 'ffa' && <div className="relative border-t border-white/10 px-2.5 py-2">
-          <ButtonWithHelp
-            className="h-7 w-full"
-            buttonClassName={twMerge(
-              'text-[10px]',
-              suggestPlayWithBots && 'border-amber-300/60 bg-amber-300/10 text-amber-100'
-            )}
-            helpText={botHelp}
-            disabled={!canPlayWithBots}
-            onClick={() => void playWithBots()}
-          >
-            {playWithBotsLabel}
-          </ButtonWithHelp>
-        </div>}
+        {botsEnabled && selectedMode !== 'ffa' && (
+          <div className="relative border-t border-white/10 px-2.5 py-2">
+            <ButtonWithHelp
+              className="h-7 w-full"
+              buttonClassName={twMerge(
+                'text-[10px]',
+                suggestPlayWithBots && 'border-amber-300/60 bg-amber-300/10 text-amber-100'
+              )}
+              helpText={botHelp}
+              disabled={!canPlayWithBots}
+              onClick={() => void playWithBots()}
+            >
+              {playWithBotsLabel}
+            </ButtonWithHelp>
+          </div>
+        )}
       </aside>
     )
   }
@@ -200,18 +212,20 @@ export function MatchSearchPanel({
           <PlayerActivity />
         </p>
         <div className="mt-3 flex h-8 gap-2">
-          {selectedMode !== 'ffa' && <ButtonWithHelp
-            className="h-8 flex-1"
-            buttonClassName={twMerge(
-              'text-[10px]',
-              suggestPlayWithBots && 'border-amber-300/60 bg-amber-300/10 text-amber-100'
-            )}
-            helpText={botHelp}
-            disabled={!canPlayWithBots}
-            onClick={() => void playWithBots()}
-          >
-            {playWithBotsLabel}
-          </ButtonWithHelp>}
+          {botsEnabled && selectedMode !== 'ffa' && (
+            <ButtonWithHelp
+              className="h-8 flex-1"
+              buttonClassName={twMerge(
+                'text-[10px]',
+                suggestPlayWithBots && 'border-amber-300/60 bg-amber-300/10 text-amber-100'
+              )}
+              helpText={botHelp}
+              disabled={!canPlayWithBots}
+              onClick={() => void playWithBots()}
+            >
+              {playWithBotsLabel}
+            </ButtonWithHelp>
+          )}
           <Button
             className={twMerge(
               'h-8 rounded-none border border-white/10 bg-white/5 text-[11px] tracking-[0.14em] text-neutral-300 uppercase hover:bg-white/10 hover:text-white',

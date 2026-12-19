@@ -36,6 +36,7 @@ const branding = {
   disableEmailCollection:false,
   hideNativeHelperSetup: false,
   requireWebHelper: false,
+  playWithBotsEnabled: true,
   unlockGameConfig: false,
   offerCs13Installer: false,
   customScoreboardEnabled: true,
@@ -344,4 +345,14 @@ test('the Web Helper requirement is off unless the community turns it on', () =>
   assert.throws(() =>
     parsePartnerBranding({ branding: { ...branding, requireWebHelper: 'yes' } }, origin)
   )
+})
+
+test('Play with Bots stays on unless the community turns it off', () => {
+  const parse = (value) => parsePartnerBranding({ branding: value }, origin).branding
+  assert.equal(parse(branding).playWithBotsEnabled, true)
+  assert.equal(parse({ ...branding, playWithBotsEnabled: null }).playWithBotsEnabled, true)
+  assert.equal(parse({ ...branding, playWithBotsEnabled: true }).playWithBotsEnabled, true)
+  assert.equal(parse({ ...branding, playWithBotsEnabled: false }).playWithBotsEnabled, false)
+  assert.throws(() => parse({ ...branding, playWithBotsEnabled: 'no' }))
+  assert.throws(() => parse({ ...branding, playWithBotsEnabled: 0 }))
 })

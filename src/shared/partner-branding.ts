@@ -29,6 +29,8 @@ export interface PartnerBranding {
   hideNativeHelperSetup?: boolean
   /** Web players must have the helper running to queue or use custom rooms. */
   requireWebHelper?: boolean
+  /** Queued players may fill their match with bots. Absent or null means enabled. */
+  playWithBotsEnabled?: boolean
   /** Clear the read-only attribute of config.cfg before a game starts. */
   unlockGameConfig?: boolean
   desktopAppEnabled?: boolean
@@ -243,6 +245,12 @@ export const parsePartnerBranding = (
     throw new Error('Invalid native helper setup visibility.')
   if (value.requireWebHelper !== undefined && typeof value.requireWebHelper !== 'boolean')
     throw new Error('Invalid Web Helper requirement.')
+  if (
+    value.playWithBotsEnabled !== undefined &&
+    value.playWithBotsEnabled !== null &&
+    typeof value.playWithBotsEnabled !== 'boolean'
+  )
+    throw new Error('Invalid Play with Bots setting.')
   if (value.unlockGameConfig !== undefined && typeof value.unlockGameConfig !== 'boolean')
     throw new Error('Invalid game config setting.')
   if (value.desktopAppEnabled !== undefined && typeof value.desktopAppEnabled !== 'boolean')
@@ -311,6 +319,7 @@ export const parsePartnerBranding = (
       offerCs13Installer: value.offerCs13Installer === true,
       hideNativeHelperSetup: value.hideNativeHelperSetup === true,
       requireWebHelper: value.requireWebHelper === true,
+      playWithBotsEnabled: value.playWithBotsEnabled !== false,
       unlockGameConfig: value.unlockGameConfig === true,
       ...(value.hideCommunityChat !== undefined
         ? { hideCommunityChat: value.hideCommunityChat as boolean }

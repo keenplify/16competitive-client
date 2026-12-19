@@ -1,4 +1,5 @@
 import { isMatchmakingMode, type MatchmakingMode } from '../../../../shared/matchmaking'
+import { parsePlayTabOrder, type PlayTabId } from './play-tab-order'
 
 export type PersistedPlayView = 'matchmaking' | 'custom' | 'partner'
 
@@ -11,6 +12,8 @@ interface MatchmakingPreferences {
   seenMapIdsByMode?: Partial<Record<MatchmakingMode | 'winter_ffa', string[]>>
   // Remember offered review maps so a manual deselection survives catalog refreshes.
   seenReviewMapIdsByMode?: Partial<Record<MatchmakingMode | 'winter_ffa', string[]>>
+  // The player's own Play-screen tab order; absent means the default order.
+  tabOrder?: PlayTabId[]
 }
 
 const storageKey = (playerId: string): string => `matchmaking-preferences:v1:${playerId}`
@@ -45,7 +48,8 @@ export function readMatchmakingPreferences(playerId: string | undefined): Matchm
           : undefined,
       mapIdsByMode: readMapIds(saved.mapIdsByMode),
       seenMapIdsByMode: readMapIds(saved.seenMapIdsByMode),
-      seenReviewMapIdsByMode: readMapIds(saved.seenReviewMapIdsByMode)
+      seenReviewMapIdsByMode: readMapIds(saved.seenReviewMapIdsByMode),
+      tabOrder: parsePlayTabOrder(saved.tabOrder)
     }
   } catch {
     return {}
@@ -62,6 +66,8 @@ export function saveMatchmakingPreferences(
     mapIds?: string[]
     seenReviewMapIds?: string[]
     seenMapIds?: string[]
+    /** A new tab order, or null to return to the default order. */
+    tabOrder?: PlayTabId[] | null
   }
 ): void {
   if (!playerId) return
@@ -73,7 +79,11 @@ export function saveMatchmakingPreferences(
       playView: changes.playView ?? saved.playView,
       mapIdsByMode: { ...saved.mapIdsByMode },
       seenMapIdsByMode: { ...saved.seenMapIdsByMode },
-      seenReviewMapIdsByMode: { ...saved.seenReviewMapIdsByMode }
+      seenReviewMapIdsByMode: { ...saved.seenReviewMapIdsByMode },
+      tabOrder:
+        changes.tabOrder === null
+          ? undefined
+          : (parsePlayTabOrder(changes.tabOrder) ?? saved.tabOrder)
     }
     if (changes.mode && changes.mapIds) next.mapIdsByMode![changes.mode] = changes.mapIds
     if (changes.mode && changes.seenMapIds)

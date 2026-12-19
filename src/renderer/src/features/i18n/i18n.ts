@@ -21,6 +21,7 @@ import { communityDirectoryTranslations } from './community-directory-translatio
 import { queueWarmupTranslations } from './queue-warmup-translations'
 import { profileTranslations } from './profile-translations'
 import { queueAgainTranslations } from './queue-again-translations'
+import { playTabTranslations } from './play-tab-translations'
 import { gameDisplayTranslations } from './game-display-translations'
 import { paymentTranslations } from './payment-translations'
 import { withdrawalTranslations } from './withdrawal-translations'
@@ -67,6 +68,7 @@ const english = {
   ...settingsSearchTranslations.en,
   ...roomSettingsTranslations.en,
   ...queueAgainTranslations.en,
+  ...playTabTranslations.en,
   ...pCashBetTranslations.en,
   ...musicKitTranslations.en,
   ...launcherThemeTranslations.en,
@@ -244,14 +246,14 @@ const english = {
   'matchmaking.playWindowNotEarned': 'No playtime bonus this match',
   'matchmaking.playWindowResultUnavailable': 'Bonus result unavailable',
   'matchmaking.preferHumans': 'Prefer humans',
-  'matchmaking.modeHelp5v5': 'Rated 5v5 with MMR progression. First team to 16 rounds wins.',
-  'matchmaking.modeHelpUnrated': 'Unrated 5v5. First team to 16 rounds wins; MMR does not change.',
+  'matchmaking.modeHelp5v5': 'Rated 5v5 with MMR progression. First team to 13 rounds wins.',
+  'matchmaking.modeHelpUnrated': 'Unrated 5v5. First team to 13 rounds wins; MMR does not change.',
   'matchmaking.modeHelpLegacy': 'Unrated 5v5 with CS 1.3 movement. First team to 9 rounds wins.',
   'matchmaking.modeHelpLegacy3v3': 'Unrated 3v3 with CS 1.3 movement. First team to 9 rounds wins.',
   'matchmaking.ffaKillTarget': 'First to {kills} kills',
   'matchmaking.modeHelpFfa': 'Free-for-all deathmatch. First player to 50 kills wins.',
   'matchmaking.modeHelpArena': 'Arena on fy_ and aim_ maps. First team to win 9 rounds wins.',
-  'matchmaking.modeHelp3v3': 'Ranked 3v3 · MR15: 15 rounds per half, first to 16.',
+  'matchmaking.modeHelp3v3': 'Ranked 3v3 · MR12: 12 rounds per half, first to 13.',
   'matchmaking.preferHumansTooltip':
     'Prioritizes human players and delays automatic bot fill. Bots can still join if another player opts in or the mode allows them.',
   'matchmaking.playWindowTooltip':
@@ -265,6 +267,7 @@ const russian: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.ru,
   ...roomSettingsTranslations.ru,
   ...queueAgainTranslations.ru,
+  ...playTabTranslations.ru,
   ...pCashBetTranslations.ru,
   ...musicKitTranslations.ru,
   ...launcherThemeTranslations.ru,
@@ -444,15 +447,15 @@ const russian: Record<TranslationKey, string> = {
   'matchmaking.playWindowResultUnavailable': 'Результат бонуса недоступен',
   'matchmaking.preferHumans': 'Предпочитать игроков',
   'matchmaking.modeHelp5v5':
-    'Рейтинговый 5 на 5 с изменением MMR. Побеждает команда, первой выигравшая 16 раундов.',
-  'matchmaking.modeHelpUnrated': 'Нерейтинговый 5 на 5. Победа за 16 раундов; MMR не меняется.',
+    'Рейтинговый 5 на 5 с изменением MMR. Побеждает команда, первой выигравшая 13 раундов.',
+  'matchmaking.modeHelpUnrated': 'Нерейтинговый 5 на 5. Победа за 13 раундов; MMR не меняется.',
   'matchmaking.modeHelpLegacy': 'Нерейтинговый 5 на 5 с движением CS 1.3. Победа за 9 раундов.',
   'matchmaking.modeHelpLegacy3v3': 'Нерейтинговый 3 на 3 с движением CS 1.3. Победа за 9 раундов.',
   'matchmaking.ffaKillTarget': 'До {kills} убийств',
   'matchmaking.modeHelpFfa': 'Бой каждый за себя. Побеждает первый игрок с 50 убийствами.',
   'matchmaking.modeHelpArena':
     'Арена на картах fy_ и aim_. Побеждает команда, первой выигравшая 9 раундов.',
-  'matchmaking.modeHelp3v3': 'Рейтинговый 3 на 3 · MR15: 15 раундов за половину, победа при 16.',
+  'matchmaking.modeHelp3v3': 'Рейтинговый 3 на 3 · MR12: 12 раундов за половину, победа при 13.',
   'matchmaking.preferHumansTooltip':
     'Приоритет живым игрокам и более позднее автоматическое добавление ботов. Боты всё же возможны, если другой игрок согласится или режим их допускает.',
   'matchmaking.playWindowTooltip':
@@ -463,6 +466,7 @@ const taglish: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.tl,
   ...roomSettingsTranslations.tl,
   ...queueAgainTranslations.tl,
+  ...playTabTranslations.tl,
   ...pCashBetTranslations.tl,
   ...musicKitTranslations.tl,
   ...launcherThemeTranslations.tl,
@@ -641,9 +645,9 @@ const taglish: Record<TranslationKey, string> = {
   'matchmaking.playWindowResultUnavailable': 'Hindi available ang bonus result',
   'matchmaking.preferHumans': 'Mas piliin ang tao',
   'matchmaking.modeHelp5v5':
-    'Rated 5v5 na may MMR progression. Unang team sa 16 rounds ang panalo.',
+    'Rated 5v5 na may MMR progression. Unang team sa 13 rounds ang panalo.',
   'matchmaking.modeHelpUnrated':
-    'Unrated 5v5. Unang team sa 16 rounds ang panalo; walang pagbabago sa MMR.',
+    'Unrated 5v5. Unang team sa 13 rounds ang panalo; walang pagbabago sa MMR.',
   'matchmaking.modeHelpLegacy':
     'Unrated 5v5 na may CS 1.3 movement. Unang team sa 9 rounds ang panalo.',
   'matchmaking.modeHelpLegacy3v3':
@@ -652,7 +656,7 @@ const taglish: Record<TranslationKey, string> = {
   'matchmaking.modeHelpFfa': 'Free-for-all deathmatch. Unang player sa 50 kills ang panalo.',
   'matchmaking.modeHelpArena':
     'Arena sa fy_ at aim_ maps. Unang team na manalo ng 9 rounds ang panalo.',
-  'matchmaking.modeHelp3v3': 'Ranked 3v3 · MR15: 15 rounds kada half, unang maka-16.',
+  'matchmaking.modeHelp3v3': 'Ranked 3v3 · MR12: 12 rounds kada half, unang maka-13.',
   'matchmaking.preferHumansTooltip':
     'Mas inuuna ang mga taong player at pinapahuli ang automatic bot fill. Posible pa rin ang bots kung may ibang player na mag-opt in o pinapayagan ng mode.',
   'matchmaking.playWindowTooltip':
@@ -663,6 +667,7 @@ const thai: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.th,
   ...roomSettingsTranslations.th,
   ...queueAgainTranslations.th,
+  ...playTabTranslations.th,
   ...pCashBetTranslations.th,
   ...musicKitTranslations.th,
   ...launcherThemeTranslations.th,
@@ -838,9 +843,9 @@ const thai: Record<TranslationKey, string> = {
   'matchmaking.playWindowNotEarned': 'แมตช์นี้ไม่ได้รับโบนัสช่วงเวลาเล่น',
   'matchmaking.playWindowResultUnavailable': 'ไม่สามารถแสดงผลโบนัสได้',
   'matchmaking.preferHumans': 'ให้ความสำคัญกับผู้เล่นจริง',
-  'matchmaking.modeHelp5v5': '5v5 แบบจัดอันดับ มีการเปลี่ยนแปลง MMR ทีมที่ชนะ 16 รอบก่อนเป็นผู้ชนะ',
+  'matchmaking.modeHelp5v5': '5v5 แบบจัดอันดับ มีการเปลี่ยนแปลง MMR ทีมที่ชนะ 13 รอบก่อนเป็นผู้ชนะ',
   'matchmaking.modeHelpUnrated':
-    '5v5 ไม่จัดอันดับ ทีมที่ชนะ 16 รอบก่อนเป็นผู้ชนะ และ MMR ไม่เปลี่ยน',
+    '5v5 ไม่จัดอันดับ ทีมที่ชนะ 13 รอบก่อนเป็นผู้ชนะ และ MMR ไม่เปลี่ยน',
   'matchmaking.modeHelpLegacy':
     '5v5 ไม่จัดอันดับพร้อมการเคลื่อนไหวแบบ CS 1.3 ทีมที่ชนะ 9 รอบก่อนเป็นผู้ชนะ',
   'matchmaking.modeHelpLegacy3v3':
@@ -848,7 +853,7 @@ const thai: Record<TranslationKey, string> = {
   'matchmaking.ffaKillTarget': 'ชนะเมื่อได้ {kills} คิล',
   'matchmaking.modeHelpFfa': 'เดธแมตช์ทุกคนสู้กันเอง ผู้เล่นที่ได้ 50 คิลก่อนเป็นผู้ชนะ',
   'matchmaking.modeHelpArena': 'Arena บนแผนที่ fy_ และ aim_ ทีมที่ชนะครบ 9 รอบก่อนเป็นผู้ชนะ',
-  'matchmaking.modeHelp3v3': 'จัดอันดับ 3v3 · MR15: ครึ่งละ 15 รอบ ชนะเมื่อถึง 16 รอบ',
+  'matchmaking.modeHelp3v3': 'จัดอันดับ 3v3 · MR12: ครึ่งละ 12 รอบ ชนะเมื่อถึง 13 รอบ',
   'matchmaking.preferHumansTooltip':
     'ให้ความสำคัญกับผู้เล่นจริงและชะลอการเติมบอทอัตโนมัติ บอทอาจเข้าร่วมได้หากผู้เล่นอื่นยินยอมหรือโหมดอนุญาต',
   'matchmaking.playWindowTooltip':
@@ -859,6 +864,7 @@ const indonesian: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.id,
   ...roomSettingsTranslations.id,
   ...queueAgainTranslations.id,
+  ...playTabTranslations.id,
   ...pCashBetTranslations.id,
   ...musicKitTranslations.id,
   ...launcherThemeTranslations.id,
@@ -1039,9 +1045,9 @@ const indonesian: Record<TranslationKey, string> = {
   'matchmaking.playWindowResultUnavailable': 'Hasil bonus tidak tersedia',
   'matchmaking.preferHumans': 'Utamakan pemain manusia',
   'matchmaking.modeHelp5v5':
-    '5v5 berperingkat dengan perubahan MMR. Tim pertama yang menang 16 ronde menjadi pemenang.',
+    '5v5 berperingkat dengan perubahan MMR. Tim pertama yang menang 13 ronde menjadi pemenang.',
   'matchmaking.modeHelpUnrated':
-    '5v5 tanpa peringkat. Tim pertama yang menang 16 ronde menjadi pemenang; MMR tidak berubah.',
+    '5v5 tanpa peringkat. Tim pertama yang menang 13 ronde menjadi pemenang; MMR tidak berubah.',
   'matchmaking.modeHelpLegacy':
     '5v5 tanpa peringkat dengan gerakan CS 1.3. Tim pertama yang menang 9 ronde menjadi pemenang.',
   'matchmaking.modeHelpLegacy3v3':
@@ -1050,7 +1056,7 @@ const indonesian: Record<TranslationKey, string> = {
   'matchmaking.modeHelpFfa': 'Deathmatch semua lawan semua. Pemain pertama dengan 50 kill menang.',
   'matchmaking.modeHelpArena':
     'Arena di peta fy_ dan aim_. Tim pertama yang memenangkan 9 ronde menang.',
-  'matchmaking.modeHelp3v3': 'Ranked 3v3 · MR15: 15 ronde per babak, pertama mencapai 16.',
+  'matchmaking.modeHelp3v3': 'Ranked 3v3 · MR12: 12 ronde per babak, pertama mencapai 13.',
   'matchmaking.preferHumansTooltip':
     'Mengutamakan pemain manusia dan menunda pengisian bot otomatis. Bot tetap bisa bergabung jika pemain lain setuju atau mode mengizinkannya.',
   'matchmaking.playWindowTooltip':
@@ -1061,6 +1067,7 @@ const portuguese: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.pt,
   ...roomSettingsTranslations.pt,
   ...queueAgainTranslations.pt,
+  ...playTabTranslations.pt,
   ...pCashBetTranslations.pt,
   ...musicKitTranslations.pt,
   ...launcherThemeTranslations.pt,
@@ -1241,9 +1248,9 @@ const portuguese: Record<TranslationKey, string> = {
   'matchmaking.playWindowResultUnavailable': 'Resultado do bônus indisponível',
   'matchmaking.preferHumans': 'Preferir pessoas',
   'matchmaking.modeHelp5v5':
-    '5v5 ranqueado com progressão de MMR. Vence a primeira equipe a ganhar 16 rodadas.',
+    '5v5 ranqueado com progressão de MMR. Vence a primeira equipe a ganhar 13 rodadas.',
   'matchmaking.modeHelpUnrated':
-    '5v5 sem ranking. Vence a primeira equipe a ganhar 16 rodadas; o MMR não muda.',
+    '5v5 sem ranking. Vence a primeira equipe a ganhar 13 rodadas; o MMR não muda.',
   'matchmaking.modeHelpLegacy':
     '5v5 sem ranking com movimentação de CS 1.3. Vence a primeira equipe a ganhar 9 rodadas.',
   'matchmaking.modeHelpLegacy3v3':
@@ -1253,7 +1260,7 @@ const portuguese: Record<TranslationKey, string> = {
     'Mata-mata todos contra todos. Vence o primeiro jogador a conseguir 50 abates.',
   'matchmaking.modeHelpArena':
     'Arena em mapas fy_ e aim_. Vence a primeira equipe a ganhar 9 rodadas.',
-  'matchmaking.modeHelp3v3': '3v3 ranqueado · MR15: 15 rounds por metade, primeiro a 16.',
+  'matchmaking.modeHelp3v3': '3v3 ranqueado · MR12: 12 rounds por metade, primeiro a 13.',
   'matchmaking.preferHumansTooltip':
     'Prioriza jogadores humanos e atrasa o preenchimento automático com bots. Bots ainda podem entrar se outro jogador aceitar ou o modo permitir.',
   'matchmaking.playWindowTooltip':
@@ -1264,6 +1271,7 @@ const japanese: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.ja,
   ...roomSettingsTranslations.ja,
   ...queueAgainTranslations.ja,
+  ...playTabTranslations.ja,
   ...pCashBetTranslations.ja,
   ...musicKitTranslations.ja,
   ...launcherThemeTranslations.ja,
@@ -1443,9 +1451,9 @@ const japanese: Record<TranslationKey, string> = {
   'matchmaking.playWindowNotEarned': 'この試合の時間帯ボーナスなし',
   'matchmaking.playWindowResultUnavailable': 'ボーナス結果を取得できません',
   'matchmaking.preferHumans': '人間のプレイヤーを優先',
-  'matchmaking.modeHelp5v5': 'MMRが変動するランク戦5v5。先に16ラウンドを取ったチームが勝利。',
+  'matchmaking.modeHelp5v5': 'MMRが変動するランク戦5v5。先に13ラウンドを取ったチームが勝利。',
   'matchmaking.modeHelpUnrated':
-    '非ランク戦5v5。先に16ラウンドを取ったチームが勝利し、MMRは変動しません。',
+    '非ランク戦5v5。先に13ラウンドを取ったチームが勝利し、MMRは変動しません。',
   'matchmaking.modeHelpLegacy':
     'CS 1.3の移動仕様を使う非ランク戦5v5。先に9ラウンドを取ったチームが勝利。',
   'matchmaking.modeHelpLegacy3v3':
@@ -1454,7 +1462,7 @@ const japanese: Record<TranslationKey, string> = {
   'matchmaking.modeHelpFfa': '全員敵のデスマッチ。先に50キルしたプレイヤーが勝利。',
   'matchmaking.modeHelpArena':
     'fy_ と aim_ マップのアリーナ。先に9ラウンドを獲得したチームが勝利。',
-  'matchmaking.modeHelp3v3': 'ランク3v3 · MR15：前後半各15ラウンド、先に16勝で勝利。',
+  'matchmaking.modeHelp3v3': 'ランク3v3 · MR12：前後半各12ラウンド、先に13勝で勝利。',
   'matchmaking.preferHumansTooltip':
     '人間のプレイヤーを優先し、自動のボット補充を遅らせます。他のプレイヤーが同意するか、モードが許可する場合はボットが参加することもあります。',
   'matchmaking.playWindowTooltip':
@@ -1465,6 +1473,7 @@ const hindi: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.hi,
   ...roomSettingsTranslations.hi,
   ...queueAgainTranslations.hi,
+  ...playTabTranslations.hi,
   ...pCashBetTranslations.hi,
   ...musicKitTranslations.hi,
   ...launcherThemeTranslations.hi,
@@ -1643,9 +1652,9 @@ const hindi: Record<TranslationKey, string> = {
   'matchmaking.playWindowResultUnavailable': 'बोनस परिणाम उपलब्ध नहीं है',
   'matchmaking.preferHumans': 'मानव खिलाड़ियों को प्राथमिकता दें',
   'matchmaking.modeHelp5v5':
-    'MMR प्रगति के साथ रैंक वाला 5v5। पहले 16 राउंड जीतने वाली टीम विजेता होगी।',
+    'MMR प्रगति के साथ रैंक वाला 5v5। पहले 13 राउंड जीतने वाली टीम विजेता होगी।',
   'matchmaking.modeHelpUnrated':
-    'बिना रैंक वाला 5v5। पहले 16 राउंड जीतने वाली टीम विजेता होगी; MMR नहीं बदलेगा।',
+    'बिना रैंक वाला 5v5। पहले 13 राउंड जीतने वाली टीम विजेता होगी; MMR नहीं बदलेगा।',
   'matchmaking.modeHelpLegacy':
     'CS 1.3 मूवमेंट के साथ बिना रैंक वाला 5v5। पहले 9 राउंड जीतने वाली टीम विजेता होगी।',
   'matchmaking.modeHelpLegacy3v3':
@@ -1653,7 +1662,7 @@ const hindi: Record<TranslationKey, string> = {
   'matchmaking.ffaKillTarget': 'पहले {kills} किल पर जीत',
   'matchmaking.modeHelpFfa': 'हर खिलाड़ी अपने लिए डेथमैच। पहले 50 किल करने वाला खिलाड़ी जीतेगा।',
   'matchmaking.modeHelpArena': 'fy_ और aim_ मैप पर एरीना। पहले 9 राउंड जीतने वाली टीम विजेता होगी।',
-  'matchmaking.modeHelp3v3': 'रैंक्ड 3v3 · MR15: हर हाफ में 15 राउंड, पहले 16 जीतने वाली टीम विजेता।',
+  'matchmaking.modeHelp3v3': 'रैंक्ड 3v3 · MR12: हर हाफ में 12 राउंड, पहले 13 जीतने वाली टीम विजेता।',
   'matchmaking.preferHumansTooltip':
     'मानव खिलाड़ियों को प्राथमिकता देता है और अपने आप बॉट जोड़ने में देरी करता है। कोई दूसरा खिलाड़ी सहमति दे या मोड अनुमति दे तो बॉट फिर भी आ सकते हैं।',
   'matchmaking.playWindowTooltip':

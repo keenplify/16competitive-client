@@ -34,3 +34,21 @@ test('a saved MR12 room choice from before its retirement loads as MR15', async 
     assert.equal(savedRoomSettings('p1').mode, expected)
   }
 })
+
+test('matchmaking is MR12 while custom rooms keep MR15', () => {
+  for (const mode of ['3v3', '5v5', 'unrated', 'cs13_3v3', 'cs13_1v1'])
+    assert.deepEqual(modeFormat(mode), {
+      kind: 'halves',
+      halfRounds: 12,
+      roundsToWin: 13,
+      overtimeHalfRounds: 3,
+      pickupsOnly: false,
+      race: false
+    })
+  for (const mode of ['unrated', 'cs13_3v3']) {
+    const room = modeFormat(mode, { halfRounds: 15 })
+    assert.equal(room.halfRounds, 15)
+    assert.equal(room.roundsToWin, 16)
+    assert.equal(room.overtimeHalfRounds, 3)
+  }
+})

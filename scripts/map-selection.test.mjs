@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import ts from 'typescript'
 import { isMatchmakingMode } from '../src/shared/matchmaking.ts'
+import { parsePlayTabOrder } from '../src/renderer/src/features/matchmaking/play-tab-order.ts'
 
 const directory = new URL('../src/renderer/src/features/matchmaking/', import.meta.url)
 function harness() {
@@ -27,7 +28,7 @@ function harness() {
     'exports',
     'window',
     compile(readFileSync(new URL('matchmaking-preferences.ts', directory), 'utf8'))
-  )(() => ({ isMatchmakingMode }), preferences, window)
+  )(() => ({ isMatchmakingMode, parsePlayTabOrder }), preferences, window)
   const source = readFileSync(new URL('matchmaking.store.ts', directory), 'utf8')
   const ast = ts.createSourceFile('store.ts', source, ts.ScriptTarget.Latest, true)
   const selection = ast.statements.find(
@@ -40,7 +41,7 @@ function harness() {
     'exports',
     compile('export ' + selection.getText(ast))
   )(preferences.readMatchmakingPreferences, preferences.saveMatchmakingPreferences, exported)
-  return { ...preferences, select: exported.selectedMapsForMode }
+  return { ...preferences, select: exported.selectedMapsForMode, storage: window.localStorage }
 }
 const map = (id, feedbackEnabled = false) => ({ id, feedbackEnabled })
 
@@ -102,4 +103,34 @@ test('regular FFA and Winter FFA retain independent selections after migration',
   assert.deepEqual(h.select('player', 'winter_ffa', winter), ['cs_office'])
   assert.deepEqual(h.select('player', 'ffa', regular), [])
   assert.equal(h.readMatchmakingPreferences('player').ffaTab, 'ffa')
+})
+
+test('a saved Play tab order keeps known tab IDs once, per account, and can be reset', () => {
+  const h = harness()
+  h.saveMatchmakingPreferences('player', {
+    tabOrder: ['arena', 'unknown', 'competitive', 'arena', 42, 'custom']
+  })
+  assert.deepEqual(h.readMatchmakingPreferences('player').tabOrder, [
+    'arena',
+    'competitive',
+    'custom'
+  ])
+  assert.equal(h.readMatchmakingPreferences('other').tabOrder, undefined)
+  // Saving something else keeps the tab order.
+  h.saveMatchmakingPreferences('player', { mode: '5v5', mapIds: ['dust2'] })
+  assert.deepEqual(h.readMatchmakingPreferences('player').tabOrder, [
+    'arena',
+    'competitive',
+    'custom'
+  ])
+  h.saveMatchmakingPreferences('player', { tabOrder: null })
+  assert.equal(h.readMatchmakingPreferences('player').tabOrder, undefined)
+})
+
+test('an unusable saved Play tab order reads as no order', () => {
+  const h = harness()
+  for (const tabOrder of ['competitive', ['unknown'], [], { 0: 'custom' }]) {
+    h.storage.setItem('matchmaking-preferences:v1:player', JSON.stringify({ tabOrder }))
+    assert.equal(h.readMatchmakingPreferences('player').tabOrder, undefined)
+  }
 })
