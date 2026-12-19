@@ -676,7 +676,8 @@ async function probe(
     import.meta.env.DEV,
     protocol
   )
-  const deadline = Date.now() + (target === 'rust' || isMacWebPlay() ? 115_000 : 12_000)
+  const checkStarted = Date.now()
+  const deadline = checkStarted + (target === 'rust' || isMacWebPlay() ? 115_000 : 12_000)
   while (Date.now() < deadline) {
     await sleep(500)
     try {
@@ -710,6 +711,11 @@ async function probe(
       /* The challenge may have expired or the regional API may be reconnecting. */
     }
   }
+  console.warn('[HelperLaunch] helper check link was never redeemed', {
+    target,
+    apiOrigin,
+    waitedMs: Date.now() - checkStarted
+  })
   return 'unavailable'
 }
 
@@ -834,6 +840,9 @@ async function watchHelperLaunch(
   const blocked = useHelperLaunchBlockedStore.getState()
   blocked.clear()
   const started = Date.now()
+  let statusFailures = 0
+  let noticeLogged = false
+  console.info('[HelperLaunch] launch link opened', { matchId, apiOrigin })
   while (Date.now() - started < HELPER_LAUNCH_WATCH_MS) {
     await sleep(1_000)
     if (watch !== launchWatch) return
@@ -851,14 +860,39 @@ async function watchHelperLaunch(
       })
       if (watch !== launchWatch) return
       if (status.verified === true) {
+        console.info('[HelperLaunch] helper redeemed the launch link', {
+          matchId,
+          elapsedMs: Date.now() - started
+        })
         blocked.clear(matchId)
         return
       }
-    } catch {
+    } catch (error) {
       /* The regional API may be reconnecting; keep watching until the deadline. */
+      statusFailures++
+      if (statusFailures === 1)
+        console.warn('[HelperLaunch] launch status check failed', {
+          matchId,
+          error: error instanceof Error ? error.message : String(error)
+        })
     }
-    if (Date.now() - started >= HELPER_LAUNCH_NOTICE_MS) blocked.show(matchId)
+    if (Date.now() - started >= HELPER_LAUNCH_NOTICE_MS) {
+      if (!noticeLogged) {
+        noticeLogged = true
+        console.warn('[HelperLaunch] helper has not redeemed the launch link', {
+          matchId,
+          elapsedMs: Date.now() - started
+        })
+      }
+      blocked.show(matchId)
+    }
   }
+  if (watch === launchWatch)
+    console.warn('[HelperLaunch] helper never redeemed the launch link', {
+      matchId,
+      watchedMs: HELPER_LAUNCH_WATCH_MS,
+      statusFailures
+    })
 }
 
 let setupGeneration = 0

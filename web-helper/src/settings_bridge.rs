@@ -579,12 +579,13 @@ fn apply_with_policy(
             {
                 return Err("Invalid diagnostic request".into());
             }
-            return crate::runtime::invoke(
+            let runtime = crate::runtime::invoke(
                 "diagnostics",
                 api_origin,
                 Some(token),
                 match_id.as_deref(),
             );
+            return Ok(with_network_log(runtime, &crate::network_log::recent()));
         }
         Request::PartnerLaunch {
             api_origin,
@@ -1117,6 +1118,64 @@ fn existing_bridge_matches(port: u16, token: &str, origin: &str) -> bool {
         && serde_json::from_str::<serde_json::Value>(body).is_ok_and(|value| {
             value["bridgeReady"] == true
         })
+}
+
+/// Web reports accept up to 180,000 characters of helper diagnostics. The network
+/// log goes last and always fits; older runtime lines give way first. When the
+/// runtime cannot answer, the network log still reaches the report.
+const DIAGNOSTICS_LIMIT: usize = 175_000;
+
+fn with_network_log(
+    runtime: Result<serde_json::Value, String>,
+    network: &str,
+) -> serde_json::Value {
+    let (mut value, logs) = match runtime {
+        Ok(value) => {
+            let logs = value["logs"].as_str().unwrap_or_default().to_owned();
+            (value, logs)
+        }
+        Err(error) => (
+            serde_json::json!({"ok": true}),
+            format!("[Native helper diagnostics] Runtime unavailable: {}", error.chars().take(200).collect::<String>()),
+        ),
+    };
+    let room = DIAGNOSTICS_LIMIT.saturating_sub(network.len() + 2);
+    let skip = logs.len().saturating_sub(room);
+    let start = (skip..=logs.len()).find(|&i| logs.is_char_boundary(i)).unwrap_or(logs.len());
+    value["logs"] = format!("{}\n\n{network}", &logs[start..]).into();
+    value
+}
+
+#[cfg(test)]
+mod network_log_tests {
+    use super::*;
+
+    #[test]
+    fn the_network_log_follows_runtime_logs() {
+        let value = with_network_log(Ok(serde_json::json!({"ok": true, "logs": "runtime"})), "[Helper network log]");
+        assert_eq!(value["ok"], true);
+        assert_eq!(value["logs"], "runtime\n\n[Helper network log]");
+    }
+
+    #[test]
+    fn the_network_log_survives_a_failed_runtime() {
+        let value = with_network_log(Err("Runtime control channel unavailable".into()), "[Helper network log]");
+        assert_eq!(value["ok"], true);
+        let logs = value["logs"].as_str().unwrap();
+        assert!(logs.starts_with("[Native helper diagnostics] Runtime unavailable: Runtime control channel unavailable"));
+        assert!(logs.ends_with("[Helper network log]"));
+    }
+
+    #[test]
+    fn long_runtime_logs_give_way_to_the_network_log() {
+        let runtime = format!("old{}é", "x".repeat(200_000));
+        let network = "n".repeat(20_000);
+        let value = with_network_log(Ok(serde_json::json!({"ok": true, "logs": runtime})), &network);
+        let logs = value["logs"].as_str().unwrap();
+        assert!(logs.len() <= DIAGNOSTICS_LIMIT);
+        assert!(logs.ends_with(&network));
+        assert!(!logs.starts_with("old"));
+    }
 }
 
 #[cfg(test)]

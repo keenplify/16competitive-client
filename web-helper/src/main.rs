@@ -8,6 +8,10 @@ mod cs13_menu_fix;
 use competitive16_web_helper::{parse_check_link, parse_launch_link, Connection, SessionResponse};
 mod assets;
 mod tls;
+mod dns_fallback;
+mod network_log;
+#[cfg_attr(target_os = "linux", allow(dead_code))]
+mod network_failure;
 mod join_info;
 mod native_bundle;
 mod inspector;
@@ -688,8 +692,33 @@ fn session(api: &str, handoff: &str) -> Result<session_authorization::HelperToke
         .redirects(0)
         .timeout(Duration::from_secs(10))
         .build();
-    let response: SessionResponse = agent.post(&format!("{api}/auth/web-handoff/consume"))
-        .send_json(serde_json::json!({ "token": handoff, "clientKind": "rust", "clientVersion": helper_fingerprint(), "pguardProtocol": 1 }))
+    let request = || agent.post(&format!("{api}/auth/web-handoff/consume"))
+        .send_json(serde_json::json!({ "token": handoff, "clientKind": "rust", "clientVersion": helper_fingerprint(), "pguardProtocol": 1 }));
+    // The link is single-use, so retry only a request that never left the PC.
+    let started = std::time::Instant::now();
+    let mut attempts = 1;
+    let result = match request() {
+        Err(ureq::Error::Transport(transport)) if network_failure::nothing_sent(&transport) => {
+            std::thread::sleep(Duration::from_secs(1));
+            attempts = 2;
+            request()
+        }
+        result => result,
+    };
+    let mut outcome = serde_json::json!({"attempts": attempts, "elapsedMs": started.elapsed().as_millis() as u64});
+    match &result {
+        Ok(_) => outcome["outcome"] = "ok".into(),
+        Err(ureq::Error::Status(status, _)) => {
+            outcome["outcome"] = "refused".into();
+            outcome["status"] = (*status).into();
+        }
+        Err(ureq::Error::Transport(transport)) => {
+            outcome["outcome"] = "unreachable".into();
+            outcome["cause"] = network_failure::Cause::of(transport).code().into();
+        }
+    }
+    network_log::record("handoff", outcome);
+    let response: SessionResponse = result
         .map_err(session_request_error)?
         .into_json().map_err(|_| "Invalid authentication response".to_owned())?;
     if response.token.len() < 20 || response.token.len() > 2048 {
@@ -713,10 +742,11 @@ fn session_request_error(error: ureq::Error) -> String {
         // Only a refusal by the server means the link is spent. A request that never got an
         // answer used to be reported as expired too, which sent players looking for a new link.
         match error {
-            ureq::Error::Transport(_) => "Could not reach the game service. Check your internet connection, then press Launch again on the web page.",
-            ureq::Error::Status(status, _) if status == 429 || status >= 500 => "The game service is busy. Wait a moment, then press Launch again on the web page.",
-            _ => "Setup or match handoff expired; try again from the web page",
-        }.into()
+            ureq::Error::Transport(transport) => network_failure::Cause::of(&transport)
+                .message(&branding::text("1.6 Competitive Helper")),
+            ureq::Error::Status(status, _) if status == 429 || status >= 500 => "The game service is busy. Wait a moment, then press Launch again on the web page.".into(),
+            _ => "Setup or match handoff expired; try again from the web page".into(),
+        }
     }
 }
 

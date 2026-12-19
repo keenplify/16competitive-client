@@ -20,7 +20,7 @@ fn roots() -> rustls::RootCertStore {
     roots
 }
 
-fn config() -> Arc<rustls::ClientConfig> {
+pub(crate) fn config() -> Arc<rustls::ClientConfig> {
     static CONFIG: OnceLock<Arc<rustls::ClientConfig>> = OnceLock::new();
     CONFIG
         .get_or_init(|| {
@@ -36,9 +36,14 @@ fn config() -> Arc<rustls::ClientConfig> {
         .clone()
 }
 
-/// Use this wherever the helper would call `ureq::AgentBuilder::new()`.
+/// Use this wherever the helper would call `ureq::AgentBuilder::new()`. It also
+/// falls back to DNS over HTTPS when the system cannot look a name up, and
+/// records failed requests in the helper network log.
 pub(crate) fn agent_builder() -> ureq::AgentBuilder {
-    ureq::AgentBuilder::new().tls_config(config())
+    ureq::AgentBuilder::new()
+        .tls_config(config())
+        .resolver(crate::dns_fallback::resolve)
+        .middleware(crate::network_log::middleware)
 }
 
 /// The same trust for the voice chat WebSocket.
