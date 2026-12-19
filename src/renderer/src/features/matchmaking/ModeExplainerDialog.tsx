@@ -129,17 +129,24 @@ export function ModeExplainerDialog(): JSX.Element | null {
   if (previewFormat) {
     return <ModeExplainerModal format={previewFormat} open onClose={closePreview} />
   }
-  return match && match.warmupPhase !== 'WARMUP' ? (
-    <MatchModeExplainer matchId={match.matchId} mode={match.mode} />
+  // Mounted during warmup too, so the help icon opens it; it only opens by itself afterwards.
+  return match ? (
+    <MatchModeExplainer
+      matchId={match.matchId}
+      mode={match.mode}
+      warmup={match.warmupPhase === 'WARMUP'}
+    />
   ) : null
 }
 
 function MatchModeExplainer({
   matchId,
-  mode
+  mode,
+  warmup
 }: {
   matchId: string
   mode: MatchmakingMode
+  warmup: boolean
 }): JSX.Element | null {
   const { t } = useTranslation()
   const waiting = useMatchmakingStore((state) =>
@@ -155,7 +162,7 @@ function MatchModeExplainer({
   return (
     <ModeExplainerModal
       format={format}
-      open={reopenedMatchId === matchId || (waiting && !hidden && seenMatchId !== matchId)}
+      open={reopenedMatchId === matchId || (waiting && !warmup && !hidden && seenMatchId !== matchId)}
       onClose={() => close(matchId)}
     >
       <label className="mx-auto flex w-fit cursor-pointer items-center gap-2 text-sm text-neutral-300">
