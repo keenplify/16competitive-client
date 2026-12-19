@@ -6084,3 +6084,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Matchmaking
 
 - You can now leave a drop-in game from the reconnect screen during warmup.
+
+## v2026.1219.3 — 2026-12-19
+
+### Warmup
+
+- Warmup hints now name the community-ready command.
