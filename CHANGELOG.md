@@ -6109,3 +6109,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Play tabs now follow the community’s admin-defined mode order.
 - Removed the player tab reorder menu.
+
+## v2026.1219.7 — 2026-12-19
+
+### Matchmaking
+
+- Drop-in players now skip the Accept screen when the server has already accepted them.
