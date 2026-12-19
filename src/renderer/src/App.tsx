@@ -36,6 +36,7 @@ import { WebHelperController } from './features/matchmaking/WebHelperController'
 import { WebHelperRequiredDialog } from './features/matchmaking/WebHelperRequiredDialog'
 import { HelperLaunchBlockedDialog } from './features/matchmaking/HelperLaunchBlockedDialog'
 import { ModeExplainerDialog } from './features/matchmaking/ModeExplainerDialog'
+import { MissedResultNotice } from './features/matchmaking/MissedResultNotice'
 import { QueueWarmupNotice } from './features/matchmaking/QueueWarmupNotice'
 
 function App({ preserveMusic = false, partnerSignInOnly = false }: {
@@ -70,6 +71,7 @@ function App({ preserveMusic = false, partnerSignInOnly = false }: {
         <WebHelperRequiredDialog />
         <HelperLaunchBlockedDialog />
         <ModeExplainerDialog />
+        <MissedResultNotice />
         <AlphaReleaseWatermark />
         <SkinGiftOverlay />
         <RewardInboxController />

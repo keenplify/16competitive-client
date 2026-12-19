@@ -194,6 +194,8 @@ interface MatchmakingState {
   queueStartedAt: number | null
   match: FoundMatch | null
   completedMatch: CompletedMatch | null
+  /** A result the automatic drop-in requeue replaced before the player could look at it. */
+  missedResult: CompletedMatch | null
   queueAgainStatus: 'idle' | 'joining' | 'error'
   readyDeadline: string | null
   readyDeclineAvailableAt: string | null
@@ -239,6 +241,8 @@ interface MatchmakingState {
   exitCustomMatch: (matchId: string) => void
   reset: () => void
   dismissCompletedMatch: () => void
+  reopenMissedResult: () => void
+  dismissMissedResult: () => void
   dismissMatchAbandonNotice: () => void
 }
 
@@ -377,6 +381,12 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
                 queueStartedAt: event.queuedAt ? timestampMs(event.queuedAt) : state.queueStartedAt,
                 ...(event.requeuedFromMatchId
                   ? {
+                      // Drop-in requeues before most players look at the result,
+                      // so keep it for the notice that reopens it.
+                      missedResult:
+                        state.completedMatch?.matchId === event.requeuedFromMatchId
+                          ? state.completedMatch
+                          : state.missedResult,
                       match: null,
                       readyDeadline: null,
                       readyDeclineAvailableAt: null,
@@ -954,6 +964,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     queueStartedAt: null,
     match: null,
     completedMatch: null,
+    missedResult: null,
     queueAgainStatus: 'idle',
     readyDeadline: null,
     readyDeclineAvailableAt: null,
@@ -1584,6 +1595,13 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     dismissCompletedMatch: () =>
       set({ completedMatch: null, queueAgainStatus: 'idle', error: null }),
 
+    reopenMissedResult: () =>
+      set((state) =>
+        state.missedResult ? { completedMatch: state.missedResult, missedResult: null } : {}
+      ),
+
+    dismissMissedResult: () => set({ missedResult: null }),
+
     dismissMatchAbandonNotice: () => set({ matchAbandonNotice: null }),
 
     reset: () => {
@@ -1618,6 +1636,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         queueStartedAt: null,
         match: null,
         completedMatch: null,
+        missedResult: null,
         queueAgainStatus: 'idle',
         readyDeadline: null,
         readyDeclineAvailableAt: null,

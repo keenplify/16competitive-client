@@ -693,3 +693,35 @@ test('ordinary queue departures do not show an admin removal notice', async () =
   assert.equal(h.store.getState().queueStatus, 'idle')
   assert.equal(h.feedback.length, 0)
 })
+
+test('a drop-in requeue keeps the finished result for the reopen notice', async () => {
+  const h = await harness()
+  const result = {
+    matchId: 'finished-pub',
+    mode: '5v5',
+    mapId: 'de_dust2',
+    teams: { teamA: [], teamB: [] },
+    winner: 1,
+    teamAScore: 13,
+    teamBScore: 7,
+    players: []
+  }
+  h.store.setState({ queueStatus: 'idle', match: null, completedMatch: result })
+  h.emit({
+    type: 'queue_joined',
+    requeuedFromMatchId: 'finished-pub',
+    mode: '5v5',
+    mapIds: ['de_dust2'],
+    region: 'sg',
+    allowRegionExpansion: false
+  })
+  assert.equal(h.store.getState().queueStatus, 'queued')
+  assert.equal(h.store.getState().completedMatch, null)
+  assert.equal(h.store.getState().missedResult, result)
+  h.store.getState().reopenMissedResult()
+  assert.equal(h.store.getState().completedMatch, result)
+  assert.equal(h.store.getState().missedResult, null)
+  h.store.setState({ missedResult: result, completedMatch: null })
+  h.store.getState().dismissMissedResult()
+  assert.equal(h.store.getState().missedResult, null)
+})

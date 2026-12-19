@@ -1,5 +1,10 @@
 export const matchNotificationTranslations = {
   en: {
+    'lastMatch.summary': 'Last match: {{result}} · {{mmr}} MMR',
+    'lastMatch.victory': 'Victory',
+    'lastMatch.defeat': 'Defeat',
+    'lastMatch.draw': 'Draw',
+    'lastMatch.view': 'View results',
     'match.gameClosed': 'Counter-Strike closed. Reconnect to continue the match.',
     'activity.playBotsHint':
       'Fill empty slots with bots so you can play even when alone. Solo bot matches use half the normal MMR gain or loss.',
@@ -41,11 +46,17 @@ export const matchNotificationTranslations = {
     'notify.settings': 'Notification settings'
   },
   ru: {
+    'lastMatch.summary': 'Прошлый матч: {{result}} · {{mmr}} MMR',
+    'lastMatch.victory': 'Победа',
+    'lastMatch.defeat': 'Поражение',
+    'lastMatch.draw': 'Ничья',
+    'lastMatch.view': 'Открыть результаты',
     'match.gameClosed': 'Counter-Strike закрыт. Подключитесь снова, чтобы продолжить матч.',
     'activity.playBotsHint':
       'Боты заполнят свободные места, чтобы можно было играть даже одному. В одиночных матчах с ботами начисляется или снимается половина обычного MMR.',
     'activity.playBotsPending': 'Запрашиваем матч с ботами…',
-    'activity.winterBotsQueued': 'Запрос на добавление ботов принят. Вы по-прежнему в очереди Winter FFA.',
+    'activity.winterBotsQueued':
+      'Запрос на добавление ботов принят. Вы по-прежнему в очереди Winter FFA.',
     'activity.playBotsRequested': 'Матч с ботами найден. Подтвердите участие.',
     'activity.playBotsError':
       'Не удалось запросить матч с ботами. Проверьте подключение и повторите из очереди.',
@@ -82,11 +93,17 @@ export const matchNotificationTranslations = {
     'notify.settings': 'Настройки уведомлений'
   },
   tl: {
+    'lastMatch.summary': 'Huling match: {{result}} · {{mmr}} MMR',
+    'lastMatch.victory': 'Panalo',
+    'lastMatch.defeat': 'Talo',
+    'lastMatch.draw': 'Tabla',
+    'lastMatch.view': 'Tingnan ang resulta',
     'match.gameClosed': 'Nagsara ang Counter-Strike. Kumonekta muli para ipagpatuloy ang match.',
     'activity.playBotsHint':
       'Pupunan ng bots ang bakanteng slots para makalaro ka kahit mag-isa. Kalahati ng normal na MMR ang makukuha o mawawala sa solo bot matches.',
     'activity.playBotsPending': 'Humihiling ng bot match…',
-    'activity.winterBotsQueued': 'Kumpirmado ang pagdagdag ng mga bot. Nasa pila ka pa rin para sa Winter FFA.',
+    'activity.winterBotsQueued':
+      'Kumpirmado ang pagdagdag ng mga bot. Nasa pila ka pa rin para sa Winter FFA.',
     'activity.playBotsRequested': 'May nahanap na bot match. Tanggapin para sumali.',
     'activity.playBotsError':
       'Hindi ma-request ang bot match. Tingnan ang koneksyon at subukan muli habang nakapila.',
@@ -125,6 +142,11 @@ export const matchNotificationTranslations = {
     'notify.settings': 'Notification settings'
   },
   th: {
+    'lastMatch.summary': 'แมตช์ล่าสุด: {{result}} · {{mmr}} MMR',
+    'lastMatch.victory': 'ชนะ',
+    'lastMatch.defeat': 'แพ้',
+    'lastMatch.draw': 'เสมอ',
+    'lastMatch.view': 'ดูผลการแข่งขัน',
     'match.gameClosed': 'Counter-Strike ปิดแล้ว เชื่อมต่อใหม่เพื่อเล่นแมตช์ต่อ',
     'activity.playBotsHint':
       'เติมช่องว่างด้วยบอตเพื่อให้เล่นได้แม้อยู่คนเดียว แมตช์บอตแบบเล่นคนเดียวจะเพิ่มหรือลด MMR ครึ่งหนึ่งของปกติ',
@@ -163,6 +185,11 @@ export const matchNotificationTranslations = {
     'notify.settings': 'ตั้งค่าการแจ้งเตือน'
   },
   id: {
+    'lastMatch.summary': 'Match terakhir: {{result}} · {{mmr}} MMR',
+    'lastMatch.victory': 'Menang',
+    'lastMatch.defeat': 'Kalah',
+    'lastMatch.draw': 'Seri',
+    'lastMatch.view': 'Lihat hasil',
     'match.gameClosed':
       'Counter-Strike ditutup. Sambungkan kembali untuk melanjutkan pertandingan.',
     'activity.playBotsHint':
@@ -204,11 +231,17 @@ export const matchNotificationTranslations = {
     'notify.settings': 'Pengaturan notifikasi'
   },
   hi: {
+    'lastMatch.summary': 'पिछला मैच: {{result}} · {{mmr}} MMR',
+    'lastMatch.victory': 'जीत',
+    'lastMatch.defeat': 'हार',
+    'lastMatch.draw': 'ड्रॉ',
+    'lastMatch.view': 'नतीजे देखें',
     'match.gameClosed': 'Counter-Strike बंद हो गया। मैच जारी रखने के लिए फिर से जुड़ें।',
     'activity.playBotsHint':
       'खाली जगहें बॉट्स से भरें ताकि अकेले भी खेल सकें। अकेले बॉट मैच में सामान्य MMR लाभ या नुकसान का आधा लागू होता है।',
     'activity.playBotsPending': 'बॉट मैच का अनुरोध किया जा रहा है…',
-    'activity.winterBotsQueued': 'बॉट जोड़ने की पुष्टि हो गई है। आप अभी भी Winter FFA की कतार में हैं।',
+    'activity.winterBotsQueued':
+      'बॉट जोड़ने की पुष्टि हो गई है। आप अभी भी Winter FFA की कतार में हैं।',
     'activity.playBotsRequested': 'बॉट मैच मिल गया। जुड़ने के लिए स्वीकार करें।',
     'activity.playBotsError':
       'बॉट मैच का अनुरोध नहीं हो सका। कनेक्शन जाँचें और कतार से फिर कोशिश करें।',
@@ -245,11 +278,17 @@ export const matchNotificationTranslations = {
     'notify.settings': 'सूचना सेटिंग्स'
   },
   pt: {
+    'lastMatch.summary': 'Última partida: {{result}} · {{mmr}} MMR',
+    'lastMatch.victory': 'Vitória',
+    'lastMatch.defeat': 'Derrota',
+    'lastMatch.draw': 'Empate',
+    'lastMatch.view': 'Ver resultados',
     'match.gameClosed': 'O Counter-Strike foi fechado. Reconecte para continuar a partida.',
     'activity.playBotsHint':
       'Preencha vagas com bots para jogar mesmo sozinho. Partidas solo com bots aplicam metade do ganho ou perda normal de MMR.',
     'activity.playBotsPending': 'Solicitando partida com bots…',
-    'activity.winterBotsQueued': 'Preenchimento com bots confirmado. Você continua na fila do Winter FFA.',
+    'activity.winterBotsQueued':
+      'Preenchimento com bots confirmado. Você continua na fila do Winter FFA.',
     'activity.playBotsRequested': 'Partida com bots encontrada. Aceite para entrar.',
     'activity.playBotsError':
       'Não foi possível solicitar a partida com bots. Verifique a conexão e tente novamente na fila.',
@@ -288,11 +327,17 @@ export const matchNotificationTranslations = {
     'notify.settings': 'Configurações de notificações'
   },
   ja: {
+    'lastMatch.summary': '前回の試合: {{result}} · {{mmr}} MMR',
+    'lastMatch.victory': '勝利',
+    'lastMatch.defeat': '敗北',
+    'lastMatch.draw': '引き分け',
+    'lastMatch.view': '結果を見る',
     'match.gameClosed': 'Counter-Strikeが終了しました。再接続して試合を続けてください。',
     'activity.playBotsHint':
       '空き枠をボットで埋めて、一人でもプレイできます。ソロのボット戦では通常の半分のMMRが増減します。',
     'activity.playBotsPending': 'ボット戦をリクエスト中…',
-    'activity.winterBotsQueued': 'ボット補充を受け付けました。引き続き Winter FFA のマッチングを待機中です。',
+    'activity.winterBotsQueued':
+      'ボット補充を受け付けました。引き続き Winter FFA のマッチングを待機中です。',
     'activity.playBotsRequested': 'ボット戦が見つかりました。参加するには承認してください。',
     'activity.playBotsError':
       'ボット戦をリクエストできませんでした。接続を確認し、検索中に再試行してください。',
