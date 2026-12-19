@@ -448,6 +448,9 @@ const isServerMessage = (value: unknown, endpoint: string): value is Matchmaking
         (message.type === 'match_roster' &&
           message.dropIn !== undefined &&
           typeof message.dropIn !== 'boolean') ||
+        (message.type === 'match_roster' &&
+          message.readyCommand !== undefined &&
+          !/^\/[a-z][a-z0-9_]{0,19}$/.test(String(message.readyCommand))) ||
         (message.ratingMultiplier !== undefined &&
           message.ratingMultiplier !== 0.5 &&
           message.ratingMultiplier !== 1) ||

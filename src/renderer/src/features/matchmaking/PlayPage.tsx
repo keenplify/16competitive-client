@@ -602,6 +602,7 @@ export function PlayPage({
               className="mt-2"
               phase={match?.warmupPhase}
               ratingMultiplier={match?.ratingMultiplier}
+              readyCommand={match?.readyCommand}
             />
             {(queueStatus === 'countdown' || queueStatus === 'starting_server') && (
               <>

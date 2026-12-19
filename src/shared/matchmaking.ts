@@ -444,6 +444,8 @@ export type MatchmakingServerMessage = { whileQueued?: boolean } & (
       isCustomRoom?: boolean
       /** A drop-in game: the player may leave it while it is in warmup. */
       dropIn?: boolean
+      /** The community command that starts the warmup, besides /startearly. */
+      readyCommand?: string
       warmupPhase?: 'WARMUP' | 'STARTING' | 'LIVE'
       ratingMultiplier?: 0.5 | 1
       matchId: string

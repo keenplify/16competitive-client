@@ -124,6 +124,7 @@ type QueueStatus =
 interface FoundMatch {
   isCustomRoom?: boolean
   dropIn?: boolean
+  readyCommand?: string
   warmupPhase?: 'WARMUP' | 'STARTING' | 'LIVE'
   ratingMultiplier?: 0.5 | 1
   matchId: string
@@ -512,6 +513,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
             matchId: event.matchId,
             isCustomRoom: event.isCustomRoom,
             dropIn: event.dropIn,
+            readyCommand: event.readyCommand,
             warmupPhase: event.warmupPhase,
             ratingMultiplier: event.ratingMultiplier,
             mode: event.mode,
