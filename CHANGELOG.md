@@ -6078,3 +6078,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Custom Games
 
 - See game mode rules before creating or joining a custom game.
+
+## v2026.1219.2 — 2026-12-19
+
+### Matchmaking
+
+- You can now leave a drop-in game from the reconnect screen during warmup.
