@@ -123,6 +123,7 @@ type QueueStatus =
 
 interface FoundMatch {
   isCustomRoom?: boolean
+  dropIn?: boolean
   warmupPhase?: 'WARMUP' | 'STARTING' | 'LIVE'
   ratingMultiplier?: 0.5 | 1
   matchId: string
@@ -229,6 +230,8 @@ interface MatchmakingState {
   leaveQueue: () => Promise<void>
   leaveFfa: () => Promise<void>
   leavingFfa: boolean
+  leaveDropIn: () => Promise<void>
+  leavingDropIn: boolean
   respondReady: (accepted: boolean) => Promise<void>
   reconnectGame: () => Promise<void>
   copyConnection: () => Promise<void>
@@ -508,6 +511,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
           match: {
             matchId: event.matchId,
             isCustomRoom: event.isCustomRoom,
+            dropIn: event.dropIn,
             warmupPhase: event.warmupPhase,
             ratingMultiplier: event.ratingMultiplier,
             mode: event.mode,
@@ -1542,6 +1546,36 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         })
       } finally {
         set({ leavingFfa: false })
+      }
+    },
+
+    leavingDropIn: false,
+    leaveDropIn: async () => {
+      const match = get().match
+      if (!match?.dropIn || match.warmupPhase !== 'WARMUP' || get().leavingDropIn) return
+      set({ leavingDropIn: true, error: null })
+      const t = (key: 'dropIn.leaving' | 'dropIn.left' | 'dropIn.leaveError'): string =>
+        translate(useLanguageStore.getState().language, key)
+      const feedback = toast.loading(t('dropIn.leaving'))
+      try {
+        await window.api.matchmaking.leaveDropIn(match.matchId)
+        toast.update(feedback, {
+          render: t('dropIn.left'),
+          type: 'success',
+          isLoading: false,
+          autoClose: 3000
+        })
+      } catch {
+        const message = t('dropIn.leaveError')
+        set({ error: message })
+        toast.update(feedback, {
+          render: message,
+          type: 'error',
+          isLoading: false,
+          autoClose: 6000
+        })
+      } finally {
+        set({ leavingDropIn: false })
       }
     },
 

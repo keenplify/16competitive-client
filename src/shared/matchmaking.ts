@@ -26,6 +26,7 @@ export const MATCHMAKING_CHANNELS = {
   joinWarmup: 'matchmaking:join-warmup',
   leaveWarmup: 'matchmaking:leave-warmup',
   leaveFfa: 'matchmaking:leave-ffa',
+  leaveDropIn: 'matchmaking:leave-drop-in',
   playWithBots: 'matchmaking:play-with-bots',
   getQueueStatus: 'matchmaking:get-queue-status',
   getMaps: 'matchmaking:get-maps',
@@ -441,6 +442,8 @@ export type MatchmakingServerMessage = { whileQueued?: boolean } & (
   | {
       type: 'match_roster'
       isCustomRoom?: boolean
+      /** A drop-in game: the player may leave it while it is in warmup. */
+      dropIn?: boolean
       warmupPhase?: 'WARMUP' | 'STARTING' | 'LIVE'
       ratingMultiplier?: 0.5 | 1
       matchId: string
@@ -572,6 +575,7 @@ export interface MatchmakingApi {
   joinWarmup(mode: MatchmakingMode, mapIds: string | string[]): Promise<void>
   leaveWarmup(): Promise<void>
   leaveFfa(matchId: string): Promise<void>
+  leaveDropIn(matchId: string): Promise<void>
   connect(): Promise<void>
   getNodes(): Promise<MatchmakingNode[]>
   getOnlinePlayers(): Promise<number>

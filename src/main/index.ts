@@ -1106,6 +1106,9 @@ app.whenReady().then(async () => {
     matchmakingConnection.joinWarmup(mode, mapIds)
   )
   ipcMain.handle(MATCHMAKING_CHANNELS.leaveWarmup, () => matchmakingConnection.leaveWarmup())
+  ipcMain.handle(MATCHMAKING_CHANNELS.leaveDropIn, (_event, matchId: unknown) =>
+    matchmakingConnection.leaveDropIn(matchId)
+  )
   ipcMain.handle(MATCHMAKING_CHANNELS.leaveFfa, (_event, matchId: unknown) =>
     matchmakingConnection.leaveFfa(matchId)
   )

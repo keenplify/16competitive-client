@@ -139,6 +139,8 @@ export function PlayPage({
   const joinQueue = useMatchmakingStore((state) => state.joinQueue)
   const leaveFfa = useMatchmakingStore((state) => state.leaveFfa)
   const leavingFfa = useMatchmakingStore((state) => state.leavingFfa)
+  const leaveDropIn = useMatchmakingStore((state) => state.leaveDropIn)
+  const leavingDropIn = useMatchmakingStore((state) => state.leavingDropIn)
   const requestOfflineQueue = useOfflineQueuePromptStore((state) => state.requestQueue)
   const checkingDiscord = useOfflineQueuePromptStore((state) => state.checking)
   const reconnectGame = useMatchmakingStore((state) => state.reconnectGame)
@@ -667,6 +669,24 @@ export function PlayPage({
                     {t('ffa.leave')}
                   </Button>
                 )}
+              {/* A drop-in game can be left while it is still in warmup; the button
+                  goes away once the match is live. */}
+              {match?.dropIn && match.warmupPhase === 'WARMUP' && (
+                <Button
+                  className="w-full gap-2"
+                  variant="secondary"
+                  disabled={leavingDropIn}
+                  aria-busy={leavingDropIn}
+                  onClick={() => void leaveDropIn()}
+                >
+                  {leavingDropIn ? (
+                    <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <LogOut className="size-4" aria-hidden="true" />
+                  )}
+                  {t('dropIn.leave')}
+                </Button>
+              )}
               {(!legacyCustomWeb || nativeHelperReady) &&
                 (!hideDesktopOnlyFeatures || webLaunchAllowed) && (
                   <FindMatchButton

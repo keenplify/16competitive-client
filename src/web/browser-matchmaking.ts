@@ -607,6 +607,11 @@ export const browserMatchmakingApi: MatchmakingApi = {
     warmupConnection = null
     warmupMatchId = null
   },
+  async leaveDropIn(matchId) {
+    if (!/^[a-f0-9-]{36}$/i.test(matchId)) throw new Error('Invalid match')
+    await openSocket()
+    send({ type: 'leave_drop_in', matchId })
+  },
   async leaveFfa(matchId) {
     if (!/^[a-f0-9-]{36}$/i.test(matchId)) throw new Error('Invalid FFA session')
     await openSocket()

@@ -445,6 +445,9 @@ const isServerMessage = (value: unknown, endpoint: string): value is Matchmaking
       if (
         (message.warmupPhase !== undefined &&
           !['WARMUP', 'STARTING', 'LIVE'].includes(String(message.warmupPhase))) ||
+        (message.type === 'match_roster' &&
+          message.dropIn !== undefined &&
+          typeof message.dropIn !== 'boolean') ||
         (message.ratingMultiplier !== undefined &&
           message.ratingMultiplier !== 0.5 &&
           message.ratingMultiplier !== 1) ||
@@ -1083,6 +1086,13 @@ class MatchmakingConnection {
     this.desiredPreferredRegion = null
     this.desiredEligibleRegions = []
     this.send({ type: 'leave_queue' })
+  }
+
+  /** Leaves a drop-in game during its warmup. The server frees the seat, and the
+   * match_cancelled it sends back closes the game. */
+  async leaveDropIn(matchId: unknown): Promise<void> {
+    if (typeof matchId !== 'string' || !uuidPattern.test(matchId)) throw new Error('Invalid match')
+    this.send({ type: 'leave_drop_in', matchId })
   }
 
   async leaveFfa(matchId: unknown): Promise<void> {
