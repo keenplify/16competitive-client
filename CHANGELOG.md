@@ -6126,3 +6126,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Clearer explanations when the web helper can’t reach the service.
 - Improved connection diagnostics for network, DNS, and security failures.
+
+## v2026.1220.1 — 2026-12-19
+
+### Changes
+
+- No player-facing changes were provided.
