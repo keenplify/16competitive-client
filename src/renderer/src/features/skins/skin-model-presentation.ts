@@ -122,7 +122,12 @@ export const getSkinPreviewDialogDistanceMultiplier = (weaponKey: string): numbe
   isCharacterModel(weaponKey) ? 1 : getSkinCameraDistanceMultiplier(weaponKey, 0.9)
 
 /** Store and loadout thumbnails show characters from the belly up. */
-export const CHARACTER_THUMBNAIL_CAMERA = { distanceMultiplier: 0.54, focusHeight: 0.74 } as const
+export const CHARACTER_THUMBNAIL_CAMERA = {
+  distanceMultiplier: 0.54,
+  focusHeight: 0.74,
+  // Bounds differ per model (hats, packs, the stored first pose), so aim at the head bone.
+  focusBone: { name: 'head', below: 5, viewHeight: 44 }
+} as const
 
 /** Fixed target used by the dual-wield Elite model to favor one pistol. */
 export const getSkinCameraTarget = (
@@ -166,5 +171,5 @@ export const getSkinPresentationRevision = (
   const zoom = getSkinCameraDistanceMultiplier(weaponKey, 1)
   const rotation = getSkinPresentationRotation(weaponKey, offset).join('-')
   const target = getSkinCameraTarget(weaponKey)?.join('-') ?? 'auto'
-  return `${isCharacterModel(weaponKey) ? 'character-upper-body-knife-pose-v1' : isGrenadeWeapon(weaponKey) ? 'grenade-helpers-v2' : 'presentation-v6'}:${weaponKey}:z${zoom}:r${rotation}:t${target}:h${skinHiddenTexturesRevision(hiddenTextures)}`
+  return `${isCharacterModel(weaponKey) ? 'character-upper-body-knife-pose-v2' : isGrenadeWeapon(weaponKey) ? 'grenade-helpers-v2' : 'presentation-v6'}:${weaponKey}:z${zoom}:r${rotation}:t${target}:h${skinHiddenTexturesRevision(hiddenTextures)}`
 }

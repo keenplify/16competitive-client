@@ -48,6 +48,12 @@ export type ModelViewerCamera = {
   distanceMultiplier?: number
   /** Height to look at, as a fraction of the model bounds from the bottom (0.5 = center). */
   focusHeight?: number
+  /**
+   * Frame around a bone instead of the bounds, which vary with a model's optional body parts.
+   * `below` lowers the view center from the bone and `viewHeight` is the visible height, both
+   * in model units. Falls back to the bounds framing when no bone name contains `name`.
+   */
+  focusBone?: { name: string; below: number; viewHeight: number }
   fov?: number
   near?: number
   far?: number
@@ -729,8 +735,27 @@ export const Renderer = (props: Props): React.JSX.Element => {
     }
 
     const fieldOfViewRadians = THREE.Math.degToRad(camera.fov)
+    const focusBone = props.camera?.focusBone
+    const focusBoneIndex = focusBone
+      ? modelData.bones.findIndex((bone) => bone.name.toLowerCase().includes(focusBone.name))
+      : -1
+    const focusTransform =
+      focusBoneIndex >= 0 && modelData.sequences[animationIndex]?.numFrames > 0
+        ? calcRotations(modelData, animationIndex, 0)[focusBoneIndex]
+        : undefined
+    if (focusBone && focusTransform) {
+      const bone = new THREE.Vector3(
+        focusTransform[12],
+        focusTransform[13],
+        focusTransform[14]
+      ).applyMatrix4(framedObject.matrixWorld)
+      center.x = bone.x
+      center.y = bone.y - focusBone.below
+    }
     const distance =
-      (radius / Math.tan(fieldOfViewRadians / 2)) * (props.camera?.distanceMultiplier ?? 1.35)
+      focusBone && focusTransform
+        ? focusBone.viewHeight / 2 / Math.tan(fieldOfViewRadians / 2)
+        : (radius / Math.tan(fieldOfViewRadians / 2)) * (props.camera?.distanceMultiplier ?? 1.35)
 
     camera.near = props.camera?.near ?? Math.max(distance / 1_000, 0.01)
     camera.far = props.camera?.far ?? Math.max(distance * 10, 1_000)
@@ -775,7 +800,9 @@ export const Renderer = (props: Props): React.JSX.Element => {
     orbitControls,
     props.camera,
     props.orbitAngleLimit,
-    usesFixedSequenceFallback
+    usesFixedSequenceFallback,
+    modelData,
+    animationIndex
   ])
 
   const muzzleSprite = React.useMemo(
