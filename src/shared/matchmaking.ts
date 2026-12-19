@@ -463,6 +463,8 @@ export type MatchmakingServerMessage = { whileQueued?: boolean } & (
       serverNow?: string
       acceptedPlayerIds: string[]
       playersRequired: number
+      /** Drop-in players the server accepts for: hide Accept and accept at once. */
+      autoAcceptPlayerIds?: string[]
     }
   | {
       type: 'match_ready_updated'

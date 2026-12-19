@@ -202,6 +202,8 @@ interface MatchmakingState {
   acceptedPlayerIds: string[]
   readyPlayersRequired: number
   readyResponse: 'pending' | 'sending' | 'accepted' | 'declined'
+  /** The server accepts this ready check for the player (drop-in): no Accept screen. */
+  readyAutoAccept: boolean
   dismissedReadyMatchId: string | null
   dismissPreparingReadyCheck: () => void
   countdown: number | null
@@ -573,8 +575,10 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
           ) {
             return {}
           }
+          const me = useAuthStore.getState().session?.player.id
           return {
             queueStatus: 'ready_check',
+            readyAutoAccept: Boolean(me && event.autoAcceptPlayerIds?.includes(me)),
             dismissedReadyMatchId: null,
             readyDeadline: new Date(Date.now() + remainingMs).toISOString(),
             readyDeclineAvailableAt:
@@ -591,6 +595,15 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
             error: null
           }
         })
+        // Drop-in: the server accepts for this player anyway; answer now instead of
+        // showing Accept until its fallback fires.
+        if (
+          get().readyAutoAccept &&
+          get().queueStatus === 'ready_check' &&
+          get().match?.matchId === event.matchId &&
+          get().readyResponse === 'pending'
+        )
+          void get().respondReady(true)
         break
       case 'match_ready_updated':
         set((state) =>
@@ -971,6 +984,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     acceptedPlayerIds: [],
     readyPlayersRequired: 0,
     readyResponse: 'pending',
+    readyAutoAccept: false,
     dismissedReadyMatchId: null,
     dismissPreparingReadyCheck: () => {
       if (get().queueStatus === 'match_found')

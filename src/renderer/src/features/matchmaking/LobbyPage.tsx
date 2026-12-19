@@ -233,6 +233,7 @@ export function LobbyPage(): JSX.Element {
   )
   const connectMatchmaking = useMatchmakingStore((state) => state.connect)
   const queueStatus = useMatchmakingStore((state) => state.queueStatus)
+  const readyAutoAccept = useMatchmakingStore((state) => state.readyAutoAccept)
   const gameExitCount = useMatchmakingStore((state) => state.gameExitCount)
   const serverRestarting = useMatchmakingStore((state) => state.serverRestarting)
   const completedPrimaryMatch = useMatchmakingStore((state) => state.completedMatch)
@@ -618,7 +619,7 @@ export function LobbyPage(): JSX.Element {
         </div>
       )}
       {/* Held until the ready check opens: before that its buttons cannot answer. */}
-      {queueStatus === 'ready_check' && <MatchReadyOverlay />}
+      {queueStatus === 'ready_check' && !readyAutoAccept && <MatchReadyOverlay />}
       {!requiresGameSetup &&
         !completedMatch &&
         queueStatus === 'idle' &&

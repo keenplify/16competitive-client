@@ -481,7 +481,10 @@ const isServerMessage = (value: unknown, endpoint: string): value is Matchmaking
         (message.serverNow === undefined || typeof message.serverNow === 'string') &&
         Array.isArray(message.acceptedPlayerIds) &&
         message.acceptedPlayerIds.every((id) => typeof id === 'string') &&
-        typeof message.playersRequired === 'number'
+        typeof message.playersRequired === 'number' &&
+        (message.autoAcceptPlayerIds === undefined ||
+          (Array.isArray(message.autoAcceptPlayerIds) &&
+            message.autoAcceptPlayerIds.every((id) => typeof id === 'string')))
       )
     case 'match_ready_updated':
       return (
