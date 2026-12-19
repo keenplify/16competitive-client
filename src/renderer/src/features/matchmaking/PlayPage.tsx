@@ -33,14 +33,7 @@ import {
 } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
 import { TabList, type TabListItem } from '../../components/ui/TabList'
-import { TabOrderMenu } from '../../components/ui/TabOrderMenu'
-import {
-  defaultPlayTabOrder,
-  isPlayTabId,
-  resolvePlayTabOrder,
-  sortPlayTabs
-} from './play-tab-order'
-import { usePlayTabOrderStore } from './play-tab-order.store'
+import { defaultPlayTabOrder, sortPlayTabs } from './play-tab-order'
 import { NotificationContent } from '../../components/ui/NotificationContent'
 import { useTranslation } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
@@ -158,12 +151,6 @@ export function PlayPage({
   const clearUnavailableCommunityServers = useCustomGamesStore(
     (state) => state.clearUnavailableCommunityServers
   )
-  const savedTabOrder = usePlayTabOrderStore((state) => state.saved)
-  const loadTabOrder = usePlayTabOrderStore((state) => state.load)
-  const movePlayTab = usePlayTabOrderStore((state) => state.move)
-  const placePlayTab = usePlayTabOrderStore((state) => state.place)
-  const resetTabOrder = usePlayTabOrderStore((state) => state.reset)
-  useEffect(() => loadTabOrder(player?.id), [player?.id, loadTabOrder])
   useEffect(() => {
     // The play tab, selected mode and selected maps persist across reloads.
     const savedView = readMatchmakingPreferences(player?.id).playView
@@ -534,11 +521,8 @@ export function PlayPage({
     { value: 'custom', label: t('play.customGame') }
   ]
   const defaultTabOrder = defaultPlayTabOrder({ legacyFirst, modeOrder })
-  // The player's own order wins; tabs it does not mention follow the default order.
-  const playTabs = sortPlayTabs(
-    rawPlayTabs,
-    resolvePlayTabOrder(savedTabOrder ?? undefined, defaultTabOrder)
-  )
+  // The community's mode order (set in admin) decides the tab order; players cannot change it.
+  const playTabs = sortPlayTabs(rawPlayTabs, defaultTabOrder)
   const matchMapPreview = match
     ? maps.find((map) => map.id === match.mapId)?.previewUrl || localMapPreviews[match.mapId]
     : null
@@ -792,10 +776,6 @@ export function PlayPage({
               className="min-w-0 flex-1"
               ariaLabel={communityText('playModes')}
               value={activePlayTab}
-              onReorder={(tab, target) => {
-                if (isPlayTabId(tab) && isPlayTabId(target))
-                  placePlayTab(tab, target, defaultTabOrder)
-              }}
               items={playTabs}
               onChange={(view) => {
                 if (view === 'custom' || view === 'partner') {
@@ -811,28 +791,6 @@ export function PlayPage({
                   } else if (view === 'ffa' || view === 'winter_ffa') selectMode('ffa', view)
                 }
               }}
-            />
-            <TabOrderMenu
-              items={playTabs}
-              isDefault={!savedTabOrder}
-              labels={{
-                open: t('play.tabOrder.open'),
-                title: t('play.tabOrder.title'),
-                hint: t('play.tabOrder.hint'),
-                moveEarlier: (tab) => t('play.tabOrder.moveEarlier', { tab }),
-                moveLater: (tab) => t('play.tabOrder.moveLater', { tab }),
-                reset: t('play.tabOrder.reset')
-              }}
-              onMove={(tab, direction) => {
-                if (isPlayTabId(tab))
-                  movePlayTab(
-                    tab,
-                    direction,
-                    playTabs.map((item) => item.value).filter(isPlayTabId),
-                    defaultTabOrder
-                  )
-              }}
-              onReset={resetTabOrder}
             />
           </div>
           {visiblePlayView !== 'partner' && (
