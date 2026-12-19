@@ -6102,3 +6102,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Match Results
 
 - Your last match result now stays visible in the Last match notice after you requeue.
+
+## v2026.1219.6 — 2026-12-19
+
+### Play
+
+- Play tabs now follow the community’s admin-defined mode order.
+- Removed the player tab reorder menu.
