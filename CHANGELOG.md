@@ -6115,3 +6115,14 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Matchmaking
 
 - Drop-in players now skip the Accept screen when the server has already accepted them.
+
+## v2026.1219.8 — 2026-12-19
+
+### Character Thumbnails
+
+- Character thumbnails now stay aligned with the character’s head.
+
+### Web Helper
+
+- Clearer explanations when the web helper can’t reach the service.
+- Improved connection diagnostics for network, DNS, and security failures.
