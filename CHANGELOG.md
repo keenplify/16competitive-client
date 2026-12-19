@@ -6062,3 +6062,19 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ## v2026.1218.6 — 2026-12-18
 
 - Launch right-handed with setinfo lefthand 0 unless the player chose cl_righthand 0
+
+## v2026.1219.1 — 2026-12-19
+
+### Play
+
+- Reorder your Play tabs to match your preferences.
+- Play with Bots is hidden when the community has disabled it.
+
+### Matchmaking
+
+- Matchmaking is now described as MR12.
+- Review the game mode rules before starting matchmaking.
+
+### Custom Games
+
+- See game mode rules before creating or joining a custom game.
