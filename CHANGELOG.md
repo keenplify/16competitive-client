@@ -6096,3 +6096,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Warmup
 
 - Open the rules popup from the help icon during warmup.
+
+## v2026.1219.5 — 2026-12-19
+
+### Match Results
+
+- Your last match result now stays visible in the Last match notice after you requeue.
