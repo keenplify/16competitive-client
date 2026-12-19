@@ -6090,3 +6090,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Warmup
 
 - Warmup hints now name the community-ready command.
+
+## v2026.1219.4 — 2026-12-19
+
+### Warmup
+
+- Open the rules popup from the help icon during warmup.
