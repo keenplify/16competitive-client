@@ -95,3 +95,69 @@ ${StrStr}
   partner_attribution_done:
 !macroend
 !endif
+
+!ifdef BUILD_UNINSTALLER
+; Offer to remove launcher data when a player uninstalls. Electron keeps userData
+; under the package name, which also holds the Counter-Strike 1.3 and NextClient
+; copies the launcher downloaded. Updates run this uninstaller with --updated and
+; /S, and an explicit /S uninstall cannot answer, so both keep the data.
+Var clearLocalData
+
+; Asked here because the one-click uninstaller turns silent mode on right after
+; its own confirmation, and NSIS skips message boxes in silent mode.
+!macro customUnInit
+  StrCpy $clearLocalData 0
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/S" $R1
+  ${If} ${Errors}
+  ${AndIfNot} ${isUpdated}
+    SetSilent normal
+    System::Call 'kernel32::GetUserDefaultUILanguage() i .r0'
+    IntOp $0 $0 & 0x3ff
+    StrCpy $1 "Also delete 1.6 Competitive's local data?$\r$\n$\r$\nThis removes your launcher settings, your saved sign-in and the game files the launcher downloaded, such as Counter-Strike 1.3, NextClient and skins. Your own Counter-Strike installation is not touched."
+    ${If} $0 == 25
+      StrCpy $1 "Удалить также локальные данные 1.6 Competitive?$\r$\n$\r$\nБудут удалены настройки лаунчера, сохранённый вход и игровые файлы, которые скачал лаунчер, например Counter-Strike 1.3, NextClient и скины. Ваша собственная установка Counter-Strike не затрагивается."
+    ${EndIf}
+    ${If} $0 == 100
+      StrCpy $1 "Burahin din ang lokal na data ng 1.6 Competitive?$\r$\n$\r$\nMabubura ang settings ng launcher, ang naka-save na sign-in at ang mga game file na na-download ng launcher, gaya ng Counter-Strike 1.3, NextClient at mga skin. Hindi gagalawin ang sarili mong Counter-Strike installation."
+    ${EndIf}
+    ${If} $0 == 30
+      StrCpy $1 "ลบข้อมูลในเครื่องของ 1.6 Competitive ด้วยหรือไม่?$\r$\n$\r$\nการตั้งค่าตัวเปิดเกม การลงชื่อเข้าใช้ที่บันทึกไว้ และไฟล์เกมที่ตัวเปิดเกมดาวน์โหลด เช่น Counter-Strike 1.3, NextClient และสกิน จะถูกลบ Counter-Strike ที่คุณติดตั้งเองจะไม่ถูกแตะต้อง"
+    ${EndIf}
+    ${If} $0 == 33
+      StrCpy $1 "Hapus juga data lokal 1.6 Competitive?$\r$\n$\r$\nPengaturan launcher, login yang tersimpan, dan file game yang diunduh launcher, seperti Counter-Strike 1.3, NextClient, dan skin, akan dihapus. Instalasi Counter-Strike milik Anda sendiri tidak diubah."
+    ${EndIf}
+    ${If} $0 == 22
+      StrCpy $1 "Excluir também os dados locais do 1.6 Competitive?$\r$\n$\r$\nIsso remove as configurações do launcher, o login salvo e os arquivos de jogo que o launcher baixou, como Counter-Strike 1.3, NextClient e skins. Sua própria instalação do Counter-Strike não é alterada."
+    ${EndIf}
+    ${If} $0 == 17
+      StrCpy $1 "1.6 Competitive のローカルデータも削除しますか？$\r$\n$\r$\nランチャーの設定、保存されたログイン、ランチャーがダウンロードしたゲームファイル (Counter-Strike 1.3、NextClient、スキンなど) が削除されます。ご自身でインストールした Counter-Strike は変更されません。"
+    ${EndIf}
+    ${If} $0 == 57
+      StrCpy $1 "क्या 1.6 Competitive का लोकल डेटा भी हटाना है?$\r$\n$\r$\nइससे लॉन्चर की सेटिंग्स, सेव किया गया साइन-इन और लॉन्चर द्वारा डाउनलोड की गई गेम फ़ाइलें, जैसे Counter-Strike 1.3, NextClient और स्किन, हट जाएँगी। आपका अपना Counter-Strike इंस्टॉलेशन नहीं बदला जाएगा।"
+    ${EndIf}
+    MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$1" IDNO +2
+    StrCpy $clearLocalData 1
+    SetSilent silent
+  ${EndIf}
+!macroend
+
+!macro customUnInstall
+  ${If} $clearLocalData == 1
+    ${If} $installMode == "all"
+      SetShellVarContext current
+    ${EndIf}
+    ; Not RMDir /r: NSIS follows directory junctions and would delete what they
+    ; point to. The launcher links models folders inside game copies this way.
+    ; cmd's rmdir removes a junction without entering it.
+    nsExec::Exec '"$SYSDIR\cmd.exe" /d /c rmdir /s /q "$APPDATA\${APP_PACKAGE_NAME}"'
+    Pop $0
+    nsExec::Exec '"$SYSDIR\cmd.exe" /d /c rmdir /s /q "$LOCALAPPDATA\${APP_PACKAGE_NAME}-updater"'
+    Pop $0
+    ${If} $installMode == "all"
+      SetShellVarContext all
+    ${EndIf}
+  ${EndIf}
+!macroend
+!endif
