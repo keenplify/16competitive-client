@@ -1398,6 +1398,8 @@ When working in this repository:
 
 Commit and push every release input to its repository's GitHub default branch before deploying. For this repository, build and publish from a clean main checkout. Fetch origin and verify that HEAD matches the remote default branch immediately before the build and deployment. Check the deployed revision. Preserve any production changes that the release would overwrite and reconcile them on the default branch first.
 
+Do not leave finished work uncommitted. Commit and push it to main when it is done, and always before anything that includes it is released. Never deploy while `git status` shows modified or untracked files, or while HEAD is behind origin. A shared local checkout may be stale and hold old drafts: start work from a fresh worktree of origin/main, and do not treat a checkout's uncommitted files as the current code.
+
 ## Agent notes and deploy window
 
 Shared agent notes live in the backend repository at `../16competitive/docs/agent-notes/README.md`. Read that index at the start of every session and write new or changed notes there, not only in a machine-local memory folder. If the backend repository is not checked out beside this one, say so and ask for it before deploying anything.
