@@ -78,6 +78,7 @@ import { registerWebPlayProtocol } from './web-play-protocol'
 import { launchDiscordGame } from './game/live-game-launch'
 import { parseLiveGameLink, parseWebHelperCheckLink, parseWebHelperLink } from '../shared/web-helper-link'
 import { ADMIN_DEMO_CHANNELS } from '../shared/admin-demos'
+import { decideAdminReview, getAdminReview, listAdminReview, reverseAdminBan } from './admin-review'
 import { listAdminDemos, watchAdminDemo, watchMatchDemo } from './admin-demos'
 import { app, dialog, shell, BrowserWindow, ipcMain, screen, type WebContents } from 'electron'
 import { installLauncherDisplayScale, launcherZoomFactor } from './launcher-display-scale'
@@ -928,6 +929,18 @@ app.whenReady().then(async () => {
   )
   ipcMain.handle(ADMIN_DEMO_CHANNELS.list, (_, page: unknown) => listAdminDemos(page))
   ipcMain.handle(ADMIN_DEMO_CHANNELS.watch, (_, id: unknown) => watchAdminDemo(id))
+  ipcMain.handle(ADMIN_DEMO_CHANNELS.reviewList, (_, filters: unknown) => listAdminReview(filters))
+  ipcMain.handle(ADMIN_DEMO_CHANNELS.reviewDetail, (_, playerId: unknown) =>
+    getAdminReview(playerId)
+  )
+  ipcMain.handle(
+    ADMIN_DEMO_CHANNELS.decide,
+    (_, playerId: unknown, status: unknown, note: unknown) =>
+      decideAdminReview(playerId, status, note)
+  )
+  ipcMain.handle(ADMIN_DEMO_CHANNELS.reverseBan, (_, playerId: unknown, note: unknown) =>
+    reverseAdminBan(playerId, note)
+  )
   ipcMain.handle(AUTH_CHANNELS.login, (_, credentials: unknown) =>
     withClientTelemetry(authenticate('login', credentials))
   )

@@ -1,73 +1,51 @@
+import type { JSX } from 'react'
+import { LoaderCircle, RefreshCw } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
+import { useTranslation } from '../i18n/i18n'
 import { useAdminDemosStore } from './admin-demos.store'
-export function AdminDemosPage(): React.JSX.Element {
-  const state = useAdminDemosStore()
+import { ReviewDetailPanel } from './ReviewDetail'
+import { ReviewQueue } from './ReviewQueue'
+
+/** Demo review for administrators: the anti-cheat queue, each player's evidence and demos, and the decision. */
+export function AdminDemosPage(): JSX.Element {
+  const { t } = useTranslation()
+  const { allowed, loading, error, load } = useAdminDemosStore()
   return (
-    <section className="admin-demos-page mx-auto max-w-5xl space-y-4 p-6 text-white">
-      <h1 className="text-2xl font-bold">Admin demos</h1>
-      <p className="text-sm text-white/60">
-        Watch retained anti-cheat recordings in Counter-Strike. Close CS before starting playback.
-        Playback is unavailable while queued or in a match.
-      </p>
-      <Button
-        disabled={state.loading || !!state.watching}
-        onClick={() => void state.load(state.page)}
-      >
-        Refresh
-      </Button>
-      {state.error && (
-        <p role="alert" className="text-red-300">
-          {state.error}
-        </p>
-      )}
-      {state.message && <p role="status">{state.message}</p>}
-      {!state.allowed ? (
-        <p>Administrator access required.</p>
-      ) : (
-        <>
-          {state.loading ? (
-            <p>Loading demos…</p>
-          ) : !state.rows.length ? (
-            <p>No retained demos yet.</p>
+    <section className="admin-demos-page mx-auto max-w-7xl space-y-4 p-6 text-white">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-3xl">
+          <h1 className="text-2xl font-bold">{t('adminReview.title')}</h1>
+          <p className="mt-1 text-sm text-white/60">{t('adminReview.intro')}</p>
+        </div>
+        <Button
+          variant="secondary"
+          className="w-36 gap-2"
+          disabled={loading}
+          onClick={() => void load()}
+        >
+          {loading ? (
+            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
           ) : (
-            state.rows.map((row) => (
-              <article
-                key={row.id}
-                className="flex items-center justify-between gap-4 border border-white/15 p-4"
-              >
-                <div>
-                  <h2 className="font-bold">{row.username}</h2>
-                  <p className="text-sm text-white/60">
-                    {new Date(row.requestedAt).toLocaleString()} · {row.status}
-                    {row.sizeBytes ? ` · ${(row.sizeBytes / 1048576).toFixed(1)} MB` : ''}
-                  </p>
-                  <p className="text-xs text-white/50">Match {row.matchId}</p>
-                </div>
-                <Button
-                  disabled={row.status !== 'READY' || !!state.watching}
-                  onClick={() => void state.watch(row.id)}
-                >
-                  {state.watching === row.id ? 'Preparing…' : 'Watch demo'}
-                </Button>
-              </article>
-            ))
+            <RefreshCw className="size-4" aria-hidden="true" />
           )}
-          <div className="flex gap-3">
-            <Button
-              disabled={state.page <= 1 || state.loading || !!state.watching}
-              onClick={() => void state.load(state.page - 1)}
-            >
-              Previous
-            </Button>
-            <span>Page {state.page}</span>
-            <Button
-              disabled={!state.hasMore || state.loading || !!state.watching}
-              onClick={() => void state.load(state.page + 1)}
-            >
-              Next
-            </Button>
+          {t('adminReview.refresh')}
+        </Button>
+      </header>
+      {/* Reserved line so an error never pushes the review down. */}
+      <p role="alert" className="min-h-5 text-sm text-red-300">
+        {error}
+      </p>
+      {!allowed ? (
+        <p className="text-white/70">
+          {loading ? t('adminReview.loading') : t('adminReview.noAccess')}
+        </p>
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
+          <div className="lg:sticky lg:top-4 lg:h-[calc(100vh-12rem)]">
+            <ReviewQueue />
           </div>
-        </>
+          <ReviewDetailPanel />
+        </div>
       )}
     </section>
   )
