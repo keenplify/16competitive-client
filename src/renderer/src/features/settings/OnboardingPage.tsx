@@ -76,6 +76,10 @@ export function OnboardingPage(): JSX.Element {
   const [referralInput, setReferralInput] = useState('')
   const savedPath = useGameSettingsStore((state) => state.savedPath)
   const clientType = useGameSettingsStore((state) => state.clientType)
+  const nextClientFork = useGameSettingsStore((state) => state.nextClientFork)
+  // The launcher installs pNextClient; a NextClient folder the player chose keeps its own name.
+  const clientName = (type: keyof typeof clientLabel): string =>
+    type === 'nextclient' && nextClientFork ? 'pNextClient for CS 1.6' : clientLabel[type]
   const platform = useGameSettingsStore((state) => state.platform)
   const status = useGameSettingsStore((state) => state.status)
   const error = useGameSettingsStore((state) => state.error)
@@ -271,8 +275,8 @@ export function OnboardingPage(): JSX.Element {
             {step === 'installation' && (
               <div className="space-y-4">
                 <InstallationSummary
-                  title={clientType ? clientLabel[clientType] : 'No installation selected'}
-                  detail={savedPath && clientType === 'nextclient' ? t('nextInstall.managed') : undefined}
+                  title={clientType ? clientName(clientType) : 'No installation selected'}
+                  detail={savedPath && clientType === 'nextclient' && nextClientFork ? t('nextInstall.managed') : undefined}
                   path={savedPath ?? 'Steam CS 1.6 is recommended. Select the folder containing your game.'}
                   selected={!!savedPath}
                 />
@@ -317,7 +321,7 @@ export function OnboardingPage(): JSX.Element {
                   {platform === 'win32' && !(clientType === 'nextclient' && savedPath) && (
                     <div className="border border-white/10 bg-white/2 p-4">
                       <p className="text-sm font-semibold">
-                        NextClient{' '}
+                        pNextClient{' '}
                         <span className="ml-1 text-[10px] font-bold tracking-wide text-neutral-400 uppercase">
                           Windows only
                         </span>
@@ -481,7 +485,7 @@ export function OnboardingPage(): JSX.Element {
                       : games === 'both'
                         ? t('gameSetup.both')
                         : clientType
-                          ? clientLabel[clientType]
+                          ? clientName(clientType)
                           : 'Counter-Strike 1.6'}
                   </span>
                 </div>

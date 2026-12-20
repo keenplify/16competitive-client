@@ -53,6 +53,8 @@ export interface GameSettings {
   setupCompleted: boolean
   setupMode: SetupMode | null
   clientType: ClientType | null
+  /** True when the selected NextClient is the pNextClient copy the launcher installed. */
+  nextClientFork?: boolean
   platform: 'win32' | 'linux' | 'darwin' | 'other'
 }
 

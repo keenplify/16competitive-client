@@ -60,6 +60,7 @@ interface GameSettingsState {
   setupCompleted: boolean
   setupMode: SetupMode | null
   clientType: ClientType | null
+  nextClientFork: boolean
   platform: 'win32' | 'linux' | 'darwin' | 'other'
   nextClientInstallStatus: NextClientInstallStatus
   nextClientInstallProgress: NextClientInstallProgress | null
@@ -101,6 +102,7 @@ const selectedInstallation = (settings: GameSettings) => ({
   setupCompleted: settings.setupCompleted,
   setupMode: settings.setupMode,
   clientType: settings.clientType,
+  nextClientFork: settings.nextClientFork === true,
   platform: settings.platform
 })
 
@@ -151,6 +153,7 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
   setupCompleted: false,
   setupMode: null,
   clientType: null,
+  nextClientFork: false,
   platform: 'other',
   nextClientInstallStatus: 'idle',
   nextClientInstallProgress: null,
@@ -360,6 +363,7 @@ export const useGameSettingsStore = create<GameSettingsState>((set, get) => ({
         setupCompleted: settings.setupCompleted,
         setupMode: settings.setupMode,
         clientType: settings.clientType,
+        nextClientFork: settings.nextClientFork === true,
         nextClientIntegrationEnabled: settings.nextClientIntegrationEnabled,
         playerPingKey: settings.playerPingKey,
         fastSwitchEnabled: settings.fastSwitchEnabled,

@@ -96,30 +96,35 @@ export function LegacyGameSettings({
         )}
         {showChoices ? (
           <>
-            <div className={twMerge('grid gap-3', canInstall && 'sm:grid-cols-2')}>
-              {canInstall && (
-                <Button variant="secondary" disabled={busy} onClick={() => void select('install')}>
+            {/* Downloading is the usual path; choosing an existing folder is the
+                fallback, shown as a link like the 1.6 step's secondary actions. */}
+            {canInstall && (
+              <>
+                <Button variant="secondary" className="h-12 w-full gap-2 text-base" disabled={busy} onClick={() => void select('install')}>
                   {status === 'installing' ? (
-                    <LoaderCircle className="mr-2 size-4 animate-spin" aria-hidden />
+                    <LoaderCircle className="size-5 animate-spin" aria-hidden />
                   ) : (
-                    <Download className="mr-2 size-4" aria-hidden />
+                    <Download className="size-5" aria-hidden />
                   )}
                   {t('legacy.downloadGame')}
                 </Button>
-              )}
-              <Button variant="secondary" disabled={busy} onClick={() => void select('choose')}>
-                {status === 'choosing' ? (
-                  <LoaderCircle className="mr-2 size-4 animate-spin" aria-hidden />
-                ) : (
-                  <FolderOpen className="mr-2 size-4" aria-hidden />
-                )}
-                {t('legacy.choose')}
-              </Button>
-            </div>
-            {canInstall && (
-              <p className="text-xs leading-5 text-neutral-400">{t('legacy.installHelp')}</p>
+                <p className="text-xs leading-5 text-neutral-400">{t('legacy.installHelp')}</p>
+                {locationOption}
+              </>
             )}
-            {locationOption}
+            <Button
+              variant={canInstall ? 'ghost' : 'secondary'}
+              className={canInstall ? 'h-8 gap-2 px-0 text-sky-300' : 'w-full gap-2'}
+              disabled={busy}
+              onClick={() => void select('choose')}
+            >
+              {status === 'choosing' ? (
+                <LoaderCircle className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <FolderOpen className="size-4" aria-hidden />
+              )}
+              {t('legacy.choose')}
+            </Button>
           </>
         ) : (
           <Button

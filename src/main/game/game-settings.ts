@@ -9,7 +9,7 @@ import { app, dialog } from 'electron'
 import { chmod, mkdir, open, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { replaceLiveSessionFile } from './live-session-file'
 import { findInstallation } from './installation-search'
-import { competitiveNextClient } from './competitive-nextclient'
+import { competitiveNextClient, installedForkRelease } from './competitive-nextclient'
 import { githubForkReleases } from './nextclient-fork-release'
 import { pairedForkOriginal } from './windows-nextclient-installation'
 import { basename, dirname, isAbsolute, join, normalize } from 'node:path'
@@ -437,6 +437,12 @@ const buildSettings = async (
         ? 'steam'
         : 'standalone'
     : null,
+  // Only a copy the launcher installed records its pNextClient release; a folder the
+  // player chose may hold upstream NextClient, which is accepted as it is.
+  nextClientFork:
+    process.platform === 'win32' && cs16ExecutablePath !== null
+      ? (await installedForkRelease(dirname(cs16ExecutablePath)).catch(() => null)) !== null
+      : false,
   platform:
     process.platform === 'win32' || process.platform === 'linux' || process.platform === 'darwin'
       ? process.platform
