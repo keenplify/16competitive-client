@@ -22,6 +22,9 @@ import { ChoiceCard } from '../../components/ui/ChoiceCard'
 import { SetupCard } from '../../components/ui/SetupCard'
 import { TextField } from '../../components/ui/TextField'
 import { useAuthStore } from '../auth/auth.store'
+import emailCopy from '../auth/email-copy.json'
+import { deferEmail, useEmailStore } from '../auth/email.store'
+import { VerifyForm } from '../auth/EmailPrompt'
 import { useNavigationStore } from '../navigation/navigation.store'
 import { useGameSettingsStore } from './game-settings.store'
 import { GoldsrcSettings } from './GoldsrcSettings'
@@ -35,7 +38,12 @@ const clientLabel = {
 } as const
 
 export function OnboardingPage(): JSX.Element {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const emailText = emailCopy[language]
+  const emailOwner = useEmailStore((state) => state.owner)
+  const emailData = useEmailStore((state) => state.data)
+  const emailPending = useEmailStore((state) => state.open && !!state.data)
+  const emailBusy = useEmailStore((state) => state.busy)
   const transfer = useCommunityMembershipStore((state) => state.pending)
   const transferAccount = useCommunityMembershipStore((state) => state.accountId)
   const transferLoading = useCommunityMembershipStore((state) => state.loading)
@@ -99,6 +107,12 @@ export function OnboardingPage(): JSX.Element {
 
   useEffect(() => () => cancelNextClientDetection(), [cancelNextClientDetection])
 
+  // Email verification is a setup step here, so its dialog waits until setup closes.
+  useEffect(() => {
+    useEmailStore.setState({ inline: true })
+    return () => useEmailStore.setState({ inline: false })
+  }, [])
+
   useEffect(() => {
     let current = true
     void window.api.legacyGame
@@ -131,6 +145,11 @@ export function OnboardingPage(): JSX.Element {
     legacy: t('legacy.title'),
     appearance: t('theme.title'),
     preferences: 'Make it yours',
+    email: emailData?.verified
+      ? emailData.googleReward
+        ? emailText.googleReward
+        : emailText.prefs
+      : emailText.title,
     referral: 'Have a referral code?',
     community: t('community.title'),
     review: 'Ready to play'
@@ -145,6 +164,7 @@ export function OnboardingPage(): JSX.Element {
     appearance: t('theme.description'),
     preferences:
       'Choose how much of the 1.6 Competitive experience to enable. You can change features later in Settings.',
+    email: emailData?.verified ? '' : emailText.reward,
     referral:
       'If a friend invited you, enter their code once. You both receive rewards. You can also skip this step.',
     community: t('community.transferDescription'),
@@ -175,12 +195,17 @@ export function OnboardingPage(): JSX.Element {
     ...(games !== 'cs16' ? ['legacy' as const] : []),
     'appearance',
     'preferences',
+    ...(emailPending || step === 'email' ? ['email' as const] : []),
     ...(hasTransfer || step === 'community' ? ['community' as const] : []),
     ...(referralAlreadyUsed ? [] : ['referral' as const]),
     'review'
   ] as const
   const stepNumber = steps.indexOf(step) + 1
-  const afterPreferences = hasTransfer ? 'community' : referralAlreadyUsed ? 'review' : 'referral'
+  const afterEmail = hasTransfer ? 'community' : referralAlreadyUsed ? 'review' : 'referral'
+  const afterPreferences = emailPending ? 'email' : afterEmail
+  const leaveEmail = (): void => {
+    if (useOnboardingStore.getState().step === 'email') setStep(afterEmail)
+  }
   useEffect(() => {
     if (step === 'review' && hasTransfer) setStep('community')
     if (
@@ -403,6 +428,14 @@ export function OnboardingPage(): JSX.Element {
               </div>
             )}
 
+            {step === 'email' && emailData && (
+              <VerifyForm
+                key={emailOwner}
+                owner={emailOwner}
+                initialEmail={emailData.email ?? ''}
+                onDone={leaveEmail}
+              />
+            )}
             {step === 'community' && (
               <CommunityTransferPrompt
                 onAnswered={() => setStep(referralAlreadyUsed ? 'review' : 'referral')}
@@ -507,7 +540,7 @@ export function OnboardingPage(): JSX.Element {
               <Button
                 variant="ghost"
                 className="w-28 border border-white/10"
-                disabled={busy || referralBusy || transferBusy}
+                disabled={busy || referralBusy || transferBusy || (step === 'email' && emailBusy)}
                 onClick={() => setStep(steps[Math.max(0, steps.indexOf(step) - 1)])}
               >
                 {t('gameSetup.back')}
@@ -566,6 +599,18 @@ export function OnboardingPage(): JSX.Element {
                   <span className="size-4" aria-hidden="true" />
                 )}
                 Continue
+              </Button>
+            ) : step === 'email' ? (
+              <Button
+                variant="ghost"
+                className="flex-1 border border-white/10"
+                disabled={emailBusy}
+                onClick={() => {
+                  if (emailOwner) deferEmail(emailOwner)
+                  leaveEmail()
+                }}
+              >
+                {emailText.later}
               </Button>
             ) : step === 'community' ? null : step === 'referral' ? (
               <Button

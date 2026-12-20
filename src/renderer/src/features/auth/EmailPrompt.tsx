@@ -7,7 +7,7 @@ import type { EmailPreferenceAction } from '../../../../shared/email-preference'
 import { useAuthStore } from './auth.store'
 import { useTranslation } from '../i18n/i18n'
 import { usePartnerBrandingStore } from "../partner-branding/partner-branding.store"
-import { loadEmail, useEmailStore } from './email.store'
+import { deferEmail, loadEmail, useEmailStore } from './email.store'
 import copy from './email-copy.json'
 
 type Copy = (typeof copy)['en']
@@ -39,51 +39,67 @@ async function submit(action: EmailPreferenceAction, text: Copy, owner: string):
   return ok
 }
 
-function VerifyDialog({ owner, initialEmail }: { owner: string; initialEmail: string }): JSX.Element {
+interface VerifyFormProps {
+  owner: string
+  initialEmail: string
+  /** Shown in the dialog only; client setup offers its own "Not now". */
+  onLater?: () => void
+  /** Called after the email is verified or the marketing choice is saved. */
+  onDone?: () => void
+}
+
+export function VerifyForm({ owner, initialEmail, onLater, onDone }: VerifyFormProps): JSX.Element {
   const text = copy[useTranslation().language]
   const data = useEmailStore(s => s.data)
+  const busy = useEmailStore(s => s.busy)
   const [email, setEmail] = useState(initialEmail)
   const [editing, setEditing] = useState(!initialEmail)
   const [sent, setSent] = useState(false)
   const [code, setCode] = useState('')
   const [marketing, setMarketing] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const close = (): void => {
+  const run = async (action: EmailPreferenceAction): Promise<boolean> => {
+    useEmailStore.setState({ busy: true })
+    const ok = await submit(action, text, owner)
+    useEmailStore.setState({ busy: false })
+    if (ok && action.action !== 'send') onDone?.()
+    return ok
+  }
+  const later = onLater && <Button type="button" variant="ghost" disabled={busy} onClick={onLater}>{text.later}</Button>
+  return data?.verified ? <div className="space-y-4">
+    <p>{text.question}</p>
+    <p className="text-sm text-neutral-300">{text.marketing}</p>
+    <div className="flex flex-wrap justify-end gap-2">
+      {later}
+      {[false, true].map(enabled => <Button key={String(enabled)} disabled={busy} variant={enabled ? 'primary' : 'ghost'}
+        onClick={() => void run({ action: 'marketing', enabled })}>{enabled ? text.yes : text.no}</Button>)}
+    </div>
+  </div> : <form className="space-y-4" onSubmit={async event => {
+    event.preventDefault()
     if (busy) return
-    sessionStorage.setItem(`email-later:${owner}`, '1')
-    useEmailStore.setState({ open: false })
+    if (await run(sent ? { action: 'verify', email: email.trim(), code, marketing } : { action: 'send', email: email.trim() })) {
+      setSent(true); setEditing(false)
+    }
+  }}>
+    <TextField id="verification-email" label={text.email} type="email" autoComplete="email" value={email} required maxLength={254}
+      readOnly={!editing} disabled={busy} onChange={event => setEmail(event.target.value)} />
+    {!editing && <Button type="button" variant="ghost" disabled={busy} onClick={() => { setEditing(true); setSent(false); setCode('') }}>{text.change}</Button>}
+    {sent && <TextField id="verification-code" label={text.code} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} />}
+    <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={marketing} disabled={busy} onChange={e => setMarketing(e.target.checked)} />{text.marketing}</label>
+    <div className="flex justify-end gap-2">{later}
+      <Button type="submit" disabled={busy}>{sent ? text.verify : text.send}</Button></div>
+  </form>
+}
+
+function VerifyDialog({ owner, initialEmail }: { owner: string; initialEmail: string }): JSX.Element {
+  const text = copy[useTranslation().language]
+  const data = useEmailStore(s => s.data)
+  const close = (): void => {
+    if (!useEmailStore.getState().busy) deferEmail(owner)
   }
   return <ModalDialog open onClose={close} vguiTitlebar={false} labelledBy="email-prompt-title" className="max-w-md bg-neutral-900 p-5 text-neutral-100">
     <h2 id="email-prompt-title" className="text-xl font-semibold">{data?.verified ? (data.googleReward ? text.googleReward : text.prefs) : text.title}</h2>
-    {data?.verified ? <div className="mt-3 space-y-4">
-      <p>{text.question}</p>
-      <p className="text-sm text-neutral-300">{text.marketing}</p>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" disabled={busy} onClick={close}>{text.later}</Button>
-        {[false, true].map(enabled => <Button key={String(enabled)} disabled={busy} variant={enabled ? 'primary' : 'ghost'} onClick={async () => {
-          setBusy(true)
-          await submit({ action: 'marketing', enabled }, text, owner)
-          setBusy(false)
-        }}>{enabled ? text.yes : text.no}</Button>)}
-      </div>
-    </div> : <>
-    <p className="mb-5 mt-1 text-sm text-neutral-300">{text.reward}</p>
-    <form className="space-y-4" onSubmit={async event => {
-      event.preventDefault()
-      if (busy) return
-      setBusy(true)
-      const ok = await submit(sent ? { action: 'verify', email: email.trim(), code, marketing } : { action: 'send', email: email.trim() }, text, owner)
-      if (ok) { setSent(true); setEditing(false) }
-      setBusy(false)
-    }}>
-      <TextField id="verification-email" label={text.email} type="email" autoComplete="email" value={email} required maxLength={254}
-        readOnly={!editing} disabled={busy} onChange={event => setEmail(event.target.value)} />
-      {!editing && <Button type="button" variant="ghost" disabled={busy} onClick={() => { setEditing(true); setSent(false); setCode('') }}>{text.change}</Button>}
-      {sent && <TextField id="verification-code" label={text.code} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} />}
-      <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={marketing} disabled={busy} onChange={e => setMarketing(e.target.checked)} />{text.marketing}</label>
-      <div className="flex justify-end gap-2"><Button type="button" variant="ghost" disabled={busy} onClick={close}>{text.later}</Button>
-        <Button type="submit" disabled={busy}>{sent ? text.verify : text.send}</Button></div>
-    </form></>}
+    {!data?.verified && <p className="mb-5 mt-1 text-sm text-neutral-300">{text.reward}</p>}
+    <div className={data?.verified ? 'mt-3' : undefined}><VerifyForm owner={owner} initialEmail={initialEmail} onLater={close} /></div>
   </ModalDialog>
 }
 
@@ -93,7 +109,7 @@ export function EmailPrompt({ partnerOnly }: { partnerOnly: boolean }): JSX.Elem
   const owner = allowed && session && !session.player.requiresUsernameSetup && !session.partnerLogin && !partnerOnly ? `${session.player.id}/${session.expiresAt}` : ''
   const state = useEmailStore()
   useEffect(() => { void loadEmail(owner, true) }, [owner])
-  return owner && owner === state.owner && state.open && state.data
+  return owner && owner === state.owner && state.open && !state.inline && state.data
     ? <VerifyDialog key={owner} owner={owner} initialEmail={state.data.email ?? ''} /> : null
 }
 

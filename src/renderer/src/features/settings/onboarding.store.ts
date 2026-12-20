@@ -7,6 +7,7 @@ type OnboardingStep =
   | 'legacy'
   | 'appearance'
   | 'preferences'
+  | 'email'
   | 'community'
   | 'referral'
   | 'review'
