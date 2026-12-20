@@ -19,7 +19,7 @@ function useMatchModeFormat(matchId: string, mode: MatchmakingMode): ModeFormat 
   const customRoom = useMatchmakingStore(
     (state) => state.match?.matchId === matchId && state.match.isCustomRoom === true
   )
-  // Custom rooms play MR15 unless they chose race to 30; matchmaking itself is MR12.
+  // Custom rooms play MR12 like matchmaking unless they chose race to 30.
   const halfRounds = room?.halfRounds ?? (room || customRoom ? 15 : undefined)
   const winter = useMatchmakingStore(
     (state) => state.match?.matchId === matchId && ffaPool(state.match.mapId) === 'winter_ffa'

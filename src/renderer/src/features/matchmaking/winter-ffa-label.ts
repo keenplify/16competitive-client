@@ -5,7 +5,7 @@ import type {
 } from '../../../../shared/custom-games'
 import type { FormatNameKey, MatchmakingMap } from '../../../../shared/matchmaking'
 
-/** A room's mode as the picker shows it: team modes split into MR15 and race to 30. */
+/** A room's mode as the picker shows it: team modes split into MR12 and race to 30. */
 export type RoomModeChoice =
   CustomGameMode | 'winter_ffa' | Extract<FormatNameKey, `${string}_race30`>
 type TeamMode = 'unrated' | 'cs13_3v3'
@@ -34,7 +34,7 @@ export function roomModeChoice(
   mapId: string,
   halfRounds?: CustomHalfRounds
 ): RoomModeChoice {
-  // A room still reporting the retired MR12 plays MR15 once its node is updated.
+  // A room still reporting the retired MR12 value is the plain format.
   if (halfRounds === 30 && isTeamMode(mode)) return `${mode}_race30`
   return mode === 'ffa' ? ffaPool(mapId) : mode
 }

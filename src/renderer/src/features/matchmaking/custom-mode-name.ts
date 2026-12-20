@@ -27,5 +27,6 @@ export function customModeName(
   const half = roomHalfRounds(choice)
   const label = translate(customModeLabel(choice))
   if (half === 30) return `${label} · ${translate('modeExplainer.raceTag', { target: 30 })}`
-  return half ? `${label} · MR${half}` : label
+  // A plain room plays MR12 like the queue; 15 is only the format's stored value.
+  return half ? `${label} · MR12` : label
 }

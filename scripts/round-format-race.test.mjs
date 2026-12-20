@@ -17,7 +17,7 @@ test('race to 30 swaps when either team reaches 15 wins and has no overtime', ()
   assert.equal(modeFormat('arena', { halfRounds: 30 }).roundsToWin, 9)
 })
 
-test('a saved MR12 room choice from before its retirement loads as MR15', async () => {
+test('a saved MR12 room choice from before its retirement loads as the plain room', async () => {
   const store = new Map()
   globalThis.localStorage = {
     getItem: (key) => store.get(key) ?? null,
@@ -35,7 +35,7 @@ test('a saved MR12 room choice from before its retirement loads as MR15', async 
   }
 })
 
-test('matchmaking is MR12 while custom rooms keep MR15', () => {
+test('matchmaking and plain custom rooms are MR12', () => {
   for (const mode of ['3v3', '5v5', 'unrated', 'cs13_3v3', 'cs13_1v1'])
     assert.deepEqual(modeFormat(mode), {
       kind: 'halves',
@@ -47,8 +47,8 @@ test('matchmaking is MR12 while custom rooms keep MR15', () => {
     })
   for (const mode of ['unrated', 'cs13_3v3']) {
     const room = modeFormat(mode, { halfRounds: 15 })
-    assert.equal(room.halfRounds, 15)
-    assert.equal(room.roundsToWin, 16)
+    assert.equal(room.halfRounds, 12)
+    assert.equal(room.roundsToWin, 13)
     assert.equal(room.overtimeHalfRounds, 3)
   }
 })

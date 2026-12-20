@@ -39,7 +39,10 @@ const ROUNDS_TO_WIN: Partial<Record<MatchmakingMode, number>> = {
 const FFA_TARGET = 50
 const WINTER_FFA_TARGET = 30
 
-/** Custom team rooms may choose race to 30 (12 is the retired MR12); `winter` marks a Winter FFA map. */
+/**
+ * Custom team rooms may choose race to 30; their plain format (15, or 12 from older
+ * backends) plays MR12 like the queue since 2026-12-21. `winter` marks a Winter FFA map.
+ */
 export function modeFormat(
   mode: MatchmakingMode,
   options: { halfRounds?: 12 | 15 | 30; winter?: boolean } = {}
@@ -58,10 +61,7 @@ export function modeFormat(
       pickupsOnly: false,
       race: true
     }
-  const roundsToWin =
-    options.halfRounds && !arena && ROUNDS_TO_WIN[mode]
-      ? options.halfRounds + 1
-      : ROUNDS_TO_WIN[mode]
+  const roundsToWin = ROUNDS_TO_WIN[mode]
   return roundsToWin
     ? {
         kind: 'halves',
