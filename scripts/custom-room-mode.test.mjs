@@ -326,3 +326,46 @@ test('CS 1.3 defaults to Race to 30 and respects a saved MR15 choice', async () 
     assert.equal(h.submitted[0].halfRounds, saved ? 15 : 30)
   }
 })
+
+test('a plain room shows its own community room name, else the queue name', async () => {
+  const matchmaking = await import('../src/shared/matchmaking.ts')
+  const source = ts.transpileModule(
+    await readFile(
+      new URL('../src/renderer/src/features/matchmaking/custom-mode-name.ts', import.meta.url),
+      'utf8'
+    ),
+    { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }
+  ).outputText
+  const context = vm.createContext({})
+  const dependencies = {
+    '../../../../shared/matchmaking': matchmaking,
+    './winter-ffa-label': roomModeHelpers
+  }
+  const module = new vm.SourceTextModule(source, { context })
+  await module.link(
+    (name) =>
+      new vm.SyntheticModule(
+        Object.keys(dependencies[name]),
+        function () {
+          for (const [key, value] of Object.entries(dependencies[name])) this.setExport(key, value)
+        },
+        { context }
+      )
+  )
+  await module.evaluate()
+  const { customModeName } = module.namespace
+  const t = (key, params) =>
+    key === 'modeExplainer.raceTag' ? `Race to ${params.target}` : key.split('.').at(-1)
+  const choices = ['cs13_3v3', 'cs13_3v3_race30']
+  try {
+    matchmaking.setCommunityModeNames({ cs13_3v3: 'PUB' })
+    assert.equal(customModeName('cs13_3v3', t, choices), 'PUB')
+    matchmaking.setCommunityModeNames({ cs13_3v3: 'PUB', cs13_3v3_room: 'Race to 13' })
+    assert.equal(customModeName('cs13_3v3', t, choices), 'Race to 13')
+    assert.equal(customModeName('cs13_3v3_race30', t, choices), 'cs13_3v3 · Race to 30')
+    matchmaking.setCommunityModeNames({ cs13_3v3_room: 'Scrim', cs13_3v3_race30: 'Scrim' })
+    assert.equal(customModeName('cs13_3v3', t, choices), 'Scrim · cs13_3v3')
+  } finally {
+    matchmaking.setCommunityModeNames({})
+  }
+})

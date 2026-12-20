@@ -3,14 +3,25 @@ import { customModeLabel, roomHalfRounds, type RoomModeChoice } from './winter-f
 
 type ModeNameKey = ReturnType<typeof customModeLabel> | 'modeExplainer.raceTag'
 
+/**
+ * The community's own name for a room choice. A plain Casual or Legacy 1.3 room
+ * uses its room name when the community set one, else the queue's name.
+ */
+function communityRoomName(choice: RoomModeChoice): string | undefined {
+  if (choice === 'winter_ffa') return undefined
+  const roomName =
+    choice === 'unrated' || choice === 'cs13_3v3' ? communityModeName(`${choice}_room`) : undefined
+  return roomName ?? communityModeName(choice)
+}
+
 /** A room mode's name: the community's own name when it set one, else the translation. */
 export function customModeName(
   choice: RoomModeChoice,
   translate: (key: ModeNameKey, params?: { target: number }) => string,
   choices: readonly RoomModeChoice[] = []
 ): string {
-  const name = choice === 'winter_ffa' ? undefined : communityModeName(choice)
-  if (name && choices.some((other) => other !== choice && communityModeName(other) === name))
+  const name = communityRoomName(choice)
+  if (name && choices.some((other) => other !== choice && communityRoomName(other) === name))
     return `${name} · ${translate(customModeLabel(choice))}`
   if (name) return name
   const half = roomHalfRounds(choice)

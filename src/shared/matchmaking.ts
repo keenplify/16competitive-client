@@ -104,8 +104,16 @@ export const preferredCs16RankedMode = (available: readonly string[]): Cs16Ranke
 export const isRankedBotSessionMode = (warmupMode: unknown, queuedMode?: unknown): boolean =>
   isCs16RankedMode(warmupMode) && (queuedMode == null || queuedMode === warmupMode)
 
-/** Custom-room format names; display settings only, never queue or map pool mode IDs. */
-export const FORMAT_NAME_KEYS = ['unrated_race30', 'cs13_3v3_race30'] as const
+/**
+ * Custom-room format names; display settings only, never queue or map pool mode IDs.
+ * `<mode>_room` names the plain room apart from the queue, `<mode>_race30` the Race to 30 room.
+ */
+export const FORMAT_NAME_KEYS = [
+  'unrated_room',
+  'cs13_3v3_room',
+  'unrated_race30',
+  'cs13_3v3_race30'
+] as const
 export type FormatNameKey = (typeof FORMAT_NAME_KEYS)[number]
 export const isFormatNameKey = (mode: string): mode is FormatNameKey =>
   (FORMAT_NAME_KEYS as readonly string[]).includes(mode)

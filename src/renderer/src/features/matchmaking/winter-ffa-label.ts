@@ -6,7 +6,8 @@ import type {
 import type { FormatNameKey, MatchmakingMap } from '../../../../shared/matchmaking'
 
 /** A room's mode as the picker shows it: team modes split into MR15 and race to 30. */
-export type RoomModeChoice = CustomGameMode | 'winter_ffa' | FormatNameKey
+export type RoomModeChoice =
+  CustomGameMode | 'winter_ffa' | Extract<FormatNameKey, `${string}_race30`>
 type TeamMode = 'unrated' | 'cs13_3v3'
 const isTeamMode = (mode: string): mode is TeamMode => mode === 'unrated' || mode === 'cs13_3v3'
 const winterMaps = new Set(['cs_office', 'aim_glacier', 'fy_iceworld2k', 'de_dust2_snow'])
