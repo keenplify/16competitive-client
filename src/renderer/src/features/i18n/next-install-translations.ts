@@ -11,7 +11,14 @@ export const nextInstallTranslations = {
     "nextInstall.downloading": "Downloading pNextClient…",
     "nextInstall.extracting": "Verifying and installing the game files…",
     "nextInstall.managed": "Managed game folder",
-    "nextInstall.retry": "Retry download"
+    "nextInstall.retry": "Retry download",
+    "nextInstall.slides": "pNextClient screenshots",
+    "nextInstall.slidePrevious": "Previous screenshot",
+    "nextInstall.slideNext": "Next screenshot",
+    "nextInstall.slideShow": "Show screenshot {{number}}",
+    "nextInstall.slideGameplay": "Built-in radar",
+    "nextInstall.slideRadar": "Radar settings",
+    "nextInstall.slideCrosshair": "Crosshair editor"
   },
   "ru": {
     "nextInstall.action": "Установить pNextClient",
@@ -25,7 +32,14 @@ export const nextInstallTranslations = {
     "nextInstall.downloading": "Загрузка pNextClient…",
     "nextInstall.extracting": "Проверка и установка файлов игры…",
     "nextInstall.managed": "Игровая папка лаунчера",
-    "nextInstall.retry": "Скачать ещё раз"
+    "nextInstall.retry": "Скачать ещё раз",
+    "nextInstall.slides": "Скриншоты pNextClient",
+    "nextInstall.slidePrevious": "Предыдущий скриншот",
+    "nextInstall.slideNext": "Следующий скриншот",
+    "nextInstall.slideShow": "Показать скриншот {{number}}",
+    "nextInstall.slideGameplay": "Встроенный радар",
+    "nextInstall.slideRadar": "Настройки радара",
+    "nextInstall.slideCrosshair": "Редактор прицела"
   },
   "tl": {
     "nextInstall.action": "I-install ang pNextClient",
@@ -39,7 +53,14 @@ export const nextInstallTranslations = {
     "nextInstall.downloading": "Dina-download ang pNextClient…",
     "nextInstall.extracting": "Sinusuri at ini-install ang mga file ng laro…",
     "nextInstall.managed": "Game folder ng launcher",
-    "nextInstall.retry": "I-download ulit"
+    "nextInstall.retry": "I-download ulit",
+    "nextInstall.slides": "Mga screenshot ng pNextClient",
+    "nextInstall.slidePrevious": "Nakaraang screenshot",
+    "nextInstall.slideNext": "Susunod na screenshot",
+    "nextInstall.slideShow": "Ipakita ang screenshot {{number}}",
+    "nextInstall.slideGameplay": "Built-in na radar",
+    "nextInstall.slideRadar": "Mga setting ng radar",
+    "nextInstall.slideCrosshair": "Editor ng crosshair"
   },
   "th": {
     "nextInstall.action": "ติดตั้ง pNextClient",
@@ -53,7 +74,14 @@ export const nextInstallTranslations = {
     "nextInstall.downloading": "กำลังดาวน์โหลด pNextClient…",
     "nextInstall.extracting": "กำลังตรวจสอบและติดตั้งไฟล์เกม…",
     "nextInstall.managed": "โฟลเดอร์เกมของตัวเปิดเกม",
-    "nextInstall.retry": "ดาวน์โหลดอีกครั้ง"
+    "nextInstall.retry": "ดาวน์โหลดอีกครั้ง",
+    "nextInstall.slides": "ภาพหน้าจอ pNextClient",
+    "nextInstall.slidePrevious": "ภาพก่อนหน้า",
+    "nextInstall.slideNext": "ภาพถัดไป",
+    "nextInstall.slideShow": "แสดงภาพที่ {{number}}",
+    "nextInstall.slideGameplay": "เรดาร์ในตัว",
+    "nextInstall.slideRadar": "การตั้งค่าเรดาร์",
+    "nextInstall.slideCrosshair": "ตัวแก้ไขเป้าเล็ง"
   },
   "id": {
     "nextInstall.action": "Instal pNextClient",
@@ -67,7 +95,14 @@ export const nextInstallTranslations = {
     "nextInstall.downloading": "Mengunduh pNextClient…",
     "nextInstall.extracting": "Memeriksa dan memasang berkas game…",
     "nextInstall.managed": "Folder game milik peluncur",
-    "nextInstall.retry": "Unduh ulang"
+    "nextInstall.retry": "Unduh ulang",
+    "nextInstall.slides": "Tangkapan layar pNextClient",
+    "nextInstall.slidePrevious": "Tangkapan layar sebelumnya",
+    "nextInstall.slideNext": "Tangkapan layar berikutnya",
+    "nextInstall.slideShow": "Tampilkan tangkapan layar {{number}}",
+    "nextInstall.slideGameplay": "Radar bawaan",
+    "nextInstall.slideRadar": "Pengaturan radar",
+    "nextInstall.slideCrosshair": "Editor crosshair"
   },
   "pt": {
     "nextInstall.action": "Instalar pNextClient",
@@ -81,7 +116,14 @@ export const nextInstallTranslations = {
     "nextInstall.downloading": "Baixando o pNextClient…",
     "nextInstall.extracting": "Verificando e instalando os arquivos do jogo…",
     "nextInstall.managed": "Pasta do jogo no launcher",
-    "nextInstall.retry": "Baixar novamente"
+    "nextInstall.retry": "Baixar novamente",
+    "nextInstall.slides": "Capturas de tela do pNextClient",
+    "nextInstall.slidePrevious": "Captura anterior",
+    "nextInstall.slideNext": "Próxima captura",
+    "nextInstall.slideShow": "Mostrar captura {{number}}",
+    "nextInstall.slideGameplay": "Radar integrado",
+    "nextInstall.slideRadar": "Configurações do radar",
+    "nextInstall.slideCrosshair": "Editor de mira"
   },
   "ja": {
     "nextInstall.action": "pNextClient をインストール",
@@ -95,7 +137,14 @@ export const nextInstallTranslations = {
     "nextInstall.downloading": "pNextClient をダウンロード中…",
     "nextInstall.extracting": "ゲームファイルを検証してインストール中…",
     "nextInstall.managed": "ランチャーのゲームフォルダー",
-    "nextInstall.retry": "再ダウンロード"
+    "nextInstall.retry": "再ダウンロード",
+    "nextInstall.slides": "pNextClient のスクリーンショット",
+    "nextInstall.slidePrevious": "前のスクリーンショット",
+    "nextInstall.slideNext": "次のスクリーンショット",
+    "nextInstall.slideShow": "スクリーンショット {{number}} を表示",
+    "nextInstall.slideGameplay": "内蔵レーダー",
+    "nextInstall.slideRadar": "レーダー設定",
+    "nextInstall.slideCrosshair": "クロスヘアエディター"
   },
   "hi": {
     "nextInstall.action": "pNextClient इंस्टॉल करें",
@@ -109,6 +158,13 @@ export const nextInstallTranslations = {
     "nextInstall.downloading": "pNextClient डाउनलोड हो रहा है…",
     "nextInstall.extracting": "गेम फ़ाइलों की जाँच और इंस्टॉलेशन हो रहा है…",
     "nextInstall.managed": "लॉन्चर का गेम फ़ोल्डर",
-    "nextInstall.retry": "फिर से डाउनलोड करें"
+    "nextInstall.retry": "फिर से डाउनलोड करें",
+    "nextInstall.slides": "pNextClient के स्क्रीनशॉट",
+    "nextInstall.slidePrevious": "पिछला स्क्रीनशॉट",
+    "nextInstall.slideNext": "अगला स्क्रीनशॉट",
+    "nextInstall.slideShow": "स्क्रीनशॉट {{number}} दिखाएँ",
+    "nextInstall.slideGameplay": "बिल्ट-इन रडार",
+    "nextInstall.slideRadar": "रडार सेटिंग्स",
+    "nextInstall.slideCrosshair": "क्रॉसहेयर एडिटर"
   }
 } as const

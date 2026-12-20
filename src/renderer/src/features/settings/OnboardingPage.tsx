@@ -20,6 +20,10 @@ import { useEffect, useState, type JSX } from 'react'
 import { Button } from '../../components/ui/Button'
 import { ChoiceCard } from '../../components/ui/ChoiceCard'
 import { SetupCard } from '../../components/ui/SetupCard'
+import { Slideshow } from '../../components/ui/Slideshow'
+import pNextGameplay from '../../assets/pnextclient/gameplay.webp'
+import pNextRadar from '../../assets/pnextclient/hud-radar.webp'
+import pNextCrosshair from '../../assets/pnextclient/crosshair.webp'
 import { TextField } from '../../components/ui/TextField'
 import { useAuthStore } from '../auth/auth.store'
 import emailCopy from '../auth/email-copy.json'
@@ -320,6 +324,18 @@ export function OnboardingPage(): JSX.Element {
                   </div>
                   {platform === 'win32' && !(clientType === 'nextclient' && savedPath) && (
                     <div className="border border-white/10 bg-white/2 p-4">
+                      <Slideshow
+                        className="mb-3"
+                        label={t('nextInstall.slides')}
+                        previousLabel={t('nextInstall.slidePrevious')}
+                        nextLabel={t('nextInstall.slideNext')}
+                        showLabel={(number) => t('nextInstall.slideShow', { number })}
+                        slides={[
+                          { src: pNextGameplay, caption: t('nextInstall.slideGameplay') },
+                          { src: pNextRadar, caption: t('nextInstall.slideRadar') },
+                          { src: pNextCrosshair, caption: t('nextInstall.slideCrosshair') }
+                        ]}
+                      />
                       <p className="text-sm font-semibold">
                         pNextClient{' '}
                         <span className="ml-1 text-[10px] font-bold tracking-wide text-neutral-400 uppercase">
