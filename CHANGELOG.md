@@ -6132,3 +6132,15 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Changes
 
 - No player-facing changes were provided.
+
+## v2026.1220.2 — 2026-12-20
+
+### Setup
+
+- Added pNextClient screenshots to the setup slideshow.
+- Added email verification as a setup step.
+- Improved the Counter-Strike 1.3 setup flow with clearer download and naming details.
+
+### Uninstalling
+
+- Windows users can now choose whether to delete local app data during uninstall.
