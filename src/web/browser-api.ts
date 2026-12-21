@@ -92,6 +92,14 @@ import {
 import type { NativeHelperSettings, NativeHelperSettingsRequest } from '../shared/native-helper-settings'
 import type { DailyQuestSnapshot } from '../shared/daily-quests'
 import { parseMatchStanding } from '../shared/leaderboard'
+import {
+  isMmrHistoryPlayerIds,
+  isMmrHistoryRange,
+  mmrHistoryExportPath,
+  mmrHistoryFile,
+  mmrHistoryPath,
+  parseMmrHistory
+} from '../shared/mmr-history'
 import type { FriendChatMessage, FriendSearchResult, FriendsSnapshot } from '../shared/friends'
 import type { GameSettings, SkinAssetSyncProgress } from '../shared/game-settings'
 import { DEFAULT_CROSSHAIR, parseNativeCrosshairConfig } from '../shared/crosshair'
@@ -1398,6 +1406,20 @@ const api: Window['api'] = {
     },
     getFeaturedLadder(): Promise<FeaturedRankedLadder> {
       return requestJson('/leaderboard/featured-ladder')
+    },
+    async getMmrHistory(range, playerIds) {
+      if (!isMmrHistoryRange(range) || !isMmrHistoryPlayerIds(playerIds)) {
+        throw new Error('Invalid MMR history request')
+      }
+      return parseMmrHistory(await requestJson<unknown>(mmrHistoryPath(range, playerIds)))
+    },
+    async downloadMmrHistory(range) {
+      if (!isMmrHistoryRange(range)) throw new Error('Invalid MMR history request')
+      const response = await fetch(new URL(mmrHistoryExportPath(range), currentApiOrigin()), {
+        signal: AbortSignal.timeout(60_000)
+      })
+      if (!response.ok) throw new Error(`MMR history download failed (${response.status})`)
+      return mmrHistoryFile(range, new Uint8Array(await response.arrayBuffer()))
     }
   },
 

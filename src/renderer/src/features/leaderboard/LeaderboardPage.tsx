@@ -2,13 +2,18 @@ import './leaderboard-placement.css'
 import { useCommunityLinks } from '../community/links'
 import { useTranslation } from '../i18n/i18n'
 import { useProfileStore } from '../profile/profile.store'
-import { Globe2, Map, Trophy } from 'lucide-react'
+import { Download, Globe2, Map, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useState, type JSX } from 'react'
 import { TabList } from '../../components/ui/TabList'
 import { useLeaderboardStore } from './leaderboard.store'
 import type { FeaturedRankedLadder } from '../../../../shared/leaderboard'
 import { CountryFlag } from '../../components/CountryFlag'
 import { serverClockNow } from '../../../../shared/server-clock'
+import { Button } from '../../components/ui/Button'
+import { MmrHistoryDownloadDialog } from './MmrHistoryDownloadDialog'
+
+const signed = (value: number): string =>
+  value > 0 ? `+${value.toLocaleString()}` : value.toLocaleString()
 
 const formatTimestamp = (value: string): string =>
   new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
@@ -23,6 +28,12 @@ export function LeaderboardPage(): JSX.Element {
   const status = useLeaderboardStore((state) => state.status)
   const playerCountryCode = useLeaderboardStore((state) => state.playerCountryCode)
   const load = useLeaderboardStore((state) => state.load)
+  const view = useLeaderboardStore((state) => state.view)
+  const setView = useLeaderboardStore((state) => state.setView)
+  const history = useLeaderboardStore((state) => state.history)
+  const historyStatus = useLeaderboardStore((state) => state.historyStatus)
+  const loadHistory = useLeaderboardStore((state) => state.loadHistory)
+  const openDownload = useLeaderboardStore((state) => state.openDownload)
   const [activeTab, setActiveTab] = useState<'global' | 'continental' | 'featured'>('global')
   const [featured, setFeatured] = useState<FeaturedRankedLadder | null>(null)
   const [featuredStatus, setFeaturedStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -81,6 +92,12 @@ export function LeaderboardPage(): JSX.Element {
       : leaderboard.entries
     : []
 
+  const detailed = view === 'detailed'
+  // Fixed widths keep the header and every row in the same columns.
+  const gridColumns = detailed
+    ? 'leaderboard-grid-detailed grid-cols-[2.5rem_minmax(0,1fr)_4rem_4rem_4rem] gap-2 sm:grid-cols-[3.5rem_minmax(0,1fr)_6rem_5rem_5rem] sm:gap-4'
+    : 'grid-cols-[3.5rem_1fr_auto] gap-4'
+
   return (
     <main className="leaderboard-page min-h-[calc(100vh-4rem)] w-full p-5 text-white sm:min-h-[calc(100vh-5rem)] sm:p-10">
       <header className="mx-auto flex max-w-3xl items-end justify-between gap-4 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]">
@@ -131,6 +148,29 @@ export function LeaderboardPage(): JSX.Element {
         ]}
         onChange={switchScope}
       />
+
+      {activeTab !== 'featured' && (
+        <div className="mx-auto mt-4 flex max-w-3xl flex-wrap items-center justify-end gap-2">
+          <div role="group" aria-label={t('leaderboard.history.view')} className="flex">
+            {(['summary', 'detailed'] as const).map((option) => (
+              <Button
+                key={option}
+                variant={view === option ? 'tertiary' : 'secondary'}
+                className="h-9 px-3"
+                aria-pressed={view === option}
+                onClick={() => setView(option)}
+              >
+                {t(`leaderboard.history.${option}`)}
+              </Button>
+            ))}
+          </div>
+          <Button variant="secondary" className="h-9 gap-2 px-3" onClick={openDownload}>
+            <Download className="size-4" aria-hidden="true" />
+            {t('leaderboard.history.download')}
+          </Button>
+        </div>
+      )}
+      <MmrHistoryDownloadDialog />
 
       {!playerCountryCode && activeTab === 'global' && leaderboard && (
         <p className="mx-auto mt-3 max-w-3xl text-xs text-neutral-500">
@@ -236,10 +276,18 @@ export function LeaderboardPage(): JSX.Element {
       )}
       {activeTab !== 'featured' && status === 'ready' && leaderboard && (
         <section className="mx-auto mt-8 max-w-3xl overflow-hidden border border-white/10 bg-neutral-900/90">
-          <div className="leaderboard-grid grid grid-cols-[3.5rem_1fr_auto] gap-4 border-b border-white/10 px-5 py-3 text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+          <div
+            className={`leaderboard-grid grid ${gridColumns} border-b border-white/10 px-5 py-3 text-xs font-semibold tracking-wider text-neutral-500 uppercase`}
+          >
             <span>Rank</span>
             <span>Player</span>
-            <span>MMR</span>
+            {detailed && (
+              <>
+                <span className="text-right">{t('leaderboard.history.old')}</span>
+                <span className="text-right">{t('leaderboard.history.change')}</span>
+              </>
+            )}
+            <span className={detailed ? 'text-right' : undefined}>MMR</span>
           </div>
           {displayedEntries.length === 0 ? (
             <p className="px-5 py-10 text-center text-sm text-neutral-400">
@@ -249,7 +297,7 @@ export function LeaderboardPage(): JSX.Element {
             displayedEntries.map((entry) => (
               <div
                 key={entry.playerId}
-                className="leaderboard-grid leaderboard-row grid grid-cols-[3.5rem_1fr_auto] items-center gap-4 border-b border-white/5 px-5 py-4 last:border-b-0"
+                className={`leaderboard-grid leaderboard-row grid ${gridColumns} items-center border-b border-white/5 px-5 py-4 last:border-b-0`}
               >
                 <span data-rank={entry.rank} className="leaderboard-placement leaderboard-rank flex size-8 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-neutral-300">
                   {entry.rank <= 3 ? (
@@ -276,7 +324,30 @@ export function LeaderboardPage(): JSX.Element {
                     )}
                   </span>
                 </button>
-                <span className="font-mono text-sm font-semibold text-sky-300">
+                {detailed &&
+                  ((recent) => (
+                    <>
+                      <span className="text-right font-mono text-sm text-neutral-300">
+                        {historyStatus === 'ready' && recent
+                          ? recent.startMmr.toLocaleString()
+                          : '—'}
+                      </span>
+                      <span
+                        className={`text-right font-mono text-sm font-semibold ${
+                          historyStatus !== 'ready' || !recent || recent.change === 0
+                            ? 'text-neutral-400'
+                            : recent.change > 0
+                              ? 'text-emerald-300'
+                              : 'text-rose-300'
+                        }`}
+                      >
+                        {historyStatus !== 'ready' ? '—' : signed(recent?.change ?? 0)}
+                      </span>
+                    </>
+                  ))(history[entry.playerId])}
+                <span
+                  className={`font-mono text-sm font-semibold text-sky-300 ${detailed ? 'text-right' : ''}`}
+                >
                   {entry.mmr.toLocaleString()}
                 </span>
               </div>
@@ -285,6 +356,26 @@ export function LeaderboardPage(): JSX.Element {
           <footer className="border-t border-white/10 px-5 py-3 text-xs text-neutral-500">
             Updated {formatTimestamp(leaderboard.generatedAt)} · Next refresh{' '}
             {formatTimestamp(leaderboard.refreshAt)}
+            {detailed && (
+              <p className="mt-1 flex min-h-5 items-center gap-2" role="status">
+                {historyStatus === 'error' ? (
+                  <>
+                    <span className="text-rose-300">{t('leaderboard.history.loadError')}</span>
+                    <button
+                      type="button"
+                      className="font-semibold text-sky-300 underline underline-offset-4 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-sky-300"
+                      onClick={() => void loadHistory()}
+                    >
+                      {t('leaderboard.history.retry')}
+                    </button>
+                  </>
+                ) : historyStatus === 'ready' ? (
+                  t('leaderboard.history.note')
+                ) : (
+                  t('leaderboard.history.loading')
+                )}
+              </p>
+            )}
           </footer>
         </section>
       )}

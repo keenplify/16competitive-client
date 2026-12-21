@@ -1,6 +1,15 @@
 import { API_BASE_URL } from './config'
 import { getSessionToken } from './auth'
 import { parseMatchStanding } from '../shared/leaderboard'
+import {
+  isMmrHistoryPlayerIds,
+  isMmrHistoryRange,
+  mmrHistoryExportPath,
+  mmrHistoryFile,
+  mmrHistoryPath,
+  parseMmrHistory
+} from '../shared/mmr-history'
+import type { MmrHistoryEntry, MmrHistoryFile } from '../shared/mmr-history'
 import { matchmakingConnection } from './matchmaking'
 import { resolvePreferredMatchmakingApiUrl } from './matchmaking-regions'
 
@@ -26,6 +35,32 @@ export async function getMatchStanding(matchId: unknown) {
   if (!response.ok) throw new Error(`Standings request failed (${response.status})`)
   return parseMatchStanding(await response.json())
 }
+const playerApiOrigin = async (): Promise<string> =>
+  matchmakingConnection.getActiveApiUrl() ?? (await resolvePreferredMatchmakingApiUrl())
+
+export async function getMmrHistory(
+  range: unknown,
+  playerIds: unknown
+): Promise<MmrHistoryEntry[]> {
+  if (!isMmrHistoryRange(range) || !isMmrHistoryPlayerIds(playerIds)) {
+    throw new Error('Invalid MMR history request')
+  }
+  const response = await fetch(`${await playerApiOrigin()}${mmrHistoryPath(range, playerIds)}`, {
+    signal: AbortSignal.timeout(10_000)
+  })
+  if (!response.ok) throw new Error(`MMR history request failed (${response.status})`)
+  return parseMmrHistory(await response.json())
+}
+
+export async function downloadMmrHistory(range: unknown): Promise<MmrHistoryFile> {
+  if (!isMmrHistoryRange(range)) throw new Error('Invalid MMR history request')
+  const response = await fetch(`${await playerApiOrigin()}${mmrHistoryExportPath(range)}`, {
+    signal: AbortSignal.timeout(60_000)
+  })
+  if (!response.ok) throw new Error(`MMR history download failed (${response.status})`)
+  return mmrHistoryFile(range, new Uint8Array(await response.arrayBuffer()))
+}
+
 const isTimestamp = (value: unknown): value is string =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value))
 

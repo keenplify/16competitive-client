@@ -22,6 +22,7 @@ import { communityDirectoryTranslations } from './community-directory-translatio
 import { queueWarmupTranslations } from './queue-warmup-translations'
 import { profileTranslations } from './profile-translations'
 import { queueAgainTranslations } from './queue-again-translations'
+import { leaderboardHistoryTranslations } from './leaderboard-history-translations'
 import { playTabTranslations } from './play-tab-translations'
 import { gameDisplayTranslations } from './game-display-translations'
 import { paymentTranslations } from './payment-translations'
@@ -69,6 +70,7 @@ const english = {
   ...settingsSearchTranslations.en,
   ...roomSettingsTranslations.en,
   ...queueAgainTranslations.en,
+  ...leaderboardHistoryTranslations.en,
   ...playTabTranslations.en,
   ...pCashBetTranslations.en,
   ...musicKitTranslations.en,
@@ -269,6 +271,7 @@ const russian: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.ru,
   ...roomSettingsTranslations.ru,
   ...queueAgainTranslations.ru,
+  ...leaderboardHistoryTranslations.ru,
   ...playTabTranslations.ru,
   ...pCashBetTranslations.ru,
   ...musicKitTranslations.ru,
@@ -469,6 +472,7 @@ const taglish: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.tl,
   ...roomSettingsTranslations.tl,
   ...queueAgainTranslations.tl,
+  ...leaderboardHistoryTranslations.tl,
   ...playTabTranslations.tl,
   ...pCashBetTranslations.tl,
   ...musicKitTranslations.tl,
@@ -671,6 +675,7 @@ const thai: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.th,
   ...roomSettingsTranslations.th,
   ...queueAgainTranslations.th,
+  ...leaderboardHistoryTranslations.th,
   ...playTabTranslations.th,
   ...pCashBetTranslations.th,
   ...musicKitTranslations.th,
@@ -869,6 +874,7 @@ const indonesian: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.id,
   ...roomSettingsTranslations.id,
   ...queueAgainTranslations.id,
+  ...leaderboardHistoryTranslations.id,
   ...playTabTranslations.id,
   ...pCashBetTranslations.id,
   ...musicKitTranslations.id,
@@ -1073,6 +1079,7 @@ const portuguese: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.pt,
   ...roomSettingsTranslations.pt,
   ...queueAgainTranslations.pt,
+  ...leaderboardHistoryTranslations.pt,
   ...playTabTranslations.pt,
   ...pCashBetTranslations.pt,
   ...musicKitTranslations.pt,
@@ -1278,6 +1285,7 @@ const japanese: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.ja,
   ...roomSettingsTranslations.ja,
   ...queueAgainTranslations.ja,
+  ...leaderboardHistoryTranslations.ja,
   ...playTabTranslations.ja,
   ...pCashBetTranslations.ja,
   ...musicKitTranslations.ja,
@@ -1481,6 +1489,7 @@ const hindi: Record<TranslationKey, string> = {
   ...settingsSearchTranslations.hi,
   ...roomSettingsTranslations.hi,
   ...queueAgainTranslations.hi,
+  ...leaderboardHistoryTranslations.hi,
   ...playTabTranslations.hi,
   ...pCashBetTranslations.hi,
   ...musicKitTranslations.hi,

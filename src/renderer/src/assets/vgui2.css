@@ -1379,6 +1379,10 @@
   grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
 }
 
+:root[data-launcher-theme='vgui2'] .leaderboard-grid-detailed {
+  grid-template-columns: 2.5rem minmax(0, 1fr) 5.5rem 4.5rem 4.5rem;
+}
+
 :root[data-launcher-theme='vgui2'] .leaderboard-row {
   padding-top: 8px;
   padding-bottom: 8px;

@@ -255,7 +255,13 @@ import {
   rollbackRendererStartup,
   selectRendererEntry
 } from './renderer-updates'
-import { getFeaturedRankedLadder, getMatchStanding, getTopMmrLeaderboard } from './leaderboard'
+import {
+  downloadMmrHistory,
+  getFeaturedRankedLadder,
+  getMatchStanding,
+  getMmrHistory,
+  getTopMmrLeaderboard
+} from './leaderboard'
 import { LEADERBOARD_CHANNELS } from '../shared/leaderboard'
 import { NEWS_CHANNELS } from '../shared/news'
 import { getLobbyNewsPosts, getNewsPosts, getNewsVisibility } from './news'
@@ -1552,6 +1558,13 @@ app.whenReady().then(async () => {
   })
   ipcMain.handle(LEADERBOARD_CHANNELS.getFeaturedLadder, () => getFeaturedRankedLadder())
   ipcMain.handle(LEADERBOARD_CHANNELS.getMatchStanding, (_, id: unknown) => getMatchStanding(id))
+  // Both validate the period and player ids themselves before any request is made.
+  ipcMain.handle(LEADERBOARD_CHANNELS.getMmrHistory, (_, range: unknown, playerIds: unknown) =>
+    getMmrHistory(range, playerIds)
+  )
+  ipcMain.handle(LEADERBOARD_CHANNELS.downloadMmrHistory, (_, range: unknown) =>
+    downloadMmrHistory(range)
+  )
   ipcMain.handle(NEWS_CHANNELS.getPreview, () => getLobbyNewsPosts())
   ipcMain.handle(NEWS_CHANNELS.getAll, () => getNewsPosts())
   ipcMain.handle(NEWS_CHANNELS.getVisibility, () => getNewsVisibility())

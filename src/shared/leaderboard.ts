@@ -1,4 +1,8 @@
+import type { MmrHistoryEntry, MmrHistoryFile, MmrHistoryRange } from './mmr-history'
+
 export const LEADERBOARD_CHANNELS = {
+  getMmrHistory: 'leaderboard:get-mmr-history',
+  downloadMmrHistory: 'leaderboard:download-mmr-history',
   getMatchStanding: 'leaderboard:get-match-standing',
   getTopMmr: 'leaderboard:get-top-mmr',
   getFeaturedLadder: 'leaderboard:get-featured-ladder'
@@ -48,6 +52,10 @@ export interface LeaderboardApi {
   getMatchStanding(matchId: string): Promise<MatchStanding | null>
   getTopMmr(continentOf?: string): Promise<TopMmrLeaderboard>
   getFeaturedLadder(): Promise<FeaturedRankedLadder>
+  /** Rating at each end of the period for the listed players; unchanged players are absent. */
+  getMmrHistory(range: MmrHistoryRange, playerIds: string[]): Promise<MmrHistoryEntry[]>
+  /** Excel workbook with one row per player for the period. */
+  downloadMmrHistory(range: MmrHistoryRange): Promise<MmrHistoryFile>
 }
 
 export interface MatchStanding {
