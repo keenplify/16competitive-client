@@ -6170,3 +6170,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Cached match results now resolve correctly.
 - “Watch demo” appears only when a replay is available.
+
+## v2026.1221.3 — 2026-12-21
+
+- Offer race to 30 only for Legacy 1.3 custom rooms
+- Offer race to 5 in Legacy 1.3 rooms and show when a bet is needed
+- Add a design preview for the top-up popup and history
+- Label the top-up history button and lead back to unfinished transfer top-ups
