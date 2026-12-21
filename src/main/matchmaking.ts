@@ -1650,6 +1650,9 @@ class MatchmakingConnection {
         socket.close()
         return
       }
+      // A cached result still answers recovery even when its UI effects ran already.
+      if (parsed.type === 'match_finished' || parsed.type === 'match_cancelled')
+        this.recoveryStatusPending = false
       if (
         'matchId' in parsed &&
         typeof parsed.matchId === 'string' &&

@@ -1,3 +1,4 @@
+import { useDemoExpiry } from './use-demo-expiry'
 import { useMatchDemoStore } from './match-demo.store'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { ProfilePopupNavigation } from './ProfilePopupNavigation'
@@ -14,6 +15,7 @@ import { useDismissibleMenu } from '../../components/ui/use-dismissible-menu'
 
 export function MatchDetailsOverlay(): JSX.Element | null {
   const { id, summary, status, close, open } = useMatchDetailsStore()
+  const expiryLabel = useDemoExpiry(summary?.demoExpiresAt)
   const preparingDemo = useMatchDemoStore((state) => state.preparing)
   const watchDemo = useMatchDemoStore((state) => state.watch)
   const accountId = useAuthStore((state) => state.session?.player.id)
@@ -81,13 +83,13 @@ export function MatchDetailsOverlay(): JSX.Element | null {
               {summary ? `${modeLabel(summary.mode)} · ${summary.score}` : '—'}
             </p>
           </div>
-          {window.api.matchHistory.watchDemo && (
+          {window.api.matchHistory.watchDemo && expiryLabel && (
             <Button
               variant="secondary"
               className="shrink-0 gap-2 rounded-none"
               disabled={status !== 'ready' || Boolean(preparingDemo)}
               aria-busy={preparingDemo === id}
-              title={t('demo.retention')}
+              title={expiryLabel}
               onClick={() => void watchDemo(id)}
             >
               {preparingDemo === id ? (

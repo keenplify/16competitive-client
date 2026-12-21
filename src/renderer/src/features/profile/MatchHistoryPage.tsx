@@ -76,8 +76,8 @@ export function MatchHistoryPage({ showHeader = true }: { showHeader?: boolean }
                 key={match.id}
                 type="button"
                 className="grid w-full grid-cols-[1fr_0.8fr_0.8fr_0.7fr_0.8fr] gap-4 border-b border-white/10 px-5 py-4 text-left text-sm transition hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none last:border-0"
-                onContextMenu={(event) => matchMenu.onContextMenu(event, match.id)}
-                onKeyDown={(event) => matchMenu.onKeyDown(event, match.id)}
+                onContextMenu={(event) => matchMenu.onContextMenu(event, match)}
+                onKeyDown={(event) => matchMenu.onKeyDown(event, match)}
                 onClick={() => openSummary(match)}
               >
                 <span className="font-medium uppercase">

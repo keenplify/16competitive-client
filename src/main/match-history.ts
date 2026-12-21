@@ -22,6 +22,7 @@ const isEntry = (value: unknown): value is MatchHistoryEntry => {
     typeof entry.winner === 'string' &&
     typeof entry.score === 'string' &&
     typeof entry.completedAt === 'string' &&
+    (entry.demoExpiresAt == null || typeof entry.demoExpiresAt === 'string') &&
     typeof entry.team === 'string' &&
     (entry.result === 'win' || entry.result === 'loss') &&
     typeof entry.kills === 'number' &&
@@ -71,6 +72,7 @@ const isMatchSummary = (value: unknown): value is MatchSummary => {
     typeof summary.winner === 'string' &&
     typeof summary.score === 'string' &&
     typeof summary.completedAt === 'string' &&
+    (summary.demoExpiresAt == null || typeof summary.demoExpiresAt === 'string') &&
     Array.isArray(summary.players) &&
     summary.players.every(isSummaryPlayer)
   )

@@ -76,6 +76,7 @@ const isEntry = (value: unknown): value is MatchHistoryEntry => {
     typeof entry.winner === 'string' &&
     typeof entry.score === 'string' &&
     typeof entry.completedAt === 'string' &&
+    (entry.demoExpiresAt == null || typeof entry.demoExpiresAt === 'string') &&
     typeof entry.team === 'string' &&
     (entry.result === 'win' || entry.result === 'loss') &&
     typeof entry.kills === 'number' &&

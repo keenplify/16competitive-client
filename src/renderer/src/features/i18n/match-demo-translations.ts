@@ -1,7 +1,7 @@
 export const matchDemoTranslations = {
   en: {
     'demo.watch': 'Watch demo',
-    'demo.retention': 'Available for 7 days after the match.',
+    'demo.retention': 'Available until {{date}}',
     'demo.preparing': 'Preparing replay…',
     'demo.opened': 'Replay opened in Counter-Strike.',
     'demo.error':
@@ -12,7 +12,7 @@ export const matchDemoTranslations = {
   },
   ru: {
     'demo.watch': 'Смотреть демо',
-    'demo.retention': 'Доступно 7 дней после матча.',
+    'demo.retention': 'Доступно до {{date}}',
     'demo.preparing': 'Подготовка записи…',
     'demo.opened': 'Запись открыта в Counter-Strike.',
     'demo.error':
@@ -23,7 +23,7 @@ export const matchDemoTranslations = {
   },
   tl: {
     'demo.watch': 'Panoorin ang demo',
-    'demo.retention': 'Available sa loob ng 7 araw pagkatapos ng match.',
+    'demo.retention': 'Available hanggang {{date}}',
     'demo.preparing': 'Inihahanda ang replay…',
     'demo.opened': 'Binuksan ang replay sa Counter-Strike.',
     'demo.error':
@@ -34,7 +34,7 @@ export const matchDemoTranslations = {
   },
   th: {
     'demo.watch': 'ดูเดโม',
-    'demo.retention': 'รับชมได้ภายใน 7 วันหลังจบแมตช์',
+    'demo.retention': 'รับชมได้ถึง {{date}}',
     'demo.preparing': 'กำลังเตรียมรีเพลย์…',
     'demo.opened': 'เปิดรีเพลย์ใน Counter-Strike แล้ว',
     'demo.error':
@@ -45,7 +45,7 @@ export const matchDemoTranslations = {
   },
   id: {
     'demo.watch': 'Tonton demo',
-    'demo.retention': 'Tersedia selama 7 hari setelah pertandingan.',
+    'demo.retention': 'Tersedia hingga {{date}}',
     'demo.preparing': 'Menyiapkan replay…',
     'demo.opened': 'Replay dibuka di Counter-Strike.',
     'demo.error':
@@ -56,7 +56,7 @@ export const matchDemoTranslations = {
   },
   hi: {
     'demo.watch': 'डेमो देखें',
-    'demo.retention': 'मैच के बाद 7 दिनों तक उपलब्ध।',
+    'demo.retention': '{{date}} तक उपलब्ध',
     'demo.preparing': 'रीप्ले तैयार हो रहा है…',
     'demo.opened': 'रीप्ले Counter-Strike में खुल गया।',
     'demo.error':
@@ -67,7 +67,7 @@ export const matchDemoTranslations = {
   },
   pt: {
     'demo.watch': 'Assistir demo',
-    'demo.retention': 'Disponível por 7 dias após a partida.',
+    'demo.retention': 'Disponível até {{date}}',
     'demo.preparing': 'Preparando replay…',
     'demo.opened': 'Replay aberto no Counter-Strike.',
     'demo.error':
@@ -79,7 +79,7 @@ export const matchDemoTranslations = {
   },
   ja: {
     'demo.watch': 'デモを観戦',
-    'demo.retention': '試合終了後7日間利用できます。',
+    'demo.retention': '{{date}}まで視聴できます',
     'demo.preparing': 'リプレイを準備中…',
     'demo.opened': 'Counter-Strikeでリプレイを開きました。',
     'demo.error':

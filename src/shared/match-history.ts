@@ -9,7 +9,12 @@ export const MATCH_HISTORY_CHANNELS = {
   submitSurvey: 'match-history:submit-survey'
 } as const
 
+export function hasMatchDemo(expiresAt?: string | null): boolean {
+  return typeof expiresAt === 'string' && Date.parse(expiresAt) > Date.now()
+}
+
 export interface MatchHistoryEntry {
+  demoExpiresAt?: string | null
   id: string
   mapId: string
   mode: string
@@ -48,6 +53,7 @@ export interface MatchSummaryPlayer {
 }
 
 export interface MatchSummary {
+  demoExpiresAt?: string | null
   id: string
   mapId: string
   mode: string

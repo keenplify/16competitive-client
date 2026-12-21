@@ -29,6 +29,7 @@ const matches = [
   'de_cbble'
 ].map((mapId, i) => ({
   id: `match-${i}`,
+  demoExpiresAt: i === 0 ? new Date(Date.now() + 3600000).toISOString() : null,
   mapId,
   mode: ['5v5', '5v5', 'unrated', 'ffa', '5v5', '5v5', 'unrated'][i % 7],
   winner: 'team_1',

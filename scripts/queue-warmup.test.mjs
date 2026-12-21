@@ -1,3 +1,4 @@
+import { hasMatchDemo } from '../src/shared/match-history.ts'
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -373,6 +374,42 @@ test('a newly accepted match launches once, including duplicate connection event
     assert.equal(h.events.filter((event) => event.type === 'game_process_exited').length, 0)
     h.connection.handleGameProcessExit(connection.matchId, 0, null)
     assert.equal(h.events.filter((event) => event.type === 'game_process_exited').length, 1)
+  } finally {
+    h.connection.shutdown()
+  }
+})
+
+test('watch demo requires a retained, unexpired recording', () => {
+  for (const value of [undefined, null, 'invalid', new Date(Date.now() - 1000).toISOString()])
+    assert.equal(hasMatchDemo(value), false)
+  assert.equal(hasMatchDemo(new Date(Date.now() + 60000).toISOString()), true)
+})
+
+test('a cached match result resolves recovery once without repeating end effects', async () => {
+  const h = await harness()
+  try {
+    await h.connection.createSocket('test-token', 'https://eu.invalid')
+    const emit = (message) =>
+      h.sockets[0].listeners.get('message')({ data: JSON.stringify(message) })
+    h.connection.desiredMode = null
+    h.connection.finishedMatchIds.add('finished')
+    emit({ type: 'authenticated', player: { id: 'me', username: 'Me', mmr: 1000 } })
+    assert.equal(h.connection.isBusyForDemo(), true)
+    const result = {
+      type: 'match_finished', matchId: 'finished', mode: 'arena', mapId: 'fy_contact',
+      teams: { teamA: [], teamB: [] }, winner: 1, teamAScore: 9, teamBScore: 7, players: []
+    }
+    emit(result)
+    emit(result)
+    assert.equal(h.connection.isBusyForDemo(), false)
+    assert.equal(h.events.some((event) => event.type === 'match_finished'), false)
+    h.connection.desiredMode = '5v5'
+    emit(result)
+    assert.equal(h.connection.isBusyForDemo(), true)
+    h.connection.desiredMode = null
+    h.connection.lastConnection = { matchId: 'new-game' }
+    emit(result)
+    assert.equal(h.connection.isBusyForDemo(), true)
   } finally {
     h.connection.shutdown()
   }
