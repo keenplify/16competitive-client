@@ -50,7 +50,7 @@ export const CUSTOM_GAME_MODE_LABELS: Record<CustomGameMode, string> = {
   unrated: 'Unranked',
   legacy: 'Legacy',
   legacy_3v3: 'Legacy 3v3',
-  cs13_3v3: 'Legacy 1.3',
+  cs13_3v3: 'CS13',
   cs13_1v1: 'CS 1.3 1v1',
   ffa: 'FFA',
   arena: 'Arena'
