@@ -8,6 +8,13 @@ export interface TabListItem<T extends string> {
   icon?: ReactNode
   disabled?: boolean
   title?: string
+  /**
+   * A button in the tab row that does something instead of opening a view; it is never
+   * selected. It keeps the tab role so every theme draws it like its neighbours.
+   */
+  action?: boolean
+  /** Draws attention to the item, such as a suggested action. */
+  highlighted?: boolean
   help?: { label: string; onClick: () => void }
 }
 
@@ -50,14 +57,14 @@ export function TabList<T extends string>({
       aria-label={ariaLabel}
     >
       {items.map((item) => {
-        const selected = value === item.value
+        const selected = !item.action && value === item.value
         return (
           <div
             key={item.value}
             role="presentation"
             data-selected={selected ? '' : undefined}
             className="relative shrink-0 data-drop-target:outline-1 data-drop-target:-outline-offset-1 data-drop-target:outline-sky-300/70 data-drop-target:outline-dashed"
-            draggable={onReorder ? true : undefined}
+            draggable={onReorder && !item.action ? true : undefined}
             onDragStart={
               onReorder
                 ? (event) => {
@@ -99,6 +106,8 @@ export function TabList<T extends string>({
               className={twMerge(
                 'flex h-9 min-w-24 shrink-0 items-center justify-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 text-xs font-bold tracking-wide text-neutral-300 uppercase transition hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-40 sm:px-5',
                 item.help && 'min-w-32 pr-9 sm:pr-9',
+                item.highlighted &&
+                  'border-amber-300/60 bg-amber-300/10 text-amber-100 hover:bg-amber-300/15 hover:text-amber-50',
                 selected &&
                   'border-sky-300 bg-sky-300/10 text-sky-200 hover:bg-sky-300/10 hover:text-sky-200'
               )}

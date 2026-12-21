@@ -10,7 +10,7 @@ import {
 } from '../src/shared/custom-games.ts'
 import * as winterModes from '../src/renderer/src/features/matchmaking/winter-ffa-label.ts'
 
-const { backendMode, needsBet, roomHalfRounds, roomModeChoice } = winterModes
+const { backendMode, betRuleChoice, needsBet, roomHalfRounds, roomModeChoice } = winterModes
 
 test('race to 5 is a Legacy 1.3 choice that saves as 5', () => {
   assert.equal(backendMode('cs13_3v3_race5'), 'cs13_3v3')
@@ -36,6 +36,21 @@ test('only communities with the rule need a bet for MR12 and race to 30 in Legac
   assert.equal(needsBet('cs13_3v3_race5', true), false)
   assert.equal(needsBet('unrated_race30', true), false)
   assert.equal(needsBet('unrated', true), false)
+})
+
+test('where race to 5 is the no-bet format, a bet and race to 5 never go together', () => {
+  for (const choice of ['cs13_3v3', 'cs13_3v3_race30', 'cs13_3v3_race5'])
+    assert.equal(betRuleChoice(choice, true, false), 'cs13_3v3_race5')
+  assert.equal(betRuleChoice('cs13_3v3', true, true), 'cs13_3v3')
+  assert.equal(betRuleChoice('cs13_3v3_race30', true, true), 'cs13_3v3_race30')
+  assert.equal(betRuleChoice('cs13_3v3_race5', true, true), 'cs13_3v3_race30')
+  // CS 1.6 rooms and communities without the rule keep the owner's choice.
+  for (const hasBet of [true, false]) {
+    for (const choice of ['unrated', 'ffa', 'arena', 'winter_ffa'])
+      assert.equal(betRuleChoice(choice, true, hasBet), choice)
+    for (const choice of ['cs13_3v3', 'cs13_3v3_race30', 'cs13_3v3_race5'])
+      assert.equal(betRuleChoice(choice, false, hasBet), choice)
+  }
 })
 
 function renderCreateModal(noBetCs13RaceToFive) {
@@ -112,6 +127,7 @@ test('a community with the rule creates Legacy 1.3 rooms as race to 5 and explai
   assert.equal(picker.mode, 'cs13_3v3_race5')
   assert.deepEqual(picker.disabledChoices, ['cs13_3v3', 'cs13_3v3_race30'])
   assert.equal(picker.describedBy, 'create-room-bet-rule')
+  assert.equal(picker.raceToFiveIsNoBet, true)
   assert.equal(rule.children, 'customRoom.raceToFiveNeedsBet')
 })
 
@@ -119,5 +135,6 @@ test('other communities keep every Legacy 1.3 format without a bet', () => {
   const { picker, rule } = renderCreateModal(false)
   assert.equal(picker.mode, 'cs13_3v3_race30')
   assert.deepEqual(picker.disabledChoices, [])
+  assert.equal(picker.raceToFiveIsNoBet, false)
   assert.equal(rule, null)
 })

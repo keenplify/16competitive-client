@@ -1,7 +1,8 @@
 import { communityModeName } from '../../../../shared/matchmaking'
 import { customModeLabel, roomHalfRounds, type RoomModeChoice } from './winter-ffa-label'
 
-type ModeNameKey = ReturnType<typeof customModeLabel> | 'modeExplainer.raceTag'
+type ModeNameKey =
+  ReturnType<typeof customModeLabel> | 'modeExplainer.raceTag' | 'customRoom.betNoBet'
 
 /**
  * The community's own name for a room choice. A plain Casual or Legacy 1.3 room
@@ -15,11 +16,16 @@ function communityRoomName(choice: RoomModeChoice): string | undefined {
   return roomName ?? communityModeName(choice)
 }
 
-/** A room mode's name: the community's own name when it set one, else the translation. */
+/**
+ * A room mode's name: the community's own name when it set one, else the translation.
+ * `raceToFiveIsNoBet` is the host community's rule that race to 5 is the no-bet
+ * format; there it reads "CS13 · Race to 5 (No bet)".
+ */
 export function customModeName(
   choice: RoomModeChoice,
   translate: (key: ModeNameKey, params?: { target: number }) => string,
-  choices: readonly RoomModeChoice[] = []
+  choices: readonly RoomModeChoice[] = [],
+  raceToFiveIsNoBet = false
 ): string {
   const name = communityRoomName(choice)
   if (name && choices.some((other) => other !== choice && communityRoomName(other) === name))
@@ -27,8 +33,10 @@ export function customModeName(
   if (name) return name
   const half = roomHalfRounds(choice)
   const label = translate(customModeLabel(choice))
-  if (half === 30 || half === 5)
-    return `${label} · ${translate('modeExplainer.raceTag', { target: half })}`
+  if (half === 30 || half === 5) {
+    const race = `${label} · ${translate('modeExplainer.raceTag', { target: half })}`
+    return half === 5 && raceToFiveIsNoBet ? `${race} (${translate('customRoom.betNoBet')})` : race
+  }
   // A plain room plays MR12 like the queue; 15 is only the format's stored value.
   return half ? `${label} · MR12` : label
 }

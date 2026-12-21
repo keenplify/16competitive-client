@@ -203,6 +203,7 @@ export function CreateCustomGameModal({
               choices={availableModes}
               disabledChoices={betOnlyModes}
               describedBy={showBetRule ? 'create-room-bet-rule' : undefined}
+              raceToFiveIsNoBet={noBetRaceToFive}
               disabled={submitting || availableModes.length === 0}
               className="gap-2 tracking-wide uppercase"
               selectClassName={`${fieldClass} tracking-normal normal-case`}

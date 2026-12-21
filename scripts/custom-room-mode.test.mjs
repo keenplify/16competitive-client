@@ -39,7 +39,8 @@ async function formHarness(
   roomMode = 'unrated',
   hideDesktop = false,
   game = null,
-  remembered = {}
+  remembered = {},
+  { roomOverrides = {}, betting = null } = {}
 ) {
   const [source, pickerSource] = await Promise.all([
     componentSource(component),
@@ -47,8 +48,15 @@ async function formHarness(
   ])
   const state = { selectedMode, mapsStatus: 'ready', customModes: [...modes] }
   const submitted = []
-  const room = { id: 'room', name: 'Existing room', mode: roomMode, mapId: 'de_mirage' }
+  const room = {
+    id: 'room',
+    name: 'Existing room',
+    mode: roomMode,
+    mapId: 'de_mirage',
+    ...roomOverrides
+  }
   const roomState = {
+    betting,
     closeCreateModal: noop,
     closeRoomSettings: noop,
     savingSettings: false,
@@ -365,7 +373,90 @@ test('a plain room shows its own community room name, else the queue name', asyn
     assert.equal(customModeName('cs13_3v3_race30', t, choices), 'cs13_3v3 · Race to 30')
     matchmaking.setCommunityModeNames({ cs13_3v3_room: 'Scrim', cs13_3v3_race30: 'Scrim' })
     assert.equal(customModeName('cs13_3v3', t, choices), 'Scrim · cs13_3v3')
+    // Where race to 5 is the community's no-bet format, only its name says so.
+    assert.equal(customModeName('cs13_3v3_race5', t, choices), 'cs13_3v3 · Race to 5')
+    assert.equal(
+      customModeName('cs13_3v3_race5', t, choices, true),
+      'cs13_3v3 · Race to 5 (betNoBet)'
+    )
+    assert.equal(customModeName('cs13_3v3_race30', t, [], true), 'Scrim')
+    matchmaking.setCommunityModeNames({})
+    assert.equal(customModeName('cs13_3v3_race30', t, [], true), 'cs13_3v3 · Race to 30')
+    assert.equal(customModeName('cs13_3v3', t, [], true), 'cs13_3v3 · MR12')
   } finally {
     matchmaking.setCommunityModeNames({})
   }
+})
+
+test('room settings keep race to 5 and a bet apart where it is the no-bet format', async () => {
+  const legacyMaps = [{ id: 'cs13_de_dust2', displayName: 'Dust II', customModes: ['cs13_3v3'] }]
+  const betting = {
+    presets: [{ localMinor: 10_000 }],
+    custom: { enabled: false },
+    currency: { symbol: 'P', localPerPcashMicros: 1_000_000 }
+  }
+  const harness = (noBetRaceToFive) =>
+    formHarness(
+      'RoomSettingsModal',
+      'cs13_3v3',
+      'cs13_3v3',
+      false,
+      'cs13',
+      {},
+      {
+        betting,
+        roomOverrides: {
+          mapId: 'cs13_de_dust2',
+          halfRounds: 30,
+          roundFormat: 'race30',
+          betTeamStakeLocalMinor: 10_000,
+          noBetRaceToFive
+        }
+      }
+    )
+  const modeSelect = (node) =>
+    node.type === 'select' && String(node.props.value).startsWith('cs13_')
+  const betButton = (noBet) => (node) =>
+    node.type === 'button' &&
+    node.props['aria-pressed'] !== undefined &&
+    (node.props.children === 'customRoom.betNoBet') === noBet
+  const save = (h) => {
+    find(h.render(legacyMaps), (node) => node.type === 'form').props.onSubmit({
+      preventDefault: noop
+    })
+    return h.submitted.at(-1)
+  }
+
+  const h = await harness(true)
+  assert.equal(find(h.render(legacyMaps), modeSelect).props.value, 'cs13_3v3_race30')
+  // Choosing race to 5 drops the bet.
+  find(h.render(legacyMaps), modeSelect).props.onChange({ target: { value: 'cs13_3v3_race5' } })
+  assert.equal(find(h.render(legacyMaps), modeSelect).props.value, 'cs13_3v3_race5')
+  assert.equal(find(h.render(legacyMaps), betButton(true)).props['aria-pressed'], true)
+  let saved = save(h)
+  assert.equal(saved.halfRounds, 5)
+  assert.equal(saved.betTeamStakeLocalMinor, null)
+  // Without a bet the other formats cannot be chosen.
+  find(h.render(legacyMaps), modeSelect).props.onChange({ target: { value: 'cs13_3v3_race30' } })
+  assert.equal(find(h.render(legacyMaps), modeSelect).props.value, 'cs13_3v3_race5')
+  // Adding a bet moves the room off race to 5.
+  find(h.render(legacyMaps), betButton(false)).props.onClick()
+  assert.equal(find(h.render(legacyMaps), modeSelect).props.value, 'cs13_3v3_race30')
+  saved = save(h)
+  assert.equal(saved.halfRounds, 30)
+  assert.equal(saved.betTeamStakeLocalMinor, 10_000)
+  // With a bet MR12 is available again.
+  find(h.render(legacyMaps), modeSelect).props.onChange({ target: { value: 'cs13_3v3' } })
+  saved = save(h)
+  assert.equal(saved.halfRounds, 15)
+  assert.equal(saved.betTeamStakeLocalMinor, 10_000)
+
+  // Other communities keep a bet on race to 5.
+  const open = await harness(false)
+  find(open.render(legacyMaps), modeSelect).props.onChange({
+    target: { value: 'cs13_3v3_race5' }
+  })
+  saved = save(open)
+  assert.equal(saved.halfRounds, 5)
+  assert.equal(saved.betTeamStakeLocalMinor, 10_000)
 })

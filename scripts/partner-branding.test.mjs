@@ -347,6 +347,21 @@ test('the Web Helper requirement is off unless the community turns it on', () =>
   )
 })
 
+test('Play with Bots stays beside the search status unless the community moves it', () => {
+  const parse = (value) => parsePartnerBranding({ branding: value }, origin).branding
+  assert.equal(parse(branding).playWithBotsBesideCustom, undefined)
+  assert.equal(
+    parse({ ...branding, playWithBotsBesideCustom: false }).playWithBotsBesideCustom,
+    undefined
+  )
+  assert.equal(
+    parse({ ...branding, playWithBotsBesideCustom: true }).playWithBotsBesideCustom,
+    true
+  )
+  assert.throws(() => parse({ ...branding, playWithBotsBesideCustom: 'yes' }))
+  assert.throws(() => parse({ ...branding, playWithBotsBesideCustom: null }))
+})
+
 test('Play with Bots stays on unless the community turns it off', () => {
   const parse = (value) => parsePartnerBranding({ branding: value }, origin).branding
   assert.equal(parse(branding).playWithBotsEnabled, true)

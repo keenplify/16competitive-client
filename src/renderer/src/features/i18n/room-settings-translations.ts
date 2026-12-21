@@ -2,7 +2,7 @@ import type { SupportedLanguageCode } from './i18n'
 
 const english = {
   'customRoom.raceToFiveNeedsBet':
-    'Race to 30 and MR12 need a bet. Without a bet, Legacy 1.3 rooms play Race to 5.',
+    'Race to 30 and MR12 need a bet. Race to 5 is played without a bet.',
   'customRoom.saving': 'Saving room settings…',
   'customRoom.saved': 'Room settings saved.',
   'customRoom.legacyMode': 'Legacy Mode',
@@ -86,7 +86,7 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
   en: english,
   ru: {
     'customRoom.raceToFiveNeedsBet':
-      'Для «До 30 побед» и MR12 нужна ставка. Без ставки комнаты Legacy 1.3 играют до 5 побед.',
+      'Для «До 30 побед» и MR12 нужна ставка. До 5 побед играют без ставки.',
     'customRoom.saving': 'Сохранение настроек…',
     'customRoom.saved': 'Настройки комнаты сохранены.',
     'customRoom.legacyMode': 'Режим Legacy',
@@ -168,7 +168,7 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
   },
   tl: {
     'customRoom.raceToFiveNeedsBet':
-      'Kailangan ng taya para sa Race to 30 at MR12. Kapag walang taya, Race to 5 ang laro sa Legacy 1.3 rooms.',
+      'Kailangan ng taya para sa Race to 30 at MR12. Walang taya ang Race to 5.',
     'customRoom.saving': 'Sine-save ang room settings…',
     'customRoom.saved': 'Na-save ang room settings.',
     'customRoom.legacyMode': 'Legacy Mode',
@@ -252,7 +252,7 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
   },
   th: {
     'customRoom.raceToFiveNeedsBet':
-      'Race to 30 และ MR12 ต้องมีเดิมพัน ถ้าไม่มีเดิมพัน ห้อง Legacy 1.3 จะเล่นแบบ Race to 5',
+      'Race to 30 และ MR12 ต้องมีเดิมพัน ส่วน Race to 5 เล่นแบบไม่เดิมพัน',
     'customRoom.saving': 'กำลังบันทึกการตั้งค่าห้อง…',
     'customRoom.saved': 'บันทึกการตั้งค่าห้องแล้ว',
     'customRoom.legacyMode': 'โหมด Legacy',
@@ -331,7 +331,7 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
   },
   id: {
     'customRoom.raceToFiveNeedsBet':
-      'Race to 30 dan MR12 butuh taruhan. Tanpa taruhan, room Legacy 1.3 dimainkan Race to 5.',
+      'Race to 30 dan MR12 butuh taruhan. Race to 5 dimainkan tanpa taruhan.',
     'customRoom.saving': 'Menyimpan pengaturan ruang…',
     'customRoom.saved': 'Pengaturan ruang disimpan.',
     'customRoom.legacyMode': 'Mode Legacy',
@@ -414,7 +414,7 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
   },
   hi: {
     'customRoom.raceToFiveNeedsBet':
-      'Race to 30 और MR12 के लिए दांव ज़रूरी है। बिना दांव के Legacy 1.3 रूम Race to 5 खेलते हैं।',
+      'Race to 30 और MR12 के लिए दांव ज़रूरी है। Race to 5 बिना दांव के खेला जाता है।',
     'customRoom.saving': 'रूम सेटिंग सहेजी जा रही हैं…',
     'customRoom.saved': 'रूम सेटिंग सहेजी गईं।',
     'customRoom.legacyMode': 'Legacy मोड',
@@ -494,7 +494,7 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
   },
   pt: {
     'customRoom.raceToFiveNeedsBet':
-      'Race to 30 e MR12 precisam de aposta. Sem aposta, as salas Legacy 1.3 jogam Race to 5.',
+      'Race to 30 e MR12 precisam de aposta. Race to 5 é jogado sem aposta.',
     'customRoom.saving': 'Salvando configurações da sala…',
     'customRoom.saved': 'Configurações da sala salvas.',
     'customRoom.legacyMode': 'Modo Legacy',
@@ -576,7 +576,7 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
   },
   ja: {
     'customRoom.raceToFiveNeedsBet':
-      'Race to 30とMR12にはベットが必要です。ベットなしのLegacy 1.3ルームはRace to 5でプレイします。',
+      'Race to 30とMR12にはベットが必要です。Race to 5はベットなしでプレイします。',
     'customRoom.saving': 'ルーム設定を保存中…',
     'customRoom.saved': 'ルーム設定を保存しました。',
     'customRoom.legacyMode': 'Legacyモード',

@@ -264,7 +264,9 @@ export function CustomGamesPanel({
   const currentMember = room?.members.find(({ id }) => id === currentPlayerId)
   const playingMembers = room?.members.filter(({ team }) => team !== 0) ?? []
   const roomMode = room && roomModeChoice(room.mode, room.mapId, roomHalfRoundsOf(room))
-  const roomModeName = roomMode ? customModeName(roomMode, t) : ''
+  const roomModeName = roomMode
+    ? customModeName(roomMode, t, [], room?.noBetRaceToFive === true)
+    : ''
   const ffaCapacity = room ? room.teamOneCapacity + room.teamTwoCapacity : 16
   const teamOnePlayingCount = room?.members.filter(({ team }) => team === 1).length ?? 0
   const teamTwoPlayingCount = room?.members.filter(({ team }) => team === 2).length ?? 0
@@ -644,7 +646,7 @@ export function CustomGamesPanel({
                     candidate.mapId,
                     roomHalfRoundsOf(candidate)
                   )
-                  const modeName = customModeName(mode, t)
+                  const modeName = customModeName(mode, t, [], candidate.noBetRaceToFive === true)
                   const modeWithHelp = (
                     <span className="inline-flex max-w-full min-w-0 items-center gap-1">
                       <span className="wrap-anywhere">{modeName}</span>

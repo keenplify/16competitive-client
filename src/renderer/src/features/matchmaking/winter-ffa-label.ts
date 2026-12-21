@@ -72,6 +72,21 @@ export function needsBet(choice: RoomModeChoice, noBetRaceToFive: boolean): bool
   return noBetRaceToFive && backendMode(choice) === 'cs13_3v3' && choice !== 'cs13_3v3_race5'
 }
 
+/**
+ * The choice a Legacy 1.3 room shows and saves where the host's community makes
+ * race to 5 the no-bet format: no bet means race to 5, and a bet moves a race
+ * to 5 room to race to 30. Elsewhere the owner's choice stands.
+ */
+export function betRuleChoice(
+  choice: RoomModeChoice,
+  raceToFiveIsNoBet: boolean,
+  hasBet: boolean
+): RoomModeChoice {
+  if (!raceToFiveIsNoBet || backendMode(choice) !== 'cs13_3v3') return choice
+  if (!hasBet) return 'cs13_3v3_race5'
+  return choice === 'cs13_3v3_race5' ? 'cs13_3v3_race30' : choice
+}
+
 export function customModeLabel(choice: RoomModeChoice) {
   return choice === 'winter_ffa'
     ? 'warmup.tab'

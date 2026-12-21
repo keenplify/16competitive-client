@@ -35,6 +35,8 @@ import {
 import { Button } from '../../components/ui/Button'
 import { TabList, type TabListItem } from '../../components/ui/TabList'
 import { defaultPlayTabOrder, sortPlayTabs } from './play-tab-order'
+import { PLAY_BOTS_ACTION, placeLeftOfCustom } from './play-with-bots'
+import { usePlayBotsAction } from './use-play-bots-action'
 import { NotificationContent } from '../../components/ui/NotificationContent'
 import { useTranslation } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
@@ -106,6 +108,7 @@ export function PlayPage({
     if (player?.id) void loadCommunityServers()
   }, [player?.id, branding, loadCommunityServers])
   const party = usePartyStore((state) => state.party)
+  const playBotsAction = usePlayBotsAction()
   const connectionStatus = useMatchmakingStore((state) => state.connectionStatus)
   const queueStatus = useMatchmakingStore((state) => state.queueStatus)
   const checkingForUpdates = useUpdaterStore((state) => state.status.state === 'checking')
@@ -374,7 +377,9 @@ export function PlayPage({
   const activeModeLabel = activeRoom
     ? customModeName(
         roomModeChoice(activeRoom.mode, activeRoom.mapId, roomHalfRoundsOf(activeRoom)),
-        t
+        t,
+        [],
+        activeRoom.noBetRaceToFive === true
       )
     : match?.mode === 'ffa'
       ? customModeName(ffaPool(match.mapId), t)
@@ -526,7 +531,11 @@ export function PlayPage({
   ]
   const defaultTabOrder = defaultPlayTabOrder({ legacyFirst, modeOrder })
   // The community's mode order (set in admin) decides the tab order; players cannot change it.
-  const playTabs = sortPlayTabs(rawPlayTabs, defaultTabOrder)
+  const sortedPlayTabs = sortPlayTabs(rawPlayTabs, defaultTabOrder)
+  // Communities that ask for it get Play with Bots left of Custom Game.
+  const playTabs = playBotsAction.item
+    ? placeLeftOfCustom<TabListItem<string>>(sortedPlayTabs, playBotsAction.item)
+    : sortedPlayTabs
   const matchMapPreview = match
     ? maps.find((map) => map.id === match.mapId)?.previewUrl || localMapPreviews[match.mapId]
     : null
@@ -782,6 +791,10 @@ export function PlayPage({
               value={activePlayTab}
               items={playTabs}
               onChange={(view) => {
+                if (view === PLAY_BOTS_ACTION) {
+                  playBotsAction.play()
+                  return
+                }
                 if (view === 'custom' || view === 'partner') {
                   setPlayView(view)
                   return

@@ -12,6 +12,7 @@ export function CustomGameModePicker({
   disabled,
   disabledChoices = [],
   describedBy,
+  raceToFiveIsNoBet = false,
   className,
   selectClassName
 }: {
@@ -20,6 +21,8 @@ export function CustomGameModePicker({
   /** Shown but not selectable, such as formats that need a bet. */
   disabledChoices?: readonly RoomModeChoice[]
   describedBy?: string
+  /** The host community plays race to 5 as its no-bet format, so its name says so. */
+  raceToFiveIsNoBet?: boolean
   onChange: (mode: RoomModeChoice) => void
   disabled: boolean
   className?: string
@@ -34,7 +37,10 @@ export function CustomGameModePicker({
     >
       <div className="flex items-center gap-1.5">
         <label htmlFor={id}>{t('customRoom.mode')}</label>
-        <CustomGameModeHelp mode={mode} modeName={customModeName(mode, t, choices)} />
+        <CustomGameModeHelp
+          mode={mode}
+          modeName={customModeName(mode, t, choices, raceToFiveIsNoBet)}
+        />
       </div>
       <select
         id={id}
@@ -51,12 +57,12 @@ export function CustomGameModePicker({
       >
         {!choices.includes(mode) && (
           <option value={mode} disabled hidden>
-            {customModeName(mode, t)}
+            {customModeName(mode, t, [], raceToFiveIsNoBet)}
           </option>
         )}
         {choices.map((choice) => (
           <option key={choice} value={choice} disabled={disabledChoices.includes(choice)}>
-            {customModeName(choice, t, choices)}
+            {customModeName(choice, t, choices, raceToFiveIsNoBet)}
           </option>
         ))}
       </select>

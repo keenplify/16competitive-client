@@ -13,6 +13,7 @@ import { useTranslation } from '../i18n/i18n'
 import { usePartyStore } from '../party/party.store'
 import { useAuthStore } from '../auth/auth.store'
 import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
+import { canRequestBotMatch, playBotsPlacement } from './play-with-bots'
 
 interface MatchSearchPanelProps {
   className?: string
@@ -47,22 +48,25 @@ export function MatchSearchPanel({
   const { t } = useTranslation()
   const party = usePartyStore((state) => state.party)
   const playerId = useAuthStore((state) => state.session?.player.id)
-  // A community can turn Play with Bots off; branding without the setting keeps it on.
+  // A community can turn Play with Bots off, or show it left of the Custom Game tab
+  // instead of here; branding without either setting keeps it in this panel.
   const botsEnabled = usePartnerBrandingStore(
-    (state) => state.branding?.playWithBotsEnabled !== false
+    (state) => playBotsPlacement(state.branding) === 'search'
   )
   const [now, setNow] = useState(serverClockNow)
 
   const isJoining = queueStatus === 'joining'
   const isLeaving = queueStatus === 'leaving'
   const isSearching = isJoining || queueStatus === 'queued' || isLeaving
-  const canPlayWithBots =
-    botsEnabled &&
-    queueStatus === 'queued' &&
-    !botFillOptIn &&
-    !botMatchPending &&
-    !warmupBusy &&
-    (!party || party.leaderId === playerId)
+  const canPlayWithBots = canRequestBotMatch({
+    botsEnabled,
+    queueStatus,
+    botFillOptIn,
+    botMatchPending,
+    warmupBusy,
+    partyLeaderId: party?.leaderId,
+    playerId
+  })
 
   useEffect(() => {
     if (!isSearching) return

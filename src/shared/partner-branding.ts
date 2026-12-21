@@ -31,6 +31,8 @@ export interface PartnerBranding {
   requireWebHelper?: boolean
   /** Queued players may fill their match with bots. Absent or null means enabled. */
   playWithBotsEnabled?: boolean
+  /** Play with Bots sits left of the Custom Game tab instead of beside the search status. */
+  playWithBotsBesideCustom?: boolean
   /** Legacy 1.3 custom rooms this community hosts without a bet play only race to 5. */
   noBetCs13RaceToFive?: boolean
   /** Clear the read-only attribute of config.cfg before a game starts. */
@@ -253,6 +255,11 @@ export const parsePartnerBranding = (
     typeof value.playWithBotsEnabled !== 'boolean'
   )
     throw new Error('Invalid Play with Bots setting.')
+  if (
+    value.playWithBotsBesideCustom !== undefined &&
+    typeof value.playWithBotsBesideCustom !== 'boolean'
+  )
+    throw new Error('Invalid Play with Bots placement setting.')
   if (value.noBetCs13RaceToFive !== undefined && typeof value.noBetCs13RaceToFive !== 'boolean')
     throw new Error('Invalid no-bet race to 5 setting.')
   if (value.unlockGameConfig !== undefined && typeof value.unlockGameConfig !== 'boolean')
@@ -324,6 +331,7 @@ export const parsePartnerBranding = (
       hideNativeHelperSetup: value.hideNativeHelperSetup === true,
       requireWebHelper: value.requireWebHelper === true,
       playWithBotsEnabled: value.playWithBotsEnabled !== false,
+      ...(value.playWithBotsBesideCustom === true ? { playWithBotsBesideCustom: true } : {}),
       ...(value.noBetCs13RaceToFive === true ? { noBetCs13RaceToFive: true } : {}),
       unlockGameConfig: value.unlockGameConfig === true,
       ...(value.hideCommunityChat !== undefined

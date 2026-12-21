@@ -5,6 +5,7 @@ import { gameForMode } from '../../../../shared/game-version'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
 import {
   backendMode,
+  betRuleChoice,
   needsBet,
   roomHalfRounds,
   roomModeChoices,
@@ -111,12 +112,15 @@ export function RoomSettingsModal({
     maps
   )
   // In a community that plays no-bet Legacy 1.3 rooms as race to 5, the other
-  // formats need a bet; without one the room shows and saves race to 5.
-  const noBetRaceToFive = room.noBetRaceToFive === true && (!betting || betMinor === null)
-  const shownMode: RoomModeChoice = needsBet(mode, noBetRaceToFive) ? 'cs13_3v3_race5' : mode
+  // formats need a bet and race to 5 has none: without a bet the room shows and
+  // saves race to 5, and a bet moves a race to 5 room to race to 30.
+  const raceToFiveIsNoBet = room.noBetRaceToFive === true
+  const hasBet = Boolean(betting) && betMinor !== null
+  const noBetRaceToFive = raceToFiveIsNoBet && !hasBet
+  const shownMode: RoomModeChoice = betRuleChoice(mode, raceToFiveIsNoBet, hasBet)
   const betOnlyModes = modes.filter((choice) => needsBet(choice, noBetRaceToFive))
   const showBetRule =
-    room.noBetRaceToFive === true && modes.some((choice) => backendMode(choice) === 'cs13_3v3')
+    raceToFiveIsNoBet && modes.some((choice) => backendMode(choice) === 'cs13_3v3')
   const selectedMode = backendMode(mode)
   const currentChoice = roomModeChoice(room.mode, room.mapId, roomHalfRoundsOf(room))
   if (
@@ -264,10 +268,16 @@ export function RoomSettingsModal({
                     choices={modes}
                     disabledChoices={betOnlyModes}
                     describedBy={showBetRule ? 'room-bet-rule' : undefined}
+                    raceToFiveIsNoBet={raceToFiveIsNoBet}
                     disabled={saving}
                     selectClassName={fieldClass}
                     onChange={(nextMode) => {
                       setMode(nextMode)
+                      // Race to 5 is the no-bet format there, so choosing it drops the bet.
+                      if (raceToFiveIsNoBet && nextMode === 'cs13_3v3_race5') {
+                        setBetMinor(null)
+                        setCustomBetText('')
+                      }
                       if (!maps.some((map) => map.id === mapId && supportsChoice(map, nextMode)))
                         setMapId(maps.find((map) => supportsChoice(map, nextMode))?.id ?? '')
                     }}
