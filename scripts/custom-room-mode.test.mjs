@@ -287,7 +287,7 @@ for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
 }
 
 for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
-  for (const mode of ['unrated', 'cs13_3v3']) {
+  for (const mode of ['cs13_3v3']) {
     test(component + ' sends race to 30 separately from ' + mode, async () => {
       const h = await formHarness(component, mode, mode)
       const catalog = [{ ...maps[0], customModes: [mode] }]
@@ -303,12 +303,12 @@ for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
 }
 
 test('the saved mode wins over the queue only while it is available', async () => {
-  for (const [game, expected] of [
-    ['cs16', 'unrated_race30'],
-    ['cs13', 'cs13_3v3_race30']
+  for (const [game, saved, expected] of [
+    ['cs16', 'unrated', 'unrated'],
+    ['cs13', 'unrated', 'cs13_3v3_race30']
   ]) {
     const h = await formHarness('CreateCustomGameModal', 'arena', 'unrated', false, game, {
-      mode: 'unrated_race30'
+      mode: saved
     })
     assert.equal(find(h.render(), (node) => node.type === 'select').props.value, expected)
   }

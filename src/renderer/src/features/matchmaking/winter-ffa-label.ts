@@ -6,8 +6,9 @@ import type {
 import type { FormatNameKey, MatchmakingMap } from '../../../../shared/matchmaking'
 
 /**
- * A room's mode as the picker shows it: team modes split into MR12 and race to 30,
- * and Legacy 1.3 also offers race to 5.
+ * A room's mode as the picker shows it. Legacy 1.3 splits into MR12, race to 30 and
+ * race to 5. CS 1.6 rooms are MR12 only; `unrated_race30` remains so a room made
+ * before that rule still shows its format.
  */
 export type RoomModeChoice =
   (CustomGameMode | 'winter_ffa' | Extract<FormatNameKey, `${string}_race30`>) | 'cs13_3v3_race5'
@@ -54,8 +55,8 @@ export function supportsChoice(map: MatchmakingMap, choice: RoomModeChoice): boo
 
 export function roomModeChoices(modes: CustomGameMode[], maps: MatchmakingMap[]): RoomModeChoice[] {
   return modes.flatMap((mode): RoomModeChoice[] => {
+    // Race to 30 and race to 5 are for Legacy 1.3 rooms only (owner decision 2026-12-21).
     if (mode === 'cs13_3v3') return [mode, 'cs13_3v3_race30', 'cs13_3v3_race5']
-    if (isTeamMode(mode)) return [mode, `${mode}_race30`]
     if (mode !== 'ffa' || !maps.length) return [mode]
     return (['winter_ffa', 'ffa'] as const).filter((choice) =>
       maps.some((map) => supportsChoice(map, choice))
