@@ -6144,3 +6144,14 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Uninstalling
 
 - Windows users can now choose whether to delete local app data during uninstall.
+
+## v2026.1221.1 — 2026-12-21
+
+### Custom Rooms
+
+- Plain custom rooms now use MR12, first to 13.
+- Community-created rooms now show their custom names in the room picker.
+
+### Demo Review
+
+- Admin demo review now has a dedicated screen for reviewing submitted demos.
