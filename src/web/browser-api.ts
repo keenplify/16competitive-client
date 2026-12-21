@@ -86,7 +86,8 @@ import {
   nativeDiagnosticLogs,
   nativeCompatibilityPreview,
   nativeCompatibilityUpload,
-  launchPartnerWithNativeHelper
+  launchPartnerWithNativeHelper,
+  watchDemoWithNativeHelper
 } from './local-play'
 import type { NativeHelperSettings, NativeHelperSettingsRequest } from '../shared/native-helper-settings'
 import type { DailyQuestSnapshot } from '../shared/daily-quests'
@@ -160,11 +161,13 @@ import bundledAk47ModelUrl from '../../resources/web-models/p_ak47.mdl?url'
 import { browserAuthApi } from './browser-auth'
 import { browserMatchmakingApi, browserPartyRealtime, navigateToNode } from './browser-matchmaking'
 import {
+  authenticatedHeaders,
   currentApiOrigin,
   getWebSessionToken,
   requestArrayBuffer,
   requestJson
 } from './browser-session'
+import { watchDemoOnWeb } from './match-demo'
 
 const runtimeWindow = window as Window & { __SIXTEEN_COMPETITIVE_WEB__?: boolean }
 runtimeWindow.__SIXTEEN_COMPETITIVE_WEB__ = true
@@ -1413,6 +1416,28 @@ const api: Window['api'] = {
       const body = await authenticatedGet<{ player: PlayerProfile }>(`/profile/players/${playerId}`)
       if (!isPlayerProfile(body.player)) throw new Error('Invalid player profile')
       return body.player
+    },
+    async watchDemo(matchId: string): Promise<void> {
+      await watchDemoOnWeb(matchId, {
+        openInGame: watchDemoWithNativeHelper,
+        info: (id) => authenticatedGet(`/profile/matches/${id}/demo`),
+        download: (url) =>
+          fetch(url, {
+            headers: authenticatedHeaders(),
+            credentials: 'omit',
+            redirect: 'error',
+            signal: AbortSignal.timeout(180_000)
+          }),
+        save: (file, name) => {
+          const link = document.createElement('a')
+          link.href = URL.createObjectURL(file)
+          link.download = name
+          link.click()
+          setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+        },
+        apiOrigin: currentApiOrigin,
+        trustedOrigin: (origin) => Boolean(allowedHelperApiOrigin(origin))
+      })
     },
     async getSurvey(matchId: string): Promise<MatchSurveyStatus> {
       return authenticatedGet<MatchSurveyStatus>(`/profile/matches/${matchId}/survey`)

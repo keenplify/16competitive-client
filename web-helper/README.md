@@ -30,6 +30,12 @@ Web voice uses the connected helper runtime for microphone capture, delivering a
 
 Submitted web issue reports request bounded, redacted game console tails and saved match launch context from the helper through the existing authenticated bridge. Diagnostics are collected only when reporting. A separate diagnostics runtime cannot recover the game process’s in-memory FPS samples; those are explicitly unavailable. If the helper cannot be reached, the report still submits browser logs with the missing helper diagnostics marked.
 
+## Match replays
+
+The website's Watch demo button sends the typed `demoWatch` bridge action with the account token and a match ID, nothing else. The helper starts the background runtime with `watchDemo`, which runs the launcher's own playback (`src/main/demo-playback.ts`): it asks the API for the replay, downloads it only from the service's API origins, checks the GoldSrc header, picks CS 1.3 or CS 1.6 from the recording's protocol, writes the file into that saved game's mod folder and starts the game on it. The action takes the same lock as a match launch, so a replay never starts beside a helper game. Failures reach the page as fixed `MATCH_DEMO_*` codes.
+
+When the helper cannot open the replay (not installed, an older helper, no saved game folder, a runtime failure), the page downloads the `.dem` from the API and saves it as a file, with the account token sent only to the service's API origins. A busy account or an expired replay is not downloaded. Not yet checked in a real game from the website; on Windows the CS 1.3 menu fix is started by the runtime, which exits once the game has started.
+
 ## Optional partner installations and game preference
 
 Partners can opt in under the dashboard's installer settings. The authenticated

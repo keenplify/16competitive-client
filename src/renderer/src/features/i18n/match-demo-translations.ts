@@ -8,7 +8,9 @@ export const matchDemoTranslations = {
       'Could not open replay. Leave matchmaking, check your game installation in Settings, then retry.',
     'demo.unavailable': 'Replay unavailable or expired.',
     'demo.busy': 'Leave matchmaking and finish your match before watching a replay.',
-    'demo.installation': 'Choose your Counter-Strike installation in Settings, then retry.'
+    'demo.installation': 'Choose your Counter-Strike installation in Settings, then retry.',
+    'demo.downloaded':
+      'Could not open the replay in your game, so it was downloaded instead. Put the .dem file in your cstrike folder and type playdemo with its name in the console.'
   },
   ru: {
     'demo.watch': 'Смотреть демо',
@@ -19,7 +21,9 @@ export const matchDemoTranslations = {
       'Не удалось открыть запись. Выйдите из очереди, проверьте путь к игре в настройках и повторите.',
     'demo.unavailable': 'Запись недоступна или срок хранения истёк.',
     'demo.busy': 'Выйдите из очереди и завершите матч перед просмотром записи.',
-    'demo.installation': 'Выберите установленную Counter-Strike в настройках и повторите.'
+    'demo.installation': 'Выберите установленную Counter-Strike в настройках и повторите.',
+    'demo.downloaded':
+      'Не удалось открыть запись в игре, поэтому она скачана. Поместите файл .dem в папку cstrike и введите в консоли playdemo и имя файла.'
   },
   tl: {
     'demo.watch': 'Panoorin ang demo',
@@ -30,7 +34,9 @@ export const matchDemoTranslations = {
       'Hindi mabuksan ang replay. Umalis sa matchmaking, tingnan ang game installation sa Settings, at subukan ulit.',
     'demo.unavailable': 'Hindi available o expired na ang replay.',
     'demo.busy': 'Umalis sa matchmaking at tapusin ang match bago manood ng replay.',
-    'demo.installation': 'Piliin ang Counter-Strike installation sa Settings at subukan ulit.'
+    'demo.installation': 'Piliin ang Counter-Strike installation sa Settings at subukan ulit.',
+    'demo.downloaded':
+      'Hindi mabuksan ang replay sa laro mo, kaya na-download na lang ito. Ilagay ang .dem file sa cstrike folder at i-type ang playdemo at ang pangalan nito sa console.'
   },
   th: {
     'demo.watch': 'ดูเดโม',
@@ -41,7 +47,9 @@ export const matchDemoTranslations = {
       'เปิดรีเพลย์ไม่ได้ ออกจากการจับคู่ ตรวจสอบการติดตั้งเกมในการตั้งค่า แล้วลองอีกครั้ง',
     'demo.unavailable': 'รีเพลย์ไม่พร้อมใช้งานหรือหมดอายุแล้ว',
     'demo.busy': 'ออกจากการจับคู่และเล่นแมตช์ให้จบก่อนดูรีเพลย์',
-    'demo.installation': 'เลือกการติดตั้ง Counter-Strike ในการตั้งค่า แล้วลองอีกครั้ง'
+    'demo.installation': 'เลือกการติดตั้ง Counter-Strike ในการตั้งค่า แล้วลองอีกครั้ง',
+    'demo.downloaded':
+      'เปิดรีเพลย์ในเกมไม่ได้ จึงดาวน์โหลดไฟล์ให้แทน วางไฟล์ .dem ในโฟลเดอร์ cstrike แล้วพิมพ์ playdemo ตามด้วยชื่อไฟล์ในคอนโซล'
   },
   id: {
     'demo.watch': 'Tonton demo',
@@ -52,7 +60,9 @@ export const matchDemoTranslations = {
       'Tidak dapat membuka replay. Keluar dari matchmaking, periksa instalasi game di Pengaturan, lalu coba lagi.',
     'demo.unavailable': 'Replay tidak tersedia atau kedaluwarsa.',
     'demo.busy': 'Keluar dari matchmaking dan selesaikan pertandingan sebelum menonton replay.',
-    'demo.installation': 'Pilih instalasi Counter-Strike di Pengaturan, lalu coba lagi.'
+    'demo.installation': 'Pilih instalasi Counter-Strike di Pengaturan, lalu coba lagi.',
+    'demo.downloaded':
+      'Replay tidak bisa dibuka di game kamu, jadi diunduh saja. Taruh file .dem di folder cstrike lalu ketik playdemo dan nama filenya di konsol.'
   },
   hi: {
     'demo.watch': 'डेमो देखें',
@@ -63,7 +73,9 @@ export const matchDemoTranslations = {
       'रीप्ले नहीं खुला। मैचमेकिंग छोड़ें, सेटिंग्स में गेम की इंस्टॉलेशन जाँचें और फिर कोशिश करें।',
     'demo.unavailable': 'रीप्ले उपलब्ध नहीं है या उसकी अवधि समाप्त हो गई है।',
     'demo.busy': 'रीप्ले देखने से पहले मैचमेकिंग छोड़ें और अपना मैच पूरा करें।',
-    'demo.installation': 'सेटिंग्स में Counter-Strike की इंस्टॉलेशन चुनें, फिर कोशिश करें।'
+    'demo.installation': 'सेटिंग्स में Counter-Strike की इंस्टॉलेशन चुनें, फिर कोशिश करें।',
+    'demo.downloaded':
+      'आपके गेम में रीप्ले नहीं खुल सका, इसलिए इसे डाउनलोड कर दिया गया है। .dem फ़ाइल को अपने cstrike फ़ोल्डर में रखें और कंसोल में playdemo के साथ उसका नाम लिखें।'
   },
   pt: {
     'demo.watch': 'Assistir demo',
@@ -75,7 +87,9 @@ export const matchDemoTranslations = {
     'demo.unavailable': 'Replay indisponível ou expirado.',
     'demo.busy': 'Saia da fila e termine sua partida antes de assistir ao replay.',
     'demo.installation':
-      'Escolha a instalação do Counter-Strike nas Configurações e tente novamente.'
+      'Escolha a instalação do Counter-Strike nas Configurações e tente novamente.',
+    'demo.downloaded':
+      'Não foi possível abrir o replay no seu jogo, então ele foi baixado. Coloque o arquivo .dem na pasta cstrike e digite playdemo com o nome dele no console.'
   },
   ja: {
     'demo.watch': 'デモを観戦',
@@ -86,6 +100,8 @@ export const matchDemoTranslations = {
       'リプレイを開けません。マッチメイキングを終了し、設定でゲームのインストール先を確認して再試行してください。',
     'demo.unavailable': 'リプレイは利用できないか、保存期間が終了しています。',
     'demo.busy': 'リプレイを見る前に、マッチメイキングを終了して試合を終えてください。',
-    'demo.installation': '設定でCounter-Strikeのインストール先を選択して再試行してください。'
+    'demo.installation': '設定でCounter-Strikeのインストール先を選択して再試行してください。',
+    'demo.downloaded':
+      'ゲームでリプレイを開けなかったため、ファイルをダウンロードしました。.dem ファイルを cstrike フォルダーに置き、コンソールで playdemo とファイル名を入力してください。'
   }
 } as const

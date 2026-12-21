@@ -763,6 +763,21 @@ export async function checkLocalLauncher(
   return result === 'outdated' ? `outdated-${target}` : null
 }
 
+/** The local helper downloads the replay itself and opens it in the saved game. */
+export async function watchDemoWithNativeHelper(matchId: string): Promise<void> {
+  if (preferredLocalLauncher() !== 'rust') throw new Error('NATIVE_HELPER_REQUIRED')
+  const token = getWebSessionToken()
+  if (!token) throw new Error('Authentication required')
+  const result = await localRequest({
+    action: 'demoWatch',
+    apiOrigin: currentApiOrigin(),
+    token,
+    matchId
+  })
+  if (!result || typeof result !== 'object' || !('ok' in result) || result.ok !== true)
+    throw new Error('MATCH_DEMO_FAILED')
+}
+
 /** The local helper resolves approved server IDs through the authenticated API. */
 export async function launchPartnerWithNativeHelper(
   serverId: string,
@@ -1100,6 +1115,7 @@ async function localRequest(
         previewId: string
       }
     | { action: 'diagnostics'; apiOrigin: string; token: string; matchId?: string }
+    | { action: 'demoWatch'; apiOrigin: string; token: string; matchId: string }
     | { action: 'nextClient'; apiOrigin: string; install: boolean }
     | { action: 'nextClientStatus' | 'nextClientCancel' }
     | { action: 'menuFix'; reset: boolean }
@@ -1131,7 +1147,8 @@ async function localRequest(
         'diagnostics',
         'compatibilityPrepare',
         'compatibilityUpload',
-        'partnerLaunch'
+        'partnerLaunch',
+        'demoWatch'
       ].includes(request.action)
         ? 300_000
         : 5_000
@@ -1152,7 +1169,7 @@ async function localRequest(
       typeof body === 'object' &&
       'code' in body &&
       typeof body.code === 'string' &&
-      /^[A-Z_]{3,64}$/.test(body.code)
+      /^[A-Z0-9_]{3,64}$/.test(body.code)
         ? body.code
         : 'unavailable'
     const code =

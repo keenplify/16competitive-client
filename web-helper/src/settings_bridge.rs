@@ -334,6 +334,12 @@ enum Request {
         token: String,
         match_id: Option<String>,
     },
+    /// Open the replay of a match this account played, in the saved game for its version.
+    DemoWatch {
+        api_origin: String,
+        token: String,
+        match_id: String,
+    },
     CompatibilityPrepare { api_origin: String, token: String, game: String },
     CompatibilityUpload { api_origin: String, token: String, report_id: String, preview_id: String },
     ProbeNodes {
@@ -587,6 +593,21 @@ fn apply_with_policy(
             );
             return Ok(with_network_log(runtime, &crate::network_log::recent()));
         }
+        Request::DemoWatch {
+            api_origin,
+            token,
+            match_id,
+        } => {
+            if token.is_empty() || token.len() > 4096 || uuid::Uuid::parse_str(match_id).is_err() {
+                return Err("Invalid replay request".into());
+            }
+            // A community server session or an installer owns the game while it runs.
+            if crate::partner::busy() || crate::runtime::busy() {
+                return Err("MATCH_DEMO_BUSY".into());
+            }
+            return crate::runtime::invoke("watchDemo", api_origin, Some(token), Some(match_id))
+                .map_err(|error| demo_error(&error).to_owned());
+        }
         Request::PartnerLaunch {
             api_origin,
             token,
@@ -774,6 +795,7 @@ fn apply_with_policy(
         }
         Request::RuntimeCheck { .. }
         | Request::PartnerLaunch { .. }
+        | Request::DemoWatch { .. }
         | Request::NextClient { .. } => unreachable!(),
         Request::NextClientStatus | Request::NextClientCancel | Request::MenuFix { .. } => unreachable!(),
         Request::CompatibilityPrepare { .. } | Request::CompatibilityUpload { .. } | Request::VoiceStream | Request::Microphone { .. } | Request::Diagnostics { .. } => {
@@ -810,12 +832,32 @@ fn apply_with_policy(
             .map_err(|e| e.to_string())?;
     Ok(value)
 }
+const DEMO_ERRORS: [&str; 6] = [
+    "MATCH_DEMO_BUSY",
+    "MATCH_DEMO_UNAVAILABLE",
+    "MATCH_DEMO_ACCESS_FAILED",
+    "MATCH_DEMO_INSTALLATION",
+    "MATCH_DEMO_CS13_INSTALLATION",
+    "MATCH_DEMO_FAILED",
+];
+/// The fixed replay code inside a runtime failure, so the page can say what to do.
+fn demo_error(error: &str) -> &'static str {
+    if error == "A native helper action is already running" {
+        return "MATCH_DEMO_BUSY";
+    }
+    DEMO_ERRORS
+        .iter()
+        .copied()
+        .find(|code| *code != "MATCH_DEMO_FAILED" && error.contains(&format!("code: {code})")))
+        .unwrap_or("MATCH_DEMO_FAILED")
+}
 fn respond_settings_error(stream: &mut TcpStream, origin: &str, error: &str) {
     // Send stable codes, never raw filesystem errors or local paths.
     let code = if error == "Invalid game installation" {
         "INVALID_GAME_INSTALLATION"
     } else if error.starts_with("GAME_SPAWN_FAILED") { "GAME_SPAWN_FAILED"
     } else if matches!(error, "GAME_STARTUP_FAILED" | "GAME_CLOSE_FAILED") { error
+    } else if DEMO_ERRORS.contains(&error) { error
     } else if error == "Unsupported partner game version" { "UNSUPPORTED_GAME_VERSION"
     } else if error == "Partner server unavailable" { "PARTNER_SERVER_UNAVAILABLE"
     } else if error == "Partner request failed" { "PARTNER_REQUEST_FAILED"
@@ -969,6 +1011,7 @@ fn handle(mut stream: TcpStream, port: u16, token: &str, origin: &str) -> bool {
         }
         Ok(
             request @ (Request::PartnerLaunch { .. }
+            | Request::DemoWatch { .. }
             | Request::RuntimeCheck { .. }
             | Request::Microphone { .. }
             | Request::Diagnostics { .. }
@@ -1352,6 +1395,23 @@ mod model_preview_tests {
 #[cfg(test)]
 mod partner_launch_tests {
     use super::*;
+    #[test]
+    fn replay_requests_take_a_match_id_only_and_keep_fixed_error_codes() {
+        let id = "11111111-1111-4111-8111-111111111111";
+        let value = serde_json::json!({"action":"demoWatch", "apiOrigin":"https://16competitive.papamo.dev", "token":"fixture", "matchId":id});
+        assert!(matches!(serde_json::from_value::<Request>(value), Ok(Request::DemoWatch { .. })));
+        for field in ["path", "url", "executable", "command"] {
+            let mut value = serde_json::json!({"action":"demoWatch", "apiOrigin":"https://16competitive.papamo.dev", "token":"fixture", "matchId":id});
+            value[field] = serde_json::json!("anything");
+            assert!(serde_json::from_value::<Request>(value).is_err());
+        }
+        let invalid = Request::DemoWatch { api_origin: "https://16competitive.papamo.dev".into(), token: "fixture".into(), match_id: "../demo".into() };
+        assert_eq!(apply(invalid, "fixture").unwrap_err(), "Invalid replay request");
+        assert_eq!(demo_error("Helper runtime could not complete the action (stage: game, code: MATCH_DEMO_INSTALLATION)"), "MATCH_DEMO_INSTALLATION");
+        assert_eq!(demo_error("Helper runtime could not complete the action (stage: game, code: MATCH_DEMO_CS13_INSTALLATION)"), "MATCH_DEMO_CS13_INSTALLATION");
+        assert_eq!(demo_error("A native helper action is already running"), "MATCH_DEMO_BUSY");
+        assert_eq!(demo_error("Runtime reply failed"), "MATCH_DEMO_FAILED");
+    }
     #[test]
     fn partner_launch_accepts_ids_but_not_arbitrary_process_or_network_fields() {
         let id = "583704ab-6fc5-4b58-8fc2-d91cf1d7c051";

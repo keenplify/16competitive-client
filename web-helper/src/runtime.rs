@@ -438,8 +438,9 @@ fn invoke_session(
         return Err("Invalid runtime origin".into());
     }
     let _mode = crate::session_mode::Lease::electron(&user_config_dir()?)?;
-    let _operation_lock = if matches!(action, "launch" | "launchPartner" | "installNextClient" | "microphone") {
-        let path = user_config_dir()?.join(if matches!(action, "launch" | "launchPartner") {
+    // A replay opens the game, so it takes the same lock as a match launch.
+    let _operation_lock = if matches!(action, "launch" | "launchPartner" | "watchDemo" | "installNextClient" | "microphone") {
+        let path = user_config_dir()?.join(if matches!(action, "launch" | "launchPartner" | "watchDemo") {
             "runtime-game.lock"
         } else if action == "microphone" {
             "runtime-microphone.lock"
@@ -612,7 +613,9 @@ fn invoke_session(
             ["control", "startup", "preferences", "connection", "assets", "game"].contains(stage)
         ).unwrap_or("unknown");
         let code = value["error"].as_str().filter(|code|
-            ["runtimeUnavailable", "ENOENT", "EACCES", "ENOEXEC", "EPERM", "ECONNREFUSED", "ETIMEDOUT"].contains(code)
+            ["runtimeUnavailable", "ENOENT", "EACCES", "ENOEXEC", "EPERM", "ECONNREFUSED", "ETIMEDOUT",
+             "MATCH_DEMO_BUSY", "MATCH_DEMO_UNAVAILABLE", "MATCH_DEMO_ACCESS_FAILED",
+             "MATCH_DEMO_INSTALLATION", "MATCH_DEMO_CS13_INSTALLATION"].contains(code)
         ).unwrap_or("runtimeUnavailable");
         return Err(format!("Helper runtime could not complete the action (stage: {stage}, code: {code})"));
     }

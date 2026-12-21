@@ -128,6 +128,13 @@ process.on('SIGINT', () => {
   void stop()
 })
 
+const DEMO_ERROR_CODES = [
+  'MATCH_DEMO_BUSY',
+  'MATCH_DEMO_UNAVAILABLE',
+  'MATCH_DEMO_ACCESS_FAILED',
+  'MATCH_DEMO_INSTALLATION',
+  'MATCH_DEMO_CS13_INSTALLATION'
+]
 let lastPreferences = ''
 let activeGame: 'cs16' | 'cs13' = 'cs16'
 let stage = 'control'
@@ -216,7 +223,8 @@ async function run(input: unknown): Promise<void> {
       'syncAssets',
       'repairAssets',
       'launch',
-      'launchPartner'
+      'launchPartner',
+      'watchDemo'
     ].includes(String(request.action)) ||
     Object.keys(request).some(
       (key) =>
@@ -225,7 +233,11 @@ async function run(input: unknown): Promise<void> {
     )
   )
     throw new Error('Invalid runtime protocol')
-  auxiliaryRuntime = request.action === 'microphone' || request.action === 'diagnostics'
+  // A replay opens in a game this runtime does not supervise, so exit leaves it alone.
+  auxiliaryRuntime =
+    request.action === 'microphone' ||
+    request.action === 'diagnostics' ||
+    request.action === 'watchDemo'
   setNativeHelperApiUrl(request.apiOrigin)
   stage = 'startup'
   await app.whenReady()
@@ -244,6 +256,36 @@ async function run(input: unknown): Promise<void> {
     await acceptNativeHelperSession(request.token)
     const logs = await collectDiagnosticIssueLogs([], request.matchId ?? undefined, dataRoot)
     emit({ ok: true, logs: boundDiagnosticReply(logs) })
+    return
+  }
+  if (request.action === 'watchDemo') {
+    await acceptNativeHelperSession(request.token)
+    stage = 'preferences'
+    // The recording's protocol picks the game, so make both saved folders known.
+    for (const game of ['cs13', 'cs16'] as const) {
+      activeGame = game
+      await syncPreferences(true).catch(() => undefined)
+    }
+    stage = 'game'
+    const { playDemo } = await import('./demo-playback')
+    const { getMatchmakingNodes } = await import('./matchmaking-regions')
+    try {
+      await playDemo(request.matchId, 'match', {
+        sessionToken: getSessionToken,
+        // The helper's game lock already refuses a replay while a match is running.
+        busy: () => false,
+        matchApiUrl: async () => String(request.apiOrigin),
+        regionalOrigins: async () =>
+          (await getMatchmakingNodes(false)).map((node) => node.publicApiUrl)
+      })
+    } catch (error) {
+      // Fixed identifiers only; they tell the page which message to show.
+      const code = error instanceof Error ? /MATCH_DEMO_[A-Z0-9_]+/.exec(error.message)?.[0] : null
+      if (!code || !DEMO_ERROR_CODES.includes(code)) throw error
+      emit({ ok: false, error: code, stage })
+      return
+    }
+    emit({ ok: true })
     return
   }
   if (request.action === 'detectNextClient') {

@@ -141,6 +141,16 @@ async function fixture(options = {}) {
   }).outputText
   const module = new vm.SourceTextModule(source, { context })
   await module.link(async (specifier) => {
+    // Playback itself lives in its own module, shared with the web helper's runtime.
+    if (specifier === './demo-playback') {
+      const playbackSource = ts.transpileModule(
+        await readFile('src/main/demo-playback.ts', 'utf8'),
+        {
+          compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }
+        }
+      ).outputText
+      return new vm.SourceTextModule(playbackSource, { context })
+    }
     if (specifier === './game/cs13-demo') {
       const legacySource = ts.transpileModule(
         await readFile('src/main/game/cs13-demo.ts', 'utf8'),

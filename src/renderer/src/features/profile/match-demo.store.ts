@@ -33,8 +33,19 @@ export const useMatchDemoStore = create<MatchDemoState>((set, get) => ({
         closeButton: true
       })
     } catch (error) {
-      console.warn('[MatchDemo] Playback declined or failed', error)
       const message = error instanceof Error ? error.message : String(error)
+      // The website saved the recording as a file because the game could not open it.
+      if (message.includes('MATCH_DEMO_DOWNLOADED')) {
+        toast.update(id, {
+          render: translate(language, 'demo.downloaded'),
+          type: 'info',
+          isLoading: false,
+          autoClose: 15000,
+          closeButton: true
+        })
+        return
+      }
+      console.warn('[MatchDemo] Playback declined or failed', error)
       const key = message.includes('MATCH_DEMO_BUSY')
         ? 'demo.busy'
         : message.includes('MATCH_DEMO_UNAVAILABLE')
