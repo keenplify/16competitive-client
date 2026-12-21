@@ -21,12 +21,18 @@ first, since an already running Steam game may ignore new launch arguments.
 Downloads use the existing authenticated regional recording endpoint, disallow
 redirects, and validate destination origins against configured matchmaking nodes.
 The download is bounded to 512 MB / three minutes and written to a unique temporary
-file in the selected installation's cstrike folder. A GoldSrc demo header check
+file in the validated installation's mod folder. A GoldSrc demo header check
 precedes the atomic rename. It is a format check, not a cryptographic authenticity
 check. Valid files are retained as `16c_review_<id>_<suffix>.dem` for replay.
 
-The selected installation's existing launch adapter starts Steam/direct CS with
-`+viewdemo <safe generated name>`. No raw URLs, paths, tokens, or game commands are
+Match history and admin review use the GoldSrc network protocol in the demo
+header. Protocol 45 opens the saved CS 1.3 installation with its validated
+cstrike or cstrk13 directory and +playdemo. Windows uses the usual optional
+menu fix. Linux uses the installation's native or Wine launch plan. Protocols
+47 and 48 use CS 1.6 with +viewdemo. Unknown protocols are rejected.
+The launcher generates the demo name and ignores paths in the header.
+
+No raw URLs, paths, tokens, or game commands are
 accepted from the deep link. A successful launch request does not guarantee the
 engine accepted or played the demo.
 

@@ -39,9 +39,11 @@ export const useMatchDemoStore = create<MatchDemoState>((set, get) => ({
         ? 'demo.busy'
         : message.includes('MATCH_DEMO_UNAVAILABLE')
           ? 'demo.unavailable'
-          : message.includes('MATCH_DEMO_INSTALLATION')
-            ? 'demo.installation'
-            : 'demo.error'
+          : message.includes('MATCH_DEMO_CS13_INSTALLATION')
+            ? 'legacy.error.installationRequired'
+            : message.includes('MATCH_DEMO_INSTALLATION')
+              ? 'demo.installation'
+              : 'demo.error'
       toast.update(id, {
         render: translate(language, key),
         type: 'error',

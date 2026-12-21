@@ -1,3 +1,4 @@
+import { resolveLegacyDemo, prepareLegacyDemo } from './game/cs13-demo'
 import { macGameDataRoot, macLaunchArgs } from './game/mac-xash'
 import { spawn } from 'node:child_process'
 import { open, realpath, rename, rm } from 'node:fs/promises'
@@ -53,6 +54,41 @@ export async function listAdminDemos(page: unknown): Promise<AdminDemoList | nul
     throw new Error('Invalid demo list response')
   return data as unknown as AdminDemoList
 }
+interface DemoTarget {
+  executable: string
+  argumentPrefix: string[]
+  gameDirectory: string
+  cwd: string
+  command: '+viewdemo' | '+playdemo'
+  env?: NodeJS.ProcessEnv
+  legacyExecutable?: string
+}
+
+async function resolveDemoTarget(protocol: number, kind: 'admin' | 'match'): Promise<DemoTarget> {
+  if (protocol === 45) return resolveLegacyDemo()
+  if (protocol !== 48 && protocol !== 47) throw new Error('Unsupported GoldSrc demo protocol')
+  const configured = await getSavedCs16Executable()
+  if (!configured)
+    throw new Error(
+      kind === 'match'
+        ? 'MATCH_DEMO_INSTALLATION'
+        : 'Choose your Counter-Strike installation in Settings first.'
+    )
+  const executable = await realpath(configured)
+  const target =
+    process.platform === 'darwin'
+      ? {
+          executable,
+          gameExecutable: executable,
+          argumentPrefix: macLaunchArgs(
+            await macGameDataRoot((await getGameSettings()).cs16FolderPath)
+          )
+        }
+      : await resolveCs16LaunchTarget(executable)
+  const gameDirectory = await realpath(join(dirname(target.gameExecutable), 'cstrike'))
+  return { ...target, gameDirectory, cwd: dirname(target.gameExecutable), command: '+viewdemo' }
+}
+
 let watching = false
 export async function watchAdminDemo(id: unknown): Promise<void> {
   return watchDemo(id, 'admin')
@@ -129,28 +165,6 @@ async function watchDemo(id: unknown, kind: 'admin' | 'match'): Promise<void> {
       (url.protocol !== 'https:' && url.origin !== new URL(API_BASE_URL).origin)
     )
       throw new Error('Untrusted recording download location')
-    const configured = await getSavedCs16Executable()
-    if (!configured)
-      throw new Error(
-        kind === 'match'
-          ? 'MATCH_DEMO_INSTALLATION'
-          : 'Choose your Counter-Strike installation in Settings first.'
-      )
-    const executable = await realpath(configured)
-    const target =
-      process.platform === 'darwin'
-        ? {
-            executable,
-            gameExecutable: executable,
-            argumentPrefix: macLaunchArgs(
-              await macGameDataRoot((await getGameSettings()).cs16FolderPath)
-            )
-          }
-        : await resolveCs16LaunchTarget(executable)
-    const gameDirectory = await realpath(join(dirname(target.gameExecutable), 'cstrike'))
-    const name = `16c_review_${id.replaceAll('-', '')}_${randomUUID().slice(0, 8)}`
-    const destination = join(gameDirectory, `${name}.dem`)
-    temporary = `${destination}.part`
     const download = await fetch(url, {
       headers: { authorization: `Bearer ${bearer}` },
       redirect: 'error',
@@ -163,41 +177,65 @@ async function watchDemo(id: unknown, kind: 'admin' | 'match'): Promise<void> {
       await download.body.cancel()
       throw new Error('Demo exceeds the 512 MB limit.')
     }
-    const file = await open(temporary, 'wx', 0o600)
-    let size = 0
+    // The HLDEMO header stores demo format at byte 8 and network protocol at
+    // byte 12. Never use a mod folder or executable supplied by the recording.
+    const name = `16c_review_${id.replaceAll('-', '')}_${randomUUID().slice(0, 8)}`
+    const reader = download.body.getReader()
+    let target: DemoTarget
+    let destination: string
     try {
-      for await (const chunk of download.body) {
-        size += chunk.length
-        if (size > limit) throw new Error('Demo exceeds the 512 MB limit.')
-        let offset = 0
-        while (offset < chunk.length) {
-          const result = await file.write(chunk, offset, chunk.length - offset)
-          if (!result.bytesWritten) throw new Error('Could not write demo')
-          offset += result.bytesWritten
+      let first = Buffer.alloc(0)
+      while (first.length < 16) {
+        const part = await reader.read()
+        if (part.done) throw new Error('Truncated GoldSrc demo header')
+        first = Buffer.concat([first, part.value])
+      }
+      if (!first.subarray(0, 8).equals(Buffer.from('HLDEMO\0\0')))
+        throw new Error('Downloaded file is not a GoldSrc demo.')
+      target = await resolveDemoTarget(first.readUInt32LE(12), kind)
+      destination = join(target.gameDirectory, `${name}.dem`)
+      const partPath = destination + '.part'
+      const file = await open(partPath, 'wx', 0o600)
+      temporary = partPath
+      let size = 0
+      try {
+        let chunk: Uint8Array = first
+        for (;;) {
+          size += chunk.length
+          if (size > limit) throw new Error('Demo exceeds the 512 MB limit.')
+          let offset = 0
+          while (offset < chunk.length) {
+            const result = await file.write(chunk, offset, chunk.length - offset)
+            if (!result.bytesWritten) throw new Error('Could not write demo')
+            offset += result.bytesWritten
+          }
+          const next = await reader.read()
+          if (next.done) break
+          chunk = next.value
         }
+        if (size < 544) throw new Error('Truncated GoldSrc demo.')
+      } finally {
+        await file.close()
       }
     } finally {
-      await file.close()
-    }
-    const check = await open(temporary, 'r')
-    try {
-      const header = Buffer.alloc(8)
-      await check.read(header, 0, 8, 0)
-      if (size < 544 || header.toString('ascii') !== 'HLDEMO\0\0')
-        throw new Error('Downloaded file is not a GoldSrc demo.')
-    } finally {
-      await check.close()
+      await reader.cancel().catch(() => undefined)
     }
     ensureIdle()
     if (getSessionToken() !== bearer) throw new Error('Session changed; open the demo again.')
     await checkPermission()
     ensureIdle()
+    if (target.legacyExecutable) {
+      await prepareLegacyDemo(target.legacyExecutable, target.gameDirectory)
+      ensureIdle()
+    }
+    if (getSessionToken() !== bearer) throw new Error('Session changed; open the demo again.')
     await rename(temporary, destination)
     temporary = undefined
     ensureIdle()
     await new Promise<void>((resolve, reject) => {
-      const child = spawn(target.executable, [...target.argumentPrefix, '+viewdemo', name], {
-        cwd: dirname(target.gameExecutable),
+      const child = spawn(target.executable, [...target.argumentPrefix, target.command, name], {
+        cwd: target.cwd,
+        env: target.env,
         shell: false,
         detached: true,
         stdio: 'ignore'

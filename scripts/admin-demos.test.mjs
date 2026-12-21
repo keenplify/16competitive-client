@@ -17,7 +17,17 @@ async function fixture(options = {}) {
   const requests = []
   const bytes = Buffer.alloc(544)
   bytes.write('HLDEMO')
+  bytes.writeInt32LE(5, 8)
+  bytes.writeInt32LE(options.protocol ?? 48, 12)
+  const legacy = join(directory, 'won')
+  const mod = options.mod ?? 'cstrk13'
+  await mkdir(join(legacy, mod), { recursive: true })
+  const displayFix = []
   const context = vm.createContext({
+    process: {
+      platform: options.platform ?? 'win32',
+      env: { PATH: 'path', SIXTEEN_SESSION: 'removed' }
+    },
     Buffer,
     URL,
     AbortSignal,
@@ -48,13 +58,62 @@ async function fixture(options = {}) {
           }),
           { status: options.forbidden ? 403 : 200 }
         )
+      if (options.split)
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(bytes.subarray(0, 10))
+              controller.enqueue(bytes.subarray(10))
+              controller.close()
+            }
+          })
+        )
       return new Response(options.invalid ? 'not a demo' : bytes)
     }
   })
   const mocks = {
+    './game/mac-xash': { macLaunchArgs: () => [], macGameDataRoot: () => '' },
+    electron: { app: { getPath: () => directory } },
+    './legacy-game-service': {
+      LegacyGameService: class {
+        // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+        async get() {
+          return {
+            ok: true,
+            value: {
+              installation: options.missing
+                ? null
+                : {
+                    executablePath: join(legacy, 'hl.exe'),
+                    folderPath: legacy,
+                    gameDirectory: join(legacy, mod),
+                    modDirectory: mod
+                  }
+            }
+          }
+        }
+      }
+    },
+    './adapters/cs13': {
+      cs13Adapter: {
+        buildMenuLaunchPlan: (installation) => ({
+          executable: options.platform === 'linux' ? 'wine' : installation.executablePath,
+          args: [
+            ...(options.platform === 'linux' ? [installation.executablePath] : []),
+            '-game',
+            installation.modDirectory
+          ],
+          cwd: installation.folderPath
+        })
+      }
+    },
+    './cs13-display-fix-runtime': { startCs13DisplayFix: async (path) => displayFix.push(path) },
     './auth': { getSessionToken: () => 'test-token' },
     './config': { API_BASE_URL: 'https://api.example' },
-    './game/game-settings': { getSavedCs16Executable: async () => join(directory, 'hl.exe') },
+    './game/game-settings': {
+      getGameSettings: async () => ({}),
+      getSavedCs16Executable: async () => join(directory, 'hl.exe')
+    },
     './game/cs16-installation': {
       resolveCs16LaunchTarget: async (gameExecutable) => ({
         gameExecutable,
@@ -82,6 +141,15 @@ async function fixture(options = {}) {
   }).outputText
   const module = new vm.SourceTextModule(source, { context })
   await module.link(async (specifier) => {
+    if (specifier === './game/cs13-demo') {
+      const legacySource = ts.transpileModule(
+        await readFile('src/main/game/cs13-demo.ts', 'utf8'),
+        {
+          compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }
+        }
+      ).outputText
+      return new vm.SourceTextModule(legacySource, { context })
+    }
     const exports = mocks[specifier] ?? (await import(specifier))
     return new vm.SyntheticModule(
       Object.keys(exports),
@@ -94,6 +162,8 @@ async function fixture(options = {}) {
   await module.evaluate()
   return {
     api: module.namespace,
+    legacy,
+    displayFix,
     launched,
     requests,
     directory,
@@ -148,6 +218,47 @@ test('match replay refuses expired/unauthorized, busy, unsafe and corrupt record
     const f = await fixture(options)
     try {
       await assert.rejects(f.api.watchMatchDemo(id))
+      assert.equal(f.launched.length, 0)
+      assert.deepEqual(await readdir(join(f.directory, 'cstrike')), [])
+    } finally {
+      await f.cleanup()
+    }
+  }
+})
+
+test('protocol 45 replays use the saved CS 1.3 mod and never use Steam or CS 1.6', async () => {
+  for (const [platform, mod] of [
+    ['win32', 'cstrike'],
+    ['linux', 'cstrk13']
+  ]) {
+    const f = await fixture({ protocol: 45, split: true, platform, mod })
+    try {
+      await f.api.watchMatchDemo(id)
+      const [executable, args, options] = f.launched[0]
+      const hl = join(f.legacy, 'hl.exe')
+      assert.equal(executable, platform === 'win32' ? hl : 'wine')
+      assert.deepEqual([...args.slice(-4, -1)], ['-game', mod, '+playdemo'])
+      assert.equal(options.cwd, f.legacy)
+      assert.equal(options.env.SIXTEEN_SESSION, undefined)
+      assert.deepEqual(f.displayFix, platform === 'win32' ? [hl] : [])
+      assert.deepEqual(await readdir(join(f.directory, 'cstrike')), [])
+      const demo = await readFile(join(f.legacy, mod, args.at(-1) + '.dem'))
+      assert.equal(demo.length, 544)
+      assert.equal(demo.readInt32LE(12), 45)
+    } finally {
+      await f.cleanup()
+    }
+  }
+})
+
+test('missing CS 1.3 or an unknown protocol never falls back to 1.6', async () => {
+  for (const protocol of [45, 99]) {
+    const f = await fixture({ protocol, missing: true })
+    try {
+      await assert.rejects(
+        f.api.watchMatchDemo(id),
+        protocol === 45 ? /CS13_INSTALLATION/ : /protocol/
+      )
       assert.equal(f.launched.length, 0)
       assert.deepEqual(await readdir(join(f.directory, 'cstrike')), [])
     } finally {
