@@ -52,3 +52,10 @@ test('matchmaking and plain custom rooms are MR12', () => {
     assert.equal(room.overtimeHalfRounds, 3)
   }
 })
+
+test('Legacy 1.3 race to 5 is first to 5 with no side switch or overtime', () => {
+  for (const mode of ['cs13_3v3', 'cs13_1v1'])
+    assert.deepEqual(modeFormat(mode, { halfRounds: 5 }), { kind: 'firstTo', roundsToWin: 5 })
+  // CS 1.6 rooms have no race to 5 and keep their plain format.
+  assert.equal(modeFormat('unrated', { halfRounds: 5 }).kind, 'halves')
+})

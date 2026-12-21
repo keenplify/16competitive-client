@@ -5,6 +5,7 @@ import { gameModeFallback } from '../../../../shared/game-mode-preference'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
 import { configuredGames } from '../settings/game-availability'
 import { gameForMode } from '../../../../shared/game-version'
+import { roomHalfRoundsOf } from '../../../../shared/custom-games'
 import { RankedWarmupNotice } from './RankedWarmupNotice'
 import { verifyInstalledNativeHelper } from './native-helper-action'
 import { usePartnerServersStore } from '../partner-branding/partner-servers.store'
@@ -371,7 +372,10 @@ export function PlayPage({
   const activeRoom =
     match && currentCustomRoom?.matchId === match.matchId ? currentCustomRoom : null
   const activeModeLabel = activeRoom
-    ? customModeName(roomModeChoice(activeRoom.mode, activeRoom.mapId, activeRoom.halfRounds), t)
+    ? customModeName(
+        roomModeChoice(activeRoom.mode, activeRoom.mapId, roomHalfRoundsOf(activeRoom)),
+        t
+      )
     : match?.mode === 'ffa'
       ? customModeName(ffaPool(match.mapId), t)
       : match && getMatchmakingModeLabel(match.mode)

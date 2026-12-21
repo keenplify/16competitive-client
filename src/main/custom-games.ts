@@ -19,6 +19,7 @@ import {
   isCustomGameChatMessage,
   isCustomGameMode,
   isCustomHalfRounds,
+  isCustomRoundFormat,
   isSelectableHalfRounds
 } from '../shared/custom-games'
 import { parseCustomGameBetting } from '../shared/custom-game-bets'
@@ -77,6 +78,8 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
   (value.disableBreaks === undefined || typeof value.disableBreaks === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
   (value.halfRounds === undefined || isCustomHalfRounds(value.halfRounds)) &&
+  (value.roundFormat === undefined || isCustomRoundFormat(value.roundFormat)) &&
+  (value.noBetRaceToFive === undefined || typeof value.noBetRaceToFive === 'boolean') &&
   (value.legacyMode === undefined || typeof value.legacyMode === 'boolean') &&
   value.maxPlayers === 18 &&
   Number.isInteger(value.teamOneCapacity) &&

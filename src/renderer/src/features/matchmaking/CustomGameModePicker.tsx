@@ -10,11 +10,16 @@ export function CustomGameModePicker({
   choices,
   onChange,
   disabled,
+  disabledChoices = [],
+  describedBy,
   className,
   selectClassName
 }: {
   mode: RoomModeChoice
   choices: readonly RoomModeChoice[]
+  /** Shown but not selectable, such as formats that need a bet. */
+  disabledChoices?: readonly RoomModeChoice[]
+  describedBy?: string
   onChange: (mode: RoomModeChoice) => void
   disabled: boolean
   className?: string
@@ -36,8 +41,11 @@ export function CustomGameModePicker({
         className={selectClassName}
         value={mode}
         disabled={disabled}
+        aria-describedby={describedBy}
         onChange={(event) => {
-          const choice = choices.find((value) => value === event.target.value)
+          const choice = choices.find(
+            (value) => value === event.target.value && !disabledChoices.includes(value)
+          )
           if (choice) onChange(choice)
         }}
       >
@@ -47,7 +55,7 @@ export function CustomGameModePicker({
           </option>
         )}
         {choices.map((choice) => (
-          <option key={choice} value={choice}>
+          <option key={choice} value={choice} disabled={disabledChoices.includes(choice)}>
             {customModeName(choice, t, choices)}
           </option>
         ))}

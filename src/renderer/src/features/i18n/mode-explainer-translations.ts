@@ -1,5 +1,7 @@
 export const modeExplainerTranslations = {
   en: {
+    'modeExplainer.firstToIntro':
+      'The first team to win {{target}} rounds takes the match. Teams keep their sides the whole match, with no halftime and no overtime.',
     'modeExplainer.title': 'How this match works',
     'modeExplainer.firstHalf': 'First half',
     'modeExplainer.secondHalf': 'Second half',
@@ -34,6 +36,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.raceSwapRule': 'Swap sides once. Scores carry over. There is no overtime.'
   },
   ru: {
+    'modeExplainer.firstToIntro':
+      'Матч выигрывает команда, первой взявшая {{target}} раундов. Стороны не меняются, перерыва и овертайма нет.',
     'modeExplainer.title': 'Как проходит этот матч',
     'modeExplainer.firstHalf': 'Первая половина',
     'modeExplainer.secondHalf': 'Вторая половина',
@@ -68,6 +72,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.raceSwapRule': 'Одна смена сторон. Счёт сохраняется. Овертайма нет.'
   },
   tl: {
+    'modeExplainer.firstToIntro':
+      'Panalo ang unang team na makakuha ng {{target}} round. Walang palitan ng side, halftime o overtime.',
     'modeExplainer.title': 'Paano ang match na ito',
     'modeExplainer.firstHalf': 'Unang half',
     'modeExplainer.secondHalf': 'Ikalawang half',
@@ -102,6 +108,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.raceSwapRule': 'Isang beses lang magpapalit ng side. Tuloy ang score. Walang overtime.'
   },
   th: {
+    'modeExplainer.firstToIntro':
+      'ทีมแรกที่ชนะ {{target}} รอบจะชนะแมตช์ ไม่มีการสลับฝั่ง ไม่มีพักครึ่ง และไม่มีต่อเวลา',
     'modeExplainer.title': 'แมตช์นี้เล่นอย่างไร',
     'modeExplainer.firstHalf': 'ครึ่งแรก',
     'modeExplainer.secondHalf': 'ครึ่งหลัง',
@@ -136,6 +144,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.raceSwapRule': 'สลับฝั่งครั้งเดียว สกอร์นับต่อ ไม่มีโอเวอร์ไทม์'
   },
   id: {
+    'modeExplainer.firstToIntro':
+      'Tim pertama yang memenangkan {{target}} ronde memenangkan pertandingan. Tidak ada tukar sisi, halftime, atau overtime.',
     'modeExplainer.title': 'Cara kerja pertandingan ini',
     'modeExplainer.firstHalf': 'Babak pertama',
     'modeExplainer.secondHalf': 'Babak kedua',
@@ -170,6 +180,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.raceSwapRule': 'Tukar sisi sekali. Skor berlanjut. Tidak ada overtime.'
   },
   pt: {
+    'modeExplainer.firstToIntro':
+      'O primeiro time a vencer {{target}} rounds vence a partida. Os lados não trocam, sem intervalo e sem prorrogação.',
     'modeExplainer.title': 'Como funciona esta partida',
     'modeExplainer.firstHalf': 'Primeiro tempo',
     'modeExplainer.secondHalf': 'Segundo tempo',
@@ -204,6 +216,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.raceSwapRule': 'Troca de lados uma vez. O placar continua. Não há prorrogação.'
   },
   ja: {
+    'modeExplainer.firstToIntro':
+      '先に{{target}}ラウンド勝利したチームが勝ちです。サイド交代、ハーフタイム、延長戦はありません。',
     'modeExplainer.title': 'この試合のルール',
     'modeExplainer.firstHalf': '前半',
     'modeExplainer.secondHalf': '後半',
@@ -238,6 +252,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.raceSwapRule': 'サイド交代は1回。スコアは引き継がれます。延長戦はありません。'
   },
   hi: {
+    'modeExplainer.firstToIntro':
+      'जो टीम पहले {{target}} राउंड जीतती है, वह मैच जीतती है। साइड नहीं बदलती, न हाफटाइम, न ओवरटाइम।',
     'modeExplainer.title': 'यह मैच कैसे चलता है',
     'modeExplainer.firstHalf': 'पहला हाफ',
     'modeExplainer.secondHalf': 'दूसरा हाफ',

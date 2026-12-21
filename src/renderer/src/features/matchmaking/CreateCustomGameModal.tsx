@@ -2,6 +2,7 @@ import { customRoomErrorOffersTopUp } from './custom-room-top-up'
 import { TopUpNow } from '../skins/TopUpNow'
 import {
   backendMode,
+  needsBet,
   roomHalfRounds,
   roomModeChoices,
   supportsChoice,
@@ -64,14 +65,29 @@ export function CreateCustomGameModal({
     ),
     maps
   )
+  // A new room has no bet yet, so in a community with this rule a Legacy 1.3 room
+  // starts as race to 5; the owner adds a bet in room settings for another format.
+  const noBetRaceToFive = usePartnerBrandingStore(
+    (state) => state.branding?.noBetCs13RaceToFive === true
+  )
+  const betOnlyModes = availableModes.filter((choice) => needsBet(choice, noBetRaceToFive))
+  const showBetRule =
+    noBetRaceToFive && availableModes.some((choice) => backendMode(choice) === 'cs13_3v3')
   const [mode, setMode] = useState<RoomModeChoice>(() => {
-    if (remembered.mode && availableModes.includes(remembered.mode)) return remembered.mode
+    if (
+      remembered.mode &&
+      availableModes.includes(remembered.mode) &&
+      !needsBet(remembered.mode, noBetRaceToFive)
+    )
+      return remembered.mode
     const selected = useMatchmakingStore.getState().selectedMode
     const initial =
       isCustomGameMode(selected) && availableModes.includes(selected)
         ? selected
         : availableModes[0] ?? (preferredGame === 'cs13' ? 'cs13_3v3' : 'unrated')
-    return initial === 'cs13_3v3' ? 'cs13_3v3_race30' : initial
+    if (initial === 'cs13_3v3' || initial === 'cs13_3v3_race30')
+      return noBetRaceToFive ? 'cs13_3v3_race5' : 'cs13_3v3_race30'
+    return initial
   })
   const [mapId, setMapId] = useState<string | null>(null)
   const [password, setPassword] = useState('')
@@ -79,7 +95,7 @@ export function CreateCustomGameModal({
 
   // Catalog refreshes must never substitute a different mode for the draft.
   const selectedMode = backendMode(mode)
-  const modeAvailable = availableModes.includes(mode)
+  const modeAvailable = availableModes.includes(mode) && !needsBet(mode, noBetRaceToFive)
   const supportedMaps = maps.filter((map) => supportsChoice(map, mode))
   const selectedMapId =
     mapId ??
@@ -185,6 +201,8 @@ export function CreateCustomGameModal({
             <CustomGameModePicker
               mode={mode}
               choices={availableModes}
+              disabledChoices={betOnlyModes}
+              describedBy={showBetRule ? 'create-room-bet-rule' : undefined}
               disabled={submitting || availableModes.length === 0}
               className="gap-2 tracking-wide uppercase"
               selectClassName={`${fieldClass} tracking-normal normal-case`}
@@ -215,6 +233,16 @@ export function CreateCustomGameModal({
               </select>
             </label>
           </div>
+
+          {/* The space stays reserved while the rule applies, so switching modes never shifts the form. */}
+          {showBetRule && (
+            <p
+              id="create-room-bet-rule"
+              className="-mt-2 min-h-8 text-xs leading-4 text-neutral-400"
+            >
+              {backendMode(mode) === 'cs13_3v3' ? t('customRoom.raceToFiveNeedsBet') : ''}
+            </p>
+          )}
 
           <label className="grid gap-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase">
             {t('customRoom.password')}

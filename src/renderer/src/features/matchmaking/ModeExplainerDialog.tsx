@@ -11,6 +11,7 @@ import { useMatchmakingStore } from './matchmaking.store'
 import { useModeExplainerStore } from './mode-explainer.store'
 import { RoundFormatExplainer } from './RoundFormatExplainer'
 import { ffaPool } from './winter-ffa-label'
+import { roomHalfRoundsOf } from '../../../../shared/custom-games'
 
 function useMatchModeFormat(matchId: string, mode: MatchmakingMode): ModeFormat | null {
   const room = useCustomGamesStore((state) =>
@@ -20,7 +21,7 @@ function useMatchModeFormat(matchId: string, mode: MatchmakingMode): ModeFormat 
     (state) => state.match?.matchId === matchId && state.match.isCustomRoom === true
   )
   // Custom rooms play MR12 like matchmaking unless they chose race to 30.
-  const halfRounds = room?.halfRounds ?? (room || customRoom ? 15 : undefined)
+  const halfRounds = (room && roomHalfRoundsOf(room)) ?? (room || customRoom ? 15 : undefined)
   const winter = useMatchmakingStore(
     (state) => state.match?.matchId === matchId && ffaPool(state.match.mapId) === 'winter_ffa'
   )
@@ -105,7 +106,7 @@ function ModeExplainerModal({
         description={
           format.kind === 'ffa'
             ? t('modeExplainer.ffaTag', { target: format.target })
-            : format.race
+            : format.kind === 'firstTo' || format.race
               ? t('modeExplainer.raceTag', { target: format.roundsToWin })
               : `MR${format.halfRounds}`
         }

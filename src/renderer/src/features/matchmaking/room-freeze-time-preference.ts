@@ -67,6 +67,7 @@ export function savedRoomSettings(playerId: string | null | undefined): Remember
       value.mode === 'cs13_3v3' ||
       value.mode === 'unrated_race30' ||
       value.mode === 'cs13_3v3_race30' ||
+      value.mode === 'cs13_3v3_race5' ||
       value.mode === 'ffa' ||
       value.mode === 'winter_ffa' ||
       value.mode === 'arena'

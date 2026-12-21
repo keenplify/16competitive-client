@@ -1,7 +1,12 @@
 import type { JSX, ReactNode } from 'react'
 import { ArrowDown, ArrowLeftRight, ArrowRight } from 'lucide-react'
 import { twMerge } from 'tailwind-merge'
-import type { FfaFormat, ModeFormat, RoundFormat } from '../../../../shared/round-format'
+import type {
+  FfaFormat,
+  FirstToFormat,
+  ModeFormat,
+  RoundFormat
+} from '../../../../shared/round-format'
 import { useTranslation } from '../i18n/i18n'
 
 function Half({
@@ -152,6 +157,30 @@ function Halves({ format }: { format: RoundFormat }): JSX.Element {
   )
 }
 
+function FirstTo({ format }: { format: FirstToFormat }): JSX.Element {
+  const { t } = useTranslation()
+  return (
+    <>
+      <p className="border border-white/15 bg-white/5 px-4 py-3 text-sm leading-6 text-neutral-200">
+        {t('modeExplainer.firstToIntro', { target: format.roundsToWin })}
+      </p>
+      <div className="grid grid-cols-[minmax(0,11fr)_auto_minmax(0,13fr)]">
+        <Step>{t('modeExplainer.flowRoundEnds')}</Step>
+        <span className="col-span-2" />
+        <Down />
+        <span className="col-span-2" />
+        <Question>{t('modeExplainer.flowHasTarget', { target: format.roundsToWin })}</Question>
+        <Across label={t('modeExplainer.yes')} />
+        <Step className="border-sky-400/60 bg-sky-400/10">{t('modeExplainer.flowMatchOver')}</Step>
+        <Down label={t('modeExplainer.no')} />
+        <span className="col-span-2" />
+        <Step>{t('modeExplainer.flowNextRound')}</Step>
+        <span className="col-span-2" />
+      </div>
+    </>
+  )
+}
+
 function FreeForAll({ format }: { format: FfaFormat }): JSX.Element {
   const { t } = useTranslation()
   return (
@@ -202,7 +231,13 @@ export function RoundFormatExplainer({
 }): JSX.Element {
   return (
     <div className={twMerge('space-y-4 text-white', className)}>
-      {format.kind === 'ffa' ? <FreeForAll format={format} /> : <Halves format={format} />}
+      {format.kind === 'ffa' ? (
+        <FreeForAll format={format} />
+      ) : format.kind === 'firstTo' ? (
+        <FirstTo format={format} />
+      ) : (
+        <Halves format={format} />
+      )}
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { gameForMode } from '../../../../shared/game-version'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
 import {
   backendMode,
+  needsBet,
   roomHalfRounds,
   roomModeChoices,
   supportsChoice,
@@ -22,6 +23,7 @@ import {
   BOT_DIFFICULTIES,
   CUSTOM_GAME_MODES,
   isBotDifficulty,
+  roomHalfRoundsOf,
   type BotDifficulty,
   type CustomGameRoom
 } from '../../../../shared/custom-games'
@@ -78,7 +80,7 @@ export function RoomSettingsModal({
   const catalogUnavailable = useMatchmakingStore((state) => state.mapsStatus !== 'ready')
   const [name, setName] = useState(room.name)
   const [mode, setMode] = useState<RoomModeChoice>(
-    roomModeChoice(room.mode, room.mapId, room.halfRounds)
+    roomModeChoice(room.mode, room.mapId, roomHalfRoundsOf(room))
   )
   const [mapId, setMapId] = useState(room.mapId)
   const [bulkDifficulty, setBulkDifficulty] = useState<BotDifficulty | ''>('')
@@ -108,15 +110,22 @@ export function RoomSettingsModal({
     ),
     maps
   )
+  // In a community that plays no-bet Legacy 1.3 rooms as race to 5, the other
+  // formats need a bet; without one the room shows and saves race to 5.
+  const noBetRaceToFive = room.noBetRaceToFive === true && (!betting || betMinor === null)
+  const shownMode: RoomModeChoice = needsBet(mode, noBetRaceToFive) ? 'cs13_3v3_race5' : mode
+  const betOnlyModes = modes.filter((choice) => needsBet(choice, noBetRaceToFive))
+  const showBetRule =
+    room.noBetRaceToFive === true && modes.some((choice) => backendMode(choice) === 'cs13_3v3')
   const selectedMode = backendMode(mode)
-  const currentChoice = roomModeChoice(room.mode, room.mapId, room.halfRounds)
+  const currentChoice = roomModeChoice(room.mode, room.mapId, roomHalfRoundsOf(room))
   if (
     catalogUnavailable &&
     (!preferredGame || gameForMode(room.mode) === preferredGame) &&
     !modes.includes(currentChoice)
   )
     modes.push(currentChoice)
-  const modeAvailable = modes.includes(mode)
+  const modeAvailable = modes.includes(shownMode)
   const showModes = modes.length > 1 || !modeAvailable
   const allowsLegacyMode = selectedMode !== 'cs13_3v3' && selectedMode !== 'cs13_1v1'
   const allowsMoney = selectedMode !== 'ffa' && selectedMode !== 'arena'
@@ -142,10 +151,10 @@ export function RoomSettingsModal({
     (Number.isInteger(Number(startingMoney)) &&
       Number(startingMoney) >= 800 &&
       Number(startingMoney) <= 16000)
-  const availableMaps = maps.filter((map) => supportsChoice(map, mode))
+  const availableMaps = maps.filter((map) => supportsChoice(map, shownMode))
   const selectedMapId = mapId
   const mapAvailable =
-    (catalogUnavailable && mode === currentChoice && selectedMapId === room.mapId) ||
+    (catalogUnavailable && shownMode === currentChoice && selectedMapId === room.mapId) ||
     availableMaps.some((map) => map.id === selectedMapId)
   // With a bet set the server assigns bot levels, as it does for matchmaking bets.
   const showBotDifficulty =
@@ -192,7 +201,7 @@ export function RoomSettingsModal({
               void save({
                 name: name.trim(),
                 mode: selectedMode,
-                ...(roomHalfRounds(mode) ? { halfRounds: roomHalfRounds(mode) } : {}),
+                ...(roomHalfRounds(shownMode) ? { halfRounds: roomHalfRounds(shownMode) } : {}),
                 mapId: selectedMapId,
                 ...((gameForMode(selectedMode) === 'cs16' && requirePguard) !== !!room.requirePguard
                   ? { requirePguard: gameForMode(selectedMode) === 'cs16' && requirePguard }
@@ -213,7 +222,7 @@ export function RoomSettingsModal({
                 if (saved && allowsRoundTime) rememberFreezeTime(room.ownerId, chosenFreezeTime)
                 if (saved)
                   rememberRoomSettings(room.ownerId, {
-                    mode,
+                    mode: shownMode,
                     name: name.trim(),
                     mapId: selectedMapId,
                     technicalTimeouts,
@@ -251,8 +260,10 @@ export function RoomSettingsModal({
                 {/* One mode leaves nothing to choose. */}
                 {showModes && (
                   <CustomGameModePicker
-                    mode={mode}
+                    mode={shownMode}
                     choices={modes}
+                    disabledChoices={betOnlyModes}
+                    describedBy={showBetRule ? 'room-bet-rule' : undefined}
                     disabled={saving}
                     selectClassName={fieldClass}
                     onChange={(nextMode) => {
@@ -281,6 +292,12 @@ export function RoomSettingsModal({
                   </select>
                 </Field>
               </div>
+              {/* Reserved while the rule applies, so switching modes never shifts the form. */}
+              {showBetRule && (
+                <p id="room-bet-rule" className={twMerge(hintClass, '-mt-1 min-h-8')}>
+                  {selectedMode === 'cs13_3v3' ? t('customRoom.raceToFiveNeedsBet') : ''}
+                </p>
+              )}
               <div className="grid gap-x-3 gap-y-1 sm:grid-cols-2">
                 <Field
                   label={t('customRoom.password')}

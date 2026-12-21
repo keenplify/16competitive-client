@@ -8,7 +8,8 @@ type ModeNameKey = ReturnType<typeof customModeLabel> | 'modeExplainer.raceTag'
  * uses its room name when the community set one, else the queue's name.
  */
 function communityRoomName(choice: RoomModeChoice): string | undefined {
-  if (choice === 'winter_ffa') return undefined
+  // Race to 5 has no community name of its own.
+  if (choice === 'winter_ffa' || choice === 'cs13_3v3_race5') return undefined
   const roomName =
     choice === 'unrated' || choice === 'cs13_3v3' ? communityModeName(`${choice}_room`) : undefined
   return roomName ?? communityModeName(choice)
@@ -26,7 +27,8 @@ export function customModeName(
   if (name) return name
   const half = roomHalfRounds(choice)
   const label = translate(customModeLabel(choice))
-  if (half === 30) return `${label} · ${translate('modeExplainer.raceTag', { target: 30 })}`
+  if (half === 30 || half === 5)
+    return `${label} · ${translate('modeExplainer.raceTag', { target: half })}`
   // A plain room plays MR12 like the queue; 15 is only the format's stored value.
   return half ? `${label} · MR12` : label
 }

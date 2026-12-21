@@ -96,6 +96,13 @@ export interface CustomGameRoom {
   disableBreaks?: boolean
   friendlyFire?: boolean
   halfRounds?: CustomHalfRounds
+  /**
+   * The format the room plays. Backends that know race to 5 send it, and report a
+   * race to 5 room's halfRounds as 15 so launchers released before it keep working.
+   */
+  roundFormat?: CustomRoundFormat
+  /** The host's community limits Legacy 1.3 rooms without a bet to race to 5. */
+  noBetRaceToFive?: boolean
   legacyMode?: boolean
   state: CustomGameState
   maxPlayers: 18
@@ -221,16 +228,33 @@ export interface CustomGamesApi {
 }
 
 /**
- * Custom team room format: 15 is the plain room, which plays MR12 (first to 13,
+ * Custom team room format: 5 is Legacy 1.3 race to 5 (first to 5, no side switch,
+ * no overtime); 15 is the plain room, which plays MR12 (first to 13,
  * with overtime) since 2026-12-21 and MR15 before, and 30 is race to 30 (switch when either team reaches 15 wins, first team
  * to 30 wins, no overtime). MR12 (12) was retired; a backend that has not been
  * updated yet may still report it, so received rooms accept it.
  */
-export type CustomHalfRounds = 12 | 15 | 30
-export type SelectableHalfRounds = 15 | 30
+export type CustomHalfRounds = 5 | 12 | 15 | 30
+export type SelectableHalfRounds = 5 | 15 | 30
+export type CustomRoundFormat = 'mr12' | 'race30' | 'race5'
 
 export const isCustomHalfRounds = (value: unknown): value is CustomHalfRounds =>
-  value === 12 || value === 15 || value === 30
+  value === 5 || value === 12 || value === 15 || value === 30
 
 export const isSelectableHalfRounds = (value: unknown): value is SelectableHalfRounds =>
-  value === 15 || value === 30
+  value === 5 || value === 15 || value === 30
+
+export const isCustomRoundFormat = (value: unknown): value is CustomRoundFormat =>
+  value === 'mr12' || value === 'race30' || value === 'race5'
+
+/** The format value a room plays, reading roundFormat when the backend sends it. */
+export const roomHalfRoundsOf = (
+  room: Pick<CustomGameRoom, 'halfRounds' | 'roundFormat'>
+): CustomHalfRounds | undefined =>
+  room.roundFormat === 'race5'
+    ? 5
+    : room.roundFormat === 'race30'
+      ? 30
+      : room.roundFormat === 'mr12'
+        ? 15
+        : room.halfRounds

@@ -23,7 +23,13 @@ export interface FfaFormat {
   leaderBounty: boolean
 }
 
-export type ModeFormat = RoundFormat | FfaFormat
+/** Legacy 1.3 race to 5: first team to `roundsToWin` wins, no side switch, no overtime. */
+export interface FirstToFormat {
+  kind: 'firstTo'
+  roundsToWin: number
+}
+
+export type ModeFormat = RoundFormat | FfaFormat | FirstToFormat
 
 /** Mirrors the backend's rounds-to-win table. */
 const ROUNDS_TO_WIN: Partial<Record<MatchmakingMode, number>> = {
@@ -40,18 +46,20 @@ const FFA_TARGET = 50
 const WINTER_FFA_TARGET = 30
 
 /**
- * Custom team rooms may choose race to 30; their plain format (15, or 12 from older
+ * Custom team rooms may choose race to 30, and Legacy 1.3 rooms race to 5; their plain format (15, or 12 from older
  * backends) plays MR12 like the queue since 2026-12-21. `winter` marks a Winter FFA map.
  */
 export function modeFormat(
   mode: MatchmakingMode,
-  options: { halfRounds?: 12 | 15 | 30; winter?: boolean } = {}
+  options: { halfRounds?: 5 | 12 | 15 | 30; winter?: boolean } = {}
 ): ModeFormat | null {
   if (mode === 'ffa')
     return options.winter
       ? { kind: 'ffa', target: WINTER_FFA_TARGET, leaderBounty: true }
       : { kind: 'ffa', target: FFA_TARGET, leaderBounty: false }
   const arena = mode === 'arena'
+  if (options.halfRounds === 5 && (mode === 'cs13_3v3' || mode === 'cs13_1v1'))
+    return { kind: 'firstTo', roundsToWin: 5 }
   if (options.halfRounds === 30 && !arena && ROUNDS_TO_WIN[mode])
     return {
       kind: 'halves',

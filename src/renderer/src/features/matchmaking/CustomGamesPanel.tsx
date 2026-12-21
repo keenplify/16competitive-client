@@ -18,6 +18,7 @@ import { toast } from 'react-toastify'
 import {
   BOT_DIFFICULTIES,
   isBotDifficulty,
+  roomHalfRoundsOf,
   type CustomGameMember,
   type CustomGameRoom
 } from '../../../../shared/custom-games'
@@ -262,7 +263,7 @@ export function CustomGamesPanel({
   const editable = owner && room?.state === 'WAITING'
   const currentMember = room?.members.find(({ id }) => id === currentPlayerId)
   const playingMembers = room?.members.filter(({ team }) => team !== 0) ?? []
-  const roomMode = room && roomModeChoice(room.mode, room.mapId, room.halfRounds)
+  const roomMode = room && roomModeChoice(room.mode, room.mapId, roomHalfRoundsOf(room))
   const roomModeName = roomMode ? customModeName(roomMode, t) : ''
   const ffaCapacity = room ? room.teamOneCapacity + room.teamTwoCapacity : 16
   const teamOnePlayingCount = room?.members.filter(({ team }) => team === 1).length ?? 0
@@ -638,7 +639,11 @@ export function CustomGamesPanel({
                   const serverNode = nodes.find((node) => node.id === candidate.hostNodeId)
                   const latencyMs = nodeLatency(serverNode)
                   const serverLabel = `${regionLabel(candidate.region)} · ${candidate.hostNodeId}`
-                  const mode = roomModeChoice(candidate.mode, candidate.mapId, candidate.halfRounds)
+                  const mode = roomModeChoice(
+                    candidate.mode,
+                    candidate.mapId,
+                    roomHalfRoundsOf(candidate)
+                  )
                   const modeName = customModeName(mode, t)
                   const modeWithHelp = (
                     <span className="inline-flex max-w-full min-w-0 items-center gap-1">
