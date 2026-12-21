@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
 
 // Values built inside the vm context have that context's prototypes.
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 const plain = (value) => JSON.parse(JSON.stringify(value))
 const player = 'b1d7351b-1de9-4289-b558-7fdd586eeea6'
 const recording = 'abed714b-7416-4318-b4de-ebb21182cd68'
