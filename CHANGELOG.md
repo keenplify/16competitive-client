@@ -6155,3 +6155,18 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Demo Review
 
 - Admin demo review now has a dedicated screen for reviewing submitted demos.
+
+## v2026.1221.2 — 2026-12-21
+
+### Match labels
+
+- Team matches now show the correct CS 1.3 label regardless of room size.
+
+### Demo playback
+
+- Protocol 45 replays now open with your saved CS 1.3 installation.
+
+### Match history
+
+- Cached match results now resolve correctly.
+- “Watch demo” appears only when a replay is available.
