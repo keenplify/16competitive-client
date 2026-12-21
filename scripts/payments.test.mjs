@@ -4,7 +4,8 @@ import {
   parsePaymentOrder,
   parsePaymentSnapshot,
   validatePaymentAmount,
-  PCASH_PER_USDT
+  PCASH_PER_USDT,
+  latestUnfinishedManualOrder
 } from '../src/shared/payments.ts'
 
 const order = {
@@ -290,4 +291,23 @@ test('a community that sells round local amounts credits P-Cash at the exchange 
     methods.map((entry) => entry.localAmounts),
     [true, undefined]
   )
+})
+
+test('the newest unfinished transfer top-up is offered for resuming', () => {
+  assert.equal(latestUnfinishedManualOrder(null), null)
+  assert.equal(latestUnfinishedManualOrder({}), null)
+  assert.equal(
+    latestUnfinishedManualOrder({
+      manual: { methods: [], orders: [{ id: 'a', status: 'APPROVED', createdAt: '2026-12-21T03:00:00Z' }] }
+    }),
+    null
+  )
+  const orders = [
+    { id: 'old', status: 'AWAITING_TRANSFER', createdAt: '2026-12-20T01:00:00Z' },
+    { id: 'done', status: 'APPROVED', createdAt: '2026-12-21T05:00:00Z' },
+    { id: 'newest', status: 'SUBMITTED', createdAt: '2026-12-21T04:00:00Z' },
+    { id: 'gone', status: 'CANCELLED', createdAt: '2026-12-21T06:00:00Z' },
+    { id: 'no', status: 'REJECTED', createdAt: '2026-12-21T07:00:00Z' }
+  ]
+  assert.equal(latestUnfinishedManualOrder({ manual: { methods: [], orders } })?.id, 'newest')
 })

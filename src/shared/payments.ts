@@ -420,3 +420,23 @@ const parsePolarSnapshot = (value: unknown): NonNullable<PaymentSnapshot['polar'
     orders
   }
 }
+
+export type UnfinishedManualOrder = ManualOrder & { status: 'AWAITING_TRANSFER' | 'SUBMITTED' }
+
+/**
+ * The newest transfer top-up the player still has to finish or that waits for an
+ * administrator, so the top-up screens can lead back to it after its popup closed.
+ */
+export const latestUnfinishedManualOrder = (
+  snapshot: Pick<PaymentSnapshot, 'manual'> | null | undefined
+): UnfinishedManualOrder | null =>
+  (snapshot?.manual?.orders ?? [])
+    .filter(
+      (order): order is UnfinishedManualOrder =>
+        order.status === 'AWAITING_TRANSFER' || order.status === 'SUBMITTED'
+    )
+    .reduce<UnfinishedManualOrder | null>(
+      (latest, order) =>
+        !latest || Date.parse(order.createdAt) > Date.parse(latest.createdAt) ? order : latest,
+      null
+    )

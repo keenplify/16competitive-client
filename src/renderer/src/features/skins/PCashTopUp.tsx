@@ -22,6 +22,7 @@ import { CurrencyIcon } from '../../components/CurrencyIcon'
 import { TopUpAmountTile } from './TopUpAmounts'
 import { topUpPrice } from './top-up-price'
 import { TopUpHistory } from './TopUpHistory'
+import { UnfinishedTopUpBanner } from './UnfinishedTopUpBanner'
 
 export function PCashTopUpButton({ className }: { className?: string }): JSX.Element {
   const { t } = useTranslation()
@@ -147,7 +148,7 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
         className={className}
       >
         <div id="p-cash-top-up">
-          <header className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-6">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <CurrencyIcon currency="P_CASH" className="size-9" />
               <div>
@@ -164,13 +165,12 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
             <div className="flex shrink-0 gap-1">
               <Button
                 variant="ghost"
-                className="size-11 px-0"
-                aria-label={t('payments.history')}
-                title={t('payments.history')}
+                className="gap-2 px-3 text-amber-200 hover:text-amber-100"
                 aria-haspopup="dialog"
                 onClick={showHistory}
               >
                 <RotateCcwClock className="size-5" aria-hidden="true" />
+                {t('payments.viewHistory')}
               </Button>
               <Button
                 autoFocus
@@ -185,6 +185,7 @@ export function PCashTopUpModal({ className }: { className?: string }): JSX.Elem
             </div>
           </header>
           <div className="space-y-5 p-5 sm:p-6">
+            <UnfinishedTopUpBanner />
             <label className="grid gap-2 text-sm font-medium">
               {t('payments.method')}
               <select
