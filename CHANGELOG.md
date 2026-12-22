@@ -6292,3 +6292,15 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Updates
 
 - Commits now always include their push.
+
+## v2026.1223.2 — 2026-12-22
+
+### Replay viewer
+
+- Report an issue directly from the replay viewer.
+- Reported rounds are marked on the replay timeline during Demo review.
+- Fixed dead-player poses in CS 1.3 match replays.
+
+### Room settings
+
+- Bet formats remain selectable when Race to 5 is the no-bet format.
