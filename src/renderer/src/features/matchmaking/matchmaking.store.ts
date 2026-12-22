@@ -188,6 +188,12 @@ interface MatchmakingState {
    */
   botMatchAfterSearchUntil: number | null
   setBotMatchAfterSearch: (until: number | null) => void
+  /**
+   * Set by a click on the tab-row Play with Bots button: the time until which
+   * its ready check waits for Accept. Nothing is requested before the player accepts.
+   */
+  botReadyCheckUntil: number | null
+  setBotReadyCheck: (until: number | null) => void
   playWithBots: () => Promise<void>
   queuedPlayers: number
   activity: MatchmakingActivity | null
@@ -974,6 +980,8 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     botMatchPending: false,
     botMatchAfterSearchUntil: null,
     setBotMatchAfterSearch: (botMatchAfterSearchUntil) => set({ botMatchAfterSearchUntil }),
+    botReadyCheckUntil: null,
+    setBotReadyCheck: (botReadyCheckUntil) => set({ botReadyCheckUntil }),
     queuedPlayers: 0,
     activity: null,
     onlinePlayers: null,

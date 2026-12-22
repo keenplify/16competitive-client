@@ -35,6 +35,9 @@ export function canRequestBotMatch({
   )
 }
 
+/** How long the ready check of the tab-row Play with Bots button waits for Accept. */
+export const BOT_READY_CHECK_MS = 20_000
+
 /** How long a Play with Bots click waits for the search it started to become active. */
 export const BOT_MATCH_AFTER_SEARCH_MS = 60_000
 

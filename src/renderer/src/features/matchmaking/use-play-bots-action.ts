@@ -10,6 +10,7 @@ import { usePartyStore } from '../party/party.store'
 import { useMatchmakingStore } from './matchmaking.store'
 import {
   BOT_MATCH_AFTER_SEARCH_MS,
+  BOT_READY_CHECK_MS,
   PLAY_BOTS_ACTION,
   botMatchClick,
   playBotsPlacement
@@ -33,13 +34,19 @@ function useSearchedAMinute(queueStartedAt: number | null, active: boolean): boo
 /**
  * The Play with Bots button for the Play screen's tab row, for communities that
  * show it left of Custom Game. Null for every other community. It asks for the
- * same bot match as the button beside the search status. Without a search it
- * starts one with `startSearch` (the Find a Game action) and asks as soon as
- * that search is active.
+ * same bot match as the button beside the search status, after a ready check:
+ * a click only opens it, and nothing starts until the player accepts. Without a
+ * search, accepting starts one with `startSearch` (the Find a Game action) and
+ * asks as soon as that search is active. Declining or letting it run out starts nothing.
  */
 export function usePlayBotsAction(): {
   item: TabListItem<typeof PLAY_BOTS_ACTION> | null
-  play: (startSearch: () => void) => void
+  /** Opens the ready check. */
+  play: () => void
+  /** When the open ready check runs out; null while it is closed. */
+  readyCheckUntil: number | null
+  accept: (startSearch: () => void) => void
+  decline: () => void
 } {
   const { t } = useTranslation()
   const placement = usePartnerBrandingStore((state) => playBotsPlacement(state.branding))
@@ -51,6 +58,8 @@ export function usePlayBotsAction(): {
   const playWithBots = useMatchmakingStore((state) => state.playWithBots)
   const afterSearchUntil = useMatchmakingStore((state) => state.botMatchAfterSearchUntil)
   const setAfterSearch = useMatchmakingStore((state) => state.setBotMatchAfterSearch)
+  const readyCheckUntil = useMatchmakingStore((state) => state.botReadyCheckUntil)
+  const setReadyCheck = useMatchmakingStore((state) => state.setBotReadyCheck)
   const warmupBusy = useQueueWarmupStore(
     (state) => Boolean(state.matchId) || state.status === 'starting' || state.status === 'leaving'
   )
@@ -82,16 +91,30 @@ export function usePlayBotsAction(): {
     if (Date.now() <= afterSearchUntil) void playWithBots()
   }, [afterSearchUntil, queueStatus, playWithBots, setAfterSearch])
 
-  const play = (startSearch: () => void): void => {
+  // The button went off while its ready check was open (a match arrived, the
+  // party changed leader): there is nothing left to accept.
+  useEffect(() => {
+    if (readyCheckUntil !== null && click === null) setReadyCheck(null)
+  }, [readyCheckUntil, click, setReadyCheck])
+
+  const play = (): void => {
+    if (click !== null) setReadyCheck(Date.now() + BOT_READY_CHECK_MS)
+  }
+  const decline = (): void => setReadyCheck(null)
+  const accept = (startSearch: () => void): void => {
+    setReadyCheck(null)
     if (click === 'request') void playWithBots()
     if (click !== 'search') return
     setAfterSearch(Date.now() + BOT_MATCH_AFTER_SEARCH_MS)
     startSearch()
   }
-  if (!shown) return { item: null, play }
+  if (!shown) return { item: null, play, readyCheckUntil: null, accept, decline }
 
   return {
     play,
+    readyCheckUntil,
+    accept,
+    decline,
     item: {
       value: PLAY_BOTS_ACTION,
       action: true,
@@ -99,13 +122,13 @@ export function usePlayBotsAction(): {
       disabled: click === null,
       label: t(suggest && ranked ? 'rankedWarmup.botMmr' : 'activity.playBots'),
       title: t(
-        click === 'search'
-          ? 'activity.playBotsStartsSearch'
+        click !== null
+          ? 'activity.playBotsOpensReady'
           : queueStatus !== 'queued'
             ? 'activity.botUnavailable'
-          : !isWebRuntime() && ranked
-            ? 'warmup.rankedBotsHelp'
-            : 'activity.playBotsHint'
+            : !isWebRuntime() && ranked
+              ? 'warmup.rankedBotsHelp'
+              : 'activity.playBotsHint'
       )
     }
   }

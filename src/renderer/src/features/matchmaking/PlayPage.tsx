@@ -37,6 +37,7 @@ import { TabList, type TabListItem } from '../../components/ui/TabList'
 import { defaultPlayTabOrder, sortPlayTabs } from './play-tab-order'
 import { PLAY_BOTS_ACTION, placeLeftOfCustom } from './play-with-bots'
 import { usePlayBotsAction } from './use-play-bots-action'
+import { BotMatchReadyCheck } from './BotMatchReadyCheck'
 import { NotificationContent } from '../../components/ui/NotificationContent'
 import { useTranslation } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
@@ -792,7 +793,7 @@ export function PlayPage({
               items={playTabs}
               onChange={(view) => {
                 if (view === PLAY_BOTS_ACTION) {
-                  playBotsAction.play(() => void handleFindMatch())
+                  playBotsAction.play()
                   return
                 }
                 if (view === 'custom' || view === 'partner') {
@@ -1075,6 +1076,13 @@ export function PlayPage({
         )}
       </div>
       <OfflineQueuePrompt playerId={player.id} />
+      {playBotsAction.readyCheckUntil !== null && (
+        <BotMatchReadyCheck
+          until={playBotsAction.readyCheckUntil}
+          onAccept={() => playBotsAction.accept(() => void handleFindMatch())}
+          onDecline={playBotsAction.decline}
+        />
+      )}
     </main>
   )
 }
