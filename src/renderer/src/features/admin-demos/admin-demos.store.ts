@@ -149,11 +149,20 @@ export const useAdminDemosStore = create<State>((set, get) => ({
   },
   watch: async (recordingId, matchId) => {
     if (!window.api.adminDemos || get().watching) return
-    const name = get().detail?.player.username
+    const detail = get().detail
+    const name = detail?.player.username
+    // Rounds players reported in this match become flags on the replay's timeline.
+    const reports = (detail?.reports ?? [])
+      .filter((report) => report.matchId === matchId && report.round > 0)
+      .map((report) => ({
+        round: report.round,
+        player: report.reporterUsername,
+        reason: report.reason.replaceAll('_', ' ')
+      }))
     set({ watching: recordingId })
     try {
       // The viewer shows its own pending, success and failure toasts.
-      await useReplayViewerStore.getState().open(matchId, name ? [name] : [], recordingId)
+      await useReplayViewerStore.getState().open(matchId, name ? [name] : [], recordingId, reports)
     } finally {
       set({ watching: null })
     }

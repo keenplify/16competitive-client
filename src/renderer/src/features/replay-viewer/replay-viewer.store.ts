@@ -14,7 +14,12 @@ import {
 
 /** The cameras in the order their keys 1–3 and the V key go through them. */
 export const REPLAY_CAMERAS: readonly ReelCamera[] = ['first', 'third', 'free']
-import { translate, useLanguageStore, type TranslationKey } from '../i18n/i18n'
+import {
+  translate,
+  useLanguageStore,
+  type SupportedLanguageCode,
+  type TranslationKey
+} from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
 import { reelText } from './reel-text'
 import { endCardBrand } from './end-card-logo'
@@ -72,9 +77,15 @@ interface ReplayViewerState {
    * should follow, most wanted first: the profile it was opened from, then
    * the signed-in player. Without a match it follows the match MVP.
    * `recordingId` opens an administrator's anti-cheat recording of that match
-   * instead of the player's own replay.
+   * instead of the player's own replay, and `reports` flags the rounds
+   * players reported on its timeline.
    */
-  open: (matchId: string, names?: readonly string[], recordingId?: string) => Promise<void>
+  open: (
+    matchId: string,
+    names?: readonly string[],
+    recordingId?: string,
+    reports?: readonly ReplayReportFlag[]
+  ) => Promise<void>
   /** Shows the same replay from another player's eyes. */
   follow: (playerRef: string) => Promise<void>
   retry: () => void
@@ -92,6 +103,37 @@ let loadRun = 0
 let loaded: { demo: ArrayBuffer; hud: string | null; names: readonly string[] } | null = null
 /** Who the open replay should follow; kept so a retry after a failed download asks the same. */
 let wanted: readonly string[] = []
+
+/** A round of the open match that a player reported, shown as a flag on the timeline. */
+export interface ReplayReportFlag {
+  /** The round as players count it; 0 when the report named none. */
+  round: number
+  player: string
+  reason: string
+}
+let flags: readonly ReplayReportFlag[] = []
+
+/** The reel's timeline with a flag at the start of every reported round. */
+function timelineWithFlags(
+  source: HighlightReel,
+  language: SupportedLanguageCode
+): ReturnType<HighlightReel['timeline']> {
+  const data = source.timeline()
+  for (const flag of flags) {
+    const round = data.rounds.find((candidate) => candidate.label === flag.round)
+    if (!round) continue
+    data.markers.push({
+      time: round.start,
+      kind: 'report',
+      text: translate(language, 'replay.reportMarker', {
+        round: flag.round,
+        player: flag.player,
+        reason: flag.reason
+      })
+    })
+  }
+  return data
+}
 
 export const replayViewerParts = (): {
   reel: HighlightReel | null
@@ -227,7 +269,7 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   })
   const current = player
   timeline = new TimelineView(
-    created.timeline(),
+    timelineWithFlags(created, language),
     (demoTime) => current.seekMatch(demoTime),
     (section) => current.setSection(section),
     created.killIcons,
@@ -314,7 +356,7 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   canOpenInGame: false,
   version: 0,
 
-  open: async (matchId, names = [], recordingId) => {
+  open: async (matchId, names = [], recordingId, reports = []) => {
     const run = ++loadRun
     release()
     const language = useLanguageStore.getState().language
@@ -333,6 +375,7 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
     })
     loaded = null
     wanted = names
+    flags = reports
     void window.api.replayViewer
       .canOpenInGame()
       .then((value) => run === loadRun && set({ canOpenInGame: value }))
@@ -405,7 +448,7 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       })
       player = next
       timeline = new TimelineView(
-        current.timeline(),
+        timelineWithFlags(current, language),
         (demoTime) => next.seekMatch(demoTime),
         (section) => next.setSection(section),
         current.killIcons,
@@ -460,7 +503,7 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
 
   retry: () => {
     const { matchId, recordingId } = get()
-    if (matchId) void get().open(matchId, wanted, recordingId ?? undefined)
+    if (matchId) void get().open(matchId, wanted, recordingId ?? undefined, flags)
   },
 
   close: () => {

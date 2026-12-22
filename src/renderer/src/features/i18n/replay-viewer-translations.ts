@@ -18,6 +18,7 @@ export const replayViewerTranslations = {
     'replay.exportHint': 'Drag across the timeline to export a section instead of the highlights.',
     'replay.exporting': 'Exporting video… {{percent}}%',
     'replay.exportLeft': '{{time}} left',
+    'replay.reportMarker': 'Reported in round {{round}} by {{player}}: {{reason}}',
     'replay.exported': 'Video saved.',
     'replay.exportFailed':
       'Could not export the video. This browser may not support video encoding.',
@@ -86,6 +87,7 @@ export const replayViewerTranslations = {
       'Выделите отрезок на шкале, чтобы экспортировать его вместо лучших моментов.',
     'replay.exporting': 'Экспорт видео… {{percent}}%',
     'replay.exportLeft': 'осталось {{time}}',
+    'replay.reportMarker': 'Жалоба в раунде {{round}} от {{player}}: {{reason}}',
     'replay.exported': 'Видео сохранено.',
     'replay.exportFailed':
       'Не удалось экспортировать видео. Возможно, браузер не поддерживает кодирование видео.',
@@ -154,6 +156,7 @@ export const replayViewerTranslations = {
     'replay.exportHint': 'I-drag sa timeline para section ang ma-export imbes na highlights.',
     'replay.exporting': 'Ine-export ang video… {{percent}}%',
     'replay.exportLeft': '{{time}} pa',
+    'replay.reportMarker': 'Ni-report sa round {{round}} ni {{player}}: {{reason}}',
     'replay.exported': 'Na-save ang video.',
     'replay.exportFailed':
       'Hindi ma-export ang video. Baka hindi kaya ng browser na ito ang video encoding.',
@@ -222,6 +225,7 @@ export const replayViewerTranslations = {
     'replay.exportHint': 'ลากบนไทม์ไลน์เพื่อส่งออกช่วงที่เลือกแทนไฮไลต์',
     'replay.exporting': 'กำลังส่งออกวิดีโอ… {{percent}}%',
     'replay.exportLeft': 'เหลือ {{time}}',
+    'replay.reportMarker': 'ถูกรายงานในรอบที่ {{round}} โดย {{player}}: {{reason}}',
     'replay.exported': 'บันทึกวิดีโอแล้ว',
     'replay.exportFailed': 'ส่งออกวิดีโอไม่ได้ เบราว์เซอร์นี้อาจไม่รองรับการเข้ารหัสวิดีโอ',
     'replay.openInGame': 'เปิดในเกม',
@@ -288,6 +292,7 @@ export const replayViewerTranslations = {
     'replay.exportHint': 'Seret di timeline untuk mengekspor satu bagian, bukan sorotan.',
     'replay.exporting': 'Mengekspor video… {{percent}}%',
     'replay.exportLeft': 'sisa {{time}}',
+    'replay.reportMarker': 'Dilaporkan di ronde {{round}} oleh {{player}}: {{reason}}',
     'replay.exported': 'Video disimpan.',
     'replay.exportFailed':
       'Tidak dapat mengekspor video. Browser ini mungkin tidak mendukung encoding video.',
@@ -356,6 +361,7 @@ export const replayViewerTranslations = {
     'replay.exportHint': 'हाइलाइट्स की जगह कोई हिस्सा एक्सपोर्ट करने के लिए टाइमलाइन पर खींचें।',
     'replay.exporting': 'वीडियो एक्सपोर्ट हो रहा है… {{percent}}%',
     'replay.exportLeft': '{{time}} बाकी',
+    'replay.reportMarker': 'राउंड {{round}} में {{player}} ने रिपोर्ट किया: {{reason}}',
     'replay.exported': 'वीडियो सेव हो गया।',
     'replay.exportFailed':
       'वीडियो एक्सपोर्ट नहीं हो सका। शायद यह ब्राउज़र वीडियो एन्कोडिंग का समर्थन नहीं करता।',
@@ -425,6 +431,7 @@ export const replayViewerTranslations = {
     'replay.exportHint': 'Arraste na linha do tempo para exportar um trecho em vez dos destaques.',
     'replay.exporting': 'Exportando vídeo… {{percent}}%',
     'replay.exportLeft': 'faltam {{time}}',
+    'replay.reportMarker': 'Denunciado na rodada {{round}} por {{player}}: {{reason}}',
     'replay.exported': 'Vídeo salvo.',
     'replay.exportFailed':
       'Não foi possível exportar o vídeo. Este navegador pode não suportar codificação de vídeo.',
@@ -495,6 +502,7 @@ export const replayViewerTranslations = {
       'タイムラインをドラッグすると、ハイライトの代わりにその範囲を書き出せます。',
     'replay.exporting': '動画を書き出し中… {{percent}}%',
     'replay.exportLeft': '残り {{time}}',
+    'replay.reportMarker': 'ラウンド {{round}} で {{player}} が報告: {{reason}}',
     'replay.exported': '動画を保存しました。',
     'replay.exportFailed':
       '動画を書き出せませんでした。このブラウザーは動画のエンコードに対応していない可能性があります。',
