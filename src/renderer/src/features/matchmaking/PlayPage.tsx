@@ -792,7 +792,7 @@ export function PlayPage({
               items={playTabs}
               onChange={(view) => {
                 if (view === PLAY_BOTS_ACTION) {
-                  playBotsAction.play()
+                  playBotsAction.play(() => void handleFindMatch())
                   return
                 }
                 if (view === 'custom' || view === 'partner') {

@@ -35,6 +35,28 @@ export function canRequestBotMatch({
   )
 }
 
+/** How long a Play with Bots click waits for the search it started to become active. */
+export const BOT_MATCH_AFTER_SEARCH_MS = 60_000
+
+/**
+ * What a click on Play with Bots does: 'request' asks for a bot match in the
+ * active search, 'search' starts a search first and asks once it is active,
+ * and null leaves the button off (a party member who is not the leader, a
+ * warmup or a request already under way, or a search that is starting,
+ * leaving or already matched).
+ */
+export function botMatchClick(gate: BotMatchGate): 'request' | 'search' | null {
+  if (canRequestBotMatch(gate)) return 'request'
+  const leads = !gate.partyLeaderId || gate.partyLeaderId === gate.playerId
+  return gate.botsEnabled &&
+    gate.queueStatus === 'idle' &&
+    !gate.botMatchPending &&
+    !gate.warmupBusy &&
+    leads
+    ? 'search'
+    : null
+}
+
 /**
  * Where the community wants the button: 'tabs' is left of the Custom Game tab,
  * 'search' is beside the search status (the default), 'hidden' is turned off.

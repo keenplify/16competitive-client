@@ -182,6 +182,12 @@ interface MatchmakingState {
   allowRegionExpansion: boolean
   botFillOptIn: boolean
   botMatchPending: boolean
+  /**
+   * Set by a Play with Bots click made without a search: the time until which
+   * the search it starts asks for a bot match as soon as it is active.
+   */
+  botMatchAfterSearchUntil: number | null
+  setBotMatchAfterSearch: (until: number | null) => void
   playWithBots: () => Promise<void>
   queuedPlayers: number
   activity: MatchmakingActivity | null
@@ -966,6 +972,8 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     allowRegionExpansion: true,
     botFillOptIn: false,
     botMatchPending: false,
+    botMatchAfterSearchUntil: null,
+    setBotMatchAfterSearch: (botMatchAfterSearchUntil) => set({ botMatchAfterSearchUntil }),
     queuedPlayers: 0,
     activity: null,
     onlinePlayers: null,

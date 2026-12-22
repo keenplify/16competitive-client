@@ -8,6 +8,7 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strike closed. Reconnect to continue the match.',
     'activity.playBotsHint':
       'Fill empty slots with bots so you can play even when alone. Solo bot matches use half the normal MMR gain or loss.',
+    'activity.playBotsStartsSearch': 'Starts a search and asks for a bot match.',
     'activity.playBotsPending': 'Requesting a bot match…',
     'activity.winterBotsQueued': 'Bot fill confirmed. You’re still in the Winter FFA queue.',
     'activity.playBotsRequested': 'Bot match found. Accept to join.',
@@ -54,6 +55,7 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strike закрыт. Подключитесь снова, чтобы продолжить матч.',
     'activity.playBotsHint':
       'Боты заполнят свободные места, чтобы можно было играть даже одному. В одиночных матчах с ботами начисляется или снимается половина обычного MMR.',
+    'activity.playBotsStartsSearch': 'Начинает поиск и запрашивает матч с ботами.',
     'activity.playBotsPending': 'Запрашиваем матч с ботами…',
     'activity.winterBotsQueued':
       'Запрос на добавление ботов принят. Вы по-прежнему в очереди Winter FFA.',
@@ -101,6 +103,7 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Nagsara ang Counter-Strike. Kumonekta muli para ipagpatuloy ang match.',
     'activity.playBotsHint':
       'Pupunan ng bots ang bakanteng slots para makalaro ka kahit mag-isa. Kalahati ng normal na MMR ang makukuha o mawawala sa solo bot matches.',
+    'activity.playBotsStartsSearch': 'Magsisimula ng paghahanap at hihiling ng laban kasama ang mga bot.',
     'activity.playBotsPending': 'Humihiling ng bot match…',
     'activity.winterBotsQueued':
       'Kumpirmado ang pagdagdag ng mga bot. Nasa pila ka pa rin para sa Winter FFA.',
@@ -150,6 +153,7 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strike ปิดแล้ว เชื่อมต่อใหม่เพื่อเล่นแมตช์ต่อ',
     'activity.playBotsHint':
       'เติมช่องว่างด้วยบอตเพื่อให้เล่นได้แม้อยู่คนเดียว แมตช์บอตแบบเล่นคนเดียวจะเพิ่มหรือลด MMR ครึ่งหนึ่งของปกติ',
+    'activity.playBotsStartsSearch': 'เริ่มค้นหาและขอแมตช์กับบอท',
     'activity.playBotsPending': 'กำลังขอแมตช์บอต…',
     'activity.winterBotsQueued': 'ยืนยันการเติมบอตแล้ว คุณยังอยู่ในคิว Winter FFA',
     'activity.playBotsRequested': 'พบแมตช์บอตแล้ว กดยอมรับเพื่อเข้าร่วม',
@@ -194,6 +198,7 @@ export const matchNotificationTranslations = {
       'Counter-Strike ditutup. Sambungkan kembali untuk melanjutkan pertandingan.',
     'activity.playBotsHint':
       'Isi slot kosong dengan bot agar bisa bermain meski sendirian. Pertandingan bot solo memberi kenaikan atau penurunan MMR setengah dari biasanya.',
+    'activity.playBotsStartsSearch': 'Memulai pencarian dan meminta pertandingan dengan bot.',
     'activity.playBotsPending': 'Meminta pertandingan bot…',
     'activity.winterBotsQueued': 'Pengisian bot dikonfirmasi. Kamu masih dalam antrean Winter FFA.',
     'activity.playBotsRequested': 'Pertandingan bot ditemukan. Terima untuk bergabung.',
@@ -239,6 +244,7 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strike बंद हो गया। मैच जारी रखने के लिए फिर से जुड़ें।',
     'activity.playBotsHint':
       'खाली जगहें बॉट्स से भरें ताकि अकेले भी खेल सकें। अकेले बॉट मैच में सामान्य MMR लाभ या नुकसान का आधा लागू होता है।',
+    'activity.playBotsStartsSearch': 'खोज शुरू करता है और बॉट मैच का अनुरोध करता है।',
     'activity.playBotsPending': 'बॉट मैच का अनुरोध किया जा रहा है…',
     'activity.winterBotsQueued':
       'बॉट जोड़ने की पुष्टि हो गई है। आप अभी भी Winter FFA की कतार में हैं।',
@@ -286,6 +292,7 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'O Counter-Strike foi fechado. Reconecte para continuar a partida.',
     'activity.playBotsHint':
       'Preencha vagas com bots para jogar mesmo sozinho. Partidas solo com bots aplicam metade do ganho ou perda normal de MMR.',
+    'activity.playBotsStartsSearch': 'Inicia uma busca e pede uma partida com bots.',
     'activity.playBotsPending': 'Solicitando partida com bots…',
     'activity.winterBotsQueued':
       'Preenchimento com bots confirmado. Você continua na fila do Winter FFA.',
@@ -335,6 +342,7 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strikeが終了しました。再接続して試合を続けてください。',
     'activity.playBotsHint':
       '空き枠をボットで埋めて、一人でもプレイできます。ソロのボット戦では通常の半分のMMRが増減します。',
+    'activity.playBotsStartsSearch': '検索を開始し、ボットマッチをリクエストします。',
     'activity.playBotsPending': 'ボット戦をリクエスト中…',
     'activity.winterBotsQueued':
       'ボット補充を受け付けました。引き続き Winter FFA のマッチングを待機中です。',

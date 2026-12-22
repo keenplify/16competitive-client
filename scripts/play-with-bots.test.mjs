@@ -84,7 +84,7 @@ test('the search panel drops its button when the community moves it to the tab r
   assert.match(hook, /if \(!shown\) return \{ item: null, play \}/)
   assert.match(hook, /useMatchmakingStore\(\(state\) => state\.playWithBots\)/)
   const page = await source('features/matchmaking/PlayPage.tsx')
-  assert.match(page, /if \(view === PLAY_BOTS_ACTION\) \{ playBotsAction\.play\(\) return \}/)
+  assert.match(page, /if \(view === PLAY_BOTS_ACTION\) \{ playBotsAction\.play\(\(\) => void handleFindMatch\(\)\) return \}/)
   assert.match(
     page,
     /placeLeftOfCustom<TabListItem<string>>\(sortedPlayTabs, playBotsAction\.item\)/
@@ -95,4 +95,27 @@ test('an action in the tab row is never selected and cannot be dragged', async (
   const tabs = await source('components/ui/TabList.tsx')
   assert.match(tabs, /const selected = !item\.action && value === item\.value/)
   assert.match(tabs, /draggable=\{onReorder && !item\.action \? true : undefined\}/)
+})
+
+test('without a search, Play with Bots starts one for a player who may lead it', async () => {
+  const { botMatchClick } = await import('../src/renderer/src/features/matchmaking/play-with-bots.ts')
+  const gate = {
+    botsEnabled: true,
+    queueStatus: 'idle',
+    botFillOptIn: false,
+    botMatchPending: false,
+    warmupBusy: false,
+    partyLeaderId: null,
+    playerId: 'me'
+  }
+  assert.equal(botMatchClick(gate), 'search')
+  assert.equal(botMatchClick({ ...gate, queueStatus: 'queued' }), 'request')
+  assert.equal(botMatchClick({ ...gate, partyLeaderId: 'me' }), 'search')
+  assert.equal(botMatchClick({ ...gate, partyLeaderId: 'someone-else' }), null)
+  assert.equal(botMatchClick({ ...gate, botsEnabled: false }), null)
+  assert.equal(botMatchClick({ ...gate, warmupBusy: true }), null)
+  assert.equal(botMatchClick({ ...gate, botMatchPending: true }), null)
+  for (const queueStatus of ['joining', 'leaving', 'ready_check'])
+    assert.equal(botMatchClick({ ...gate, queueStatus }), null)
+  assert.equal(botMatchClick({ ...gate, queueStatus: 'queued', botFillOptIn: true }), null)
 })

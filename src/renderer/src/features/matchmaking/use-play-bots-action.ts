@@ -8,7 +8,12 @@ import { useTranslation } from '../i18n/i18n'
 import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 import { usePartyStore } from '../party/party.store'
 import { useMatchmakingStore } from './matchmaking.store'
-import { PLAY_BOTS_ACTION, canRequestBotMatch, playBotsPlacement } from './play-with-bots'
+import {
+  BOT_MATCH_AFTER_SEARCH_MS,
+  PLAY_BOTS_ACTION,
+  botMatchClick,
+  playBotsPlacement
+} from './play-with-bots'
 import { useQueueWarmupStore } from './queue-warmup.store'
 
 const SUGGEST_AFTER_MS = 60_000
@@ -28,11 +33,13 @@ function useSearchedAMinute(queueStartedAt: number | null, active: boolean): boo
 /**
  * The Play with Bots button for the Play screen's tab row, for communities that
  * show it left of Custom Game. Null for every other community. It asks for the
- * same bot match as the button beside the search status.
+ * same bot match as the button beside the search status. Without a search it
+ * starts one with `startSearch` (the Find a Game action) and asks as soon as
+ * that search is active.
  */
 export function usePlayBotsAction(): {
   item: TabListItem<typeof PLAY_BOTS_ACTION> | null
-  play: () => void
+  play: (startSearch: () => void) => void
 } {
   const { t } = useTranslation()
   const placement = usePartnerBrandingStore((state) => playBotsPlacement(state.branding))
@@ -42,6 +49,8 @@ export function usePlayBotsAction(): {
   const botFillOptIn = useMatchmakingStore((state) => state.botFillOptIn)
   const botMatchPending = useMatchmakingStore((state) => state.botMatchPending)
   const playWithBots = useMatchmakingStore((state) => state.playWithBots)
+  const afterSearchUntil = useMatchmakingStore((state) => state.botMatchAfterSearchUntil)
+  const setAfterSearch = useMatchmakingStore((state) => state.setBotMatchAfterSearch)
   const warmupBusy = useQueueWarmupStore(
     (state) => Boolean(state.matchId) || state.status === 'starting' || state.status === 'leaving'
   )
@@ -51,20 +60,34 @@ export function usePlayBotsAction(): {
   const shown = placement === 'tabs'
   const ranked = isCs16RankedMode(selectedMode)
   // FFA has no bot match from this button, as beside the search status.
-  const canPlay =
-    shown &&
-    selectedMode !== 'ffa' &&
-    canRequestBotMatch({
-      botsEnabled: true,
-      queueStatus,
-      botFillOptIn,
-      botMatchPending,
-      warmupBusy,
-      partyLeaderId,
-      playerId
-    })
-  const suggest = useSearchedAMinute(queueStartedAt, canPlay)
-  const play = (): void => void playWithBots()
+  const click =
+    shown && selectedMode !== 'ffa'
+      ? botMatchClick({
+          botsEnabled: true,
+          queueStatus,
+          botFillOptIn,
+          botMatchPending,
+          warmupBusy,
+          partyLeaderId,
+          playerId
+        })
+      : null
+  const suggest = useSearchedAMinute(queueStartedAt, click === 'request')
+
+  // The search a Play with Bots click started is active: ask for the bot match.
+  // A search that began after the wait ran out is an ordinary one.
+  useEffect(() => {
+    if (afterSearchUntil === null || queueStatus !== 'queued') return
+    setAfterSearch(null)
+    if (Date.now() <= afterSearchUntil) void playWithBots()
+  }, [afterSearchUntil, queueStatus, playWithBots, setAfterSearch])
+
+  const play = (startSearch: () => void): void => {
+    if (click === 'request') void playWithBots()
+    if (click !== 'search') return
+    setAfterSearch(Date.now() + BOT_MATCH_AFTER_SEARCH_MS)
+    startSearch()
+  }
   if (!shown) return { item: null, play }
 
   return {
@@ -73,11 +96,13 @@ export function usePlayBotsAction(): {
       value: PLAY_BOTS_ACTION,
       action: true,
       highlighted: suggest,
-      disabled: !canPlay,
+      disabled: click === null,
       label: t(suggest && ranked ? 'rankedWarmup.botMmr' : 'activity.playBots'),
       title: t(
-        queueStatus !== 'queued'
-          ? 'activity.botUnavailable'
+        click === 'search'
+          ? 'activity.playBotsStartsSearch'
+          : queueStatus !== 'queued'
+            ? 'activity.botUnavailable'
           : !isWebRuntime() && ranked
             ? 'warmup.rankedBotsHelp'
             : 'activity.playBotsHint'
