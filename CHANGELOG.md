@@ -6200,3 +6200,14 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Open match replays directly in the in-app viewer.
 - View grenade effects and blindness countdowns using phlviewer behavior.
+
+## v2026.1222.3 — 2026-12-22
+
+### Play with Bots
+
+- Starting Play with Bots now begins a search when no search is already running.
+
+### Replay Viewer
+
+- Follow the player currently being watched during replays.
+- View a player list while watching a replay.
