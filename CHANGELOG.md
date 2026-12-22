@@ -6259,3 +6259,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Replay Viewer
 
 - See the current playback position on the replay timeline.
+
+## v2026.1222.9 — 2026-12-22
+
+### Replay exports
+
+- Replay exports now have their own progress bar.
+- The window stays responsive at full speed while exporting.
