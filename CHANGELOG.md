@@ -6242,3 +6242,14 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Replay Viewer
 
 - Replay players now appear on the correct team.
+
+## v2026.1222.7 — 2026-12-22
+
+### Match Launch
+
+- Game launch now continues automatically after an administrator restart.
+
+### Spectator View
+
+- Viewer playback now supports split-texture models.
+- If the followed player is absent, the viewer switches to a living player.
