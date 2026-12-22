@@ -6236,3 +6236,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Switch between spectator, third-person, and free camera views.
 - See teammates through walls.
 - Pause or resume anywhere with Space.
+
+## v2026.1222.6 — 2026-12-22
+
+### Replay Viewer
+
+- Replay players now appear on the correct team.
