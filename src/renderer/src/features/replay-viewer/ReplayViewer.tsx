@@ -93,6 +93,36 @@ export function ReplayViewer(): JSX.Element | null {
     return () => document.removeEventListener('fullscreenchange', update)
   }, [])
 
+  // Space pauses and resumes wherever the focus is: on the picture, on a
+  // button or on the player list. Only a text field keeps its own space.
+  useEffect(() => {
+    const { player } = replayViewerParts()
+    if (state.status !== 'ready' || !player || state.exporting !== null) return
+    const typing = (target: EventTarget | null): boolean =>
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        target instanceof HTMLTextAreaElement ||
+        (target instanceof HTMLInputElement && target.type !== 'range'))
+    const plain = (event: globalThis.KeyboardEvent): boolean =>
+      event.code === 'Space' && !event.altKey && !event.ctrlKey && !event.metaKey && !typing(event.target)
+    const down = (event: globalThis.KeyboardEvent): void => {
+      if (!plain(event)) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat) player.toggle()
+    }
+    // A focused button would otherwise click itself when the key comes up.
+    const up = (event: globalThis.KeyboardEvent): void => {
+      if (plain(event)) event.preventDefault()
+    }
+    window.addEventListener('keydown', down, true)
+    window.addEventListener('keyup', up, true)
+    return () => {
+      window.removeEventListener('keydown', down, true)
+      window.removeEventListener('keyup', up, true)
+    }
+  }, [state.status, state.version, state.exporting])
+
   if (state.status === 'closed') return null
   const { player } = replayViewerParts()
   const playback = state.playback
@@ -108,9 +138,10 @@ export function ReplayViewer(): JSX.Element | null {
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     if (!player || busy || event.altKey || event.ctrlKey || event.metaKey) return
     if ((event.target as HTMLElement).closest('input, select, textarea')) return
+    // Space is handled for the whole window below.
+    if (event.code === 'Space') return
     const time = player.state.position.time
     const actions: Record<string, () => void> = {
-      Space: () => player.toggle(),
       KeyK: () => player.toggle(),
       ArrowLeft: () => player.seek(time - SEEK_STEP),
       ArrowRight: () => player.seek(time + SEEK_STEP),
