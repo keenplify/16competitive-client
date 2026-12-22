@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent } from 'react'
 import {
+  Clipboard,
   Captions,
   MonitorPlay,
   Clapperboard,
@@ -18,9 +19,12 @@ import {
 import { twMerge } from 'tailwind-merge'
 import { Button } from '../../components/ui/Button'
 import { ModalDialog } from '../../components/ui/ModalDialog'
-import { useTranslation } from '../i18n/i18n'
+import { useLanguageStore, useTranslation } from '../i18n/i18n'
 import { useMatchDemoStore } from '../profile/match-demo.store'
 import { useAdminDemosStore } from '../admin-demos/admin-demos.store'
+import { IssueReportForm } from '../issue-report/IssueReportForm'
+import { useIssueReport } from '../issue-report/issue-report.store'
+import reportLabels from '../../../../shared/issue-report-translations.json'
 import type { ReelCamera } from 'hlviewer.js/reel'
 import {
   REPLAY_CAMERAS,
@@ -93,6 +97,8 @@ export function ReplayViewer(): JSX.Element | null {
   const state = useReplayViewerStore()
   const openInGame = useMatchDemoStore((store) => store.openInGame)
   const openRecordingInGame = useAdminDemosStore((store) => store.openInGame)
+  const reportOpen = useIssueReport((store) => store.open)
+  const language = useLanguageStore((store) => store.language)
   const stage = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
@@ -585,9 +591,25 @@ export function ReplayViewer(): JSX.Element | null {
               </IconButton>
             </div>
             {/* A line of its own, always present, so the controls never move. */}
-            <p className="mt-1 min-h-4 truncate text-xs text-neutral-500" title={hint}>
-              {hint}
-            </p>
+            <div className="relative mt-1 flex h-9 items-center gap-3">
+              <p className="min-w-0 flex-1 truncate text-xs text-neutral-500" title={hint}>
+                {hint}
+              </p>
+              {/* The app's floating report button sits under this dialog, so the viewer has its own, in a row no control shares. */}
+              <button
+                type="button"
+                onClick={() => useIssueReport.setState({ open: !reportOpen })}
+                className="flex h-9 shrink-0 items-center gap-2 rounded-none border border-cyan-300/30 bg-slate-950/90 px-3 text-xs text-cyan-100 transition hover:bg-slate-800"
+              >
+                <Clipboard className="size-4" aria-hidden />
+                {reportLabels[language].title}
+              </button>
+              {reportOpen && (
+                <div className="absolute right-0 bottom-full z-20 mb-2 text-xs">
+                  <IssueReportForm />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

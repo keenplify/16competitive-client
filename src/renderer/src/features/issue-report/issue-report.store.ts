@@ -8,6 +8,7 @@ import labels from '../../../../shared/issue-report-translations.json'
 import { useLanguageStore } from '../i18n/i18n'
 import { getRendererDiagnosticLogs } from '../../diagnostic-logs'
 import { useMatchmakingStore } from '../matchmaking/matchmaking.store'
+import { replayReportState } from '../replay-viewer/replay-viewer.store'
 const text = (key: keyof typeof labels.en): string =>
   labels[useLanguageStore.getState().language][key]
 const attachmentErrorText = (error: unknown): string => {
@@ -20,6 +21,7 @@ const attachmentErrorText = (error: unknown): string => {
         : 'filesError'
   )
 }
+const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 let generation = 0
 const signedIn = (): boolean => Boolean(useAuthStore.getState().session)
 const consentKey = () => {
@@ -246,12 +248,20 @@ export const useIssueReport = create<State>((set, get) => ({
       logs.push(
         `[CatalogLoadingSnapshot] ${JSON.stringify({ page: useNavigationStore.getState().page, playView: useCustomGamesStore.getState().playView, status: sync?.status ?? 'unavailable', completedFiles: sync?.completedFiles ?? null, totalFiles: sync?.totalFiles ?? null })}`
       )
+      // A report sent from the replay viewer says which demo was open and how.
+      const replay = replayReportState()
+      if (replay) logs.push(`[ReplayViewerState] ${JSON.stringify(replay)}`)
+      const replayMatchId =
+        typeof replay?.matchId === 'string' && UUID.test(replay.matchId)
+          ? replay.matchId
+          : undefined
       const account = signedIn()
       await window.api.diagnosticLogs.report(
         get().description.trim(),
         logs,
         account
-          ? (match.match?.matchId ??
+          ? (replayMatchId ??
+              match.match?.matchId ??
               match.connectionDetails?.matchId ??
               match.completedMatch?.matchId)
           : undefined,

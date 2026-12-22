@@ -1,5 +1,6 @@
 import { IssueReportForm } from '../issue-report/IssueReportForm'
 import { useIssueReport } from '../issue-report/issue-report.store'
+import { useReplayViewerStore } from '../replay-viewer/replay-viewer.store'
 import { Clipboard, Download, LoaderCircle } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -37,6 +38,7 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
   const playView = useCustomGamesStore((state) => state.playView)
   const [progress, setProgress] = useState<SkinAssetSyncProgress | null>(null)
   const reportOpen = useIssueReport((s) => s.open)
+  const replayOpen = useReplayViewerStore((s) => s.status !== 'closed')
   const [railMode, setRailMode] = useState<RailMode>('absent')
 
   useEffect(() => {
@@ -147,7 +149,8 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
       </button>
       {renderPanels(
         <>
-          {reportOpen && <IssueReportForm />}
+          {/* The replay viewer covers this corner and shows the form itself. */}
+          {reportOpen && !replayOpen && <IssueReportForm />}
           {progress && (progress.status === 'syncing' || progress.status === 'error') && (
             <aside
               className={`flex w-96 max-w-[calc(100vw-2rem)] items-start gap-2 rounded-none border px-3 py-2 shadow-xl backdrop-blur ${failed ? 'border-red-300/30 bg-red-950/90 text-red-100' : 'border-cyan-300/30 bg-slate-950/90 text-cyan-100'}`}

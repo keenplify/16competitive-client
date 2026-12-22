@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { demoNetProtocol } from '../../../../shared/replay-viewer'
 import { toast, type Id } from 'react-toastify'
 import {
   HighlightReel,
@@ -299,6 +300,37 @@ const fail = (error: unknown, set: SetState, settle: Settle): void => {
   const key = errorKey(message)
   set({ status: 'failed', errorKey: key })
   settle('error', key)
+}
+
+/**
+ * What the viewer is showing, for an issue report sent while it is open: which
+ * demo, who is followed, where playback is and every setting. Null when closed.
+ */
+export function replayReportState(): Record<string, unknown> | null {
+  const state = useReplayViewerStore.getState()
+  if (state.status === 'closed') return null
+  return {
+    matchId: state.matchId,
+    recordingId: state.recordingId,
+    status: state.status,
+    errorKey: state.errorKey,
+    demoProtocol: loaded ? demoNetProtocol(new Uint8Array(loaded.demo)) : null,
+    demoBytes: loaded?.demo.byteLength ?? null,
+    hasHudLog: loaded ? loaded.hud !== null : null,
+    followed: state.playerName,
+    followedRef: state.playerRef,
+    asked: wanted,
+    camera: state.camera,
+    spectatorHud: state.spectator,
+    titles: state.labels,
+    highlights: state.clipCount,
+    missingMap: state.missingMap,
+    exporting: state.exporting,
+    reportedRounds: flags.map((flag) => flag.round),
+    // Playing or paused, reel and match time, length, volume and the marked section.
+    playback: state.playback,
+    fullscreen: Boolean(document.fullscreenElement)
+  }
 }
 
 export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
