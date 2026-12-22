@@ -111,6 +111,29 @@ type SetState = (
 type Settle = (type: 'success' | 'error' | 'info', key: TranslationKey) => void
 
 /**
+ * Each skin's first-person model by its third-person model, from the skin
+ * catalog: the two live in differently named folders, so the replay cannot
+ * tell. Asked for once; without it the viewer shows the stock gun instead.
+ */
+let skinViewModelsRequest: Promise<Record<string, string>> | null = null
+const skinViewModels = (): Promise<Record<string, string>> => {
+  skinViewModelsRequest ??= window.api.skins
+    .list()
+    .then((skins) => {
+      const map: Record<string, string> = {}
+      for (const skin of skins) {
+        if (skin.playerModelPath && skin.viewModelPath) map[skin.playerModelPath] = skin.viewModelPath
+      }
+      return map
+    })
+    .catch(() => {
+      skinViewModelsRequest = null
+      return {}
+    })
+  return skinViewModelsRequest
+}
+
+/**
  * Builds the reel for the downloaded replay and shows it. `playerRef` names
  * who to follow; without it the reel follows the first of the wanted account
  * names found in the replay, or else the match MVP. False when the viewer was
@@ -123,12 +146,16 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   set({ status: 'map' })
   const brand = endCardBrand()
   const api = window.api.replayViewer
+  const viewModels = await skinViewModels()
+  if (run !== loadRun) return false
   const created = await HighlightReel.create({
     demo,
     player: playerRef ?? undefined,
     pickPlayer: (roster) => findReelPlayer(roster, names),
     // The player's own game folder first, then the service for what it lacks.
     files: chainGameFiles(api.localGameFile, api.serverGameFile),
+    // Which first-person model belongs to each skin a player holds.
+    viewModels,
     width: WIDTH,
     height: HEIGHT,
     text: reelText(language),
