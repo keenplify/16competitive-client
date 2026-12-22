@@ -7,6 +7,7 @@ import type {
   AdminReviewStatus
 } from '../../../../shared/admin-demos'
 import { translate, useLanguageStore, type TranslationKey } from '../i18n/i18n'
+import { useReplayViewerStore } from '../replay-viewer/replay-viewer.store'
 
 interface State {
   allowed: boolean
@@ -25,7 +26,10 @@ interface State {
   reset(): void
   load(filters?: Partial<AdminReviewFilters>): Promise<void>
   select(playerId: string): Promise<void>
-  watch(recordingId: string): Promise<void>
+  /** Opens the recording in the in-app replay viewer, following the reviewed player. */
+  watch(recordingId: string, matchId: string): Promise<void>
+  /** Opens the recording in the administrator's own Counter-Strike. */
+  openInGame(recordingId: string): Promise<void>
   decide(status: AdminReviewStatus, note: string): Promise<boolean>
   reverseBan(note: string): Promise<boolean>
 }
@@ -143,7 +147,18 @@ export const useAdminDemosStore = create<State>((set, get) => ({
         set({ detailLoading: false })
     }
   },
-  watch: async (recordingId) => {
+  watch: async (recordingId, matchId) => {
+    if (!window.api.adminDemos || get().watching) return
+    const name = get().detail?.player.username
+    set({ watching: recordingId })
+    try {
+      // The viewer shows its own pending, success and failure toasts.
+      await useReplayViewerStore.getState().open(matchId, name ? [name] : [], recordingId)
+    } finally {
+      set({ watching: null })
+    }
+  },
+  openInGame: async (recordingId) => {
     const api = window.api.adminDemos
     if (!api || get().watching) return
     set({ watching: recordingId })

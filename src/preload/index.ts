@@ -459,6 +459,7 @@ const diagnosticLogs: DiagnosticLogsApi = {
 const adminDemos: AdminDemosApi = {
   list: (page) => ipcRenderer.invoke(ADMIN_DEMO_CHANNELS.list, page),
   watch: (id) => ipcRenderer.invoke(ADMIN_DEMO_CHANNELS.watch, id),
+  replay: (id) => ipcRenderer.invoke(ADMIN_DEMO_CHANNELS.replay, id),
   reviewList: (filters) => ipcRenderer.invoke(ADMIN_DEMO_CHANNELS.reviewList, filters),
   reviewDetail: (playerId) => ipcRenderer.invoke(ADMIN_DEMO_CHANNELS.reviewDetail, playerId),
   decide: (playerId, status, note) =>

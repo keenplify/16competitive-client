@@ -20,6 +20,7 @@ import { Button } from '../../components/ui/Button'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { useTranslation } from '../i18n/i18n'
 import { useMatchDemoStore } from '../profile/match-demo.store'
+import { useAdminDemosStore } from '../admin-demos/admin-demos.store'
 import type { ReelCamera } from 'hlviewer.js/reel'
 import {
   REPLAY_CAMERAS,
@@ -91,6 +92,7 @@ export function ReplayViewer(): JSX.Element | null {
   const { t } = useTranslation()
   const state = useReplayViewerStore()
   const openInGame = useMatchDemoStore((store) => store.openInGame)
+  const openRecordingInGame = useAdminDemosStore((store) => store.openInGame)
   const stage = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
@@ -373,8 +375,9 @@ export function ReplayViewer(): JSX.Element | null {
               disabled={busy}
               onClick={() => {
                 const matchId = state.matchId!
+                const recordingId = state.recordingId
                 state.close()
-                void openInGame(matchId)
+                void (recordingId ? openRecordingInGame(recordingId) : openInGame(matchId))
               }}
             >
               <Gamepad2 className="size-4" aria-hidden />

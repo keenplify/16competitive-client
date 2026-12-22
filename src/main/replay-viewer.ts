@@ -122,6 +122,66 @@ export async function replayViewerDemo(matchId: unknown): Promise<ReplayDemo> {
   return replay
 }
 
+/**
+ * An anti-cheat recording for the in-app viewer, for administrators. It is
+ * not saved on the device and has no money and armor log.
+ */
+export async function replayViewerAdminDemo(recordingId: unknown): Promise<ReplayDemo> {
+  if (typeof recordingId !== 'string' || !uuid.test(recordingId))
+    throw new Error('Invalid recording')
+  const token = bearer()
+  const get = (path: string): Promise<Response> =>
+    fetch(new URL(path, API_BASE_URL), {
+      headers: { authorization: `Bearer ${token}` },
+      redirect: 'error',
+      signal: AbortSignal.timeout(15000)
+    })
+  // The same rule as playback in the game: not while queued or in a match.
+  const permission = await get('/admin/anti-cheat/demo-playback-permission')
+  await permission.body?.cancel()
+  if (!permission.ok)
+    throw new Error(permission.status === 409 ? 'MATCH_DEMO_BUSY' : 'MATCH_DEMO_ACCESS_FAILED')
+  const info = await get(`/admin/anti-cheat/recordings/${recordingId}/download`)
+  if (!info.ok) {
+    await info.body?.cancel()
+    throw new Error(info.status === 404 ? 'MATCH_DEMO_UNAVAILABLE' : 'MATCH_DEMO_ACCESS_FAILED')
+  }
+  const value: unknown = await info.json()
+  if (!object(value) || value.status !== 'READY' || typeof value.downloadUrl !== 'string')
+    throw new Error('MATCH_DEMO_UNAVAILABLE')
+  // The account's token travels with the download, so only the service's own APIs qualify.
+  const url = new URL(value.downloadUrl)
+  const origins = new Set([
+    new URL(API_BASE_URL).origin,
+    ...(await getMatchmakingNodes()).map((node) => new URL(node.publicApiUrl).origin)
+  ])
+  if (
+    !origins.has(url.origin) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    url.pathname !== `/admin/anti-cheat/recordings/${recordingId}/file` ||
+    (url.protocol !== 'https:' && url.origin !== new URL(API_BASE_URL).origin)
+  )
+    throw new Error('MATCH_DEMO_UNAVAILABLE')
+  const download = await fetch(url, {
+    headers: { authorization: `Bearer ${token}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(180000)
+  })
+  if (!download.ok) {
+    await download.body?.cancel()
+    throw new Error('MATCH_DEMO_UNAVAILABLE')
+  }
+  const bytes = await readLimited(download, MAX_VIEWER_DEMO_BYTES)
+  if (!bytes) throw new Error('MATCH_DEMO_UNAVAILABLE')
+  const protocol = demoNetProtocol(bytes)
+  if (protocol === null) throw new Error('MATCH_DEMO_UNAVAILABLE')
+  if (!VIEWER_DEMO_PROTOCOLS.includes(protocol)) throw new Error('MATCH_DEMO_VIEWER_UNSUPPORTED')
+  return { demo: toArrayBuffer(bytes), hud: null }
+}
+
 export const replayViewerSavedMatches = (): Promise<string[]> =>
   savedReplayIds(getSessionPlayerId())
 

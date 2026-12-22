@@ -41,7 +41,8 @@ export function AdminDemosPage(): JSX.Element {
         </p>
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
-          <div className="lg:sticky lg:top-4 lg:h-[calc(100vh-12rem)]">
+          {/* As tall as the screen below the page header; the list scrolls inside it. */}
+          <div className="h-[70vh] lg:sticky lg:top-24 lg:h-[calc(100vh-16rem)]">
             <ReviewQueue />
           </div>
           <ReviewDetailPanel />

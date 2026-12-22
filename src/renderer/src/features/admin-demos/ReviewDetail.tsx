@@ -229,7 +229,7 @@ function Demos({ detail }: { detail: AdminReviewDetail }): JSX.Element {
               <Button
                 className="w-40"
                 disabled={recording.status !== 'READY' || !!watching}
-                onClick={() => void watch(recording.id)}
+                onClick={() => void watch(recording.id, recording.matchId)}
               >
                 <span className="relative">
                   <span className={watching === recording.id ? 'invisible' : undefined}>

@@ -27,6 +27,8 @@ export type ReplayViewerStatus = 'closed' | 'demo' | 'map' | 'ready' | 'failed' 
 
 interface ReplayViewerState {
   matchId: string | null
+  /** The anti-cheat recording on screen when an administrator opened one, else null. */
+  recordingId: string | null
   status: ReplayViewerStatus
   /** Error text key while failed. */
   errorKey: TranslationKey | null
@@ -69,8 +71,10 @@ interface ReplayViewerState {
    * Opens a match's replay. `names` are the account names of who the viewer
    * should follow, most wanted first: the profile it was opened from, then
    * the signed-in player. Without a match it follows the match MVP.
+   * `recordingId` opens an administrator's anti-cheat recording of that match
+   * instead of the player's own replay.
    */
-  open: (matchId: string, names?: readonly string[]) => Promise<void>
+  open: (matchId: string, names?: readonly string[], recordingId?: string) => Promise<void>
   /** Shows the same replay from another player's eyes. */
   follow: (playerRef: string) => Promise<void>
   retry: () => void
@@ -86,6 +90,8 @@ let timeline: TimelineView | null = null
 let loadRun = 0
 // The downloaded replay, kept so following another player does not download it again.
 let loaded: { demo: ArrayBuffer; hud: string | null; names: readonly string[] } | null = null
+/** Who the open replay should follow; kept so a retry after a failed download asks the same. */
+let wanted: readonly string[] = []
 
 export const replayViewerParts = (): {
   reel: HighlightReel | null
@@ -255,6 +261,7 @@ const fail = (error: unknown, set: SetState, settle: Settle): void => {
 
 export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   matchId: null,
+  recordingId: null,
   status: 'closed',
   errorKey: null,
   playback: null,
@@ -307,12 +314,13 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   canOpenInGame: false,
   version: 0,
 
-  open: async (matchId, names = []) => {
+  open: async (matchId, names = [], recordingId) => {
     const run = ++loadRun
     release()
     const language = useLanguageStore.getState().language
     set({
       matchId,
+      recordingId: recordingId ?? null,
       status: 'demo',
       errorKey: null,
       playback: null,
@@ -324,6 +332,7 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       exporting: null
     })
     loaded = null
+    wanted = names
     void window.api.replayViewer
       .canOpenInGame()
       .then((value) => run === loadRun && set({ canOpenInGame: value }))
@@ -343,11 +352,15 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       })
     }
     try {
-      const { demo, hud } = await window.api.replayViewer.demo(matchId)
+      const admin = recordingId ? window.api.adminDemos : undefined
+      if (recordingId && !admin) throw new Error('MATCH_DEMO_ACCESS_FAILED')
+      const { demo, hud } = admin
+        ? await admin.replay(recordingId!)
+        : await window.api.replayViewer.demo(matchId)
       if (run !== loadRun) return toast.dismiss(pending)
       loaded = { demo, hud, names }
       // The replay is on this device now; its Watch button outlives the service's copy.
-      void get().loadSaved(useAuthStore.getState().session?.player.id ?? null)
+      if (!admin) void get().loadSaved(useAuthStore.getState().session?.player.id ?? null)
       if (!(await show(run, null, set))) return toast.dismiss(pending)
       settle('success', 'replay.title')
     } catch (error) {
@@ -446,8 +459,8 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   },
 
   retry: () => {
-    const matchId = get().matchId
-    if (matchId) void get().open(matchId)
+    const { matchId, recordingId } = get()
+    if (matchId) void get().open(matchId, wanted, recordingId ?? undefined)
   },
 
   close: () => {
@@ -455,7 +468,7 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
     release()
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
     loaded = null
-    set({ matchId: null, status: 'closed', playback: null, exporting: null })
+    set({ matchId: null, recordingId: null, status: 'closed', playback: null, exporting: null })
   },
 
   exportVideo: async () => {

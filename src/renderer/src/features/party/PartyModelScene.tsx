@@ -671,6 +671,8 @@ interface PartyModelSceneProps {
   cameraDistance?: number
   followPointer?: boolean
   maxFrameRate?: number
+  /** Stops drawing once the first frame is on screen, e.g. while the scene is only a backdrop. */
+  paused?: boolean
 }
 
 export type PartySceneStatus = 'loading' | 'ready' | 'error'
@@ -684,9 +686,16 @@ export function PartyModelScene({
   verticalOffset = -45,
   cameraDistance = 170,
   followPointer = true,
-  maxFrameRate
+  maxFrameRate,
+  paused = false
 }: PartyModelSceneProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const pausedRef = useRef(paused)
+  const resumeRef = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    pausedRef.current = paused
+    if (!paused) resumeRef.current?.()
+  }, [paused])
   const actorsRef = useRef(actors)
   const [loadedScene, setLoadedScene] = useState<LoadedScene | null>(null)
   const actorKey = actors
@@ -841,6 +850,11 @@ export function PartyModelScene({
     let currentPlayerPitch = 0
     let reportedReady = false
     const render = () => {
+      // A paused scene keeps its last picture and costs nothing until resumed.
+      if (pausedRef.current && reportedReady) {
+        frame = 0
+        return
+      }
       frame = requestAnimationFrame(render)
       if (!hasSize || renderer.getContext().isContextLost()) return
       const now = performance.now()
@@ -965,6 +979,19 @@ export function PartyModelScene({
       }
     }
     render()
+    resumeRef.current = () => {
+      if (frame === 0) render()
+    }
+    // Resizing clears the canvas; a paused scene draws its still picture again.
+    const repaint = new ResizeObserver(() => {
+      if (frame !== 0 || !reportedReady || !hasSize) return
+      try {
+        renderer.render(scene, camera)
+      } catch {
+        // The running loop reports render failures once it resumes.
+      }
+    })
+    repaint.observe(canvas)
     const lost = (): void => {
       reportedReady = false
       onStatus?.('error')
@@ -976,6 +1003,8 @@ export function PartyModelScene({
     canvas.addEventListener('webglcontextlost', lost)
     canvas.addEventListener('webglcontextrestored', restored)
     return () => {
+      resumeRef.current = null
+      repaint.disconnect()
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', restored)
       cancelAnimationFrame(frame)

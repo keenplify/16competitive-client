@@ -19,7 +19,7 @@ export function ReviewQueue(): JSX.Element {
     void load({ page: 1, search: draft.trim() })
   }
   return (
-    <aside className="flex min-h-0 flex-col gap-3">
+    <aside className="flex h-full min-h-0 flex-col gap-3">
       <form onSubmit={submit} className="flex items-end gap-2">
         <div className="min-w-0 flex-1">
           <TextField
@@ -57,7 +57,7 @@ export function ReviewQueue(): JSX.Element {
         aria-busy={loading}
         aria-label={t('adminReview.queue')}
         className={twMerge(
-          'min-h-48 flex-1 space-y-1 overflow-y-auto pr-1 transition-opacity',
+          'min-h-0 flex-1 space-y-1 overflow-y-auto pr-1 transition-opacity',
           loading && 'opacity-50'
         )}
       >

@@ -1,3 +1,5 @@
+import type { ReplayDemo } from './replay-viewer'
+
 export interface AdminDemo {
   id: string
   matchId: string
@@ -98,7 +100,10 @@ export interface AdminReviewDetail {
 
 export interface AdminDemosApi {
   list(page: number): Promise<AdminDemoList | null>
+  /** Opens the recording in the administrator's own Counter-Strike. */
   watch(id: string): Promise<void>
+  /** The recording for the in-app replay viewer. Rejects with a MATCH_DEMO_* code. */
+  replay(id: string): Promise<ReplayDemo>
   /** Null when the signed-in player is not an administrator. */
   reviewList(filters: AdminReviewFilters): Promise<AdminReviewList | null>
   reviewDetail(playerId: string): Promise<AdminReviewDetail>
@@ -108,6 +113,7 @@ export interface AdminDemosApi {
 export const ADMIN_DEMO_CHANNELS = {
   list: 'admin-demos:list',
   watch: 'admin-demos:watch',
+  replay: 'admin-demos:replay',
   reviewList: 'admin-demos:review-list',
   reviewDetail: 'admin-demos:review-detail',
   decide: 'admin-demos:decide',

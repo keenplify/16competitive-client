@@ -143,6 +143,7 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
         {!communityOnly && railEnabled && <LobbyNewsPanel className="absolute top-0 left-0 z-10 h-full" />}
         <LobbyModelErrorBoundary onFailure={failScene}>
           <PartyModelScene
+            paused={!showFallback}
             onStatus={setSceneStatus}
             actors={members.map((member, index) => {
               const isCurrentPlayer = member.id === player.id

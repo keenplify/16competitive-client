@@ -85,6 +85,7 @@ import { ADMIN_DEMO_CHANNELS } from '../shared/admin-demos'
 import { decideAdminReview, getAdminReview, listAdminReview, reverseAdminBan } from './admin-review'
 import { listAdminDemos, watchAdminDemo, watchMatchDemo } from './admin-demos'
 import {
+  replayViewerAdminDemo,
   replayViewerDemo,
   replayViewerLocalFile,
   replayViewerSavedMatches,
@@ -955,6 +956,7 @@ app.whenReady().then(async () => {
   )
   ipcMain.handle(ADMIN_DEMO_CHANNELS.list, (_, page: unknown) => listAdminDemos(page))
   ipcMain.handle(ADMIN_DEMO_CHANNELS.watch, (_, id: unknown) => watchAdminDemo(id))
+  ipcMain.handle(ADMIN_DEMO_CHANNELS.replay, (_, id: unknown) => replayViewerAdminDemo(id))
   ipcMain.handle(ADMIN_DEMO_CHANNELS.reviewList, (_, filters: unknown) => listAdminReview(filters))
   ipcMain.handle(ADMIN_DEMO_CHANNELS.reviewDetail, (_, playerId: unknown) =>
     getAdminReview(playerId)
