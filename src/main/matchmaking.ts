@@ -64,6 +64,8 @@ type MatchConnection = Extract<MatchmakingServerMessage, { type: 'match_connect'
 const RECONNECT_BASE_DELAY_MS = 1_000
 const RECONNECT_MAX_DELAY_MS = 30_000
 const CONNECTION_TIMEOUT_MS = 15_000
+/** After an elevated restart: time for the restored roster to arrive before the launch continues. */
+const ADMIN_RETRY_LAUNCH_DELAY_MS = 1_500
 const MATCH_ASSET_FASTDL_WAIT_MS = 20_000
 const PING_INTERVAL_MS = 20_000
 const PONG_TIMEOUT_MS = 10_000
@@ -823,6 +825,9 @@ class MatchmakingConnection {
   private finishedMatchIds = new Set<string>()
   private manuallyDisconnected = false
   private freshProcess = true
+  /** True until used: this process was reopened elevated to retry a game launch. */
+  // The tests run this class where the process has no argument list.
+  private adminRetryPending = (process.argv as string[] | undefined)?.includes('--admin-game-retry') === true
   private checkedRecoveryOwner: string | null = null
   private authenticated = false
   private authenticatedPlayer: QueuedPlayer | null = null
@@ -1879,6 +1884,31 @@ class MatchmakingConnection {
               code: null,
               signal: null
             })
+          }
+          // The launcher restarted as administrator because the game needed it:
+          // the player already asked for this launch, so it continues by itself,
+          // once. A moment later, so the restored roster has said which game it is.
+          if (this.adminRetryPending && this.freshProcess) {
+            this.adminRetryPending = false
+            const matchId = parsed.matchId
+            this.traceDiagnostic('admin_retry_launch', { type: 'game_process_decision', matchId })
+            setTimeout(() => {
+              if (
+                this.lastConnection?.matchId !== matchId ||
+                this.cancelledMatchIds.has(matchId) ||
+                this.finishedMatchIds.has(matchId) ||
+                isCounterStrikeActiveForMatch(matchId) ||
+                isCs13ActiveForMatch(matchId)
+              )
+                return
+              void this.reconnectGame().catch((error: unknown) =>
+                this.notify({
+                  type: 'error',
+                  code: 'MATCH_PREPARATION_FAILED',
+                  message: error instanceof Error ? error.message : 'GAME_LAUNCH_FAILED'
+                })
+              )
+            }, ADMIN_RETRY_LAUNCH_DELAY_MS)
           }
           return
         }
