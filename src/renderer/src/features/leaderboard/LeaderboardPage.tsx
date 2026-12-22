@@ -34,6 +34,8 @@ export function LeaderboardPage(): JSX.Element {
   const historyStatus = useLeaderboardStore((state) => state.historyStatus)
   const loadHistory = useLeaderboardStore((state) => state.loadHistory)
   const openDownload = useLeaderboardStore((state) => state.openDownload)
+  const historyAllowed = useLeaderboardStore((state) => state.historyAllowed)
+  const loadHistoryAccess = useLeaderboardStore((state) => state.loadHistoryAccess)
   const [activeTab, setActiveTab] = useState<'global' | 'continental' | 'featured'>('global')
   const [featured, setFeatured] = useState<FeaturedRankedLadder | null>(null)
   const [featuredStatus, setFeaturedStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -45,6 +47,7 @@ export function LeaderboardPage(): JSX.Element {
 
   useEffect(() => {
     void load()
+    void loadHistoryAccess()
     void window.api.leaderboard
       .getFeaturedLadder()
       .then((result) => {
@@ -55,7 +58,7 @@ export function LeaderboardPage(): JSX.Element {
         console.error('[Leaderboard] failed to load featured ladder', error)
         setFeaturedStatus('error')
       })
-  }, [load])
+  }, [load, loadHistoryAccess])
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(serverClockNow()), 60_000)
@@ -114,7 +117,7 @@ export function LeaderboardPage(): JSX.Element {
                 : 'Top players worldwide by matchmaking rating'}
           </p>
         </div>
-        {activeTab !== 'featured' && (
+        {historyAllowed && activeTab !== 'featured' && (
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
             <div role="group" aria-label={t('leaderboard.history.view')} className="flex">
               {(['summary', 'detailed'] as const).map((option) => (

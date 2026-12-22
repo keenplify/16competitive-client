@@ -276,6 +276,7 @@ import {
   getFeaturedRankedLadder,
   getMatchStanding,
   getMmrHistory,
+  getMmrHistoryAccess,
   getTopMmrLeaderboard
 } from './leaderboard'
 import { LEADERBOARD_CHANNELS } from '../shared/leaderboard'
@@ -1603,6 +1604,7 @@ app.whenReady().then(async () => {
   ipcMain.handle(LEADERBOARD_CHANNELS.getFeaturedLadder, () => getFeaturedRankedLadder())
   ipcMain.handle(LEADERBOARD_CHANNELS.getMatchStanding, (_, id: unknown) => getMatchStanding(id))
   // Both validate the period and player ids themselves before any request is made.
+  ipcMain.handle(LEADERBOARD_CHANNELS.getMmrHistoryAccess, () => getMmrHistoryAccess())
   ipcMain.handle(LEADERBOARD_CHANNELS.getMmrHistory, (_, range: unknown, playerIds: unknown) =>
     getMmrHistory(range, playerIds)
   )

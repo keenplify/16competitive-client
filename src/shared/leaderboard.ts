@@ -2,6 +2,7 @@ import type { MmrHistoryEntry, MmrHistoryFile, MmrHistoryRange } from './mmr-his
 
 export const LEADERBOARD_CHANNELS = {
   getMmrHistory: 'leaderboard:get-mmr-history',
+  getMmrHistoryAccess: 'leaderboard:get-mmr-history-access',
   downloadMmrHistory: 'leaderboard:download-mmr-history',
   getMatchStanding: 'leaderboard:get-match-standing',
   getTopMmr: 'leaderboard:get-top-mmr',
@@ -53,6 +54,8 @@ export interface LeaderboardApi {
   getTopMmr(continentOf?: string): Promise<TopMmrLeaderboard>
   getFeaturedLadder(): Promise<FeaturedRankedLadder>
   /** Rating at each end of the period for the listed players; unchanged players are absent. */
+  /** Whether this account may see MMR history: skin creators, partners and staff. */
+  getMmrHistoryAccess(): Promise<boolean>
   getMmrHistory(range: MmrHistoryRange, playerIds: string[]): Promise<MmrHistoryEntry[]>
   /** Excel workbook with one row per player for the period. */
   downloadMmrHistory(range: MmrHistoryRange): Promise<MmrHistoryFile>

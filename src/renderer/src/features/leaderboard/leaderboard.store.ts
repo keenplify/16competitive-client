@@ -23,6 +23,10 @@ interface LeaderboardState {
   playerCountryCode: string | null
   load(continentOf?: string): Promise<void>
 
+  /** Whether the account may see MMR history; false until the backend says so. */
+  historyAllowed: boolean
+  loadHistoryAccess(): Promise<void>
+
   view: LeaderboardView
   /** Recent MMR change of the listed players, by player id; unchanged players are absent. */
   history: Record<string, MmrHistoryEntry>
@@ -96,11 +100,26 @@ export const useLeaderboardStore = create<LeaderboardState>((set, get) => ({
     }
   },
 
+  historyAllowed: false,
+  loadHistoryAccess: async () => {
+    try {
+      const historyAllowed = await window.api.leaderboard.getMmrHistoryAccess()
+      set(
+        historyAllowed
+          ? { historyAllowed }
+          : { historyAllowed, view: 'summary', downloadOpen: false }
+      )
+    } catch (error) {
+      console.warn('[Leaderboard] failed to check MMR history access', error)
+      set({ historyAllowed: false, view: 'summary', downloadOpen: false })
+    }
+  },
+
   view: 'summary',
   history: {},
   historyStatus: 'idle',
   setView: (view) => {
-    if (get().view === view) return
+    if (get().view === view || (view === 'detailed' && !get().historyAllowed)) return
     set({ view })
     if (view === 'detailed') void get().loadHistory()
   },
@@ -132,8 +151,10 @@ export const useLeaderboardStore = create<LeaderboardState>((set, get) => ({
   downloadOpen: false,
   downloadRange: recentMmrHistoryRange(serverClockNow()),
   downloading: false,
-  openDownload: () =>
-    set({ downloadOpen: true, downloadRange: recentMmrHistoryRange(serverClockNow()) }),
+  openDownload: () => {
+    if (!get().historyAllowed) return
+    set({ downloadOpen: true, downloadRange: recentMmrHistoryRange(serverClockNow()) })
+  },
   closeDownload: () => {
     if (!get().downloading) set({ downloadOpen: false })
   },

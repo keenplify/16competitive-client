@@ -7,7 +7,8 @@ import {
   mmrHistoryExportPath,
   mmrHistoryFile,
   mmrHistoryPath,
-  parseMmrHistory
+  parseMmrHistory,
+  parseMmrHistoryAccess
 } from '../shared/mmr-history'
 import type { MmrHistoryEntry, MmrHistoryFile } from '../shared/mmr-history'
 import { matchmakingConnection } from './matchmaking'
@@ -38,6 +39,23 @@ export async function getMatchStanding(matchId: unknown) {
 const playerApiOrigin = async (): Promise<string> =>
   matchmakingConnection.getActiveApiUrl() ?? (await resolvePreferredMatchmakingApiUrl())
 
+const sessionHeaders = (): { authorization: string } => {
+  const token = getSessionToken()
+  if (!token) throw new Error('Sign in to see MMR history')
+  return { authorization: `Bearer ${token}` }
+}
+
+export async function getMmrHistoryAccess(): Promise<boolean> {
+  const token = getSessionToken()
+  if (!token) return false
+  const response = await fetch(`${await playerApiOrigin()}/leaderboard/mmr-history/access`, {
+    headers: { authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(10_000)
+  })
+  if (!response.ok) throw new Error(`MMR history access request failed (${response.status})`)
+  return parseMmrHistoryAccess(await response.json())
+}
+
 export async function getMmrHistory(
   range: unknown,
   playerIds: unknown
@@ -46,6 +64,7 @@ export async function getMmrHistory(
     throw new Error('Invalid MMR history request')
   }
   const response = await fetch(`${await playerApiOrigin()}${mmrHistoryPath(range, playerIds)}`, {
+    headers: sessionHeaders(),
     signal: AbortSignal.timeout(10_000)
   })
   if (!response.ok) throw new Error(`MMR history request failed (${response.status})`)
@@ -55,6 +74,7 @@ export async function getMmrHistory(
 export async function downloadMmrHistory(range: unknown): Promise<MmrHistoryFile> {
   if (!isMmrHistoryRange(range)) throw new Error('Invalid MMR history request')
   const response = await fetch(`${await playerApiOrigin()}${mmrHistoryExportPath(range)}`, {
+    headers: sessionHeaders(),
     signal: AbortSignal.timeout(60_000)
   })
   if (!response.ok) throw new Error(`MMR history download failed (${response.status})`)

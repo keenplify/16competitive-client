@@ -84,3 +84,11 @@ test('a download must be a ZIP-based workbook and is named after its period', ()
   assert.throws(() => mmrHistoryFile(range, new TextEncoder().encode('{"error":"RATE_LIMITED"}')))
   assert.throws(() => mmrHistoryFile(range, new Uint8Array(0)))
 })
+
+test('only an explicit yes from the backend shows the MMR history controls', async () => {
+  const { parseMmrHistoryAccess } = await import('../src/shared/mmr-history.ts')
+  assert.equal(parseMmrHistoryAccess({ allowed: true }), true)
+  for (const value of [{ allowed: false }, { allowed: 'true' }, {}, null, 'yes', undefined]) {
+    assert.equal(parseMmrHistoryAccess(value), false)
+  }
+})

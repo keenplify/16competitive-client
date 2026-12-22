@@ -110,7 +110,8 @@ import {
   mmrHistoryExportPath,
   mmrHistoryFile,
   mmrHistoryPath,
-  parseMmrHistory
+  parseMmrHistory,
+  parseMmrHistoryAccess
 } from '../shared/mmr-history'
 import type { FriendChatMessage, FriendSearchResult, FriendsSnapshot } from '../shared/friends'
 import type { GameSettings, SkinAssetSyncProgress } from '../shared/game-settings'
@@ -1473,15 +1474,21 @@ const api: Window['api'] = {
     getFeaturedLadder(): Promise<FeaturedRankedLadder> {
       return requestJson('/leaderboard/featured-ladder')
     },
+    async getMmrHistoryAccess() {
+      if (!readCachedSession()) return false
+      return parseMmrHistoryAccess(await authenticatedGet<unknown>('/leaderboard/mmr-history/access'))
+    },
     async getMmrHistory(range, playerIds) {
       if (!isMmrHistoryRange(range) || !isMmrHistoryPlayerIds(playerIds)) {
         throw new Error('Invalid MMR history request')
       }
-      return parseMmrHistory(await requestJson<unknown>(mmrHistoryPath(range, playerIds)))
+      return parseMmrHistory(await authenticatedGet<unknown>(mmrHistoryPath(range, playerIds)))
     },
     async downloadMmrHistory(range) {
       if (!isMmrHistoryRange(range)) throw new Error('Invalid MMR history request')
       const response = await fetch(new URL(mmrHistoryExportPath(range), currentApiOrigin()), {
+        headers: authenticatedHeaders(),
+        credentials: 'omit',
         signal: AbortSignal.timeout(60_000)
       })
       if (!response.ok) throw new Error(`MMR history download failed (${response.status})`)

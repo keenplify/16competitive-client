@@ -82,6 +82,10 @@ const isRating = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value)
 
 /** Validates the server's summary; anything malformed is an error, never shown. */
+/** Anything but an explicit yes hides the controls. */
+export const parseMmrHistoryAccess = (value: unknown): boolean =>
+  typeof value === 'object' && value !== null && (value as { allowed?: unknown }).allowed === true
+
 export function parseMmrHistory(value: unknown): MmrHistoryEntry[] {
   const players =
     typeof value === 'object' && value !== null ? (value as { players?: unknown }).players : null
