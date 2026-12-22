@@ -76,7 +76,7 @@
     "electron-updater": "^6.3.9",
     "fast-dataview": "^0.3.3",
     "gl-matrix": "^3.4.4",
-    "hlviewer.js": "https://codeload.github.com/Papamo-Development/phlviewer.js/tar.gz/ecdd8969774fd34fa5f1af16169fa23f8354c9c7",
+    "hlviewer.js": "https://codeload.github.com/Papamo-Development/phlviewer.js/tar.gz/05fad805afac4c1f604bc54335ac91ba35413d65",
     "lucide-react": "^1.64.0",
     "multi-array-view": "^0.1.7",
     "ramda": "^0.32.0",
