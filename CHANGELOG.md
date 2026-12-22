@@ -6253,3 +6253,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Viewer playback now supports split-texture models.
 - If the followed player is absent, the viewer switches to a living player.
+
+## v2026.1222.8 — 2026-12-22
+
+### Replay Viewer
+
+- See the current playback position on the replay timeline.
