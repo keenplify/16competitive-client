@@ -100,7 +100,7 @@ export function LeaderboardPage(): JSX.Element {
 
   return (
     <main className="leaderboard-page min-h-[calc(100vh-4rem)] w-full p-5 text-white sm:min-h-[calc(100vh-5rem)] sm:p-10">
-      <header className="mx-auto flex max-w-3xl items-end justify-between gap-4 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]">
+      <header className="mx-auto flex max-w-3xl flex-wrap items-end justify-between gap-4 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]">
         <div>
           <p className="text-xs font-bold tracking-[.2em] text-sky-400 uppercase">Rankings</p>
           <h1 className="mt-2 text-3xl font-semibold">
@@ -114,6 +114,27 @@ export function LeaderboardPage(): JSX.Element {
                 : 'Top players worldwide by matchmaking rating'}
           </p>
         </div>
+        {activeTab !== 'featured' && (
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <div role="group" aria-label={t('leaderboard.history.view')} className="flex">
+              {(['summary', 'detailed'] as const).map((option) => (
+                <Button
+                  key={option}
+                  variant={view === option ? 'tertiary' : 'secondary'}
+                  className="h-9 px-3"
+                  aria-pressed={view === option}
+                  onClick={() => setView(option)}
+                >
+                  {t(`leaderboard.history.${option}`)}
+                </Button>
+              ))}
+            </div>
+            <Button variant="secondary" className="h-9 gap-2 px-3" onClick={openDownload}>
+              <Download className="size-4" aria-hidden="true" />
+              {t('leaderboard.history.download')}
+            </Button>
+          </div>
+        )}
       </header>
 
       <TabList
@@ -149,27 +170,6 @@ export function LeaderboardPage(): JSX.Element {
         onChange={switchScope}
       />
 
-      {activeTab !== 'featured' && (
-        <div className="mx-auto mt-4 flex max-w-3xl flex-wrap items-center justify-end gap-2">
-          <div role="group" aria-label={t('leaderboard.history.view')} className="flex">
-            {(['summary', 'detailed'] as const).map((option) => (
-              <Button
-                key={option}
-                variant={view === option ? 'tertiary' : 'secondary'}
-                className="h-9 px-3"
-                aria-pressed={view === option}
-                onClick={() => setView(option)}
-              >
-                {t(`leaderboard.history.${option}`)}
-              </Button>
-            ))}
-          </div>
-          <Button variant="secondary" className="h-9 gap-2 px-3" onClick={openDownload}>
-            <Download className="size-4" aria-hidden="true" />
-            {t('leaderboard.history.download')}
-          </Button>
-        </div>
-      )}
       <MmrHistoryDownloadDialog />
 
       {!playerCountryCode && activeTab === 'global' && leaderboard && (
@@ -234,7 +234,10 @@ export function LeaderboardPage(): JSX.Element {
                 key={entry.playerId}
                 className="leaderboard-grid leaderboard-grid-featured leaderboard-row grid grid-cols-[3.5rem_1fr_auto_auto] items-center gap-4 border-b border-white/5 px-5 py-4 last:border-b-0"
               >
-                <span data-rank={entry.rank} className="leaderboard-placement leaderboard-rank flex size-8 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-neutral-300">
+                <span
+                  data-rank={entry.rank}
+                  className="leaderboard-placement leaderboard-rank flex size-8 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-neutral-300"
+                >
                   {entry.rank <= 3 ? (
                     <Trophy className="size-4" aria-label={`Rank ${entry.rank}`} />
                   ) : (
@@ -299,7 +302,10 @@ export function LeaderboardPage(): JSX.Element {
                 key={entry.playerId}
                 className={`leaderboard-grid leaderboard-row grid ${gridColumns} items-center border-b border-white/5 px-5 py-4 last:border-b-0`}
               >
-                <span data-rank={entry.rank} className="leaderboard-placement leaderboard-rank flex size-8 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-neutral-300">
+                <span
+                  data-rank={entry.rank}
+                  className="leaderboard-placement leaderboard-rank flex size-8 items-center justify-center rounded-full bg-white/5 text-sm font-bold text-neutral-300"
+                >
                   {entry.rank <= 3 ? (
                     <Trophy className="size-4" aria-label={`Rank ${entry.rank}`} />
                   ) : (
