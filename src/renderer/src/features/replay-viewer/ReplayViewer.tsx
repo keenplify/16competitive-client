@@ -21,7 +21,12 @@ import { ModalDialog } from '../../components/ui/ModalDialog'
 import { useTranslation } from '../i18n/i18n'
 import { useMatchDemoStore } from '../profile/match-demo.store'
 import type { ReelCamera } from 'hlviewer.js/reel'
-import { REPLAY_CAMERAS, replayViewerParts, useReplayViewerStore } from './replay-viewer.store'
+import {
+  REPLAY_CAMERAS,
+  formatClock,
+  replayViewerParts,
+  useReplayViewerStore
+} from './replay-viewer.store'
 
 /** The player list's groups. CT and T are the game's own team names. */
 const PLAYER_GROUPS = [
@@ -67,7 +72,16 @@ const CAMERA_LABELS = {
   free: 'replay.viewFree'
 } as const satisfies Record<ReelCamera, string>
 
-const FREE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight'])
+const FREE_KEYS = new Set([
+  'KeyW',
+  'KeyA',
+  'KeyS',
+  'KeyD',
+  'KeyQ',
+  'KeyE',
+  'ShiftLeft',
+  'ShiftRight'
+])
 
 /**
  * The match replay drawn in the app: the followed player's highlights first,
@@ -115,7 +129,11 @@ export function ReplayViewer(): JSX.Element | null {
         target instanceof HTMLTextAreaElement ||
         (target instanceof HTMLInputElement && target.type !== 'range'))
     const plain = (event: globalThis.KeyboardEvent): boolean =>
-      event.code === 'Space' && !event.altKey && !event.ctrlKey && !event.metaKey && !typing(event.target)
+      event.code === 'Space' &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !typing(event.target)
     const down = (event: globalThis.KeyboardEvent): void => {
       // 1–3 pick a camera, V goes to the next one and H switches the spectator HUD.
       const digit = /^Digit([1-3])$/.exec(event.code)
@@ -154,12 +172,27 @@ export function ReplayViewer(): JSX.Element | null {
   // The free camera: W A S D along the view, Q and E down and up, Shift faster.
   useEffect(() => {
     const { reel, player } = replayViewerParts()
-    if (state.status !== 'ready' || state.camera !== 'free' || !reel || !player || state.exporting !== null) return
+    if (
+      state.status !== 'ready' ||
+      state.camera !== 'free' ||
+      !reel ||
+      !player ||
+      state.exporting !== null
+    )
+      return
     const held = new Set<string>()
     const typing = (target: EventTarget | null): boolean =>
-      target instanceof HTMLElement && Boolean(target.closest('input:not([type=range]), textarea, select'))
+      target instanceof HTMLElement &&
+      Boolean(target.closest('input:not([type=range]), textarea, select'))
     const down = (event: globalThis.KeyboardEvent): void => {
-      if (!FREE_KEYS.has(event.code) || event.altKey || event.ctrlKey || event.metaKey || typing(event.target)) return
+      if (
+        !FREE_KEYS.has(event.code) ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        typing(event.target)
+      )
+        return
       event.preventDefault()
       held.add(event.code)
     }
@@ -178,14 +211,19 @@ export function ReplayViewer(): JSX.Element | null {
     const step = (now: number): void => {
       const seconds = Math.min((now - last) / 1000, 0.1)
       last = now
-      const axis = (plus: string, minus: string): number => Number(held.has(plus)) - Number(held.has(minus))
+      const axis = (plus: string, minus: string): number =>
+        Number(held.has(plus)) - Number(held.has(minus))
       const forward = axis('KeyW', 'KeyS')
       const right = axis('KeyD', 'KeyA')
       const rise = axis('KeyE', 'KeyQ')
       if (forward || right || rise || turned) {
         turned = false
         const distance = (held.has('ShiftLeft') || held.has('ShiftRight') ? 1200 : 450) * seconds
-        reel.moveFreeCamera({ forward: forward * distance, right: right * distance, up: rise * distance })
+        reel.moveFreeCamera({
+          forward: forward * distance,
+          right: right * distance,
+          up: rise * distance
+        })
         // Playback draws by itself; a paused picture needs a frame.
         if (!player.state.playing && !drawing) {
           drawing = true
@@ -202,7 +240,8 @@ export function ReplayViewer(): JSX.Element | null {
     return () => {
       cancelAnimationFrame(frameId)
       document.removeEventListener('mousemove', look)
-      if (picture.current && document.pointerLockElement === picture.current) document.exitPointerLock()
+      if (picture.current && document.pointerLockElement === picture.current)
+        document.exitPointerLock()
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', clear)
@@ -215,6 +254,17 @@ export function ReplayViewer(): JSX.Element | null {
   const ready = state.status === 'ready' && Boolean(player)
   const busy = state.exporting !== null
   const section = playback?.section ?? null
+  // How long the export will take: measured while it runs, estimated before.
+  const exportSeconds = section
+    ? section.end - section.start
+    : state.clipCount > 0
+      ? (replayViewerParts().reel?.duration ?? 0)
+      : 0
+  const exportTime = busy
+    ? state.exportLeft
+    : ready && exportSeconds > 0
+      ? Math.max(1, exportSeconds * state.exportRate)
+      : null
 
   const toggleFullscreen = (): void => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
@@ -346,12 +396,21 @@ export function ReplayViewer(): JSX.Element | null {
                 // A click on a player's row of the spectator HUD watches that player.
                 const { reel } = replayViewerParts()
                 const canvas = reel?.canvas
-                if (ready && !busy && reel && canvas && state.spectator && document.pointerLockElement !== event.currentTarget) {
+                if (
+                  ready &&
+                  !busy &&
+                  reel &&
+                  canvas &&
+                  state.spectator &&
+                  document.pointerLockElement !== event.currentTarget
+                ) {
                   const box = canvas.getBoundingClientRect()
                   // The canvas is letterboxed inside its box (object-contain).
                   const scale = Math.min(box.width / canvas.width, box.height / canvas.height)
-                  const x = (event.clientX - box.left - (box.width - canvas.width * scale) / 2) / scale
-                  const y = (event.clientY - box.top - (box.height - canvas.height * scale) / 2) / scale
+                  const x =
+                    (event.clientX - box.left - (box.width - canvas.width * scale) / 2) / scale
+                  const y =
+                    (event.clientY - box.top - (box.height - canvas.height * scale) / 2) / scale
                   const clicked = reel.playerAt(x, y)
                   if (clicked) return void state.follow(clicked)
                 }
@@ -359,7 +418,9 @@ export function ReplayViewer(): JSX.Element | null {
                 // (Esc gives it back); in the other cameras it pauses.
                 if (state.camera !== 'free') return player?.toggle()
                 if (ready && !busy && document.pointerLockElement !== event.currentTarget) {
-                  void Promise.resolve(event.currentTarget.requestPointerLock()).catch(() => undefined)
+                  void Promise.resolve(event.currentTarget.requestPointerLock()).catch(
+                    () => undefined
+                  )
                 }
               }}
               onDoubleClick={toggleFullscreen}
@@ -419,9 +480,9 @@ export function ReplayViewer(): JSX.Element | null {
                   <Play className="size-5" aria-hidden />
                 )}
               </IconButton>
-              <span className="w-56 shrink-0 truncate text-sm tabular-nums text-neutral-300">
+              <span className="w-28 shrink-0 truncate text-sm tabular-nums text-neutral-300">
                 {playback
-                  ? `${t(playback.position.mode === 'reel' ? 'replay.highlights' : 'replay.match')} ${formatTime(playback.position.time)} / ${formatTime(playback.length)}`
+                  ? `${formatTime(playback.position.time)} / ${formatTime(playback.length)}`
                   : '—'}
               </span>
               <Button
@@ -443,47 +504,70 @@ export function ReplayViewer(): JSX.Element | null {
               >
                 <Captions className="size-5" aria-hidden />
               </IconButton>
-              <IconButton
-                label={t('replay.volume')}
-                disabled={!ready}
-                onClick={() => player?.setVolume(playback?.volume ? 0 : 1)}
-              >
-                {playback?.volume === 0 ? (
-                  <VolumeX className="size-5" aria-hidden />
-                ) : (
-                  <Volume2 className="size-5" aria-hidden />
-                )}
-              </IconButton>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.1}
-                aria-label={t('replay.volume')}
-                className="w-24 shrink-0 accent-amber-400"
-                disabled={!ready}
-                value={playback?.volume ?? 1}
-                onChange={(event) => player?.setVolume(Number(event.target.value))}
-              />
+              {/* The slider shows over the bar while the speaker is hovered or focused. */}
+              <div className="group relative shrink-0">
+                <IconButton
+                  label={t('replay.volume')}
+                  disabled={!ready}
+                  onClick={() => player?.setVolume(playback?.volume ? 0 : 1)}
+                >
+                  {playback?.volume === 0 ? (
+                    <VolumeX className="size-5" aria-hidden />
+                  ) : (
+                    <Volume2 className="size-5" aria-hidden />
+                  )}
+                </IconButton>
+                <div className="invisible absolute bottom-full left-1/2 z-10 flex -translate-x-1/2 items-center border border-white/15 bg-neutral-950 px-3 py-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.1}
+                    aria-label={t('replay.volume')}
+                    className="w-24 accent-amber-400"
+                    disabled={!ready}
+                    value={playback?.volume ?? 1}
+                    onChange={(event) => player?.setVolume(Number(event.target.value))}
+                  />
+                </div>
+              </div>
               <Button
                 variant="primary"
-                className="w-60 shrink-0 gap-2 rounded-none"
+                className="relative h-11 w-44 shrink-0 gap-2 overflow-hidden rounded-none px-2"
                 disabled={!ready || busy || (!section && state.clipCount === 0)}
                 onClick={() => void state.exportVideo()}
               >
+                {/* While exporting, the button fills up as its own progress bar. */}
                 {busy ? (
-                  <LoaderCircle className="size-4 animate-spin" aria-hidden />
+                  <span
+                    aria-hidden
+                    className="absolute inset-y-0 left-0 bg-amber-400"
+                    style={{ width: `${(state.exporting ?? 0) * 100}%` }}
+                  />
+                ) : null}
+                {busy ? (
+                  <LoaderCircle className="relative size-4 animate-spin" aria-hidden />
                 ) : (
                   <Download className="size-4" aria-hidden />
                 )}
-                <span className="truncate">
-                  {busy
-                    ? t('replay.exporting', { percent: Math.round((state.exporting ?? 0) * 100) })
-                    : section
-                      ? t('replay.exportSection', {
-                          length: formatLength(section.end - section.start)
-                        })
-                      : t('replay.exportHighlights')}
+                <span className="relative flex min-w-0 flex-col items-center text-center leading-tight">
+                  <span className="max-w-full truncate">
+                    {busy
+                      ? t('replay.exporting', { percent: Math.round((state.exporting ?? 0) * 100) })
+                      : section
+                        ? t('replay.exportSection', {
+                            length: formatLength(section.end - section.start)
+                          })
+                        : t('replay.exportHighlights')}
+                  </span>
+                  {/* The button's height is fixed, so this line coming and going moves nothing. */}
+                  {exportTime === null ? null : (
+                    <span className="max-w-full truncate text-[11px] font-normal opacity-80">
+                      {busy
+                        ? t('replay.exportLeft', { time: formatClock(exportTime) })
+                        : `~${formatClock(exportTime)}`}
+                    </span>
+                  )}
                 </span>
               </Button>
               <IconButton

@@ -76,7 +76,11 @@ import { serverClockNow } from '../shared/server-clock'
 import { registerDemoProtocol } from './demo-protocol'
 import { registerWebPlayProtocol } from './web-play-protocol'
 import { launchDiscordGame } from './game/live-game-launch'
-import { parseLiveGameLink, parseWebHelperCheckLink, parseWebHelperLink } from '../shared/web-helper-link'
+import {
+  parseLiveGameLink,
+  parseWebHelperCheckLink,
+  parseWebHelperLink
+} from '../shared/web-helper-link'
 import { ADMIN_DEMO_CHANNELS } from '../shared/admin-demos'
 import { decideAdminReview, getAdminReview, listAdminReview, reverseAdminBan } from './admin-review'
 import { listAdminDemos, watchAdminDemo, watchMatchDemo } from './admin-demos'
@@ -212,7 +216,11 @@ import { clearCachedSkinPreviews } from './skin-preview-cache'
 import { restoreStaleManagedSkinAudio } from './game/skin-audio-override'
 import { prepareMacWebPlay, joinMacWebMatch, webPlayMatchMode } from './game/mac-web-play'
 import { ownsMacGame, updateMacHudSettings } from './game/mac-xash-session'
-import { closeCounterStrikeForMatch, launchOrdinaryCounterStrike, shutdownManagedGame } from './game/cs16-launcher'
+import {
+  closeCounterStrikeForMatch,
+  launchOrdinaryCounterStrike,
+  shutdownManagedGame
+} from './game/cs16-launcher'
 import { disableSteamScoreboardWrapper } from './game/steam-scoreboard-options'
 import { SKIN_CHANNELS } from '../shared/skins'
 import {
@@ -623,7 +631,8 @@ async function processPendingWebPlayLink(): Promise<void> {
     if (process.platform === 'darwin') {
       if (mode.startsWith('cs13_')) throw new Error('Mac Web Play supports CS 1.6.')
       if (ownsMacGame(joinLink.matchId)) return
-      if (matchmakingConnection.isBusyForPartnerServer()) throw new Error('Finish the desktop game before joining a browser match.')
+      if (matchmakingConnection.isBusyForPartnerServer())
+        throw new Error('Finish the desktop game before joining a browser match.')
       const settings = await prepareMacWebPlay()
       await launchOrdinaryCounterStrike(() => joinMacWebMatch(settings, joinLink, token))
       return
@@ -636,7 +645,11 @@ async function processPendingWebPlayLink(): Promise<void> {
   } catch (error) {
     console.error('[WebPlay] handoff failed', error instanceof Error ? error.message : error)
     if (process.platform === 'darwin' || parseLiveGameLink(value, !app.isPackaged))
-      void dialog.showMessageBox({ type: 'error', message: 'Could not launch the browser match.', detail: error instanceof Error ? error.message : 'Try joining again.' })
+      void dialog.showMessageBox({
+        type: 'error',
+        message: 'Could not launch the browser match.',
+        detail: error instanceof Error ? error.message : 'Try joining again.'
+      })
   } finally {
     webPlayLinkRunning = false
     if (pendingWebPlayLink) void processPendingWebPlayLink()
@@ -1205,6 +1218,12 @@ app.whenReady().then(async () => {
   ipcMain.handle(MATCH_HISTORY_CHANNELS.watchDemo, (_, matchId: unknown) => watchMatchDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.demo, (_, matchId: unknown) => replayViewerDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.savedMatches, () => replayViewerSavedMatches())
+  // A covered or minimized window is slowed down by default, which stretches a
+  // video export from seconds to minutes. Full speed only while one runs.
+  ipcMain.handle(REPLAY_VIEWER_CHANNELS.exporting, (event, active: unknown) => {
+    if (typeof active !== 'boolean') throw new Error('Invalid export state')
+    event.sender.setBackgroundThrottling(!active)
+  })
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.localGameFile, (_, path: unknown) =>
     replayViewerLocalFile(path)
   )
@@ -1308,7 +1327,8 @@ app.whenReady().then(async () => {
   ipcMain.handle(SKIN_CHANNELS.previewImageAccess, () => getPreviewImageAccess())
   ipcMain.handle(
     SKIN_CHANNELS.uploadPreviewImage,
-    (_, skinId: unknown, revision: unknown, png: unknown) => uploadPreviewImage(skinId, revision, png)
+    (_, skinId: unknown, revision: unknown, png: unknown) =>
+      uploadPreviewImage(skinId, revision, png)
   )
   ipcMain.handle(SKIN_CHANNELS.payments, () => getPayments())
   ipcMain.handle(SKIN_CHANNELS.withdrawalOptions, () => getWithdrawalOptions())
@@ -1338,8 +1358,10 @@ app.whenReady().then(async () => {
   ipcMain.handle(SKIN_CHANNELS.sell, (_, skinId: unknown, quote: unknown) =>
     sellSkin(skinId, quote)
   )
-  ipcMain.handle(SKIN_CHANNELS.setCharacter, (_, team: unknown, model: unknown, gameVersion: unknown) =>
-    setCharacter(team, model, gameVersion)
+  ipcMain.handle(
+    SKIN_CHANNELS.setCharacter,
+    (_, team: unknown, model: unknown, gameVersion: unknown) =>
+      setCharacter(team, model, gameVersion)
   )
   ipcMain.handle(SKIN_CHANNELS.getLobbyLoadout, () => getLobbyLoadout())
   ipcMain.handle(SKIN_CHANNELS.unlock, (_, skinId: unknown, currency: unknown) =>
@@ -1492,7 +1514,9 @@ app.whenReady().then(async () => {
   )
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setVoicePttKey, (_, key: unknown) => saveVoicePttKey(key))
   ipcMain.handle(GAME_SETTINGS_CHANNELS.getCvars, () => accountGoldsrcCvars())
-  ipcMain.handle(GAME_SETTINGS_CHANNELS.saveCvars, (_, cvars: unknown) => accountGoldsrcCvars({ cvars }))
+  ipcMain.handle(GAME_SETTINGS_CHANNELS.saveCvars, (_, cvars: unknown) =>
+    accountGoldsrcCvars({ cvars })
+  )
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setCrosshair, async (_, profile: unknown) => {
     const settings = await saveCrosshair(profile)
     await Promise.all([updateCs13Crosshair(settings.crosshair), updateMacHudSettings(settings)])
@@ -1531,7 +1555,10 @@ app.whenReady().then(async () => {
     if (mode !== 'download' && mode !== 'repair') throw new Error('Invalid asset sync mode.')
     return runSkinAssetSync(event.sender, mode, parseGameVersion(game))
   })
-  async function saveSelectedFolder(sender: WebContents, folderPath: unknown): Promise<GameSettings> {
+  async function saveSelectedFolder(
+    sender: WebContents,
+    folderPath: unknown
+  ): Promise<GameSettings> {
     const settings = await saveGameSettings(folderPath)
     void earlyAssetSync(settings.cs16ExecutablePath, getSessionToken(), () =>
       runSkinAssetSync(sender, 'download')

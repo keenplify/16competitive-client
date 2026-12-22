@@ -17,6 +17,7 @@ export const replayViewerTranslations = {
     'replay.exportSection': 'Export section ({{length}})',
     'replay.exportHint': 'Drag across the timeline to export a section instead of the highlights.',
     'replay.exporting': 'Exporting video… {{percent}}%',
+    'replay.exportLeft': '{{time}} left',
     'replay.exported': 'Video saved.',
     'replay.exportFailed':
       'Could not export the video. This browser may not support video encoding.',
@@ -30,7 +31,8 @@ export const replayViewerTranslations = {
     'replay.spectatorOff': 'Hide the spectator HUD (H)',
     'replay.viewThird': 'Third person',
     'replay.viewFree': 'Free camera',
-    'replay.freeHint': 'Free camera: click the picture to look around with the mouse (Esc releases it). W A S D to move, Q and E for down and up, Shift to go faster.',
+    'replay.freeHint':
+      'Free camera: click the picture to look around with the mouse (Esc releases it). W A S D to move, Q and E for down and up, Shift to go faster.',
     'replay.hideLabels': 'Hide titles and names',
     'replay.showLabels': 'Show titles and names',
     'replay.noHighlights': 'No highlights for this player. Click the timeline to watch the match.',
@@ -83,6 +85,7 @@ export const replayViewerTranslations = {
     'replay.exportHint':
       'Выделите отрезок на шкале, чтобы экспортировать его вместо лучших моментов.',
     'replay.exporting': 'Экспорт видео… {{percent}}%',
+    'replay.exportLeft': 'осталось {{time}}',
     'replay.exported': 'Видео сохранено.',
     'replay.exportFailed':
       'Не удалось экспортировать видео. Возможно, браузер не поддерживает кодирование видео.',
@@ -96,7 +99,8 @@ export const replayViewerTranslations = {
     'replay.spectatorOff': 'Скрыть интерфейс наблюдателя (H)',
     'replay.viewThird': 'От третьего лица',
     'replay.viewFree': 'Свободная камера',
-    'replay.freeHint': 'Свободная камера: щёлкните по картинке, чтобы осматриваться мышью (Esc освобождает её). W A S D — движение, Q и E — вниз и вверх, Shift — быстрее.',
+    'replay.freeHint':
+      'Свободная камера: щёлкните по картинке, чтобы осматриваться мышью (Esc освобождает её). W A S D — движение, Q и E — вниз и вверх, Shift — быстрее.',
     'replay.hideLabels': 'Скрыть заголовки и имена',
     'replay.showLabels': 'Показать заголовки и имена',
     'replay.noHighlights':
@@ -149,6 +153,7 @@ export const replayViewerTranslations = {
     'replay.exportSection': 'I-export ang section ({{length}})',
     'replay.exportHint': 'I-drag sa timeline para section ang ma-export imbes na highlights.',
     'replay.exporting': 'Ine-export ang video… {{percent}}%',
+    'replay.exportLeft': '{{time}} pa',
     'replay.exported': 'Na-save ang video.',
     'replay.exportFailed':
       'Hindi ma-export ang video. Baka hindi kaya ng browser na ito ang video encoding.',
@@ -162,7 +167,8 @@ export const replayViewerTranslations = {
     'replay.spectatorOff': 'Itago ang spectator HUD (H)',
     'replay.viewThird': 'Third person',
     'replay.viewFree': 'Malayang camera',
-    'replay.freeHint': 'Malayang camera: i-click ang larawan para lumingon gamit ang mouse (Esc para bitawan). W A S D para gumalaw, Q at E para bumaba at tumaas, Shift para bumilis.',
+    'replay.freeHint':
+      'Malayang camera: i-click ang larawan para lumingon gamit ang mouse (Esc para bitawan). W A S D para gumalaw, Q at E para bumaba at tumaas, Shift para bumilis.',
     'replay.hideLabels': 'Itago ang mga pamagat at pangalan',
     'replay.showLabels': 'Ipakita ang mga pamagat at pangalan',
     'replay.noHighlights':
@@ -215,6 +221,7 @@ export const replayViewerTranslations = {
     'replay.exportSection': 'ส่งออกช่วงที่เลือก ({{length}})',
     'replay.exportHint': 'ลากบนไทม์ไลน์เพื่อส่งออกช่วงที่เลือกแทนไฮไลต์',
     'replay.exporting': 'กำลังส่งออกวิดีโอ… {{percent}}%',
+    'replay.exportLeft': 'เหลือ {{time}}',
     'replay.exported': 'บันทึกวิดีโอแล้ว',
     'replay.exportFailed': 'ส่งออกวิดีโอไม่ได้ เบราว์เซอร์นี้อาจไม่รองรับการเข้ารหัสวิดีโอ',
     'replay.openInGame': 'เปิดในเกม',
@@ -227,7 +234,8 @@ export const replayViewerTranslations = {
     'replay.spectatorOff': 'ซ่อน HUD ผู้ชม (H)',
     'replay.viewThird': 'บุคคลที่สาม',
     'replay.viewFree': 'กล้องอิสระ',
-    'replay.freeHint': 'กล้องอิสระ: คลิกที่ภาพเพื่อใช้เมาส์มองรอบ ๆ (กด Esc เพื่อปล่อยเมาส์) W A S D เพื่อเคลื่อนที่, Q และ E เพื่อลงและขึ้น, Shift เพื่อเร็วขึ้น',
+    'replay.freeHint':
+      'กล้องอิสระ: คลิกที่ภาพเพื่อใช้เมาส์มองรอบ ๆ (กด Esc เพื่อปล่อยเมาส์) W A S D เพื่อเคลื่อนที่, Q และ E เพื่อลงและขึ้น, Shift เพื่อเร็วขึ้น',
     'replay.hideLabels': 'ซ่อนชื่อคลิปและชื่อผู้เล่น',
     'replay.showLabels': 'แสดงชื่อคลิปและชื่อผู้เล่น',
     'replay.noHighlights': 'ผู้เล่นนี้ไม่มีไฮไลต์ คลิกไทม์ไลน์เพื่อดูแมตช์',
@@ -279,6 +287,7 @@ export const replayViewerTranslations = {
     'replay.exportSection': 'Ekspor bagian ({{length}})',
     'replay.exportHint': 'Seret di timeline untuk mengekspor satu bagian, bukan sorotan.',
     'replay.exporting': 'Mengekspor video… {{percent}}%',
+    'replay.exportLeft': 'sisa {{time}}',
     'replay.exported': 'Video disimpan.',
     'replay.exportFailed':
       'Tidak dapat mengekspor video. Browser ini mungkin tidak mendukung encoding video.',
@@ -292,7 +301,8 @@ export const replayViewerTranslations = {
     'replay.spectatorOff': 'Sembunyikan HUD penonton (H)',
     'replay.viewThird': 'Orang ketiga',
     'replay.viewFree': 'Kamera bebas',
-    'replay.freeHint': 'Kamera bebas: klik gambar untuk melihat sekeliling dengan mouse (Esc melepaskannya). W A S D untuk bergerak, Q dan E untuk turun dan naik, Shift untuk lebih cepat.',
+    'replay.freeHint':
+      'Kamera bebas: klik gambar untuk melihat sekeliling dengan mouse (Esc melepaskannya). W A S D untuk bergerak, Q dan E untuk turun dan naik, Shift untuk lebih cepat.',
     'replay.hideLabels': 'Sembunyikan judul dan nama',
     'replay.showLabels': 'Tampilkan judul dan nama',
     'replay.noHighlights':
@@ -345,6 +355,7 @@ export const replayViewerTranslations = {
     'replay.exportSection': 'हिस्सा एक्सपोर्ट करें ({{length}})',
     'replay.exportHint': 'हाइलाइट्स की जगह कोई हिस्सा एक्सपोर्ट करने के लिए टाइमलाइन पर खींचें।',
     'replay.exporting': 'वीडियो एक्सपोर्ट हो रहा है… {{percent}}%',
+    'replay.exportLeft': '{{time}} बाकी',
     'replay.exported': 'वीडियो सेव हो गया।',
     'replay.exportFailed':
       'वीडियो एक्सपोर्ट नहीं हो सका। शायद यह ब्राउज़र वीडियो एन्कोडिंग का समर्थन नहीं करता।',
@@ -358,7 +369,8 @@ export const replayViewerTranslations = {
     'replay.spectatorOff': 'दर्शक HUD छिपाएँ (H)',
     'replay.viewThird': 'तीसरा व्यक्ति',
     'replay.viewFree': 'मुक्त कैमरा',
-    'replay.freeHint': 'मुक्त कैमरा: माउस से चारों ओर देखने के लिए चित्र पर क्लिक करें (Esc माउस छोड़ता है)। चलने के लिए W A S D, नीचे और ऊपर के लिए Q और E, तेज़ के लिए Shift।',
+    'replay.freeHint':
+      'मुक्त कैमरा: माउस से चारों ओर देखने के लिए चित्र पर क्लिक करें (Esc माउस छोड़ता है)। चलने के लिए W A S D, नीचे और ऊपर के लिए Q और E, तेज़ के लिए Shift।',
     'replay.hideLabels': 'शीर्षक और नाम छिपाएँ',
     'replay.showLabels': 'शीर्षक और नाम दिखाएँ',
     'replay.noHighlights':
@@ -412,6 +424,7 @@ export const replayViewerTranslations = {
     'replay.exportSection': 'Exportar trecho ({{length}})',
     'replay.exportHint': 'Arraste na linha do tempo para exportar um trecho em vez dos destaques.',
     'replay.exporting': 'Exportando vídeo… {{percent}}%',
+    'replay.exportLeft': 'faltam {{time}}',
     'replay.exported': 'Vídeo salvo.',
     'replay.exportFailed':
       'Não foi possível exportar o vídeo. Este navegador pode não suportar codificação de vídeo.',
@@ -425,7 +438,8 @@ export const replayViewerTranslations = {
     'replay.spectatorOff': 'Ocultar o HUD de espectador (H)',
     'replay.viewThird': 'Terceira pessoa',
     'replay.viewFree': 'Câmera livre',
-    'replay.freeHint': 'Câmera livre: clique na imagem para olhar em volta com o mouse (Esc o libera). W A S D para mover, Q e E para descer e subir, Shift para ir mais rápido.',
+    'replay.freeHint':
+      'Câmera livre: clique na imagem para olhar em volta com o mouse (Esc o libera). W A S D para mover, Q e E para descer e subir, Shift para ir mais rápido.',
     'replay.hideLabels': 'Ocultar títulos e nomes',
     'replay.showLabels': 'Mostrar títulos e nomes',
     'replay.noHighlights':
@@ -480,6 +494,7 @@ export const replayViewerTranslations = {
     'replay.exportHint':
       'タイムラインをドラッグすると、ハイライトの代わりにその範囲を書き出せます。',
     'replay.exporting': '動画を書き出し中… {{percent}}%',
+    'replay.exportLeft': '残り {{time}}',
     'replay.exported': '動画を保存しました。',
     'replay.exportFailed':
       '動画を書き出せませんでした。このブラウザーは動画のエンコードに対応していない可能性があります。',
@@ -493,7 +508,8 @@ export const replayViewerTranslations = {
     'replay.spectatorOff': '観戦HUDを非表示 (H)',
     'replay.viewThird': '三人称',
     'replay.viewFree': 'フリーカメラ',
-    'replay.freeHint': 'フリーカメラ：画面をクリックするとマウスで見回せます（Esc で解除）。W A S D で移動、Q と E で下降と上昇、Shift で加速。',
+    'replay.freeHint':
+      'フリーカメラ：画面をクリックするとマウスで見回せます（Esc で解除）。W A S D で移動、Q と E で下降と上昇、Shift で加速。',
     'replay.hideLabels': 'タイトルと名前を非表示',
     'replay.showLabels': 'タイトルと名前を表示',
     'replay.noHighlights':

@@ -39,6 +39,10 @@ interface ReplayViewerState {
   missingMap: string | null
   /** Export progress from 0 to 1 while a video is being made. */
   exporting: number | null
+  /** Seconds the running export still needs, once it can tell. */
+  exportLeft: number | null
+  /** Seconds of work per second of video, measured on this device's last export. */
+  exportRate: number
   canOpenInGame: boolean
   /**
    * Matches whose replay is saved on this device for account `savedFor`; these
@@ -104,10 +108,27 @@ const errorKey = (message: string): TranslationKey =>
       ? 'demo.unavailable'
       : 'replay.failed'
 
+/** Minutes and seconds, such as 1:05. */
+export const formatClock = (seconds: number): string => {
+  const whole = Math.max(0, Math.round(seconds))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+
 const toastOptions = { style: { borderRadius: 0 } }
 
 const LABELS_KEY = '16c-replay-labels'
 const SPECTATOR_KEY = '16c-replay-spectator'
+const EXPORT_RATE_KEY = '16c-replay-export-rate'
+/** Before the first export on a device: a guess that suits a mid-range PC. */
+const DEFAULT_EXPORT_RATE = 0.3
+const readExportRate = (): number => {
+  try {
+    const stored = Number(localStorage.getItem(EXPORT_RATE_KEY))
+    return Number.isFinite(stored) && stored > 0.01 && stored < 50 ? stored : DEFAULT_EXPORT_RATE
+  } catch {
+    return DEFAULT_EXPORT_RATE
+  }
+}
 const readFlag = (key: string, fallback: boolean): boolean => {
   try {
     const stored = localStorage.getItem(key)
@@ -281,6 +302,8 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   clipCount: 0,
   missingMap: null,
   exporting: null,
+  exportLeft: null,
+  exportRate: readExportRate(),
   canOpenInGame: false,
   version: 0,
 
@@ -441,42 +464,52 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
     const language = useLanguageStore.getState().language
     const name = (reel?.playerName ?? 'replay').replace(/[^\w-]+/g, '_')
     const section = current.state.section
-    const pending = toast.loading(translate(language, 'replay.exporting', { percent: 0 }), {
-      ...toastOptions,
-      closeButton: false,
-      closeOnClick: false
-    })
-    set({ exporting: 0 })
+    set({ exporting: 0, exportLeft: null })
+    // Keeps the launcher window at full speed while it is covered or minimized.
+    void window.api.replayViewer.exporting(true).catch(() => undefined)
+    const started = performance.now()
+    const videoSeconds = section ? section.end - section.start : (reel?.duration ?? 0)
     try {
+      // Progress arrives once per video frame. Redrawing the page that often
+      // costs several times more than encoding the frame, so show whole percents.
+      let shown = 0
       const blob = await current.exportMp4((fraction) => {
-        set({ exporting: fraction })
-        toast.update(pending, {
-          render: translate(language, 'replay.exporting', { percent: Math.round(fraction * 100) })
-        })
+        const percent = Math.round(fraction * 100)
+        if (percent === shown) return
+        shown = percent
+        // The time left, from how fast this export has gone so far.
+        const elapsed = (performance.now() - started) / 1000
+        const exportLeft = percent >= 2 ? (elapsed * (1 - fraction)) / fraction : null
+        // The export button is the progress bar; a toast only reports the end.
+        set({ exporting: fraction, exportLeft })
       })
+      if (videoSeconds > 1) {
+        const exportRate = (performance.now() - started) / 1000 / videoSeconds
+        // For issue reports: how long the export took against the video's length.
+        console.info('[ReplayViewer] Export finished', {
+          videoSeconds: Math.round(videoSeconds),
+          tookSeconds: Math.round((performance.now() - started) / 1000),
+          hidden: document.visibilityState === 'hidden'
+        })
+        set({ exportRate })
+        try {
+          localStorage.setItem(EXPORT_RATE_KEY, exportRate.toFixed(3))
+        } catch {
+          // The estimate falls back to the default next time.
+        }
+      }
       const link = document.createElement('a')
       link.href = URL.createObjectURL(blob)
       link.download = section ? `${name}-section.mp4` : `highlights-${name}.mp4`
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
-      toast.update(pending, {
-        render: translate(language, 'replay.exported'),
-        type: 'success',
-        isLoading: false,
-        autoClose: 4000,
-        closeButton: true
-      })
+      toast.success(translate(language, 'replay.exported'), { ...toastOptions, autoClose: 4000 })
     } catch (error) {
       console.warn('[ReplayViewer] Export failed', error)
-      toast.update(pending, {
-        render: translate(language, 'replay.exportFailed'),
-        type: 'error',
-        isLoading: false,
-        autoClose: 10000,
-        closeButton: true
-      })
+      toast.error(translate(language, 'replay.exportFailed'), { ...toastOptions, autoClose: 10000 })
     } finally {
-      if (player === current) set({ exporting: null })
+      void window.api.replayViewer.exporting(false).catch(() => undefined)
+      if (player === current) set({ exporting: null, exportLeft: null })
     }
   }
 }))

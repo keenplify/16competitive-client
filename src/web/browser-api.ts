@@ -1533,6 +1533,8 @@ const api: Window['api'] = {
       return replay
     },
     savedMatches: () => savedWebReplayIds(readCachedSession()?.player.id ?? null),
+    // A browser tab cannot ask to stay at full speed.
+    exporting: async () => undefined,
     localGameFile: readNativeReplayFile,
     async serverGameFile(path: string): Promise<ArrayBuffer | null> {
       const key = replayFileKey(path)

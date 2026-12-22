@@ -328,6 +328,7 @@ const matchHistory: MatchHistoryApi = {
 const replayViewer: ReplayViewerApi = {
   demo: (matchId) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.demo, matchId),
   savedMatches: () => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.savedMatches),
+  exporting: (active) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.exporting, active),
   localGameFile: (path) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.localGameFile, path),
   serverGameFile: (path) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.serverGameFile, path),
   canOpenInGame: async () => true
@@ -377,7 +378,8 @@ const skins: SkinsApi = {
   mine: (gameVersion) => ipcRenderer.invoke(SKIN_CHANNELS.mine, gameVersion),
   resaleQuote: (skinId) => ipcRenderer.invoke(SKIN_CHANNELS.resaleQuote, skinId),
   sell: (skinId, quote) => ipcRenderer.invoke(SKIN_CHANNELS.sell, skinId, quote),
-  setCharacter: (team, model, gameVersion) => ipcRenderer.invoke(SKIN_CHANNELS.setCharacter, team, model, gameVersion),
+  setCharacter: (team, model, gameVersion) =>
+    ipcRenderer.invoke(SKIN_CHANNELS.setCharacter, team, model, gameVersion),
   getLobbyLoadout: () => ipcRenderer.invoke(SKIN_CHANNELS.getLobbyLoadout),
   unlock: (skinId, currency) => ipcRenderer.invoke(SKIN_CHANNELS.unlock, skinId, currency),
   equip: (skinId, gameVersion) => ipcRenderer.invoke(SKIN_CHANNELS.equip, skinId, gameVersion),
@@ -489,8 +491,10 @@ const legacyGame: LegacyGameApi = {
   install: (chooseWonSource = false, chooseDestination = false) =>
     ipcRenderer.invoke(LEGACY_GAME_CHANNELS.install, chooseWonSource, chooseDestination),
   onInstallProgress: (listener) => {
-    const handler = (_event: Electron.IpcRendererEvent, progress: NextClientInstallProgress): void =>
-      listener(progress)
+    const handler = (
+      _event: Electron.IpcRendererEvent,
+      progress: NextClientInstallProgress
+    ): void => listener(progress)
     ipcRenderer.on(LEGACY_GAME_CHANNELS.progress, handler)
     return () => ipcRenderer.removeListener(LEGACY_GAME_CHANNELS.progress, handler)
   },

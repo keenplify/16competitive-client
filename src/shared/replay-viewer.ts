@@ -6,7 +6,8 @@ export const REPLAY_VIEWER_CHANNELS = {
   demo: 'replay-viewer:demo',
   localGameFile: 'replay-viewer:local-game-file',
   serverGameFile: 'replay-viewer:server-game-file',
-  savedMatches: 'replay-viewer:saved-matches'
+  savedMatches: 'replay-viewer:saved-matches',
+  exporting: 'replay-viewer:exporting'
 } as const
 
 export interface ReplayDemo {
@@ -33,6 +34,12 @@ export interface ReplayViewerApi {
   serverGameFile(path: string): Promise<ArrayBuffer | null>
   /** Whether "Open in game" can work here: the launcher, or the website with the web helper. */
   canOpenInGame(): Promise<boolean>
+  /**
+   * Says a video export is running or has ended. While one runs the launcher
+   * keeps this window at full speed when it is covered or minimized; a browser
+   * tab has no such control.
+   */
+  exporting(active: boolean): Promise<void>
 }
 
 /** GoldSrc network protocols the viewer draws: CS 1.3 (45) and CS 1.6 (47, 48). */
