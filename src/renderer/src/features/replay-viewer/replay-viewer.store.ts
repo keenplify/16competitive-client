@@ -8,8 +8,12 @@ import {
   findReelPlayer,
   parseServerHudLog,
   type ReelPlayerState,
-  type ReelRosterPlayer
+  type ReelRosterPlayer,
+  type ReelView
 } from 'hlviewer.js/reel'
+
+/** The views in the order their keys 1–4 and the V key go through them. */
+export const REPLAY_VIEWS: readonly ReelView[] = ['player', 'spectator', 'third', 'free']
 import { translate, useLanguageStore, type TranslationKey } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
 import { reelText } from './reel-text'
@@ -49,6 +53,12 @@ interface ReplayViewerState {
    */
   labels: boolean
   setLabels: (labels: boolean) => void
+  /**
+   * How the match is shown: the player's own eyes, the same with the
+   * observer's HUD, from behind the player, or a camera the viewer flies.
+   */
+  view: ReelView
+  setView: (view: ReelView) => void
   /** Bumped when a new reel is ready, so the view remounts its canvas and timeline. */
   version: number
   /**
@@ -169,6 +179,7 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   // The closing card: the community's or the service's logo over the player's name.
   created.setEndCard({ ...(await brand), name: created.playerName })
   created.labels = useReplayViewerStore.getState().labels
+  created.view = useReplayViewerStore.getState().view
   reel = created
   player = new ReelPlayer(created, (playback) => {
     if (run === loadRun) set({ playback })
@@ -214,6 +225,12 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   playback: null,
   playerName: '',
   labels: readLabels(),
+  view: 'player',
+  setView: (view) => {
+    set({ view })
+    if (reel) reel.view = view
+    void player?.draw()
+  },
   setLabels: (labels) => {
     try {
       localStorage.setItem(LABELS_KEY, labels ? '1' : '0')

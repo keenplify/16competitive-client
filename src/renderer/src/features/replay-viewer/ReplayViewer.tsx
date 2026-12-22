@@ -19,7 +19,8 @@ import { Button } from '../../components/ui/Button'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { useTranslation } from '../i18n/i18n'
 import { useMatchDemoStore } from '../profile/match-demo.store'
-import { replayViewerParts, useReplayViewerStore } from './replay-viewer.store'
+import type { ReelView } from 'hlviewer.js/reel'
+import { REPLAY_VIEWS, replayViewerParts, useReplayViewerStore } from './replay-viewer.store'
 
 /** The player list's groups. CT and T are the game's own team names. */
 const PLAYER_GROUPS = [
@@ -59,6 +60,15 @@ function IconButton({
   )
 }
 
+const VIEW_LABELS = {
+  player: 'replay.viewPlayer',
+  spectator: 'replay.viewSpectator',
+  third: 'replay.viewThird',
+  free: 'replay.viewFree'
+} as const satisfies Record<ReelView, string>
+
+const FREE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight'])
+
 /**
  * The match replay drawn in the app: the followed player's highlights first,
  * then any moment of the match from the timeline, with MP4 export.
@@ -70,6 +80,7 @@ export function ReplayViewer(): JSX.Element | null {
   const stage = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
+  const picture = useRef<HTMLDivElement>(null)
   const [fullscreen, setFullscreen] = useState(false)
 
   // Mount the reel's canvas and timeline whenever a new reel is ready.
@@ -106,6 +117,18 @@ export function ReplayViewer(): JSX.Element | null {
     const plain = (event: globalThis.KeyboardEvent): boolean =>
       event.code === 'Space' && !event.altKey && !event.ctrlKey && !event.metaKey && !typing(event.target)
     const down = (event: globalThis.KeyboardEvent): void => {
+      // 1–4 pick a view and V goes to the next one.
+      const digit = /^Digit([1-4])$/.exec(event.code)
+      if ((digit || event.code === 'KeyV') && !event.altKey && !event.ctrlKey && !event.metaKey && !typing(event.target)) {
+        event.preventDefault()
+        if (event.repeat) return
+        const current = useReplayViewerStore.getState().view
+        const next = digit
+          ? REPLAY_VIEWS[Number(digit[1]) - 1]
+          : REPLAY_VIEWS[(REPLAY_VIEWS.indexOf(current) + 1) % REPLAY_VIEWS.length]
+        useReplayViewerStore.getState().setView(next)
+        return
+      }
       if (!plain(event)) return
       event.preventDefault()
       event.stopPropagation()
@@ -122,6 +145,64 @@ export function ReplayViewer(): JSX.Element | null {
       window.removeEventListener('keyup', up, true)
     }
   }, [state.status, state.version, state.exporting])
+
+  // The free camera: W A S D along the view, Q and E down and up, Shift faster.
+  useEffect(() => {
+    const { reel, player } = replayViewerParts()
+    if (state.status !== 'ready' || state.view !== 'free' || !reel || !player || state.exporting !== null) return
+    const held = new Set<string>()
+    const typing = (target: EventTarget | null): boolean =>
+      target instanceof HTMLElement && Boolean(target.closest('input:not([type=range]), textarea, select'))
+    const down = (event: globalThis.KeyboardEvent): void => {
+      if (!FREE_KEYS.has(event.code) || event.altKey || event.ctrlKey || event.metaKey || typing(event.target)) return
+      event.preventDefault()
+      held.add(event.code)
+    }
+    const up = (event: globalThis.KeyboardEvent): void => void held.delete(event.code)
+    const clear = (): void => held.clear()
+    // While the picture holds the mouse, moving it turns the camera.
+    const look = (event: MouseEvent): void => {
+      if (!picture.current || document.pointerLockElement !== picture.current) return
+      reel.moveFreeCamera({ yaw: event.movementX * 0.12, pitch: event.movementY * 0.12 })
+      turned = true
+    }
+    let turned = false
+    let frameId = 0
+    let last = performance.now()
+    let drawing = false
+    const step = (now: number): void => {
+      const seconds = Math.min((now - last) / 1000, 0.1)
+      last = now
+      const axis = (plus: string, minus: string): number => Number(held.has(plus)) - Number(held.has(minus))
+      const forward = axis('KeyW', 'KeyS')
+      const right = axis('KeyD', 'KeyA')
+      const rise = axis('KeyE', 'KeyQ')
+      if (forward || right || rise || turned) {
+        turned = false
+        const distance = (held.has('ShiftLeft') || held.has('ShiftRight') ? 1200 : 450) * seconds
+        reel.moveFreeCamera({ forward: forward * distance, right: right * distance, up: rise * distance })
+        // Playback draws by itself; a paused picture needs a frame.
+        if (!player.state.playing && !drawing) {
+          drawing = true
+          void player.draw().finally(() => (drawing = false))
+        }
+      }
+      frameId = requestAnimationFrame(step)
+    }
+    frameId = requestAnimationFrame(step)
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', clear)
+    document.addEventListener('mousemove', look)
+    return () => {
+      cancelAnimationFrame(frameId)
+      document.removeEventListener('mousemove', look)
+      if (picture.current && document.pointerLockElement === picture.current) document.exitPointerLock()
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', clear)
+    }
+  }, [state.status, state.version, state.view, state.exporting])
 
   if (state.status === 'closed') return null
   const { player } = replayViewerParts()
@@ -158,9 +239,11 @@ export function ReplayViewer(): JSX.Element | null {
   const loadingKey = state.status === 'demo' ? 'replay.loadingDemo' : 'replay.loadingMap'
   const hint = state.missingMap
     ? t('replay.mapMissing', { map: state.missingMap })
-    : ready && state.clipCount === 0
-      ? t('replay.noHighlights')
-      : t('replay.exportHint')
+    : ready && state.view === 'free'
+      ? t('replay.freeHint')
+      : ready && state.clipCount === 0
+        ? t('replay.noHighlights')
+        : t('replay.exportHint')
 
   return (
     <ModalDialog
@@ -204,6 +287,20 @@ export function ReplayViewer(): JSX.Element | null {
               )
             })}
           </select>
+          <select
+            aria-label={t('replay.view')}
+            title={t('replay.viewKeys')}
+            className="h-9 w-44 shrink-0 rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
+            value={state.view}
+            disabled={!ready || busy}
+            onChange={(event) => state.setView(event.target.value as ReelView)}
+          >
+            {REPLAY_VIEWS.map((view, index) => (
+              <option key={view} value={view}>
+                {`${index + 1} · ${t(VIEW_LABELS[view])}`}
+              </option>
+            ))}
+          </select>
           <span className="min-w-0 flex-1" />
           {state.canOpenInGame && state.matchId && (
             <Button
@@ -230,7 +327,15 @@ export function ReplayViewer(): JSX.Element | null {
             {/* The picture keeps a 16:9 box from the start, so nothing moves when it arrives. */}
             <div
               className="relative aspect-video max-h-full w-full max-w-[calc((100dvh-14rem)*16/9)] bg-neutral-950"
-              onClick={() => player?.toggle()}
+              ref={picture}
+              onClick={(event) => {
+                // In the free camera a click takes the mouse for looking around
+                // (Esc gives it back); in the other views it pauses.
+                if (state.view !== 'free') return player?.toggle()
+                if (ready && !busy && document.pointerLockElement !== event.currentTarget) {
+                  void Promise.resolve(event.currentTarget.requestPointerLock()).catch(() => undefined)
+                }
+              }}
               onDoubleClick={toggleFullscreen}
             >
               <div ref={stage} className="absolute inset-0" />
