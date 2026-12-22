@@ -9,11 +9,11 @@ import {
   parseServerHudLog,
   type ReelPlayerState,
   type ReelRosterPlayer,
-  type ReelView
+  type ReelCamera
 } from 'hlviewer.js/reel'
 
-/** The views in the order their keys 1–4 and the V key go through them. */
-export const REPLAY_VIEWS: readonly ReelView[] = ['player', 'spectator', 'third', 'free']
+/** The cameras in the order their keys 1–3 and the V key go through them. */
+export const REPLAY_CAMERAS: readonly ReelCamera[] = ['first', 'third', 'free']
 import { translate, useLanguageStore, type TranslationKey } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
 import { reelText } from './reel-text'
@@ -53,12 +53,12 @@ interface ReplayViewerState {
    */
   labels: boolean
   setLabels: (labels: boolean) => void
-  /**
-   * How the match is shown: the player's own eyes, the same with the
-   * observer's HUD, from behind the player, or a camera the viewer flies.
-   */
-  view: ReelView
-  setView: (view: ReelView) => void
+  /** Where the camera sits: the player's eyes, behind the player, or flying free. */
+  camera: ReelCamera
+  setCamera: (camera: ReelCamera) => void
+  /** Whether the observer's HUD (score, radar, both teams) is on; kept between replays. */
+  spectator: boolean
+  setSpectator: (spectator: boolean) => void
   /** Bumped when a new reel is ready, so the view remounts its canvas and timeline. */
   version: number
   /**
@@ -107,6 +107,15 @@ const errorKey = (message: string): TranslationKey =>
 const toastOptions = { style: { borderRadius: 0 } }
 
 const LABELS_KEY = '16c-replay-labels'
+const SPECTATOR_KEY = '16c-replay-spectator'
+const readFlag = (key: string, fallback: boolean): boolean => {
+  try {
+    const stored = localStorage.getItem(key)
+    return stored === null ? fallback : stored === '1'
+  } catch {
+    return fallback
+  }
+}
 const readLabels = (): boolean => {
   try {
     return localStorage.getItem(LABELS_KEY) !== '0'
@@ -179,7 +188,8 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   // The closing card: the community's or the service's logo over the player's name.
   created.setEndCard({ ...(await brand), name: created.playerName })
   created.labels = useReplayViewerStore.getState().labels
-  created.view = useReplayViewerStore.getState().view
+  created.camera = useReplayViewerStore.getState().camera
+  created.spectator = useReplayViewerStore.getState().spectator
   reel = created
   player = new ReelPlayer(created, (playback) => {
     if (run === loadRun) set({ playback })
@@ -225,10 +235,21 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   playback: null,
   playerName: '',
   labels: readLabels(),
-  view: 'player',
-  setView: (view) => {
-    set({ view })
-    if (reel) reel.view = view
+  camera: 'first',
+  setCamera: (camera) => {
+    set({ camera })
+    if (reel) reel.camera = camera
+    void player?.draw()
+  },
+  spectator: readFlag(SPECTATOR_KEY, false),
+  setSpectator: (spectator) => {
+    try {
+      localStorage.setItem(SPECTATOR_KEY, spectator ? '1' : '0')
+    } catch {
+      // The choice then lasts for this session only.
+    }
+    set({ spectator })
+    if (reel) reel.spectator = spectator
     void player?.draw()
   },
   setLabels: (labels) => {
@@ -311,6 +332,52 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   follow: async (playerRef) => {
     const state = get()
     if (!loaded || state.status !== 'ready' || state.exporting !== null || playerRef === state.playerRef) return
+    // The same reel can turn to another player: the picture stays where it is
+    // in the match, with the same camera, and only the highlights change.
+    if (reel?.canFollow && player) {
+      const language = useLanguageStore.getState().language
+      const before = player.state
+      const current = reel
+      try {
+        current.follow(playerRef)
+      } catch (error) {
+        console.warn('[ReplayViewer] Could not follow the player', error)
+        toast.error(translate(language, 'replay.failed'), toastOptions)
+        return
+      }
+      const brand = await endCardBrand()
+      if (reel !== current) return
+      current.setEndCard({ ...brand, name: current.playerName })
+      const volume = before.volume
+      player.dispose()
+      const run = loadRun
+      const next = new ReelPlayer(current, (playback) => {
+        if (run === loadRun) set({ playback })
+      })
+      player = next
+      timeline = new TimelineView(
+        current.timeline(),
+        (demoTime) => next.seekMatch(demoTime),
+        (section) => next.setSection(section),
+        current.killIcons,
+        reelText(language)
+      )
+      next.setVolume(volume)
+      next.seekMatch(before.demoTime)
+      set((previous) => ({
+        playerName: current.playerName,
+        playerRef: current.player,
+        clipCount: current.clips.length,
+        version: previous.version + 1
+      }))
+      if (before.playing) void next.play()
+      else await next.draw()
+      toast.success(translate(language, 'replay.following', { name: current.playerName }), {
+        ...toastOptions,
+        autoClose: 2000
+      })
+      return
+    }
     const run = ++loadRun
     release()
     const language = useLanguageStore.getState().language

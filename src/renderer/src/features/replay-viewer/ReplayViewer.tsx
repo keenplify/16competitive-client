@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent } from 'react'
 import {
   Captions,
+  MonitorPlay,
   Clapperboard,
   Download,
   Gamepad2,
@@ -19,8 +20,8 @@ import { Button } from '../../components/ui/Button'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { useTranslation } from '../i18n/i18n'
 import { useMatchDemoStore } from '../profile/match-demo.store'
-import type { ReelView } from 'hlviewer.js/reel'
-import { REPLAY_VIEWS, replayViewerParts, useReplayViewerStore } from './replay-viewer.store'
+import type { ReelCamera } from 'hlviewer.js/reel'
+import { REPLAY_CAMERAS, replayViewerParts, useReplayViewerStore } from './replay-viewer.store'
 
 /** The player list's groups. CT and T are the game's own team names. */
 const PLAYER_GROUPS = [
@@ -60,12 +61,11 @@ function IconButton({
   )
 }
 
-const VIEW_LABELS = {
-  player: 'replay.viewPlayer',
-  spectator: 'replay.viewSpectator',
+const CAMERA_LABELS = {
+  first: 'replay.viewPlayer',
   third: 'replay.viewThird',
   free: 'replay.viewFree'
-} as const satisfies Record<ReelView, string>
+} as const satisfies Record<ReelCamera, string>
 
 const FREE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight'])
 
@@ -117,16 +117,21 @@ export function ReplayViewer(): JSX.Element | null {
     const plain = (event: globalThis.KeyboardEvent): boolean =>
       event.code === 'Space' && !event.altKey && !event.ctrlKey && !event.metaKey && !typing(event.target)
     const down = (event: globalThis.KeyboardEvent): void => {
-      // 1–4 pick a view and V goes to the next one.
-      const digit = /^Digit([1-4])$/.exec(event.code)
-      if ((digit || event.code === 'KeyV') && !event.altKey && !event.ctrlKey && !event.metaKey && !typing(event.target)) {
+      // 1–3 pick a camera, V goes to the next one and H switches the spectator HUD.
+      const digit = /^Digit([1-3])$/.exec(event.code)
+      const viewKey = digit || event.code === 'KeyV' || event.code === 'KeyH'
+      if (viewKey && !event.altKey && !event.ctrlKey && !event.metaKey && !typing(event.target)) {
         event.preventDefault()
         if (event.repeat) return
-        const current = useReplayViewerStore.getState().view
-        const next = digit
-          ? REPLAY_VIEWS[Number(digit[1]) - 1]
-          : REPLAY_VIEWS[(REPLAY_VIEWS.indexOf(current) + 1) % REPLAY_VIEWS.length]
-        useReplayViewerStore.getState().setView(next)
+        const store = useReplayViewerStore.getState()
+        if (event.code === 'KeyH') store.setSpectator(!store.spectator)
+        else {
+          store.setCamera(
+            digit
+              ? REPLAY_CAMERAS[Number(digit[1]) - 1]
+              : REPLAY_CAMERAS[(REPLAY_CAMERAS.indexOf(store.camera) + 1) % REPLAY_CAMERAS.length]
+          )
+        }
         return
       }
       if (!plain(event)) return
@@ -149,7 +154,7 @@ export function ReplayViewer(): JSX.Element | null {
   // The free camera: W A S D along the view, Q and E down and up, Shift faster.
   useEffect(() => {
     const { reel, player } = replayViewerParts()
-    if (state.status !== 'ready' || state.view !== 'free' || !reel || !player || state.exporting !== null) return
+    if (state.status !== 'ready' || state.camera !== 'free' || !reel || !player || state.exporting !== null) return
     const held = new Set<string>()
     const typing = (target: EventTarget | null): boolean =>
       target instanceof HTMLElement && Boolean(target.closest('input:not([type=range]), textarea, select'))
@@ -202,7 +207,7 @@ export function ReplayViewer(): JSX.Element | null {
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', clear)
     }
-  }, [state.status, state.version, state.view, state.exporting])
+  }, [state.status, state.version, state.camera, state.exporting])
 
   if (state.status === 'closed') return null
   const { player } = replayViewerParts()
@@ -239,7 +244,7 @@ export function ReplayViewer(): JSX.Element | null {
   const loadingKey = state.status === 'demo' ? 'replay.loadingDemo' : 'replay.loadingMap'
   const hint = state.missingMap
     ? t('replay.mapMissing', { map: state.missingMap })
-    : ready && state.view === 'free'
+    : ready && state.camera === 'free'
       ? t('replay.freeHint')
       : ready && state.clipCount === 0
         ? t('replay.noHighlights')
@@ -290,17 +295,26 @@ export function ReplayViewer(): JSX.Element | null {
           <select
             aria-label={t('replay.view')}
             title={t('replay.viewKeys')}
-            className="h-9 w-44 shrink-0 rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
-            value={state.view}
+            className="h-9 w-40 shrink-0 rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
+            value={state.camera}
             disabled={!ready || busy}
-            onChange={(event) => state.setView(event.target.value as ReelView)}
+            onChange={(event) => state.setCamera(event.target.value as ReelCamera)}
           >
-            {REPLAY_VIEWS.map((view, index) => (
-              <option key={view} value={view}>
-                {`${index + 1} · ${t(VIEW_LABELS[view])}`}
+            {REPLAY_CAMERAS.map((camera, index) => (
+              <option key={camera} value={camera}>
+                {`${index + 1} · ${t(CAMERA_LABELS[camera])}`}
               </option>
             ))}
           </select>
+          <IconButton
+            label={t(state.spectator ? 'replay.spectatorOff' : 'replay.spectatorOn')}
+            aria-pressed={state.spectator}
+            disabled={!ready || busy}
+            className={state.spectator ? 'text-violet-300' : 'text-neutral-400'}
+            onClick={() => state.setSpectator(!state.spectator)}
+          >
+            <MonitorPlay className="size-5" aria-hidden />
+          </IconButton>
           <span className="min-w-0 flex-1" />
           {state.canOpenInGame && state.matchId && (
             <Button
@@ -329,9 +343,21 @@ export function ReplayViewer(): JSX.Element | null {
               className="relative aspect-video max-h-full w-full max-w-[calc((100dvh-14rem)*16/9)] bg-neutral-950"
               ref={picture}
               onClick={(event) => {
+                // A click on a player's row of the spectator HUD watches that player.
+                const { reel } = replayViewerParts()
+                const canvas = reel?.canvas
+                if (ready && !busy && reel && canvas && state.spectator && document.pointerLockElement !== event.currentTarget) {
+                  const box = canvas.getBoundingClientRect()
+                  // The canvas is letterboxed inside its box (object-contain).
+                  const scale = Math.min(box.width / canvas.width, box.height / canvas.height)
+                  const x = (event.clientX - box.left - (box.width - canvas.width * scale) / 2) / scale
+                  const y = (event.clientY - box.top - (box.height - canvas.height * scale) / 2) / scale
+                  const clicked = reel.playerAt(x, y)
+                  if (clicked) return void state.follow(clicked)
+                }
                 // In the free camera a click takes the mouse for looking around
-                // (Esc gives it back); in the other views it pauses.
-                if (state.view !== 'free') return player?.toggle()
+                // (Esc gives it back); in the other cameras it pauses.
+                if (state.camera !== 'free') return player?.toggle()
                 if (ready && !busy && document.pointerLockElement !== event.currentTarget) {
                   void Promise.resolve(event.currentTarget.requestPointerLock()).catch(() => undefined)
                 }
