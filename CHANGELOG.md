@@ -6177,3 +6177,19 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Offer race to 5 in Legacy 1.3 rooms and show when a bet is needed
 - Add a design preview for the top-up popup and history
 - Label the top-up history button and lead back to unfinished transfer top-ups
+
+## v2026.1222.1 — 2026-12-22
+
+### Leaderboard
+
+- View detailed leaderboard history.
+- Download leaderboard history as an Excel file.
+
+### Custom Games
+
+- Race to 5 is now labeled as the no-bet format in rule communities.
+- Communities can show Play with Bots alongside Custom Game.
+
+### Match Replays
+
+- Open match replays from the website through the web helper.
