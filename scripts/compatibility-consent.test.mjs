@@ -6,7 +6,7 @@ import vm from 'node:vm'
 import ts from 'typescript'
 import { create } from 'zustand'
 
-async function fixture(matchState = {}, failures = {}) {
+async function fixture(matchState = {}, failures = {}, replay = null) {
   const auth = create(() => ({ session: { player: { id: 'account-a' } } }))
   const saved = new Map(),
     sent = [],
@@ -78,11 +78,13 @@ async function fixture(matchState = {}, failures = {}) {
                 ? { useNavigationStore: { getState: () => ({}) } }
                 : name.includes('custom-games.store')
                   ? { useCustomGamesStore: { getState: () => ({}) } }
-                  : name.includes('matchmaking.store')
-                    ? { useMatchmakingStore: { getState: () => matchState } }
-                    : name.includes('i18n')
-                      ? { useLanguageStore: { getState: () => ({ language: 'en' }) } }
-                      : { getRendererDiagnosticLogs: () => [] }
+                  : name.includes('replay-viewer.store')
+                    ? { replayReportState: () => replay }
+                    : name.includes('matchmaking.store')
+                      ? { useMatchmakingStore: { getState: () => matchState } }
+                      : name.includes('i18n')
+                        ? { useLanguageStore: { getState: () => ({ language: 'en' }) } }
+                        : { getRendererDiagnosticLogs: () => [] }
     return new vm.SyntheticModule(
       Object.keys(exports),
       function () {
@@ -271,4 +273,38 @@ test('signed out: sends at once without game files or match, with the typed cont
   assert.equal(sent[0][4], undefined)
   assert.equal(sent[0][5], 'p#1')
   assert.equal(store.getState().contact, '')
+})
+
+test('a report sent from the replay viewer names the open demo and carries its state', async () => {
+  const demo = 'c10c32df-6503-4b11-9a0f-6b1725ecc2e6'
+  const replay = { matchId: demo, recordingId: null, camera: 'first', playback: { demoTime: 125 } }
+  const { store, auth, sent } = await fixture({ match: { matchId: 'live' } }, {}, replay)
+  auth.setState({ session: null })
+  store.setState({ open: true, description: 'Dead players sit' })
+  await store.getState().submit()
+  await settle()
+  assert.equal(sent.length, 1)
+  assert.ok(sent[0][1].includes(`[ReplayViewerState] ${JSON.stringify(replay)}`))
+  // Signed out, a report never carries a match.
+  assert.equal(sent[0][2], undefined)
+
+  const signedIn = await fixture({ match: { matchId: 'live' } }, {}, replay)
+  signedIn.store.setState({ open: true, description: 'Dead players sit' })
+  await settle()
+  await signedIn.store.getState().submit()
+  await settle()
+  signedIn.store.getState().decideCompatibility(false)
+  await settle()
+  assert.equal(signedIn.sent.length, 1)
+  assert.equal(signedIn.sent[0][2], demo)
+
+  // A preview or a broken id is not a match the service knows.
+  const odd = await fixture({ match: { matchId: 'live' } }, {}, { matchId: 'preview' })
+  odd.store.setState({ open: true, description: 'x' })
+  await settle()
+  await odd.store.getState().submit()
+  await settle()
+  odd.store.getState().decideCompatibility(false)
+  await settle()
+  assert.equal(odd.sent[0][2], 'live')
 })
