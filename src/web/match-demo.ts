@@ -66,9 +66,10 @@ export function demoDownloadUrl(
   return url.toString()
 }
 
+const MATCH_ID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
+
 export async function watchDemoOnWeb(matchId: string, host: WebDemoHost): Promise<void> {
-  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(matchId))
-    throw new Error('Invalid match')
+  if (!MATCH_ID.test(matchId)) throw new Error('Invalid match')
   try {
     await host.openInGame(matchId)
     return
@@ -76,6 +77,17 @@ export async function watchDemoOnWeb(matchId: string, host: WebDemoHost): Promis
     const code = demoErrorCode(error)
     if (code && FINAL_CODES.includes(code)) throw new Error(code)
   }
+  const { file } = await fetchDemoOnWeb(matchId, host)
+  host.save(file, `16c_${matchId.replaceAll('-', '').slice(0, 12)}.dem`)
+  throw new Error(MATCH_DEMO_DOWNLOADED)
+}
+
+/** The recording of a match this account played, checked to be a GoldSrc demo. */
+export async function fetchDemoOnWeb(
+  matchId: string,
+  host: Pick<WebDemoHost, 'info' | 'download' | 'apiOrigin' | 'trustedOrigin'>
+): Promise<{ file: Blob; url: URL }> {
+  if (!MATCH_ID.test(matchId)) throw new Error('Invalid match')
   let info: unknown
   try {
     info = await host.info(matchId)
@@ -104,6 +116,5 @@ export async function watchDemoOnWeb(matchId: string, host: WebDemoHost): Promis
     String.fromCharCode(...header) !== 'HLDEMO\0\0'
   )
     throw new Error('MATCH_DEMO_UNAVAILABLE')
-  host.save(file, `16c_${matchId.replaceAll('-', '').slice(0, 12)}.dem`)
-  throw new Error(MATCH_DEMO_DOWNLOADED)
+  return { file, url: new URL(url) }
 }

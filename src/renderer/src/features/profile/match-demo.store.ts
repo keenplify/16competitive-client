@@ -3,14 +3,24 @@ import { useMatchDetailsStore } from './match-details.store'
 import { create } from 'zustand'
 import { toast } from 'react-toastify'
 import { translate, useLanguageStore } from '../i18n/i18n'
+import { useReplayViewerStore } from '../replay-viewer/replay-viewer.store'
 
 interface MatchDemoState {
   preparing: string | null
+  /** Opens the replay in the in-app viewer. */
   watch: (matchId: string) => Promise<void>
+  /** Opens the replay in the player's own Counter-Strike. */
+  openInGame: (matchId: string) => Promise<void>
 }
 export const useMatchDemoStore = create<MatchDemoState>((set, get) => ({
   preparing: null,
   watch: async (matchId) => {
+    // Native modal dialogs otherwise sit above the full-screen viewer.
+    useMatchDetailsStore.getState().close()
+    useProfileStore.getState().dismiss()
+    await useReplayViewerStore.getState().open(matchId)
+  },
+  openInGame: async (matchId) => {
     if (get().preparing) return
     // Native modal dialogs otherwise place global toasts behind their backdrop.
     useMatchDetailsStore.getState().close()

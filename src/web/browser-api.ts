@@ -2,7 +2,15 @@ import { readWebStockModel } from './web-stock-model'
 import { readCustomScoreboard, saveCustomScoreboard } from './browser-scoreboard'
 import { getPttKeys, PTT_KEYS_KEY } from './browser-ptt-keys'
 import { parseVoicePttKeys } from '../shared/voice-ptt-keys'
-import { caseId, parseCasePreview, parseCaseShop, parseCaseBalance, parseCasePurchase, parseCases, parseCaseReward } from '../shared/cases'
+import {
+  caseId,
+  parseCasePreview,
+  parseCaseShop,
+  parseCaseBalance,
+  parseCasePurchase,
+  parseCases,
+  parseCaseReward
+} from '../shared/cases'
 import { allowedHelperApiOrigin, isMacWebPlay } from '../shared/web-helper-link'
 import { parseGoldsrcCvars } from '../shared/goldsrc-cvars'
 import { createWebDiagnosticReports } from './diagnostic-reports'
@@ -75,6 +83,7 @@ import {
   onNativeDiscordJoin,
   nativeHelperSettings,
   readNativeModel,
+  readNativeReplayFile,
   nativeDeviceStatus,
   nativeNextClient,
   onNativeInstallerProgress,
@@ -89,7 +98,10 @@ import {
   launchPartnerWithNativeHelper,
   watchDemoWithNativeHelper
 } from './local-play'
-import type { NativeHelperSettings, NativeHelperSettingsRequest } from '../shared/native-helper-settings'
+import type {
+  NativeHelperSettings,
+  NativeHelperSettingsRequest
+} from '../shared/native-helper-settings'
 import type { DailyQuestSnapshot } from '../shared/daily-quests'
 import { parseMatchStanding } from '../shared/leaderboard'
 import {
@@ -175,11 +187,19 @@ import {
   requestArrayBuffer,
   requestJson
 } from './browser-session'
-import { watchDemoOnWeb } from './match-demo'
+import { fetchDemoOnWeb, watchDemoOnWeb } from './match-demo'
+import {
+  MAX_REPLAY_FILE_BYTES,
+  VIEWER_DEMO_PROTOCOLS,
+  demoNetProtocol,
+  readReplayHud,
+  replayFileKey,
+  replayHudUrl,
+  type ReplayDemo
+} from '../shared/replay-viewer'
 
 const runtimeWindow = window as Window & { __SIXTEEN_COMPETITIVE_WEB__?: boolean }
 runtimeWindow.__SIXTEEN_COMPETITIVE_WEB__ = true
-
 
 const thumbnailCache = new Map<string, ArrayBuffer>()
 
@@ -219,7 +239,8 @@ const browserSettings = (): GameSettings => {
     playerPingKey: DEFAULT_PLAYER_PING_KEY,
     crosshair: DEFAULT_CROSSHAIR,
     nextClientDetected: false,
-    nextClientIntegrationEnabled: usesStandaloneMacHelper() && preferredLocalLauncher() === 'electron',
+    nextClientIntegrationEnabled:
+      usesStandaloneMacHelper() && preferredLocalLauncher() === 'electron',
     nextClientIntegrationDisabledReason: null,
     fastSwitchEnabled: true,
     fastSwitchManaged: false,
@@ -236,13 +257,17 @@ const authenticatedGet = <T>(path: string): Promise<T> =>
   requestJson<T>(path, { authenticated: true })
 
 const earlyHelperAssetSync = createEarlyAssetSync()
-async function webHelperSettings(request: NativeHelperSettingsRequest): Promise<NativeHelperSettings> {
+async function webHelperSettings(
+  request: NativeHelperSettingsRequest
+): Promise<NativeHelperSettings> {
   const settings = await nativeHelperSettings(request)
   if (request.action === 'choose' || request.action === 'select') {
     const folder = request.game === 'cs13' ? settings.cs13FolderPath : settings.cs16FolderPath
     void earlyHelperAssetSync(folder && `${request.game}:${folder}`, getWebSessionToken(), () =>
       syncNativeAssets('download', request.game)
-    ).catch((error: unknown) => console.warn('[GameSettings] early helper asset sync failed', error))
+    ).catch((error: unknown) =>
+      console.warn('[GameSettings] early helper asset sync failed', error)
+    )
   }
   return settings
 }
@@ -303,18 +328,30 @@ const jsonPost = <T>(path: string, body?: unknown): Promise<T> =>
     }
   })
 
-async function browserGoldsrcCvars(cvars?: Record<string, number>): Promise<Record<string, number>> {
+async function browserGoldsrcCvars(
+  cvars?: Record<string, number>
+): Promise<Record<string, number>> {
   const token = getWebSessionToken()
   const nodes = await browserMatchmakingApi.getNodes()
   const { selectedNodeId } = await browserMatchmakingApi.getPreferences()
-  const healthy = nodes.filter(node => node.available && node.latencyMs != null &&
-    (node.publicApiUrl === currentApiOrigin() || allowedHelperApiOrigin(node.publicApiUrl)))
-  healthy.sort((a, b) => Number(b.id === selectedNodeId) - Number(a.id === selectedNodeId) ||
-    a.latencyMs! - b.latencyMs!)
+  const healthy = nodes.filter(
+    (node) =>
+      node.available &&
+      node.latencyMs != null &&
+      (node.publicApiUrl === currentApiOrigin() || allowedHelperApiOrigin(node.publicApiUrl))
+  )
+  healthy.sort(
+    (a, b) =>
+      Number(b.id === selectedNodeId) - Number(a.id === selectedNodeId) ||
+      a.latencyMs! - b.latencyMs!
+  )
   if (getWebSessionToken() !== token) throw new Error('ACCOUNT_CHANGED')
   const result = await requestJson<{ cvars: unknown }>('/auth/goldsrc-cvars/', {
-    authenticated: true, baseUrl: healthy[0]?.publicApiUrl ?? currentApiOrigin(),
-    init: cvars ? { method: 'PUT', body: JSON.stringify({ cvars: parseGoldsrcCvars(cvars) }) } : undefined
+    authenticated: true,
+    baseUrl: healthy[0]?.publicApiUrl ?? currentApiOrigin(),
+    init: cvars
+      ? { method: 'PUT', body: JSON.stringify({ cvars: parseGoldsrcCvars(cvars) }) }
+      : undefined
   })
   if (getWebSessionToken() !== token) throw new Error('ACCOUNT_CHANGED')
   return parseGoldsrcCvars(result.cvars)
@@ -325,9 +362,10 @@ async function customGameRequest<T>(
   options: Parameters<typeof requestJson>[1] = {}
 ): Promise<T> {
   const accountToken = getWebSessionToken()
-  const installationHeaders = preferredLocalLauncher() === 'rust'
-    ? await customGameInstallationHeaders(() => nativeHelperSettings({ action: 'get' }))
-    : { 'x-cs13-installed': 'false' }
+  const installationHeaders =
+    preferredLocalLauncher() === 'rust'
+      ? await customGameInstallationHeaders(() => nativeHelperSettings({ action: 'get' }))
+      : { 'x-cs13-installed': 'false' }
   if (getWebSessionToken() !== accountToken) throw new Error('Session changed.')
   const headers = new Headers(options.init?.headers)
   for (const [key, value] of Object.entries(installationHeaders)) headers.set(key, value)
@@ -405,7 +443,9 @@ const customGames: CustomGamesApi = {
       : available.sort((left, right) => latency(left) - latency(right))[0]
     if (!target) throw new Error('No custom game server is available for your selection.')
     if (settings.requirePguard) {
-      const info = await requestJson<{ protocol: number }>('/auth/anti-cheat/pguard/protocol', { baseUrl: target.publicApiUrl })
+      const info = await requestJson<{ protocol: number }>('/auth/anti-cheat/pguard/protocol', {
+        baseUrl: target.publicApiUrl
+      })
       if (info.protocol !== 1) throw new Error('PGUARD_UNAVAILABLE')
     }
     const result = await customGameRequest<{ room: CustomGameRoom }>('/custom-games', {
@@ -420,7 +460,9 @@ const customGames: CustomGamesApi = {
   },
   async update(roomId, settings, host) {
     if (settings.requirePguard) {
-      const info = await requestJson<{ protocol: number }>('/auth/anti-cheat/pguard/protocol', { baseUrl: host })
+      const info = await requestJson<{ protocol: number }>('/auth/anti-cheat/pguard/protocol', {
+        baseUrl: host
+      })
       if (info.protocol !== 1) throw new Error('PGUARD_UNAVAILABLE')
     }
     return (
@@ -672,7 +714,11 @@ const skins = {
       })
     )
   },
-  async createPayment(requestId: string, amount: number, provider?: 'paymento' | 'paymongo' | 'polar') {
+  async createPayment(
+    requestId: string,
+    amount: number,
+    provider?: 'paymento' | 'paymongo' | 'polar'
+  ) {
     // Reserve the tab during the user's click, before awaiting the API (popup blockers).
     const checkout = window.open('about:blank', '_blank')
     if (checkout) checkout.opener = null
@@ -1202,15 +1248,24 @@ const api: Window['api'] = {
   },
 
   cases: {
-    preview: async id => parseCasePreview(await authenticatedGet('/cases/' + caseId(id) + '/preview'), id, currentApiOrigin()),
+    preview: async (id) =>
+      parseCasePreview(
+        await authenticatedGet('/cases/' + caseId(id) + '/preview'),
+        id,
+        currentApiOrigin()
+      ),
     shop: async () => parseCaseShop(await authenticatedGet('/cases/shop'), currentApiOrigin()),
-    buy: async (id, input) => parseCaseBalance(await jsonPost('/cases/' + caseId(id) + '/buy', parseCasePurchase(input))),
-    inventory: async () => parseCases(await authenticatedGet('/cases/inventory'), currentApiOrigin()),
+    buy: async (id, input) =>
+      parseCaseBalance(await jsonPost('/cases/' + caseId(id) + '/buy', parseCasePurchase(input))),
+    inventory: async () =>
+      parseCases(await authenticatedGet('/cases/inventory'), currentApiOrigin()),
     open: async (id: string) =>
-      parseCaseReward(await requestJson('/cases/' + caseId(id) + '/open', {
-        authenticated: true,
-        init: { method: 'POST' }
-      }))
+      parseCaseReward(
+        await requestJson('/cases/' + caseId(id) + '/open', {
+          authenticated: true,
+          init: { method: 'POST' }
+        })
+      )
   },
   rewards: {
     pending: async () => parseRewardInbox(await authenticatedGet('/rewards/pending')),
@@ -1305,7 +1360,9 @@ const api: Window['api'] = {
     async installNextClient() {
       const folderPath = await nativeNextClient(true)
       if (folderPath)
-        return helperGameSettings(await webHelperSettings({ action: 'select', game: 'cs16', folderPath }))
+        return helperGameSettings(
+          await webHelperSettings({ action: 'select', game: 'cs16', folderPath })
+        )
       return undefined
     },
     async cancelNextClientInstall() {
@@ -1316,7 +1373,9 @@ const api: Window['api'] = {
     },
     onNextClientInstallProgress: onNativeInstallerProgress,
     async save(folderPath) {
-      return helperGameSettings(await webHelperSettings({ action: 'select', game: 'cs16', folderPath }))
+      return helperGameSettings(
+        await webHelperSettings({ action: 'select', game: 'cs16', folderPath })
+      )
     },
     async setVoicePttKey(key) {
       const [team, partyKey] = getPttKeys()
@@ -1335,7 +1394,7 @@ const api: Window['api'] = {
       return settings
     },
     getCvars: () => browserGoldsrcCvars(),
-    saveCvars: cvars => browserGoldsrcCvars(cvars),
+    saveCvars: (cvars) => browserGoldsrcCvars(cvars),
     async setCrosshair(profile) {
       return saveBrowserCrosshair(
         profile,
@@ -1344,7 +1403,10 @@ const api: Window['api'] = {
             authenticated: true,
             init: { method: 'PUT', body: JSON.stringify({ profile: config }) }
           }),
-        (config) => isMacWebPlay() ? Promise.resolve(browserSettings()) : saveHelperPreferences({ crosshairConfig: config }),
+        (config) =>
+          isMacWebPlay()
+            ? Promise.resolve(browserSettings())
+            : saveHelperPreferences({ crosshairConfig: config }),
         browserSettings
       )
     },
@@ -1384,7 +1446,10 @@ const api: Window['api'] = {
 
   leaderboard: {
     async getMatchStanding(id) {
-      const data = await requestJson<unknown>(`/leaderboard/featured-ladder/matches/${encodeURIComponent(id)}`, { authenticated: true })
+      const data = await requestJson<unknown>(
+        `/leaderboard/featured-ladder/matches/${encodeURIComponent(id)}`,
+        { authenticated: true }
+      )
       return parseMatchStanding(data)
     },
     async getTopMmr(continentOf?: string): Promise<TopMmrLeaderboard> {
@@ -1424,6 +1489,59 @@ const api: Window['api'] = {
   },
 
   matchmaking: { ...browserMatchmakingApi, nativeHelperSettings: webHelperSettings },
+
+  replayViewer: {
+    async demo(matchId: string): Promise<ReplayDemo> {
+      const { file, url } = await fetchDemoOnWeb(matchId, {
+        info: (id) => authenticatedGet(`/profile/matches/${id}/demo`),
+        download: (url) =>
+          fetch(url, {
+            headers: authenticatedHeaders(),
+            credentials: 'omit',
+            redirect: 'error',
+            signal: AbortSignal.timeout(180_000)
+          }),
+        apiOrigin: currentApiOrigin,
+        trustedOrigin: (origin) => Boolean(allowedHelperApiOrigin(origin))
+      })
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const protocol = demoNetProtocol(bytes)
+      if (protocol === null) throw new Error('MATCH_DEMO_UNAVAILABLE')
+      if (!VIEWER_DEMO_PROTOCOLS.includes(protocol))
+        throw new Error('MATCH_DEMO_VIEWER_UNSUPPORTED')
+      // Money and armor for the HUD; the replay plays without them.
+      const hudUrl = replayHudUrl(url)
+      const hud = hudUrl
+        ? await fetch(hudUrl, {
+            headers: authenticatedHeaders(),
+            credentials: 'omit',
+            redirect: 'error',
+            signal: AbortSignal.timeout(30_000)
+          })
+            .then(readReplayHud)
+            .catch(() => null)
+        : null
+      return { demo: bytes.buffer, hud }
+    },
+    localGameFile: readNativeReplayFile,
+    async serverGameFile(path: string): Promise<ArrayBuffer | null> {
+      const key = replayFileKey(path)
+      if (!key) return null
+      const response = await fetch(new URL(`/replay-files/${key}`, currentApiOrigin()), {
+        headers: authenticatedHeaders(),
+        credentials: 'omit',
+        redirect: 'error',
+        signal: AbortSignal.timeout(60_000)
+      }).catch(() => null)
+      if (!response?.ok) return null
+      if (Number(response.headers.get('content-length')) > MAX_REPLAY_FILE_BYTES) return null
+      const buffer = await response.arrayBuffer()
+      return buffer.byteLength <= MAX_REPLAY_FILE_BYTES ? buffer : null
+    },
+    async canOpenInGame(): Promise<boolean> {
+      return preferredLocalLauncher() === 'rust'
+    }
+  },
 
   matchHistory: {
     async get(): Promise<MatchHistoryEntry[]> {

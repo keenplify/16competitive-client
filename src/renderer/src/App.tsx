@@ -3,6 +3,7 @@ import { RewardInboxController } from './features/rewards/RewardInboxController'
 import { ReadyCheckWarning } from './features/matchmaking/ReadyCheckWarning'
 import './features/settings/launcher-theme.store'
 import { MatchDetailsOverlay } from './features/profile/MatchDetailsOverlay'
+import { ReplayViewer } from './features/replay-viewer/ReplayViewer'
 import { ProfileOverlay } from './features/profile/ProfileOverlay'
 import { CommunityMembershipController } from './features/partner-branding/CommunityMembershipController'
 import { MatchAssetPreparation } from './features/matchmaking/MatchAssetPreparation'
@@ -93,6 +94,7 @@ function App({ preserveMusic = false, partnerSignInOnly = false }: {
         <PCashTopUpModal />
         <ProfileOverlay />
         <MatchDetailsOverlay />
+        <ReplayViewer />
         <IcafeBranchPanel />
       </>
     </DeviceBanGate>

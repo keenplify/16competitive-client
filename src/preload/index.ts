@@ -48,6 +48,7 @@ import { GAME_SETTINGS_CHANNELS } from '../shared/game-settings'
 import { LEGACY_GAME_CHANNELS, type LegacyGameApi } from '../shared/legacy-game'
 import type { MatchHistoryApi } from '../shared/match-history'
 import { MATCH_HISTORY_CHANNELS } from '../shared/match-history'
+import { REPLAY_VIEWER_CHANNELS, type ReplayViewerApi } from '../shared/replay-viewer'
 import type { SkinsApi } from '../shared/skins'
 import { SKIN_CHANNELS } from '../shared/skins'
 import type { UpdaterApi } from '../shared/updater'
@@ -324,6 +325,13 @@ const matchHistory: MatchHistoryApi = {
     )
 }
 
+const replayViewer: ReplayViewerApi = {
+  demo: (matchId) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.demo, matchId),
+  localGameFile: (path) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.localGameFile, path),
+  serverGameFile: (path) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.serverGameFile, path),
+  canOpenInGame: async () => true
+}
+
 const skins: SkinsApi = {
   stickers: () => ipcRenderer.invoke(STICKER_CHANNELS.snapshot),
   stickerBuy: (id, input) => ipcRenderer.invoke(STICKER_CHANNELS.buy, id, input),
@@ -523,6 +531,7 @@ const api = {
   leaderboard,
   matchmaking,
   matchHistory,
+  replayViewer,
   models,
   news,
   operations,

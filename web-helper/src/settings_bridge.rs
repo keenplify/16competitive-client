@@ -293,6 +293,10 @@ enum Request {
     ModelRead {
         path: String,
     },
+    /// A map, model, sprite, sound, sky or WAD for the website's replay viewer.
+    ReplayFileRead {
+        path: String,
+    },
     AssetStatus,
     VoiceStatus {
         match_id: String,
@@ -501,6 +505,105 @@ fn read_model_preview(
     Ok(serde_json::json!({"data":null}))
 }
 
+const MAX_REPLAY_FILE: u64 = 64 * 1024 * 1024;
+
+/// The game path of a file the replay viewer may read, in lower case. The API
+/// serves the same kinds; configs, plugins and binaries never qualify.
+fn replay_file_key(path: &str) -> Result<String, String> {
+    let key = path.replace('\\', "/").to_ascii_lowercase();
+    let parts: Vec<&str> = key.split('/').collect();
+    let named = parts.iter().all(|part| {
+        !part.is_empty()
+            && *part != "."
+            && *part != ".."
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+    });
+    let kind = match parts.as_slice() {
+        [_] => key.ends_with(".wad"),
+        ["maps", _] => key.ends_with(".bsp"),
+        ["models", _, ..] => key.ends_with(".mdl"),
+        ["sprites", _, ..] => key.ends_with(".spr"),
+        ["sound", _, ..] => key.ends_with(".wav"),
+        ["gfx", "env", _] => key.ends_with(".tga"),
+        _ => false,
+    };
+    if key.len() <= 200 && named && kind {
+        Ok(key)
+    } else {
+        Err("Invalid replay file".into())
+    }
+}
+
+/// Finds `key` under `base` ignoring case, as GoldSrc does; Linux installs keep mixed-case names.
+fn find_ignoring_case(base: &Path, key: &str) -> Option<PathBuf> {
+    let mut path = base.to_path_buf();
+    for part in key.split('/') {
+        let exact = path.join(part);
+        if exact.exists() {
+            path = exact;
+            continue;
+        }
+        let name = fs::read_dir(&path)
+            .ok()?
+            .filter_map(Result::ok)
+            .map(|entry| entry.file_name())
+            .find(|name| {
+                name.to_str()
+                    .is_some_and(|name| name.eq_ignore_ascii_case(part))
+            })?;
+        path = path.join(name);
+    }
+    Some(path)
+}
+
+fn read_replay_file_under(root: &Path, key: &str) -> Option<Vec<u8>> {
+    // The folders the engine searches, in its order.
+    for folder in ["cstrike_addon", "cstrike_downloads", "cstrike", "valve"] {
+        let Ok(base) = root.join(folder).canonicalize() else {
+            continue;
+        };
+        let Some(file) = find_ignoring_case(&base, key).and_then(|file| file.canonicalize().ok())
+        else {
+            continue;
+        };
+        // A link inside the game folder must not lead out of it.
+        if !file.starts_with(&base) {
+            continue;
+        }
+        let Ok(handle) = fs::File::open(&file) else {
+            continue;
+        };
+        let Ok(meta) = handle.metadata() else {
+            continue;
+        };
+        if !meta.is_file() || !(1..=MAX_REPLAY_FILE).contains(&meta.len()) {
+            continue;
+        }
+        let mut bytes = Vec::new();
+        if handle
+            .take(MAX_REPLAY_FILE + 1)
+            .read_to_end(&mut bytes)
+            .is_ok()
+            && (1..=MAX_REPLAY_FILE).contains(&(bytes.len() as u64))
+        {
+            return Some(bytes);
+        }
+    }
+    None
+}
+
+fn read_replay_file(path: &str) -> Result<serde_json::Value, String> {
+    use base64::Engine;
+    let key = replay_file_key(path)?;
+    let prefs = load()?;
+    let data = crate::managed_installations::selected(None, prefs.cs16.as_ref(), "cs16")
+        .and_then(|(root, ..)| read_replay_file_under(&root, &key))
+        .map(|bytes| base64::engine::general_purpose::STANDARD.encode(bytes));
+    Ok(serde_json::json!({ "data": data }))
+}
+
 #[cfg(windows)]
 fn menu_fix(reset: bool) -> Result<serde_json::Value, String> {
     let directory = user_config_dir()?.join("menu-fix");
@@ -672,6 +775,7 @@ fn apply_with_policy(
         }
         Request::ProbeNodes { nodes } => return probe_nodes(nodes.clone()),
         Request::ModelRead { path } => return read_model_preview(path, policy),
+        Request::ReplayFileRead { path } => return read_replay_file(path),
         Request::VoiceStatus { match_id } => {
             if uuid::Uuid::parse_str(match_id).is_err() {
                 return Err("Invalid voice session".into());
@@ -790,7 +894,10 @@ fn apply_with_policy(
             save(&prefs)?;
         }
         Request::Presence { .. } | Request::VoiceStatus { .. } => unreachable!(),
-        Request::ModelRead { .. } | Request::AssetStatus | Request::AssetSync { .. } => {
+        Request::ModelRead { .. }
+        | Request::ReplayFileRead { .. }
+        | Request::AssetStatus
+        | Request::AssetSync { .. } => {
             unreachable!()
         }
         Request::RuntimeCheck { .. }
@@ -1039,6 +1146,11 @@ fn handle(mut stream: TcpStream, port: u16, token: &str, origin: &str) -> bool {
             });
         }
         Ok(Request::BridgeReady) => respond(&mut stream, "200 OK", Some(origin), r#"{"bridgeReady":true}"#),
+        // Read-only and frequent while a replay loads; settings writes need not wait for it.
+        Ok(request @ Request::ReplayFileRead { .. }) => match apply(request, token) {
+            Ok(value) => respond(&mut stream, "200 OK", Some(origin), &value.to_string()),
+            Err(error) => respond_settings_error(&mut stream, origin, &error),
+        },
         Ok(request) => {
             // Keep preference read/modify/write operations serial. Readiness checks
             // can still complete while a folder picker or catalog request is open.
@@ -1438,5 +1550,73 @@ mod partner_launch_tests {
             };
             assert!(apply(request, "fixture-capability").is_err());
         }
+    }
+}
+
+#[cfg(test)]
+mod replay_file_tests {
+    use super::*;
+
+    #[test]
+    fn replay_files_are_limited_to_what_the_viewer_draws() {
+        assert_eq!(
+            replay_file_key("maps/de_dust2.bsp").unwrap(),
+            "maps/de_dust2.bsp"
+        );
+        assert_eq!(
+            replay_file_key("Models\\Player\\GIGN\\gign.mdl").unwrap(),
+            "models/player/gign/gign.mdl"
+        );
+        assert_eq!(
+            replay_file_key("gfx/env/DESbk.tga").unwrap(),
+            "gfx/env/desbk.tga"
+        );
+        assert_eq!(replay_file_key("halflife.wad").unwrap(), "halflife.wad");
+        for path in [
+            "config.cfg",
+            "userconfig.cfg",
+            "maps/../config.cfg",
+            "cl_dlls/client.dll",
+            "/maps/a.bsp",
+            "models//a.mdl",
+            "models/a.cfg",
+            "gfx/a.tga",
+            "maps/sub/a.bsp",
+        ] {
+            assert!(replay_file_key(path).is_err(), "{path}");
+        }
+    }
+
+    #[test]
+    fn replay_files_are_found_ignoring_case_in_engine_order() {
+        let root = std::env::temp_dir().join(format!("16c-replay-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(root.join("cstrike/gfx/env")).unwrap();
+        fs::create_dir_all(root.join("cstrike_downloads/maps")).unwrap();
+        fs::create_dir_all(root.join("cstrike/maps")).unwrap();
+        fs::create_dir_all(root.join("valve")).unwrap();
+        fs::write(root.join("cstrike/gfx/env/Desbk.tga"), b"sky").unwrap();
+        fs::write(
+            root.join("cstrike_downloads/maps/aim_map.bsp"),
+            b"downloaded",
+        )
+        .unwrap();
+        fs::write(root.join("cstrike/maps/aim_map.bsp"), b"stock").unwrap();
+        fs::write(root.join("valve/halflife.wad"), b"wad").unwrap();
+        fs::write(root.join("cstrike/empty.wad"), b"").unwrap();
+        assert_eq!(
+            read_replay_file_under(&root, "gfx/env/desbk.tga").unwrap(),
+            b"sky"
+        );
+        assert_eq!(
+            read_replay_file_under(&root, "maps/aim_map.bsp").unwrap(),
+            b"downloaded"
+        );
+        assert_eq!(
+            read_replay_file_under(&root, "halflife.wad").unwrap(),
+            b"wad"
+        );
+        assert!(read_replay_file_under(&root, "empty.wad").is_none());
+        assert!(read_replay_file_under(&root, "maps/missing.bsp").is_none());
+        fs::remove_dir_all(root).unwrap();
     }
 }

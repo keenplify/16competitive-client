@@ -1,0 +1,197 @@
+import { readdir, realpath, stat, readFile } from 'node:fs/promises'
+import { dirname, join, relative, isAbsolute } from 'node:path'
+import { getSessionToken } from './auth'
+import { API_BASE_URL } from './config'
+import { getGameSettings, getSavedCs16Executable } from './game/game-settings'
+import { macGameDataRoot } from './game/mac-xash'
+import { usesWindowsXash, windowsXashRoot } from './game/windows-xash'
+import { getMatchmakingNodes, resolvePreferredMatchmakingApiUrl } from './matchmaking-regions'
+import {
+  MAX_REPLAY_FILE_BYTES,
+  MAX_VIEWER_DEMO_BYTES,
+  VIEWER_DEMO_PROTOCOLS,
+  demoNetProtocol,
+  readReplayHud,
+  replayFileKey,
+  replayHudUrl,
+  type ReplayDemo
+} from '../shared/replay-viewer'
+
+// The launcher side of the in-app replay viewer: the recording from the API,
+// and game files from the player's own CS 1.6 folder, then from the API.
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+const object = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object'
+
+const bearer = (): string => {
+  const token = getSessionToken()
+  if (!token) throw new Error('Sign in first.')
+  return token
+}
+
+/** Reads a response body up to `limit` bytes, or null when it is larger. */
+async function readLimited(response: Response, limit: number): Promise<Uint8Array | null> {
+  if (!response.body) return null
+  if (Number(response.headers.get('content-length')) > limit) {
+    await response.body.cancel()
+    return null
+  }
+  const reader = response.body.getReader()
+  const parts: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const part = await reader.read()
+    if (part.done) break
+    size += part.value.length
+    if (size > limit) {
+      await reader.cancel()
+      return null
+    }
+    parts.push(part.value)
+  }
+  const bytes = new Uint8Array(size)
+  let offset = 0
+  for (const part of parts) {
+    bytes.set(part, offset)
+    offset += part.length
+  }
+  return bytes
+}
+
+const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer =>
+  bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
+
+export async function replayViewerDemo(matchId: unknown): Promise<ReplayDemo> {
+  if (typeof matchId !== 'string' || !uuid.test(matchId)) throw new Error('Invalid match')
+  const token = bearer()
+  const origin = await resolvePreferredMatchmakingApiUrl()
+  const info = await fetch(new URL(`/profile/matches/${matchId}/demo`, origin), {
+    headers: { authorization: `Bearer ${token}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000)
+  })
+  if (!info.ok)
+    throw new Error(
+      info.status === 409
+        ? 'MATCH_DEMO_BUSY'
+        : info.status === 404
+          ? 'MATCH_DEMO_UNAVAILABLE'
+          : 'MATCH_DEMO_ACCESS_FAILED'
+    )
+  const value: unknown = await info.json()
+  if (!object(value) || value.status !== 'READY' || typeof value.downloadUrl !== 'string')
+    throw new Error('MATCH_DEMO_UNAVAILABLE')
+  // The account's token travels with the download, so only the service's own APIs qualify.
+  const url = new URL(value.downloadUrl)
+  const origins = new Set([
+    new URL(API_BASE_URL).origin,
+    new URL(origin).origin,
+    ...(await getMatchmakingNodes()).map((node) => new URL(node.publicApiUrl).origin)
+  ])
+  if (
+    !origins.has(url.origin) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    url.pathname !== `/profile/matches/${matchId}/demo/file` ||
+    (url.protocol !== 'https:' && url.origin !== new URL(API_BASE_URL).origin)
+  )
+    throw new Error('MATCH_DEMO_UNAVAILABLE')
+  const download = await fetch(url, {
+    headers: { authorization: `Bearer ${token}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(180000)
+  })
+  if (!download.ok)
+    throw new Error(download.status === 409 ? 'MATCH_DEMO_BUSY' : 'MATCH_DEMO_UNAVAILABLE')
+  const bytes = await readLimited(download, MAX_VIEWER_DEMO_BYTES)
+  if (!bytes) throw new Error('MATCH_DEMO_UNAVAILABLE')
+  const protocol = demoNetProtocol(bytes)
+  if (protocol === null) throw new Error('MATCH_DEMO_UNAVAILABLE')
+  if (!VIEWER_DEMO_PROTOCOLS.includes(protocol)) throw new Error('MATCH_DEMO_VIEWER_UNSUPPORTED')
+  return { demo: toArrayBuffer(bytes), hud: await replayHud(url, token) }
+}
+
+/** Money and armor for the HUD; the replay plays without them. */
+async function replayHud(demoUrl: URL, token: string): Promise<string | null> {
+  const url = replayHudUrl(demoUrl)
+  if (!url) return null
+  try {
+    return await readReplayHud(
+      await fetch(url, {
+        headers: { authorization: `Bearer ${token}` },
+        redirect: 'error',
+        signal: AbortSignal.timeout(30000)
+      })
+    )
+  } catch {
+    return null
+  }
+}
+
+/** The CS 1.6 folder that holds `cstrike` and `valve`, or null when none is chosen. */
+async function gameRoot(): Promise<string | null> {
+  try {
+    if (usesWindowsXash()) return await realpath(windowsXashRoot())
+    if (process.platform === 'darwin')
+      return await macGameDataRoot((await getGameSettings()).cs16FolderPath)
+    const executable = await getSavedCs16Executable()
+    return executable && isAbsolute(executable) ? dirname(await realpath(executable)) : null
+  } catch {
+    return null
+  }
+}
+
+/** Mod folders in the order the engine searches them. */
+const SEARCH_FOLDERS = ['cstrike_addon', 'cstrike_downloads', 'cstrike', 'valve']
+
+/** Finds `key` under `root` ignoring case, as GoldSrc does; Linux installs keep mixed-case names. */
+async function findIgnoringCase(root: string, key: string): Promise<string | null> {
+  let path = root
+  for (const part of key.split('/')) {
+    const names = await readdir(path).catch(() => null)
+    const name = names?.find((candidate) => candidate.toLowerCase() === part)
+    if (!name) return null
+    path = join(path, name)
+  }
+  return path
+}
+
+export async function replayViewerLocalFile(path: unknown): Promise<ArrayBuffer | null> {
+  const key = replayFileKey(path)
+  const root = key && (await gameRoot())
+  if (!key || !root) return null
+  for (const folder of SEARCH_FOLDERS) {
+    const base = await realpath(join(root, folder)).catch(() => null)
+    const found = base && (await findIgnoringCase(base, key))
+    if (!base || !found) continue
+    // A link inside the game folder must not lead out of it.
+    const file = await realpath(found).catch(() => null)
+    const inside = file && relative(base, file)
+    if (!file || !inside || inside.startsWith('..') || isAbsolute(inside)) continue
+    const info = await stat(file).catch(() => null)
+    if (!info?.isFile() || info.size < 1 || info.size > MAX_REPLAY_FILE_BYTES) continue
+    return toArrayBuffer(await readFile(file))
+  }
+  return null
+}
+
+export async function replayViewerServerFile(path: unknown): Promise<ArrayBuffer | null> {
+  const key = replayFileKey(path)
+  if (!key) return null
+  const response = await fetch(
+    new URL(`/replay-files/${key}`, await resolvePreferredMatchmakingApiUrl()),
+    {
+      headers: { authorization: `Bearer ${bearer()}` },
+      redirect: 'error',
+      signal: AbortSignal.timeout(60000)
+    }
+  ).catch(() => null)
+  if (!response?.ok) {
+    await response?.body?.cancel()
+    return null
+  }
+  const bytes = await readLimited(response, MAX_REPLAY_FILE_BYTES)
+  return bytes ? toArrayBuffer(bytes) : null
+}

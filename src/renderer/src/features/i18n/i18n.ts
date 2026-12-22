@@ -6,6 +6,7 @@ import { launchProgressTranslations } from './launch-progress-translations'
 import pCashBetTranslations from '../../../../shared/pcash-bet-translations.json'
 import { lobbySceneTranslations } from './lobby-scene-translations'
 import { matchDemoTranslations } from './match-demo-translations'
+import { replayViewerTranslations } from './replay-viewer-translations'
 import { adminReviewTranslations } from './admin-review-translations'
 import { musicKitTranslations } from '../../../../shared/music-kit-translations'
 import { brandAppText, useAppName } from '../partner-branding/partner-identity'
@@ -89,6 +90,7 @@ const english = {
   ...communityDirectoryTranslations.en,
   ...scoreboardBotTranslations.en,
   ...matchDemoTranslations.en,
+  ...replayViewerTranslations.en,
   ...adminReviewTranslations.en,
   ...customGameTranslations.en,
   ...newsAnnouncementTranslations.en,
@@ -290,6 +292,7 @@ const russian: Record<TranslationKey, string> = {
   ...communityDirectoryTranslations.ru,
   ...scoreboardBotTranslations.ru,
   ...matchDemoTranslations.ru,
+  ...replayViewerTranslations.ru,
   ...adminReviewTranslations.ru,
   ...customGameTranslations.ru,
   ...newsAnnouncementTranslations.ru,
@@ -491,6 +494,7 @@ const taglish: Record<TranslationKey, string> = {
   ...communityDirectoryTranslations.tl,
   ...scoreboardBotTranslations.tl,
   ...matchDemoTranslations.tl,
+  ...replayViewerTranslations.tl,
   ...adminReviewTranslations.tl,
   ...customGameTranslations.tl,
   ...newsAnnouncementTranslations.tl,
@@ -694,6 +698,7 @@ const thai: Record<TranslationKey, string> = {
   ...communityDirectoryTranslations.th,
   ...scoreboardBotTranslations.th,
   ...matchDemoTranslations.th,
+  ...replayViewerTranslations.th,
   ...adminReviewTranslations.th,
   ...customGameTranslations.th,
   ...newsAnnouncementTranslations.th,
@@ -893,6 +898,7 @@ const indonesian: Record<TranslationKey, string> = {
   ...communityDirectoryTranslations.id,
   ...scoreboardBotTranslations.id,
   ...matchDemoTranslations.id,
+  ...replayViewerTranslations.id,
   ...adminReviewTranslations.id,
   ...customGameTranslations.id,
   ...newsAnnouncementTranslations.id,
@@ -1098,6 +1104,7 @@ const portuguese: Record<TranslationKey, string> = {
   ...communityDirectoryTranslations.pt,
   ...scoreboardBotTranslations.pt,
   ...matchDemoTranslations.pt,
+  ...replayViewerTranslations.pt,
   ...adminReviewTranslations.pt,
   ...customGameTranslations.pt,
   ...newsAnnouncementTranslations.pt,
@@ -1304,6 +1311,7 @@ const japanese: Record<TranslationKey, string> = {
   ...communityDirectoryTranslations.ja,
   ...scoreboardBotTranslations.ja,
   ...matchDemoTranslations.ja,
+  ...replayViewerTranslations.ja,
   ...adminReviewTranslations.ja,
   ...customGameTranslations.ja,
   ...newsAnnouncementTranslations.ja,
@@ -1508,6 +1516,7 @@ const hindi: Record<TranslationKey, string> = {
   ...communityDirectoryTranslations.hi,
   ...scoreboardBotTranslations.hi,
   ...matchDemoTranslations.hi,
+  ...replayViewerTranslations.hi,
   ...adminReviewTranslations.hi,
   ...customGameTranslations.hi,
   ...newsAnnouncementTranslations.hi,

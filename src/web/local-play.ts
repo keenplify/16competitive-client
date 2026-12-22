@@ -33,6 +33,7 @@ import {
 import { LocalBridge } from './local-bridge'
 import { withinHelperSupportWindow } from './helper-support-window'
 import { NativeReadinessRequests } from './native-readiness-requests'
+import { replayFileKey } from '../shared/replay-viewer'
 
 const localBridge = new LocalBridge()
 // Only reuse the bridge established by this page's verified Rust handoff.
@@ -1083,6 +1084,26 @@ export async function readNativeModel(path: string): Promise<ArrayBuffer | null>
   }
 }
 
+/**
+ * A game file for the replay viewer from the player's own game folder, read by
+ * the web helper. Null when there is no helper, an older one, or no such file.
+ */
+export async function readNativeReplayFile(path: string): Promise<ArrayBuffer | null> {
+  const key = replayFileKey(path)
+  if (!key || preferredLocalLauncher() !== 'rust') return null
+  try {
+    const result = (await localRequest({ action: 'replayFileRead', path: key })) as {
+      data?: unknown
+    }
+    if (typeof result?.data !== 'string' || result.data.length > 90_000_000) return null
+    const bytes = Uint8Array.from(atob(result.data), (value) => value.charCodeAt(0))
+    return bytes.length ? bytes.buffer : null
+  } catch {
+    // Helpers without this action and missing files fall back to the service.
+    return null
+  }
+}
+
 async function localRequest(
   request:
     | NativeHelperSettingsRequest
@@ -1096,6 +1117,7 @@ async function localRequest(
       }
     | { action: 'presence'; activity: NativeHelperPresence | null }
     | { action: 'modelRead'; path: string }
+    | { action: 'replayFileRead'; path: string }
     | { action: 'assetStatus' }
     | { action: 'voiceStatus'; matchId: string }
     | {
@@ -1151,7 +1173,9 @@ async function localRequest(
         'demoWatch'
       ].includes(request.action)
         ? 300_000
-        : 5_000
+        : request.action === 'replayFileRead'
+          ? 30_000
+          : 5_000
     ),
     credentials: 'omit',
     redirect: 'error'

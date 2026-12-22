@@ -16,6 +16,7 @@ import type { FriendsApi } from '../shared/friends'
 import type { GameSettingsApi } from '../shared/game-settings'
 import type { LegacyGameApi } from '../shared/legacy-game'
 import type { MatchHistoryApi } from '../shared/match-history'
+import type { ReplayViewerApi } from '../shared/replay-viewer'
 import type { SkinsApi } from '../shared/skins'
 import type { UpdaterApi } from '../shared/updater'
 import type { LeaderboardApi } from '../shared/leaderboard'
@@ -47,6 +48,7 @@ declare global {
       leaderboard: LeaderboardApi
       matchmaking: MatchmakingApi
       matchHistory: MatchHistoryApi
+      replayViewer: ReplayViewerApi
       news: NewsApi
       operations: OperationsApi
       redeemCodes: RedeemCodesApi
