@@ -6266,3 +6266,29 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Replay exports now have their own progress bar.
 - The window stays responsive at full speed while exporting.
+
+## v2026.1223.1 — 2026-12-22
+
+### Leaderboard
+
+- View and download controls now sit beside the leaderboard title.
+- MMR history controls are limited to creators, partners, and admins.
+
+### Replays
+
+- Recordings now fetch all required game files, including skins and head-tag sprites, before playback.
+- Admin recordings open directly in the replay viewer.
+- Replay review lists fit the available screen better.
+
+### Matchmaking
+
+- A ready check now appears before Play with Bots starts.
+- The lobby scene pauses when you leave the home view.
+
+### Communities
+
+- Added a communities preview with sample communities and servers.
+
+### Updates
+
+- Commits now always include their push.
