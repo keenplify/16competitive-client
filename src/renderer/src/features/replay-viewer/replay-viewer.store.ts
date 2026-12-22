@@ -5,8 +5,10 @@ import {
   ReelPlayer,
   TimelineView,
   chainGameFiles,
+  findReelPlayer,
   parseServerHudLog,
-  type ReelPlayerState
+  type ReelPlayerState,
+  type ReelRosterPlayer
 } from 'hlviewer.js/reel'
 import { translate, useLanguageStore, type TranslationKey } from '../i18n/i18n'
 import { reelText } from './reel-text'
@@ -25,6 +27,9 @@ interface ReplayViewerState {
   errorKey: TranslationKey | null
   playback: ReelPlayerState | null
   playerName: string
+  /** Everyone in the replay who can be followed, and who is. */
+  players: ReelRosterPlayer[]
+  playerRef: string | null
   clipCount: number
   missingMap: string | null
   /** Export progress from 0 to 1 while a video is being made. */
@@ -32,7 +37,14 @@ interface ReplayViewerState {
   canOpenInGame: boolean
   /** Bumped when a new reel is ready, so the view remounts its canvas and timeline. */
   version: number
-  open: (matchId: string) => Promise<void>
+  /**
+   * Opens a match's replay. `names` are the account names of who the viewer
+   * should follow, most wanted first: the profile it was opened from, then
+   * the signed-in player. Without a match it follows the match MVP.
+   */
+  open: (matchId: string, names?: readonly string[]) => Promise<void>
+  /** Shows the same replay from another player's eyes. */
+  follow: (playerRef: string) => Promise<void>
   retry: () => void
   close: () => void
   exportVideo: () => Promise<void>
@@ -44,6 +56,8 @@ let reel: HighlightReel | null = null
 let player: ReelPlayer | null = null
 let timeline: TimelineView | null = null
 let loadRun = 0
+// The downloaded replay, kept so following another player does not download it again.
+let loaded: { demo: ArrayBuffer; hud: string | null; names: readonly string[] } | null = null
 
 export const replayViewerParts = (): {
   reel: HighlightReel | null
@@ -68,19 +82,95 @@ const errorKey = (message: string): TranslationKey =>
 
 const toastOptions = { style: { borderRadius: 0 } }
 
+type SetState = (
+  partial: Partial<ReplayViewerState> | ((state: ReplayViewerState) => Partial<ReplayViewerState>)
+) => void
+type Settle = (type: 'success' | 'error' | 'info', key: TranslationKey) => void
+
+/**
+ * Builds the reel for the downloaded replay and shows it. `playerRef` names
+ * who to follow; without it the reel follows the first of the wanted account
+ * names found in the replay, or else the match MVP. False when the viewer was
+ * closed or moved on meanwhile.
+ */
+const show = async (run: number, playerRef: string | null, set: SetState): Promise<boolean> => {
+  if (!loaded) return false
+  const { demo, hud, names } = loaded
+  const language = useLanguageStore.getState().language
+  set({ status: 'map' })
+  const brand = endCardBrand()
+  const api = window.api.replayViewer
+  const created = await HighlightReel.create({
+    demo,
+    player: playerRef ?? undefined,
+    pickPlayer: (roster) => findReelPlayer(roster, names),
+    // The player's own game folder first, then the service for what it lacks.
+    files: chainGameFiles(api.localGameFile, api.serverGameFile),
+    width: WIDTH,
+    height: HEIGHT,
+    text: reelText(language),
+    // Money and armor from the match server; older matches have none.
+    serverHud: hud ? parseServerHudLog(hud) : undefined
+  })
+  if (run !== loadRun) {
+    created.dispose()
+    return false
+  }
+  // The closing card: the community's or the service's logo over the player's name.
+  created.setEndCard({ ...(await brand), name: created.playerName })
+  reel = created
+  player = new ReelPlayer(created, (playback) => {
+    if (run === loadRun) set({ playback })
+  })
+  const current = player
+  timeline = new TimelineView(
+    created.timeline(),
+    (demoTime) => current.seekMatch(demoTime),
+    (section) => current.setSection(section),
+    created.killIcons,
+    reelText(language)
+  )
+  set((state) => ({
+    status: 'ready',
+    playerName: created.playerName,
+    players: created.roster,
+    playerRef: created.player,
+    clipCount: created.clips.length,
+    missingMap: created.missingMap,
+    version: state.version + 1
+  }))
+  await current.draw()
+  return true
+}
+
+const fail = (error: unknown, set: SetState, settle: Settle): void => {
+  const message = error instanceof Error ? error.message : String(error)
+  console.warn('[ReplayViewer] Could not load the replay', error)
+  if (message.includes('MATCH_DEMO_VIEWER_UNSUPPORTED')) {
+    set({ status: 'unsupported' })
+    settle('info', 'replay.unsupported')
+    return
+  }
+  const key = errorKey(message)
+  set({ status: 'failed', errorKey: key })
+  settle('error', key)
+}
+
 export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   matchId: null,
   status: 'closed',
   errorKey: null,
   playback: null,
   playerName: '',
+  players: [],
+  playerRef: null,
   clipCount: 0,
   missingMap: null,
   exporting: null,
   canOpenInGame: false,
   version: 0,
 
-  open: async (matchId) => {
+  open: async (matchId, names = []) => {
     const run = ++loadRun
     release()
     const language = useLanguageStore.getState().language
@@ -90,10 +180,13 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       errorKey: null,
       playback: null,
       playerName: '',
+      players: [],
+      playerRef: null,
       clipCount: 0,
       missingMap: null,
       exporting: null
     })
+    loaded = null
     void window.api.replayViewer
       .canOpenInGame()
       .then((value) => run === loadRun && set({ canOpenInGame: value }))
@@ -113,60 +206,44 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       })
     }
     try {
-      const brand = endCardBrand()
       const { demo, hud } = await window.api.replayViewer.demo(matchId)
       if (run !== loadRun) return toast.dismiss(pending)
-      set({ status: 'map' })
-      const api = window.api.replayViewer
-      const created = await HighlightReel.create({
-        demo,
-        // The player's own game folder first, then the service for what it lacks.
-        files: chainGameFiles(api.localGameFile, api.serverGameFile),
-        width: WIDTH,
-        height: HEIGHT,
-        text: reelText(language),
-        // Money and armor from the match server; older matches have none.
-        serverHud: hud ? parseServerHudLog(hud) : undefined
-      })
-      if (run !== loadRun) {
-        created.dispose()
-        return toast.dismiss(pending)
-      }
-      // The closing card: the community's or the service's logo over the player's name.
-      created.setEndCard({ ...(await brand), name: created.playerName })
-      reel = created
-      player = new ReelPlayer(created, (playback) => {
-        if (run === loadRun) set({ playback })
-      })
-      const current = player
-      timeline = new TimelineView(
-        created.timeline(),
-        (demoTime) => current.seekMatch(demoTime),
-        (section) => current.setSection(section),
-        created.killIcons,
-        reelText(language)
-      )
-      set((state) => ({
-        status: 'ready',
-        playerName: created.playerName,
-        clipCount: created.clips.length,
-        missingMap: created.missingMap,
-        version: state.version + 1
-      }))
-      await current.draw()
+      loaded = { demo, hud, names }
+      if (!(await show(run, null, set))) return toast.dismiss(pending)
       settle('success', 'replay.title')
     } catch (error) {
       if (run !== loadRun) return toast.dismiss(pending)
-      const message = error instanceof Error ? error.message : String(error)
-      console.warn('[ReplayViewer] Could not load the replay', error)
-      if (message.includes('MATCH_DEMO_VIEWER_UNSUPPORTED')) {
-        set({ status: 'unsupported' })
-        settle('info', 'replay.unsupported')
-        return
-      }
-      const key = errorKey(message)
-      set({ status: 'failed', errorKey: key })
-      settle('error', key)
+      fail(error, set, settle)
+    }
+  },
+
+  follow: async (playerRef) => {
+    const state = get()
+    if (!loaded || state.status !== 'ready' || state.exporting !== null || playerRef === state.playerRef) return
+    const run = ++loadRun
+    release()
+    const language = useLanguageStore.getState().language
+    set({ status: 'map', playback: null, playerRef })
+    const pending: Id = toast.loading(translate(language, 'replay.loadingMap'), {
+      ...toastOptions,
+      closeButton: false,
+      closeOnClick: false
+    })
+    const settle = (type: 'success' | 'error' | 'info', key: TranslationKey, values?: Record<string, string>): void => {
+      toast.update(pending, {
+        render: translate(language, key, values),
+        type,
+        isLoading: false,
+        autoClose: type === 'success' ? 3000 : 8000,
+        closeButton: true
+      })
+    }
+    try {
+      if (!(await show(run, playerRef, set))) return toast.dismiss(pending)
+      settle('success', 'replay.following', { name: get().playerName })
+    } catch (error) {
+      if (run !== loadRun) return toast.dismiss(pending)
+      fail(error, set, settle)
     }
   },
 
@@ -179,6 +256,7 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
     loadRun++
     release()
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+    loaded = null
     set({ matchId: null, status: 'closed', playback: null, exporting: null })
   },
 

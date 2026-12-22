@@ -22,6 +22,7 @@ export const replayViewerTranslations = {
       'Could not export the video. This browser may not support video encoding.',
     'replay.openInGame': 'Open in game',
     'replay.following': 'Following {{name}}',
+    'replay.followPlayer': 'Player to follow',
     'replay.noHighlights': 'No highlights for this player. Click the timeline to watch the match.',
     'replay.mapMissing': 'The map {{map}} could not be loaded, so the replay plays without it.',
     'replay.unsupported': 'This replay cannot be shown here. Open it in your game instead.',
@@ -77,6 +78,7 @@ export const replayViewerTranslations = {
       'Не удалось экспортировать видео. Возможно, браузер не поддерживает кодирование видео.',
     'replay.openInGame': 'Открыть в игре',
     'replay.following': 'Игрок: {{name}}',
+    'replay.followPlayer': 'За кем следить',
     'replay.noHighlights':
       'У этого игрока нет лучших моментов. Нажмите на шкалу, чтобы смотреть матч.',
     'replay.mapMissing': 'Не удалось загрузить карту {{map}}, запись идёт без неё.',
@@ -132,6 +134,7 @@ export const replayViewerTranslations = {
       'Hindi ma-export ang video. Baka hindi kaya ng browser na ito ang video encoding.',
     'replay.openInGame': 'Buksan sa laro',
     'replay.following': 'Sinusundan si {{name}}',
+    'replay.followPlayer': 'Manlalarong susundan',
     'replay.noHighlights':
       'Walang highlights ang player na ito. I-click ang timeline para panoorin ang match.',
     'replay.mapMissing': 'Hindi ma-load ang map na {{map}}, kaya wala ito sa replay.',
@@ -186,6 +189,7 @@ export const replayViewerTranslations = {
     'replay.exportFailed': 'ส่งออกวิดีโอไม่ได้ เบราว์เซอร์นี้อาจไม่รองรับการเข้ารหัสวิดีโอ',
     'replay.openInGame': 'เปิดในเกม',
     'replay.following': 'กำลังติดตาม {{name}}',
+    'replay.followPlayer': 'ผู้เล่นที่จะติดตาม',
     'replay.noHighlights': 'ผู้เล่นนี้ไม่มีไฮไลต์ คลิกไทม์ไลน์เพื่อดูแมตช์',
     'replay.mapMissing': 'โหลดแผนที่ {{map}} ไม่ได้ รีเพลย์จึงเล่นโดยไม่มีแผนที่',
     'replay.unsupported': 'แสดงรีเพลย์นี้ที่นี่ไม่ได้ โปรดเปิดในเกมแทน',
@@ -240,6 +244,7 @@ export const replayViewerTranslations = {
       'Tidak dapat mengekspor video. Browser ini mungkin tidak mendukung encoding video.',
     'replay.openInGame': 'Buka di game',
     'replay.following': 'Mengikuti {{name}}',
+    'replay.followPlayer': 'Pemain yang diikuti',
     'replay.noHighlights':
       'Pemain ini tidak punya sorotan. Klik timeline untuk menonton pertandingan.',
     'replay.mapMissing': 'Map {{map}} tidak dapat dimuat, jadi replay diputar tanpanya.',
@@ -295,6 +300,7 @@ export const replayViewerTranslations = {
       'वीडियो एक्सपोर्ट नहीं हो सका। शायद यह ब्राउज़र वीडियो एन्कोडिंग का समर्थन नहीं करता।',
     'replay.openInGame': 'गेम में खोलें',
     'replay.following': '{{name}} को देख रहे हैं',
+    'replay.followPlayer': 'किस खिलाड़ी को देखना है',
     'replay.noHighlights':
       'इस खिलाड़ी के कोई हाइलाइट्स नहीं हैं। मैच देखने के लिए टाइमलाइन पर क्लिक करें।',
     'replay.mapMissing': 'मैप {{map}} लोड नहीं हो सका, इसलिए रीप्ले उसके बिना चल रहा है।',
@@ -351,6 +357,7 @@ export const replayViewerTranslations = {
       'Não foi possível exportar o vídeo. Este navegador pode não suportar codificação de vídeo.',
     'replay.openInGame': 'Abrir no jogo',
     'replay.following': 'Seguindo {{name}}',
+    'replay.followPlayer': 'Jogador a seguir',
     'replay.noHighlights':
       'Este jogador não tem destaques. Clique na linha do tempo para ver a partida.',
     'replay.mapMissing': 'Não foi possível carregar o mapa {{map}}, então o replay roda sem ele.',
@@ -408,6 +415,7 @@ export const replayViewerTranslations = {
       '動画を書き出せませんでした。このブラウザーは動画のエンコードに対応していない可能性があります。',
     'replay.openInGame': 'ゲームで開く',
     'replay.following': '{{name}} を追跡中',
+    'replay.followPlayer': '追跡するプレイヤー',
     'replay.noHighlights':
       'このプレイヤーのハイライトはありません。タイムラインをクリックして試合を見られます。',
     'replay.mapMissing': 'マップ {{map}} を読み込めなかったため、マップなしで再生します。',

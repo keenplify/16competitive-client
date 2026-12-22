@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { toast } from 'react-toastify'
 import { translate, useLanguageStore } from '../i18n/i18n'
 import { useReplayViewerStore } from '../replay-viewer/replay-viewer.store'
+import { useAuthStore } from '../auth/auth.store'
 
 interface MatchDemoState {
   preparing: string | null
@@ -16,9 +17,15 @@ export const useMatchDemoStore = create<MatchDemoState>((set, get) => ({
   preparing: null,
   watch: async (matchId) => {
     // Native modal dialogs otherwise sit above the full-screen viewer.
+    // Follow the player whose profile the replay was opened from, or else
+    // the signed-in player. Read before the profile is dismissed.
+    const profiles = useProfileStore.getState()
+    const viewed = profiles.selectedId ? profiles.entries[profiles.selectedId]?.profile?.username : null
+    const own = useAuthStore.getState().session?.player.username
+    const names = [viewed, own].filter((name): name is string => Boolean(name))
     useMatchDetailsStore.getState().close()
     useProfileStore.getState().dismiss()
-    await useReplayViewerStore.getState().open(matchId)
+    await useReplayViewerStore.getState().open(matchId, names)
   },
   openInGame: async (matchId) => {
     if (get().preparing) return

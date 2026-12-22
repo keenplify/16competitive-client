@@ -20,6 +20,13 @@ import { useTranslation } from '../i18n/i18n'
 import { useMatchDemoStore } from '../profile/match-demo.store'
 import { replayViewerParts, useReplayViewerStore } from './replay-viewer.store'
 
+/** The player list's groups. CT and T are the game's own team names. */
+const PLAYER_GROUPS = [
+  { team: 'ct', label: 'CT' },
+  { team: 'terrorist', label: 'T' },
+  { team: null, label: '' }
+] as const
+
 /** Seconds an arrow key seeks. */
 const SEEK_STEP = 5
 
@@ -136,9 +143,36 @@ export function ReplayViewer(): JSX.Element | null {
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-4">
           <Clapperboard className="size-5 shrink-0 text-amber-300" aria-hidden />
           <h2 className="truncate text-base font-semibold">{t('replay.title')}</h2>
-          <p className="min-w-0 flex-1 truncate text-sm text-neutral-400">
-            {state.playerName ? t('replay.following', { name: state.playerName }) : ''}
-          </p>
+          {/* Always the same width, so the header does not move when the list fills. */}
+          <select
+            aria-label={t('replay.followPlayer')}
+            title={t('replay.followPlayer')}
+            className="h-9 w-64 shrink-0 rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
+            value={state.playerRef ?? ''}
+            disabled={!ready || busy || state.players.length < 2}
+            onChange={(event) => void state.follow(event.target.value)}
+          >
+            {state.players.length === 0 && <option value="">{state.playerName}</option>}
+            {PLAYER_GROUPS.map(({ team, label }) => {
+              const group = state.players
+                .filter((entry) => entry.team === team)
+                .sort((a, b) => Number(a.bot) - Number(b.bot))
+              if (group.length === 0) return null
+              const options = group.map((entry) => (
+                <option key={entry.ref} value={entry.ref}>
+                  {entry.name}
+                </option>
+              ))
+              return label ? (
+                <optgroup key={label} label={label}>
+                  {options}
+                </optgroup>
+              ) : (
+                options
+              )
+            })}
+          </select>
+          <span className="min-w-0 flex-1" />
           {state.canOpenInGame && state.matchId && (
             <Button
               variant="secondary"
