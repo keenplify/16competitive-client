@@ -1,4 +1,5 @@
 import { useDemoExpiry } from './use-demo-expiry'
+import { useReplayViewerStore } from '../replay-viewer/replay-viewer.store'
 import { hasMatchDemo, type MatchHistoryEntry } from '../../../../shared/match-history'
 import {
   useLayoutEffect,
@@ -21,11 +22,11 @@ export function useMatchContextMenu(className?: string): {
 } {
   const [target, setTarget] = useState<{
     id: string
-    expiresAt: string
+    expiresAt: string | null
     x: number
     y: number
   } | null>(null)
-  const expiryLabel = useDemoExpiry(target?.expiresAt)
+  const expiryLabel = useDemoExpiry(target?.expiresAt, target?.id)
   const ref = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLElement | null>(null)
   const preparing = useMatchDemoStore((state) => state.preparing)
@@ -48,8 +49,10 @@ export function useMatchContextMenu(className?: string): {
     menu.querySelector('button')?.focus({ preventScroll: true })
   }, [target, expiryLabel])
   const show = (element: HTMLElement, match: MatchHistoryEntry, x: number, y: number): void => {
-    const expiresAt = match.demoExpiresAt
-    if (!window.api.matchHistory.watchDemo || !expiresAt || !hasMatchDemo(expiresAt)) {
+    const expiresAt = match.demoExpiresAt ?? null
+    // A replay saved on this device still opens after the service deleted its copy.
+    const saved = useReplayViewerStore.getState().savedMatchIds.includes(match.id.toLowerCase())
+    if (!window.api.matchHistory.watchDemo || !(hasMatchDemo(expiresAt) || saved)) {
       dismiss()
       return
     }

@@ -327,6 +327,7 @@ const matchHistory: MatchHistoryApi = {
 
 const replayViewer: ReplayViewerApi = {
   demo: (matchId) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.demo, matchId),
+  savedMatches: () => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.savedMatches),
   localGameFile: (path) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.localGameFile, path),
   serverGameFile: (path) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.serverGameFile, path),
   canOpenInGame: async () => true

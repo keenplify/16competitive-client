@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent } from 'react'
 import {
+  Captions,
   Clapperboard,
   Download,
   Gamepad2,
@@ -271,6 +272,15 @@ export function ReplayViewer(): JSX.Element | null {
                 {t('replay.playHighlights')}
               </Button>
               <span className="min-w-0 flex-1" />
+              <IconButton
+                label={t(state.labels ? 'replay.hideLabels' : 'replay.showLabels')}
+                aria-pressed={state.labels}
+                disabled={!ready || busy}
+                className={state.labels ? undefined : 'text-neutral-500'}
+                onClick={() => state.setLabels(!state.labels)}
+              >
+                <Captions className="size-5" aria-hidden />
+              </IconButton>
               <IconButton
                 label={t('replay.volume')}
                 disabled={!ready}

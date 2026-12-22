@@ -15,7 +15,7 @@ import { useDismissibleMenu } from '../../components/ui/use-dismissible-menu'
 
 export function MatchDetailsOverlay(): JSX.Element | null {
   const { id, summary, status, close, open } = useMatchDetailsStore()
-  const expiryLabel = useDemoExpiry(summary?.demoExpiresAt)
+  const expiryLabel = useDemoExpiry(summary?.demoExpiresAt, id)
   const preparingDemo = useMatchDemoStore((state) => state.preparing)
   const watchDemo = useMatchDemoStore((state) => state.watch)
   const accountId = useAuthStore((state) => state.session?.player.id)

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { demoNetProtocol, replayFileKey } from '../src/shared/replay-viewer.ts'
+import {
+  demoNetProtocol,
+  replayFileKey,
+  savedReplaysToDrop
+} from '../src/shared/replay-viewer.ts'
 
 test('replay viewer accepts only the game files it draws', () => {
   assert.equal(replayFileKey('maps/de_dust2.bsp'), 'maps/de_dust2.bsp')
@@ -38,4 +42,17 @@ test('the HUD log sits beside the demo download on the same node', async () => {
     `https://sg.example/profile/matches/${id}/demo/hud`
   )
   assert.equal(replayHudUrl(new URL(`https://sg.example/profile/matches/${id}/demo/archive`)), null)
+})
+
+test('saved replays beyond the limit are dropped, least recently watched first', () => {
+  const saved = [
+    { matchId: 'old', usedAt: 1 },
+    { matchId: 'newest', usedAt: 9 },
+    { matchId: 'older', usedAt: 2 },
+    { matchId: 'new', usedAt: 5 }
+  ]
+  assert.deepEqual(savedReplaysToDrop(saved, 2), ['older', 'old'])
+  assert.deepEqual(savedReplaysToDrop(saved, 4), [])
+  assert.deepEqual(savedReplaysToDrop(saved, 0).length, 4)
+  assert.deepEqual(savedReplaysToDrop([], 20), [])
 })

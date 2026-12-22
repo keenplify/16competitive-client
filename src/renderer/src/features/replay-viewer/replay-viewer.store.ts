@@ -11,6 +11,7 @@ import {
   type ReelRosterPlayer
 } from 'hlviewer.js/reel'
 import { translate, useLanguageStore, type TranslationKey } from '../i18n/i18n'
+import { useAuthStore } from '../auth/auth.store'
 import { reelText } from './reel-text'
 import { endCardBrand } from './end-card-logo'
 
@@ -35,6 +36,19 @@ interface ReplayViewerState {
   /** Export progress from 0 to 1 while a video is being made. */
   exporting: number | null
   canOpenInGame: boolean
+  /**
+   * Matches whose replay is saved on this device for account `savedFor`; these
+   * still open after the service deleted its copy.
+   */
+  savedMatchIds: string[]
+  savedFor: string | null
+  loadSaved: (accountId: string | null) => Promise<void>
+  /**
+   * Whether the picture and exported video carry the clip title card and the
+   * corner text (player, clip and watermark). The player's choice is kept.
+   */
+  labels: boolean
+  setLabels: (labels: boolean) => void
   /** Bumped when a new reel is ready, so the view remounts its canvas and timeline. */
   version: number
   /**
@@ -82,6 +96,15 @@ const errorKey = (message: string): TranslationKey =>
 
 const toastOptions = { style: { borderRadius: 0 } }
 
+const LABELS_KEY = '16c-replay-labels'
+const readLabels = (): boolean => {
+  try {
+    return localStorage.getItem(LABELS_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
+
 type SetState = (
   partial: Partial<ReplayViewerState> | ((state: ReplayViewerState) => Partial<ReplayViewerState>)
 ) => void
@@ -118,6 +141,7 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   }
   // The closing card: the community's or the service's logo over the player's name.
   created.setEndCard({ ...(await brand), name: created.playerName })
+  created.labels = useReplayViewerStore.getState().labels
   reel = created
   player = new ReelPlayer(created, (playback) => {
     if (run === loadRun) set({ playback })
@@ -162,6 +186,27 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   errorKey: null,
   playback: null,
   playerName: '',
+  labels: readLabels(),
+  setLabels: (labels) => {
+    try {
+      localStorage.setItem(LABELS_KEY, labels ? '1' : '0')
+    } catch {
+      // The choice then lasts for this session only.
+    }
+    set({ labels })
+    if (reel) reel.labels = labels
+    // Show the change at once while paused; playback picks it up on its next frame.
+    void player?.draw()
+  },
+  savedMatchIds: [],
+  savedFor: null,
+  loadSaved: async (accountId) => {
+    set({ savedFor: accountId })
+    const savedMatchIds = accountId
+      ? await window.api.replayViewer.savedMatches().catch(() => [] as string[])
+      : []
+    if (get().savedFor === accountId) set({ savedMatchIds })
+  },
   players: [],
   playerRef: null,
   clipCount: 0,
@@ -209,6 +254,8 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       const { demo, hud } = await window.api.replayViewer.demo(matchId)
       if (run !== loadRun) return toast.dismiss(pending)
       loaded = { demo, hud, names }
+      // The replay is on this device now; its Watch button outlives the service's copy.
+      void get().loadSaved(useAuthStore.getState().session?.player.id ?? null)
       if (!(await show(run, null, set))) return toast.dismiss(pending)
       settle('success', 'replay.title')
     } catch (error) {

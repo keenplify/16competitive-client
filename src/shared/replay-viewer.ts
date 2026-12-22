@@ -5,7 +5,8 @@
 export const REPLAY_VIEWER_CHANNELS = {
   demo: 'replay-viewer:demo',
   localGameFile: 'replay-viewer:local-game-file',
-  serverGameFile: 'replay-viewer:server-game-file'
+  serverGameFile: 'replay-viewer:server-game-file',
+  savedMatches: 'replay-viewer:saved-matches'
 } as const
 
 export interface ReplayDemo {
@@ -18,8 +19,14 @@ export interface ReplayDemo {
 }
 
 export interface ReplayViewerApi {
-  /** The recording of a match this account played. Rejects with a MATCH_DEMO_* code. */
+  /**
+   * The recording of a match this account played. A replay watched before
+   * comes from this device, so it still opens after the service deleted its
+   * copy; otherwise it is downloaded and saved. Rejects with a MATCH_DEMO_* code.
+   */
   demo(matchId: string): Promise<ReplayDemo>
+  /** Match IDs of the replays saved on this device for the signed-in account. */
+  savedMatches(): Promise<string[]>
   /** A game file from the player's own Counter-Strike folder, or null when it has none. */
   localGameFile(path: string): Promise<ArrayBuffer | null>
   /** A game file streamed from the service, or null when unavailable. */
@@ -33,6 +40,19 @@ export const VIEWER_DEMO_PROTOCOLS = [45, 47, 48]
 export const MAX_VIEWER_DEMO_BYTES = 512 * 1024 * 1024
 export const MAX_REPLAY_FILE_BYTES = 64 * 1024 * 1024
 export const MAX_REPLAY_HUD_BYTES = 8 * 1024 * 1024
+/** Replays kept on the device per account; the least recently watched go first. */
+export const MAX_SAVED_REPLAYS = 20
+
+/** The saved replays to delete so that the `keep` most recently used remain. */
+export function savedReplaysToDrop(
+  saved: readonly { matchId: string; usedAt: number }[],
+  keep: number
+): string[] {
+  return [...saved]
+    .sort((left, right) => right.usedAt - left.usedAt)
+    .slice(Math.max(0, keep))
+    .map((entry) => entry.matchId)
+}
 
 /** The HUD log's address: beside the demo download on the same API node. */
 export function replayHudUrl(demoUrl: URL): URL | null {

@@ -80,7 +80,12 @@ import { parseLiveGameLink, parseWebHelperCheckLink, parseWebHelperLink } from '
 import { ADMIN_DEMO_CHANNELS } from '../shared/admin-demos'
 import { decideAdminReview, getAdminReview, listAdminReview, reverseAdminBan } from './admin-review'
 import { listAdminDemos, watchAdminDemo, watchMatchDemo } from './admin-demos'
-import { replayViewerDemo, replayViewerLocalFile, replayViewerServerFile } from './replay-viewer'
+import {
+  replayViewerDemo,
+  replayViewerLocalFile,
+  replayViewerSavedMatches,
+  replayViewerServerFile
+} from './replay-viewer'
 import { REPLAY_VIEWER_CHANNELS } from '../shared/replay-viewer'
 import { app, dialog, shell, BrowserWindow, ipcMain, screen, type WebContents } from 'electron'
 import { installLauncherDisplayScale, launcherZoomFactor } from './launcher-display-scale'
@@ -1199,6 +1204,7 @@ app.whenReady().then(async () => {
   )
   ipcMain.handle(MATCH_HISTORY_CHANNELS.watchDemo, (_, matchId: unknown) => watchMatchDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.demo, (_, matchId: unknown) => replayViewerDemo(matchId))
+  ipcMain.handle(REPLAY_VIEWER_CHANNELS.savedMatches, () => replayViewerSavedMatches())
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.localGameFile, (_, path: unknown) =>
     replayViewerLocalFile(path)
   )

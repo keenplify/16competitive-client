@@ -2,6 +2,7 @@ export const matchDemoTranslations = {
   en: {
     'demo.watch': 'Watch demo',
     'demo.retention': 'Available until {{date}}',
+    'demo.savedOnDevice': 'Saved on this device',
     'demo.preparing': 'Preparing replay…',
     'demo.opened': 'Replay opened in Counter-Strike.',
     'demo.error':
@@ -15,6 +16,7 @@ export const matchDemoTranslations = {
   ru: {
     'demo.watch': 'Смотреть демо',
     'demo.retention': 'Доступно до {{date}}',
+    'demo.savedOnDevice': 'Сохранено на этом устройстве',
     'demo.preparing': 'Подготовка записи…',
     'demo.opened': 'Запись открыта в Counter-Strike.',
     'demo.error':
@@ -28,6 +30,7 @@ export const matchDemoTranslations = {
   tl: {
     'demo.watch': 'Panoorin ang demo',
     'demo.retention': 'Available hanggang {{date}}',
+    'demo.savedOnDevice': 'Naka-save sa device na ito',
     'demo.preparing': 'Inihahanda ang replay…',
     'demo.opened': 'Binuksan ang replay sa Counter-Strike.',
     'demo.error':
@@ -41,6 +44,7 @@ export const matchDemoTranslations = {
   th: {
     'demo.watch': 'ดูเดโม',
     'demo.retention': 'รับชมได้ถึง {{date}}',
+    'demo.savedOnDevice': 'บันทึกไว้ในอุปกรณ์นี้',
     'demo.preparing': 'กำลังเตรียมรีเพลย์…',
     'demo.opened': 'เปิดรีเพลย์ใน Counter-Strike แล้ว',
     'demo.error':
@@ -54,6 +58,7 @@ export const matchDemoTranslations = {
   id: {
     'demo.watch': 'Tonton demo',
     'demo.retention': 'Tersedia hingga {{date}}',
+    'demo.savedOnDevice': 'Tersimpan di perangkat ini',
     'demo.preparing': 'Menyiapkan replay…',
     'demo.opened': 'Replay dibuka di Counter-Strike.',
     'demo.error':
@@ -67,6 +72,7 @@ export const matchDemoTranslations = {
   hi: {
     'demo.watch': 'डेमो देखें',
     'demo.retention': '{{date}} तक उपलब्ध',
+    'demo.savedOnDevice': 'इस डिवाइस पर सहेजा गया',
     'demo.preparing': 'रीप्ले तैयार हो रहा है…',
     'demo.opened': 'रीप्ले Counter-Strike में खुल गया।',
     'demo.error':
@@ -80,6 +86,7 @@ export const matchDemoTranslations = {
   pt: {
     'demo.watch': 'Assistir demo',
     'demo.retention': 'Disponível até {{date}}',
+    'demo.savedOnDevice': 'Salvo neste dispositivo',
     'demo.preparing': 'Preparando replay…',
     'demo.opened': 'Replay aberto no Counter-Strike.',
     'demo.error':
@@ -94,6 +101,7 @@ export const matchDemoTranslations = {
   ja: {
     'demo.watch': 'デモを観戦',
     'demo.retention': '{{date}}まで視聴できます',
+    'demo.savedOnDevice': 'このデバイスに保存済み',
     'demo.preparing': 'リプレイを準備中…',
     'demo.opened': 'Counter-Strikeでリプレイを開きました。',
     'demo.error':

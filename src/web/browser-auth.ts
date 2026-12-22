@@ -62,7 +62,7 @@ export const navigateToPartnerLogin = (returnUrl: string): void => {
   }
 }
 
-const readCachedSession = (): AuthSession | null => {
+export const readCachedSession = (): AuthSession | null => {
   try {
     const raw = localStorage.getItem(SESSION_CACHE_KEY)
     if (!raw) return null

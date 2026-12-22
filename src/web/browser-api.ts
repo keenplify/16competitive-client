@@ -178,7 +178,8 @@ import bundledDeagleModelUrl from '../../resources/web-models/p_deagle.mdl?url'
 import bundledMp5ModelUrl from '../../resources/web-models/p_mp5.mdl?url'
 import bundledM4a1ModelUrl from '../../resources/web-models/p_m4a1.mdl?url'
 import bundledAk47ModelUrl from '../../resources/web-models/p_ak47.mdl?url'
-import { browserAuthApi } from './browser-auth'
+import { browserAuthApi, readCachedSession } from './browser-auth'
+import { readSavedWebReplay, saveWebReplay, savedWebReplayIds } from './replay-store'
 import { browserMatchmakingApi, browserPartyRealtime, navigateToNode } from './browser-matchmaking'
 import {
   authenticatedHeaders,
@@ -1492,6 +1493,10 @@ const api: Window['api'] = {
 
   replayViewer: {
     async demo(matchId: string): Promise<ReplayDemo> {
+      // A replay watched before opens from this browser, also after the service deleted its copy.
+      const accountId = readCachedSession()?.player.id ?? null
+      const saved = await readSavedWebReplay(accountId, matchId)
+      if (saved) return saved
       const { file, url } = await fetchDemoOnWeb(matchId, {
         info: (id) => authenticatedGet(`/profile/matches/${id}/demo`),
         download: (url) =>
@@ -1521,8 +1526,13 @@ const api: Window['api'] = {
             .then(readReplayHud)
             .catch(() => null)
         : null
-      return { demo: bytes.buffer, hud }
+      const replay = { demo: bytes.buffer, hud }
+      await saveWebReplay(accountId, matchId, replay).catch((error) =>
+        console.warn('[ReplayViewer] Could not save the replay in this browser', error)
+      )
+      return replay
     },
+    savedMatches: () => savedWebReplayIds(readCachedSession()?.player.id ?? null),
     localGameFile: readNativeReplayFile,
     async serverGameFile(path: string): Promise<ArrayBuffer | null> {
       const key = replayFileKey(path)

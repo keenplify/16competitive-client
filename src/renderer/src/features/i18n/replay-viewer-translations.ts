@@ -23,6 +23,8 @@ export const replayViewerTranslations = {
     'replay.openInGame': 'Open in game',
     'replay.following': 'Following {{name}}',
     'replay.followPlayer': 'Player to follow',
+    'replay.hideLabels': 'Hide titles and names',
+    'replay.showLabels': 'Show titles and names',
     'replay.noHighlights': 'No highlights for this player. Click the timeline to watch the match.',
     'replay.mapMissing': 'The map {{map}} could not be loaded, so the replay plays without it.',
     'replay.unsupported': 'This replay cannot be shown here. Open it in your game instead.',
@@ -79,6 +81,8 @@ export const replayViewerTranslations = {
     'replay.openInGame': 'Открыть в игре',
     'replay.following': 'Игрок: {{name}}',
     'replay.followPlayer': 'За кем следить',
+    'replay.hideLabels': 'Скрыть заголовки и имена',
+    'replay.showLabels': 'Показать заголовки и имена',
     'replay.noHighlights':
       'У этого игрока нет лучших моментов. Нажмите на шкалу, чтобы смотреть матч.',
     'replay.mapMissing': 'Не удалось загрузить карту {{map}}, запись идёт без неё.',
@@ -135,6 +139,8 @@ export const replayViewerTranslations = {
     'replay.openInGame': 'Buksan sa laro',
     'replay.following': 'Sinusundan si {{name}}',
     'replay.followPlayer': 'Manlalarong susundan',
+    'replay.hideLabels': 'Itago ang mga pamagat at pangalan',
+    'replay.showLabels': 'Ipakita ang mga pamagat at pangalan',
     'replay.noHighlights':
       'Walang highlights ang player na ito. I-click ang timeline para panoorin ang match.',
     'replay.mapMissing': 'Hindi ma-load ang map na {{map}}, kaya wala ito sa replay.',
@@ -190,6 +196,8 @@ export const replayViewerTranslations = {
     'replay.openInGame': 'เปิดในเกม',
     'replay.following': 'กำลังติดตาม {{name}}',
     'replay.followPlayer': 'ผู้เล่นที่จะติดตาม',
+    'replay.hideLabels': 'ซ่อนชื่อคลิปและชื่อผู้เล่น',
+    'replay.showLabels': 'แสดงชื่อคลิปและชื่อผู้เล่น',
     'replay.noHighlights': 'ผู้เล่นนี้ไม่มีไฮไลต์ คลิกไทม์ไลน์เพื่อดูแมตช์',
     'replay.mapMissing': 'โหลดแผนที่ {{map}} ไม่ได้ รีเพลย์จึงเล่นโดยไม่มีแผนที่',
     'replay.unsupported': 'แสดงรีเพลย์นี้ที่นี่ไม่ได้ โปรดเปิดในเกมแทน',
@@ -245,6 +253,8 @@ export const replayViewerTranslations = {
     'replay.openInGame': 'Buka di game',
     'replay.following': 'Mengikuti {{name}}',
     'replay.followPlayer': 'Pemain yang diikuti',
+    'replay.hideLabels': 'Sembunyikan judul dan nama',
+    'replay.showLabels': 'Tampilkan judul dan nama',
     'replay.noHighlights':
       'Pemain ini tidak punya sorotan. Klik timeline untuk menonton pertandingan.',
     'replay.mapMissing': 'Map {{map}} tidak dapat dimuat, jadi replay diputar tanpanya.',
@@ -301,6 +311,8 @@ export const replayViewerTranslations = {
     'replay.openInGame': 'गेम में खोलें',
     'replay.following': '{{name}} को देख रहे हैं',
     'replay.followPlayer': 'किस खिलाड़ी को देखना है',
+    'replay.hideLabels': 'शीर्षक और नाम छिपाएँ',
+    'replay.showLabels': 'शीर्षक और नाम दिखाएँ',
     'replay.noHighlights':
       'इस खिलाड़ी के कोई हाइलाइट्स नहीं हैं। मैच देखने के लिए टाइमलाइन पर क्लिक करें।',
     'replay.mapMissing': 'मैप {{map}} लोड नहीं हो सका, इसलिए रीप्ले उसके बिना चल रहा है।',
@@ -358,6 +370,8 @@ export const replayViewerTranslations = {
     'replay.openInGame': 'Abrir no jogo',
     'replay.following': 'Seguindo {{name}}',
     'replay.followPlayer': 'Jogador a seguir',
+    'replay.hideLabels': 'Ocultar títulos e nomes',
+    'replay.showLabels': 'Mostrar títulos e nomes',
     'replay.noHighlights':
       'Este jogador não tem destaques. Clique na linha do tempo para ver a partida.',
     'replay.mapMissing': 'Não foi possível carregar o mapa {{map}}, então o replay roda sem ele.',
@@ -416,6 +430,8 @@ export const replayViewerTranslations = {
     'replay.openInGame': 'ゲームで開く',
     'replay.following': '{{name}} を追跡中',
     'replay.followPlayer': '追跡するプレイヤー',
+    'replay.hideLabels': 'タイトルと名前を非表示',
+    'replay.showLabels': 'タイトルと名前を表示',
     'replay.noHighlights':
       'このプレイヤーのハイライトはありません。タイムラインをクリックして試合を見られます。',
     'replay.mapMissing': 'マップ {{map}} を読み込めなかったため、マップなしで再生します。',

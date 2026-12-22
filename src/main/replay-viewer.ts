@@ -1,6 +1,7 @@
 import { readdir, realpath, stat, readFile } from 'node:fs/promises'
 import { dirname, join, relative, isAbsolute } from 'node:path'
-import { getSessionToken } from './auth'
+import { getSessionPlayerId, getSessionToken } from './auth'
+import { readSavedReplay, saveReplay, savedReplayIds } from './replay-store'
 import { API_BASE_URL } from './config'
 import { getGameSettings, getSavedCs16Executable } from './game/game-settings'
 import { macGameDataRoot } from './game/mac-xash'
@@ -64,6 +65,10 @@ const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer =>
 export async function replayViewerDemo(matchId: unknown): Promise<ReplayDemo> {
   if (typeof matchId !== 'string' || !uuid.test(matchId)) throw new Error('Invalid match')
   const token = bearer()
+  // A replay watched before opens from this device, also after the service deleted its copy.
+  const accountId = getSessionPlayerId()
+  const saved = await readSavedReplay(accountId, matchId)
+  if (saved) return saved
   const origin = await resolvePreferredMatchmakingApiUrl()
   const info = await fetch(new URL(`/profile/matches/${matchId}/demo`, origin), {
     headers: { authorization: `Bearer ${token}` },
@@ -110,8 +115,15 @@ export async function replayViewerDemo(matchId: unknown): Promise<ReplayDemo> {
   const protocol = demoNetProtocol(bytes)
   if (protocol === null) throw new Error('MATCH_DEMO_UNAVAILABLE')
   if (!VIEWER_DEMO_PROTOCOLS.includes(protocol)) throw new Error('MATCH_DEMO_VIEWER_UNSUPPORTED')
-  return { demo: toArrayBuffer(bytes), hud: await replayHud(url, token) }
+  const replay = { demo: toArrayBuffer(bytes), hud: await replayHud(url, token) }
+  await saveReplay(accountId, matchId, replay).catch((error) =>
+    console.warn('[ReplayViewer] Could not save the replay on this device', error)
+  )
+  return replay
 }
+
+export const replayViewerSavedMatches = (): Promise<string[]> =>
+  savedReplayIds(getSessionPlayerId())
 
 /** Money and armor for the HUD; the replay plays without them. */
 async function replayHud(demoUrl: URL, token: string): Promise<string | null> {
