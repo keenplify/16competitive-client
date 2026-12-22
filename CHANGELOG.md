@@ -6223,3 +6223,16 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Keep watched replays saved on your device.
 - Control whether replay titles and player names are shown.
+
+## v2026.1222.5 — 2026-12-22
+
+### Spectator HUD
+
+- Click a player on the spectator HUD to watch them.
+- Toggle the spectator HUD independently.
+
+### Replay Viewer
+
+- Switch between spectator, third-person, and free camera views.
+- See teammates through walls.
+- Pause or resume anywhere with Space.
