@@ -6193,3 +6193,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Match Replays
 
 - Open match replays from the website through the web helper.
+
+## v2026.1222.2 — 2026-12-22
+
+### Replay Viewer
+
+- Open match replays directly in the in-app viewer.
+- View grenade effects and blindness countdowns using phlviewer behavior.
