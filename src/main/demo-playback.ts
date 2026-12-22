@@ -4,11 +4,12 @@ import { spawn } from 'node:child_process'
 import { access, mkdir, open, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
-  TAG_SPRITE_SCAN_OVERLAP,
-  demoTagSpriteKeys,
-  isGoldSrcSprite
-} from '../shared/demo-tag-sprites'
-import { randomUUID } from 'node:crypto'
+  CUSTOM_FILE_SCAN_OVERLAP,
+  customFileHashPrefix,
+  demoCustomFileKeys,
+  isCustomGameFile
+} from '../shared/demo-custom-files'
+import { createHash, randomUUID } from 'node:crypto'
 import { API_BASE_URL } from './config'
 import { getGameSettings, getSavedCs16Executable } from './game/game-settings'
 import { resolveCs16LaunchTarget } from './game/cs16-installation'
@@ -54,8 +55,8 @@ async function resolveDemoTarget(protocol: number, kind: 'admin' | 'match'): Pro
   return { ...target, gameDirectory, cwd: dirname(target.gameExecutable), command: '+viewdemo' }
 }
 
-/** The head-tag sprite paths a saved demo names, read in pieces so a large demo stays off the heap. */
-async function tagSpritesIn(demoPath: string): Promise<string[]> {
+/** The service's own game files a saved demo names, read in pieces so a large demo stays off the heap. */
+async function customFilesIn(demoPath: string): Promise<string[]> {
   const keys = new Set<string>()
   const file = await open(demoPath, 'r')
   try {
@@ -64,9 +65,9 @@ async function tagSpritesIn(demoPath: string): Promise<string[]> {
     for (;;) {
       const { bytesRead } = await file.read(chunk, 0, chunk.length, position)
       if (!bytesRead) break
-      for (const key of demoTagSpriteKeys(chunk.subarray(0, bytesRead))) keys.add(key)
+      for (const key of demoCustomFileKeys(chunk.subarray(0, bytesRead))) keys.add(key)
       if (bytesRead < chunk.length) break
-      position += bytesRead - TAG_SPRITE_SCAN_OVERLAP
+      position += bytesRead - CUSTOM_FILE_SCAN_OVERLAP
     }
   } finally {
     await file.close()
@@ -74,51 +75,64 @@ async function tagSpritesIn(demoPath: string): Promise<string[]> {
   return [...keys]
 }
 
-/**
- * Puts the head-tag sprites a CS 1.6 demo needs into the game folder when they
- * are missing. The match server made them for that match's players, so someone
- * who did not play it lacks them and the game would refuse the demo. Each is a
- * new file under the launcher's own sprite path; nothing existing is replaced.
- * A sprite that cannot be fetched is skipped, and the game then says which.
- */
-async function prepareTagSprites(demoPath: string, gameDirectory: string): Promise<void> {
-  const keys = (await tagSpritesIn(demoPath)).slice(0, 64)
-  await Promise.all(
-    keys.map(async (key) => {
-      try {
-        const present = await Promise.all(
-          [gameDirectory, `${gameDirectory}_downloads`].map((root) =>
-            access(join(root, key)).then(
-              () => true,
-              () => false
-            )
-          )
-        )
-        if (present.includes(true)) return
-        const response = await fetch(new URL(`/fastdl/${key}`, API_BASE_URL), {
-          redirect: 'error',
-          signal: AbortSignal.timeout(15000)
-        })
-        if (!response.ok || Number(response.headers.get('content-length')) > 1024 * 1024) {
-          await response.body?.cancel()
-          return
-        }
-        const bytes = new Uint8Array(await response.arrayBuffer())
-        if (bytes.length > 1024 * 1024 || !isGoldSrcSprite(bytes)) return
-        const destination = join(gameDirectory, key)
-        await mkdir(dirname(destination), { recursive: true })
-        const partial = `${destination}.${randomUUID().slice(0, 8)}.part`
-        try {
-          await writeFile(partial, bytes, { flag: 'wx' })
-          await rename(partial, destination)
-        } finally {
-          await rm(partial, { force: true })
-        }
-      } catch (error) {
-        console.warn('[DemoPlayback] Could not prepare a head-tag sprite', error)
-      }
-    })
+const MAX_CUSTOM_FILES = 512
+const MAX_CUSTOM_FILE_BYTES = 64 * 1024 * 1024
+
+/** Downloads one of the service's game files into the game folder unless the game already has it. */
+async function prepareCustomFile(key: string, gameDirectory: string): Promise<void> {
+  const present = await Promise.all(
+    [gameDirectory, `${gameDirectory}_downloads`, `${gameDirectory}_addon`].map((root) =>
+      access(join(root, key)).then(
+        () => true,
+        () => false
+      )
+    )
   )
+  if (present.includes(true)) return
+  const response = await fetch(new URL(`/fastdl/${key}`, API_BASE_URL), {
+    redirect: 'error',
+    signal: AbortSignal.timeout(60000)
+  })
+  if (!response.ok || Number(response.headers.get('content-length')) > MAX_CUSTOM_FILE_BYTES) {
+    await response.body?.cancel()
+    return
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer())
+  if (bytes.length > MAX_CUSTOM_FILE_BYTES || !isCustomGameFile(key, bytes)) return
+  // A content-addressed path names its own hash; other bytes are not that file.
+  const promised = customFileHashPrefix(key)
+  if (promised && !createHash('sha256').update(bytes).digest('hex').startsWith(promised)) return
+  const destination = join(gameDirectory, key)
+  await mkdir(dirname(destination), { recursive: true })
+  const partial = `${destination}.${randomUUID().slice(0, 8)}.part`
+  try {
+    await writeFile(partial, bytes, { flag: 'wx' })
+    await rename(partial, destination)
+  } finally {
+    await rm(partial, { force: true })
+  }
+}
+
+/**
+ * Puts the service's own game files a CS 1.6 demo needs (skins, player models,
+ * head-tag name sprites) into the game folder when they are missing. The match
+ * server had them for that match, so someone who did not play it with those
+ * cosmetics lacks them and the game would refuse the demo. Each is a new file
+ * under the service's own path; nothing existing is replaced. A file that
+ * cannot be fetched is skipped, and the game then says which.
+ */
+async function prepareCustomFiles(demoPath: string, gameDirectory: string): Promise<void> {
+  const keys = (await customFilesIn(demoPath)).slice(0, MAX_CUSTOM_FILES)
+  let next = 0
+  const worker = async (): Promise<void> => {
+    while (next < keys.length) {
+      const key = keys[next++]
+      await prepareCustomFile(key, gameDirectory).catch((error) =>
+        console.warn('[DemoPlayback] Could not prepare a game file', error)
+      )
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker))
 }
 
 /** What differs between the launcher and the web helper's background runtime. */
@@ -271,7 +285,7 @@ export async function playDemo(
       await prepareLegacyDemo(target.legacyExecutable, target.gameDirectory)
       ensureIdle()
     } else {
-      await prepareTagSprites(temporary, target.gameDirectory)
+      await prepareCustomFiles(temporary, target.gameDirectory)
       ensureIdle()
     }
     if (host.sessionToken() !== bearer) throw new Error('Session changed; open the demo again.')

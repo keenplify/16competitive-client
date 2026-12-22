@@ -168,7 +168,9 @@ async function fixture(options = {}) {
     const exports =
       mocks[specifier] ??
       (await import(
-        specifier === '../shared/demo-tag-sprites' ? '../src/shared/demo-tag-sprites.ts' : specifier
+        specifier === '../shared/demo-custom-files'
+          ? '../src/shared/demo-custom-files.ts'
+          : specifier
       ))
     return new vm.SyntheticModule(
       Object.keys(exports),

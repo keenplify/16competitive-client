@@ -53,8 +53,9 @@ test('saved replays beyond the limit are dropped, least recently watched first',
   assert.deepEqual(savedReplaysToDrop([], 20), [])
 })
 
-test('head-tag sprites are found in a demo at any bit alignment', async () => {
-  const { demoTagSpriteKeys, isGoldSrcSprite } = await import('../src/shared/demo-tag-sprites.ts')
+test('service game files are found in a demo at any bit alignment', async () => {
+  const { demoCustomFileKeys, isCustomGameFile, customFileHashPrefix } =
+    await import('../src/shared/demo-custom-files.ts')
   // JavaScript test helpers; TypeScript return annotations are not valid in .mjs.
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   const text = (value) => [...Buffer.from(value, 'latin1')]
@@ -73,17 +74,29 @@ test('head-tag sprites are found in a demo at any bit alignment', async () => {
     3,
     ...text('sprites/16competitive/tag/v1/names/harlo.spr\0'),
     9,
-    ...bits(text('sprites/16competitive/tag/v1/names/xian2.spr\0'), 4),
+    ...bits(text('models/16competitive/ak47/0e4d67c369bf2fd6/v.mdl\0'), 4),
     ...bits(text('sprites/16competitive/tag/v1/weapons.spr\0'), 3),
-    ...text('sprites/16competitive/tag/v1/names/../../config.spr\0'),
+    ...text('models/16competitive/../../cl_dlls/client.mdl\0'),
+    ...text('models/16competitive/a//b.mdl\0'),
+    ...text('models/16competitive/plugin.dll\0'),
+    ...text('models/v_ak47.mdl\0'),
     ...text('sprites/16competitive/tag/v1/names/harlo.spr\0')
   ])
-  assert.deepEqual(demoTagSpriteKeys(demo), [
+  assert.deepEqual(demoCustomFileKeys(demo), [
+    'models/16competitive/ak47/0e4d67c369bf2fd6/v.mdl',
     'sprites/16competitive/tag/v1/names/harlo.spr',
-    'sprites/16competitive/tag/v1/names/xian2.spr',
     'sprites/16competitive/tag/v1/weapons.spr'
   ])
-  assert.deepEqual(demoTagSpriteKeys(new Uint8Array(0)), [])
-  assert.equal(isGoldSrcSprite(new Uint8Array([...text('IDSP'), ...new Array(60).fill(0)])), true)
-  assert.equal(isGoldSrcSprite(new Uint8Array([...text('MZ'), ...new Array(60).fill(0)])), false)
+  assert.deepEqual(demoCustomFileKeys(new Uint8Array(0)), [])
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+  const file = (magic) => new Uint8Array([...text(magic), ...new Array(60).fill(0)])
+  assert.equal(isCustomGameFile('sprites/16competitive/a.spr', file('IDSP')), true)
+  assert.equal(isCustomGameFile('models/16competitive/a.mdl', file('IDST')), true)
+  assert.equal(isCustomGameFile('models/16competitive/a.mdl', file('IDSP')), false)
+  assert.equal(isCustomGameFile('sprites/16competitive/a.spr', file('MZ\0\0')), false)
+  assert.equal(
+    customFileHashPrefix('models/16competitive/ak47/0e4d67c369bf2fd6/v.mdl'),
+    '0e4d67c369bf2fd6'
+  )
+  assert.equal(customFileHashPrefix('sprites/16competitive/tag/v1/names/harlo.spr'), null)
 })
