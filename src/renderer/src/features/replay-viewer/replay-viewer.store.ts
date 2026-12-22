@@ -141,7 +141,8 @@ const skinViewModels = (): Promise<Record<string, string>> => {
     .then((skins) => {
       const map: Record<string, string> = {}
       for (const skin of skins) {
-        if (skin.playerModelPath && skin.viewModelPath) map[skin.playerModelPath] = skin.viewModelPath
+        if (skin.playerModelPath && skin.viewModelPath)
+          map[skin.playerModelPath] = skin.viewModelPath
       }
       return map
     })
@@ -192,7 +193,10 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   created.spectator = useReplayViewerStore.getState().spectator
   reel = created
   player = new ReelPlayer(created, (playback) => {
-    if (run === loadRun) set({ playback })
+    if (run !== loadRun) return
+    set({ playback })
+    // The marker on the timeline follows the frame on screen.
+    timeline?.setPosition(playback.demoTime)
   })
   const current = player
   timeline = new TimelineView(
@@ -331,7 +335,13 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
 
   follow: async (playerRef) => {
     const state = get()
-    if (!loaded || state.status !== 'ready' || state.exporting !== null || playerRef === state.playerRef) return
+    if (
+      !loaded ||
+      state.status !== 'ready' ||
+      state.exporting !== null ||
+      playerRef === state.playerRef
+    )
+      return
     // The same reel can turn to another player: the picture stays where it is
     // in the match, with the same camera, and only the highlights change.
     if (reel?.canFollow && player) {
@@ -352,7 +362,10 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       player.dispose()
       const run = loadRun
       const next = new ReelPlayer(current, (playback) => {
-        if (run === loadRun) set({ playback })
+        if (run !== loadRun) return
+        set({ playback })
+        // The marker on the timeline follows the frame on screen.
+        timeline?.setPosition(playback.demoTime)
       })
       player = next
       timeline = new TimelineView(
@@ -387,7 +400,11 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       closeButton: false,
       closeOnClick: false
     })
-    const settle = (type: 'success' | 'error' | 'info', key: TranslationKey, values?: Record<string, string>): void => {
+    const settle = (
+      type: 'success' | 'error' | 'info',
+      key: TranslationKey,
+      values?: Record<string, string>
+    ): void => {
       toast.update(pending, {
         render: translate(language, key, values),
         type,
