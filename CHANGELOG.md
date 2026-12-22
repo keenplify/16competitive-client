@@ -6211,3 +6211,15 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Follow the player currently being watched during replays.
 - View a player list while watching a replay.
+
+## v2026.1222.4 — 2026-12-22
+
+### Replay Viewer
+
+- View carried weapon skins in replay first-person footage.
+- See skinned guns during replay playback.
+
+### Replay Management
+
+- Keep watched replays saved on your device.
+- Control whether replay titles and player names are shown.
