@@ -15,7 +15,8 @@ async function fixture(options = {}) {
   await writeFile(join(directory, 'hl.exe'), '')
   const launched = []
   const requests = []
-  const bytes = Buffer.alloc(544)
+  const bytes = Buffer.alloc(544 + (options.tail?.length ?? 0))
+  if (options.tail) bytes.set(options.tail, 544)
   bytes.write('HLDEMO')
   bytes.writeInt32LE(5, 8)
   bytes.writeInt32LE(options.protocol ?? 48, 12)
@@ -38,6 +39,10 @@ async function fixture(options = {}) {
       requests.push(String(url))
       if (String(url).endsWith('demo-playback-permission'))
         return new Response('{}', { status: options.busy ? 409 : 200 })
+      if (String(url).includes('/fastdl/'))
+        return String(url).includes('lost')
+          ? new Response('{}', { status: 404 })
+          : new Response(Buffer.concat([Buffer.from('IDSP'), Buffer.alloc(60)]))
       if (String(url).endsWith('/demo'))
         return new Response(
           JSON.stringify({
@@ -160,7 +165,11 @@ async function fixture(options = {}) {
       ).outputText
       return new vm.SourceTextModule(legacySource, { context })
     }
-    const exports = mocks[specifier] ?? (await import(specifier))
+    const exports =
+      mocks[specifier] ??
+      (await import(
+        specifier === '../shared/demo-tag-sprites' ? '../src/shared/demo-tag-sprites.ts' : specifier
+      ))
     return new vm.SyntheticModule(
       Object.keys(exports),
       function () {
@@ -190,6 +199,34 @@ test('authorized demo download is validated, placed in cstrike, and passed as a 
     assert.doesNotMatch(args.at(-1), /[+-]/, 'GoldSrc treats +/- as startup command separators')
     assert.match(args.at(-1), /^16c_review_[a-f0-9-]+_[a-f0-9]{8}$/)
     assert.deepEqual(await readdir(join(f.directory, 'cstrike')), [args.at(-1) + '.dem'])
+  } finally {
+    await f.cleanup()
+  }
+})
+test('head-tag sprites a recording names are fetched before the game starts, and existing ones kept', async () => {
+  const names = join('sprites', '16competitive', 'tag', 'v1', 'names')
+  const tail = Buffer.from(
+    ['harlo', 'mine', 'lost']
+      .map((name) => `sprites/16competitive/tag/v1/names/${name}.spr\0`)
+      .join('')
+  )
+  const f = await fixture({ tail })
+  try {
+    await mkdir(join(f.directory, 'cstrike', names), { recursive: true })
+    await writeFile(join(f.directory, 'cstrike', names, 'mine.spr'), 'kept')
+    await f.api.watchAdminDemo(id)
+    assert.equal(f.launched.length, 1)
+    assert.deepEqual((await readdir(join(f.directory, 'cstrike', names))).sort(), [
+      'harlo.spr',
+      'mine.spr'
+    ])
+    assert.equal(await readFile(join(f.directory, 'cstrike', names, 'mine.spr'), 'utf8'), 'kept')
+    assert.deepEqual(
+      f.requests.filter((url) => url.includes('/fastdl/')).sort(),
+      ['harlo', 'lost'].map(
+        (name) => `https://api.example/fastdl/sprites/16competitive/tag/v1/names/${name}.spr`
+      )
+    )
   } finally {
     await f.cleanup()
   }

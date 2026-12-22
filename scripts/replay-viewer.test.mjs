@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  demoNetProtocol,
-  replayFileKey,
-  savedReplaysToDrop
-} from '../src/shared/replay-viewer.ts'
+import { demoNetProtocol, replayFileKey, savedReplaysToDrop } from '../src/shared/replay-viewer.ts'
 
 test('replay viewer accepts only the game files it draws', () => {
   assert.equal(replayFileKey('maps/de_dust2.bsp'), 'maps/de_dust2.bsp')
@@ -55,4 +51,39 @@ test('saved replays beyond the limit are dropped, least recently watched first',
   assert.deepEqual(savedReplaysToDrop(saved, 4), [])
   assert.deepEqual(savedReplaysToDrop(saved, 0).length, 4)
   assert.deepEqual(savedReplaysToDrop([], 20), [])
+})
+
+test('head-tag sprites are found in a demo at any bit alignment', async () => {
+  const { demoTagSpriteKeys, isGoldSrcSprite } = await import('../src/shared/demo-tag-sprites.ts')
+  // JavaScript test helpers; TypeScript return annotations are not valid in .mjs.
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+  const text = (value) => [...Buffer.from(value, 'latin1')]
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+  const bits = (bytes, shift) => {
+    const out = new Uint8Array(bytes.length + 1)
+    bytes.forEach((byte, index) => {
+      out[index] |= (byte << shift) & 0xff
+      out[index + 1] |= byte >> (8 - shift)
+    })
+    return [...out]
+  }
+  const demo = new Uint8Array([
+    1,
+    2,
+    3,
+    ...text('sprites/16competitive/tag/v1/names/harlo.spr\0'),
+    9,
+    ...bits(text('sprites/16competitive/tag/v1/names/xian2.spr\0'), 4),
+    ...bits(text('sprites/16competitive/tag/v1/weapons.spr\0'), 3),
+    ...text('sprites/16competitive/tag/v1/names/../../config.spr\0'),
+    ...text('sprites/16competitive/tag/v1/names/harlo.spr\0')
+  ])
+  assert.deepEqual(demoTagSpriteKeys(demo), [
+    'sprites/16competitive/tag/v1/names/harlo.spr',
+    'sprites/16competitive/tag/v1/names/xian2.spr',
+    'sprites/16competitive/tag/v1/weapons.spr'
+  ])
+  assert.deepEqual(demoTagSpriteKeys(new Uint8Array(0)), [])
+  assert.equal(isGoldSrcSprite(new Uint8Array([...text('IDSP'), ...new Array(60).fill(0)])), true)
+  assert.equal(isGoldSrcSprite(new Uint8Array([...text('MZ'), ...new Array(60).fill(0)])), false)
 })

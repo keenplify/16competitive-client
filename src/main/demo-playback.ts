@@ -1,8 +1,13 @@
 import { resolveLegacyDemo, prepareLegacyDemo } from './game/cs13-demo'
 import { macGameDataRoot, macLaunchArgs } from './game/mac-xash'
 import { spawn } from 'node:child_process'
-import { open, realpath, rename, rm } from 'node:fs/promises'
+import { access, mkdir, open, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import {
+  TAG_SPRITE_SCAN_OVERLAP,
+  demoTagSpriteKeys,
+  isGoldSrcSprite
+} from '../shared/demo-tag-sprites'
 import { randomUUID } from 'node:crypto'
 import { API_BASE_URL } from './config'
 import { getGameSettings, getSavedCs16Executable } from './game/game-settings'
@@ -47,6 +52,73 @@ async function resolveDemoTarget(protocol: number, kind: 'admin' | 'match'): Pro
       : await resolveCs16LaunchTarget(executable)
   const gameDirectory = await realpath(join(dirname(target.gameExecutable), 'cstrike'))
   return { ...target, gameDirectory, cwd: dirname(target.gameExecutable), command: '+viewdemo' }
+}
+
+/** The head-tag sprite paths a saved demo names, read in pieces so a large demo stays off the heap. */
+async function tagSpritesIn(demoPath: string): Promise<string[]> {
+  const keys = new Set<string>()
+  const file = await open(demoPath, 'r')
+  try {
+    const chunk = Buffer.alloc(4 * 1024 * 1024)
+    let position = 0
+    for (;;) {
+      const { bytesRead } = await file.read(chunk, 0, chunk.length, position)
+      if (!bytesRead) break
+      for (const key of demoTagSpriteKeys(chunk.subarray(0, bytesRead))) keys.add(key)
+      if (bytesRead < chunk.length) break
+      position += bytesRead - TAG_SPRITE_SCAN_OVERLAP
+    }
+  } finally {
+    await file.close()
+  }
+  return [...keys]
+}
+
+/**
+ * Puts the head-tag sprites a CS 1.6 demo needs into the game folder when they
+ * are missing. The match server made them for that match's players, so someone
+ * who did not play it lacks them and the game would refuse the demo. Each is a
+ * new file under the launcher's own sprite path; nothing existing is replaced.
+ * A sprite that cannot be fetched is skipped, and the game then says which.
+ */
+async function prepareTagSprites(demoPath: string, gameDirectory: string): Promise<void> {
+  const keys = (await tagSpritesIn(demoPath)).slice(0, 64)
+  await Promise.all(
+    keys.map(async (key) => {
+      try {
+        const present = await Promise.all(
+          [gameDirectory, `${gameDirectory}_downloads`].map((root) =>
+            access(join(root, key)).then(
+              () => true,
+              () => false
+            )
+          )
+        )
+        if (present.includes(true)) return
+        const response = await fetch(new URL(`/fastdl/${key}`, API_BASE_URL), {
+          redirect: 'error',
+          signal: AbortSignal.timeout(15000)
+        })
+        if (!response.ok || Number(response.headers.get('content-length')) > 1024 * 1024) {
+          await response.body?.cancel()
+          return
+        }
+        const bytes = new Uint8Array(await response.arrayBuffer())
+        if (bytes.length > 1024 * 1024 || !isGoldSrcSprite(bytes)) return
+        const destination = join(gameDirectory, key)
+        await mkdir(dirname(destination), { recursive: true })
+        const partial = `${destination}.${randomUUID().slice(0, 8)}.part`
+        try {
+          await writeFile(partial, bytes, { flag: 'wx' })
+          await rename(partial, destination)
+        } finally {
+          await rm(partial, { force: true })
+        }
+      } catch (error) {
+        console.warn('[DemoPlayback] Could not prepare a head-tag sprite', error)
+      }
+    })
+  )
 }
 
 /** What differs between the launcher and the web helper's background runtime. */
@@ -197,6 +269,9 @@ export async function playDemo(
     ensureIdle()
     if (target.legacyExecutable) {
       await prepareLegacyDemo(target.legacyExecutable, target.gameDirectory)
+      ensureIdle()
+    } else {
+      await prepareTagSprites(temporary, target.gameDirectory)
       ensureIdle()
     }
     if (host.sessionToken() !== bearer) throw new Error('Session changed; open the demo again.')
