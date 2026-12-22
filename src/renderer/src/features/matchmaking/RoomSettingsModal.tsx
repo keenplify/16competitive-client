@@ -7,6 +7,7 @@ import {
   backendMode,
   betRuleChoice,
   needsBet,
+  waitsForBet,
   roomHalfRounds,
   roomModeChoices,
   supportsChoice,
@@ -102,6 +103,8 @@ export function RoomSettingsModal({
   const [freezeTime, setFreezeTime] = useState(String(room.freezeTimeSeconds ?? 6))
   const [betMinor, setBetMinor] = useState<number | null>(room.betTeamStakeLocalMinor ?? null)
   const [customBetText, setCustomBetText] = useState('')
+  // The owner picked a format that needs a bet before choosing the bet.
+  const [pickedBetFormat, setPickedBetFormat] = useState(false)
   const nameRef = useRef<HTMLInputElement>(null)
   const modes = roomModeChoices(
     CUSTOM_GAME_MODES.filter(
@@ -113,12 +116,17 @@ export function RoomSettingsModal({
   )
   // In a community that plays no-bet Legacy 1.3 rooms as race to 5, the other
   // formats need a bet and race to 5 has none: without a bet the room shows and
-  // saves race to 5, and a bet moves a race to 5 room to race to 30.
+  // saves race to 5, and a bet moves a race to 5 room to race to 30. Where bets
+  // are offered the other formats stay selectable: picking one asks for a bet.
   const raceToFiveIsNoBet = room.noBetRaceToFive === true
   const hasBet = Boolean(betting) && betMinor !== null
   const noBetRaceToFive = raceToFiveIsNoBet && !hasBet
-  const shownMode: RoomModeChoice = betRuleChoice(mode, raceToFiveIsNoBet, hasBet)
-  const betOnlyModes = modes.filter((choice) => needsBet(choice, noBetRaceToFive))
+  const needsBetChoice =
+    Boolean(betting) && waitsForBet(mode, raceToFiveIsNoBet, hasBet, pickedBetFormat)
+  const shownMode: RoomModeChoice = needsBetChoice
+    ? mode
+    : betRuleChoice(mode, raceToFiveIsNoBet, hasBet)
+  const betOnlyModes = betting ? [] : modes.filter((choice) => needsBet(choice, noBetRaceToFive))
   const showBetRule =
     raceToFiveIsNoBet && modes.some((choice) => backendMode(choice) === 'cs13_3v3')
   const selectedMode = backendMode(mode)
@@ -194,6 +202,7 @@ export function RoomSettingsModal({
             if (
               !saving &&
               !disabled &&
+              !needsBetChoice &&
               modeAvailable &&
               mapAvailable &&
               moneyValid &&
@@ -273,6 +282,7 @@ export function RoomSettingsModal({
                     selectClassName={fieldClass}
                     onChange={(nextMode) => {
                       setMode(nextMode)
+                      setPickedBetFormat(needsBet(nextMode, raceToFiveIsNoBet))
                       // Race to 5 is the no-bet format there, so choosing it drops the bet.
                       if (raceToFiveIsNoBet && nextMode === 'cs13_3v3_race5') {
                         setBetMinor(null)
@@ -305,7 +315,13 @@ export function RoomSettingsModal({
               {/* Reserved while the rule applies, so switching modes never shifts the form. */}
               {showBetRule && (
                 <p id="room-bet-rule" className={twMerge(hintClass, '-mt-1 min-h-8')}>
-                  {selectedMode === 'cs13_3v3' ? t('customRoom.raceToFiveNeedsBet') : ''}
+                  {needsBetChoice ? (
+                    <span className="text-amber-200">{t('customRoom.chooseBetForFormat')}</span>
+                  ) : selectedMode === 'cs13_3v3' ? (
+                    t('customRoom.raceToFiveNeedsBet')
+                  ) : (
+                    ''
+                  )}
                 </p>
               )}
               <div className="grid gap-x-3 gap-y-1 sm:grid-cols-2">
@@ -589,6 +605,7 @@ export function RoomSettingsModal({
                       onClick={() => {
                         setBetMinor(null)
                         setCustomBetText('')
+                        setPickedBetFormat(false)
                       }}
                     >
                       {t('customRoom.betNoBet')}
@@ -662,6 +679,7 @@ export function RoomSettingsModal({
               disabled={
                 disabled ||
                 saving ||
+                needsBetChoice ||
                 !modeAvailable ||
                 !mapAvailable ||
                 !moneyValid ||

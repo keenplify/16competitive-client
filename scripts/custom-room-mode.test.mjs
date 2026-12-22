@@ -436,9 +436,16 @@ test('room settings keep race to 5 and a bet apart where it is the no-bet format
   let saved = save(h)
   assert.equal(saved.halfRounds, 5)
   assert.equal(saved.betTeamStakeLocalMinor, null)
-  // Without a bet the other formats cannot be chosen.
+  // Without a bet another format can be picked, but it waits for a bet and does not save.
   find(h.render(legacyMaps), modeSelect).props.onChange({ target: { value: 'cs13_3v3_race30' } })
+  assert.equal(find(h.render(legacyMaps), modeSelect).props.value, 'cs13_3v3_race30')
+  const before = h.submitted.length
+  save(h)
+  assert.equal(h.submitted.length, before)
+  // "No bet" goes back to race to 5.
+  find(h.render(legacyMaps), betButton(true)).props.onClick()
   assert.equal(find(h.render(legacyMaps), modeSelect).props.value, 'cs13_3v3_race5')
+  find(h.render(legacyMaps), modeSelect).props.onChange({ target: { value: 'cs13_3v3_race30' } })
   // Adding a bet moves the room off race to 5.
   find(h.render(legacyMaps), betButton(false)).props.onClick()
   assert.equal(find(h.render(legacyMaps), modeSelect).props.value, 'cs13_3v3_race30')

@@ -138,3 +138,16 @@ test('other communities keep every Legacy 1.3 format without a bet', () => {
   assert.equal(picker.raceToFiveIsNoBet, false)
   assert.equal(rule, null)
 })
+
+test('a format that needs a bet stays picked, and unsaved, until a bet is chosen', () => {
+  const { waitsForBet } = winterModes
+  for (const choice of ['cs13_3v3', 'cs13_3v3_race30']) {
+    assert.equal(waitsForBet(choice, true, false, true), true)
+    // A bet settles it, "No bet" drops the pick, and other communities have no rule.
+    assert.equal(waitsForBet(choice, true, true, true), false)
+    assert.equal(waitsForBet(choice, true, false, false), false)
+    assert.equal(waitsForBet(choice, false, false, true), false)
+  }
+  assert.equal(waitsForBet('cs13_3v3_race5', true, false, true), false)
+  assert.equal(waitsForBet('unrated', true, false, true), false)
+})

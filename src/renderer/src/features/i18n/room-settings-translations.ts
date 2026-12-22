@@ -1,6 +1,8 @@
 import type { SupportedLanguageCode } from './i18n'
 
 const english = {
+  'customRoom.chooseBetForFormat':
+    'Choose a bet below to play this format. No bet plays Race to 5.',
   'customRoom.raceToFiveNeedsBet':
     'Race to 30 and MR12 need a bet. Race to 5 is played without a bet.',
   'customRoom.saving': 'Saving room settings…',
@@ -9,7 +11,8 @@ const english = {
   'customRoom.legacyModeHint':
     'CS 1.6 custom games only: enables the former Legacy rules, including unrestricted manual bunny hopping and legacy weapon behavior. Off by default. Real CS 1.3 keeps its native rules.',
   'customRoom.technicalTimeouts': 'Technical timeouts',
-  'customRoom.technicalTimeoutHint': 'A disconnect or /pause holds the next round for up to 60 seconds. Three per team. Use /unpause to resume.',
+  'customRoom.technicalTimeoutHint':
+    'A disconnect or /pause holds the next round for up to 60 seconds. Three per team. Use /unpause to resume.',
   'customRoom.fadeToBlack': 'Fade to black',
   'customRoom.fadeToBlackHint':
     'Dead players see a black screen until the next round, so they cannot watch or call out for teammates.',
@@ -25,7 +28,8 @@ const english = {
   'customRoom.roundTimeHint': '0.1–60 minutes. Turn off to use the mode and map default.',
   'customRoom.customFreezeTime': 'Custom freeze time',
   'customRoom.freezeTime': 'Freeze time (seconds)',
-  'customRoom.freezeTimeHint': '0–20 seconds before each round starts. Turn off to use the mode default.',
+  'customRoom.freezeTimeHint':
+    '0–20 seconds before each round starts. Turn off to use the mode default.',
   'customRoom.moneyHint': 'Default: $800. Maximum: $16,000.',
   'customRoom.settings': 'Room settings',
   'customRoom.description': 'Save your changes before starting the ready check.',
@@ -61,8 +65,7 @@ const english = {
   'customRoom.lock.vip': 'You need VIP to join this room.',
   'customRoom.lock.communityVip': 'Only VIP members of {{community}} can join this room.',
   'customRoom.lock.host': 'the host community',
-  'customRoom.topUpRequired':
-    'Top up at least {{amount}} to play custom games in your community.',
+  'customRoom.topUpRequired': 'Top up at least {{amount}} to play custom games in your community.',
   'customRoom.vipRequired': 'Custom games are a VIP feature in your community.',
   'customRoom.betShare': 'BET: {{amount}}',
   'customRoom.joinUnavailable': 'Unavailable',
@@ -85,6 +88,8 @@ type RoomSettingsTranslations = Record<keyof typeof english, string>
 export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSettingsTranslations> = {
   en: english,
   ru: {
+    'customRoom.chooseBetForFormat':
+      'Выберите ставку ниже, чтобы играть в этом формате. Без ставки играют до 5 побед.',
     'customRoom.raceToFiveNeedsBet':
       'Для «До 30 побед» и MR12 нужна ставка. До 5 побед играют без ставки.',
     'customRoom.saving': 'Сохранение настроек…',
@@ -93,7 +98,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyModeHint':
       'Только для своих игр CS 1.6: прежние правила Legacy, ручной баннихоп без ограничения скорости, поведение оружия Legacy. По умолчанию выключен. Настоящая CS 1.3 сохраняет родные правила.',
     'customRoom.technicalTimeouts': 'Технические паузы',
-    'customRoom.technicalTimeoutHint': 'При отключении или по /pause следующий раунд задерживается до 60 секунд. По три паузы на команду. Для продолжения введите /unpause.',
+    'customRoom.technicalTimeoutHint':
+      'При отключении или по /pause следующий раунд задерживается до 60 секунд. По три паузы на команду. Для продолжения введите /unpause.',
     'customRoom.fadeToBlack': 'Затемнение экрана',
     'customRoom.fadeToBlackHint':
       'После смерти экран остаётся чёрным до следующего раунда: нельзя наблюдать и подсказывать команде.',
@@ -109,7 +115,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.roundTimeHint': '0.1–60 минут. Выключите, чтобы использовать время режима и карты.',
     'customRoom.customFreezeTime': 'Своё время заморозки',
     'customRoom.freezeTime': 'Время заморозки (секунды)',
-    'customRoom.freezeTimeHint': '0–20 секунд перед началом каждого раунда. Выключите, чтобы использовать значение режима.',
+    'customRoom.freezeTimeHint':
+      '0–20 секунд перед началом каждого раунда. Выключите, чтобы использовать значение режима.',
     'customRoom.moneyHint': 'По умолчанию: $800. Максимум: $16 000.',
     'customRoom.settings': 'Настройки комнаты',
     'customRoom.description': 'Сохраните изменения перед проверкой готовности.',
@@ -167,6 +174,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Вам нужно {{amount}} для игры в этой комнате. Баланс: {{balance}}.'
   },
   tl: {
+    'customRoom.chooseBetForFormat':
+      'Pumili ng taya sa ibaba para malaro ang format na ito. Race to 5 ang walang taya.',
     'customRoom.raceToFiveNeedsBet':
       'Kailangan ng taya para sa Race to 30 at MR12. Walang taya ang Race to 5.',
     'customRoom.saving': 'Sine-save ang room settings…',
@@ -175,7 +184,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyModeHint':
       'Para lang sa CS 1.6 custom games: dating Legacy rules, manual bunny hopping na walang speed limit, Legacy weapon behavior. Naka-off bilang default. Native rules pa rin ang tunay na CS 1.3.',
     'customRoom.technicalTimeouts': 'Mga teknikal na timeout',
-    'customRoom.technicalTimeoutHint': 'Kapag may nadiskonekta o gumamit ng /pause, maghihintay ang susunod na round nang hanggang 60 segundo. Tatlo bawat koponan. Gamitin ang /unpause para magpatuloy.',
+    'customRoom.technicalTimeoutHint':
+      'Kapag may nadiskonekta o gumamit ng /pause, maghihintay ang susunod na round nang hanggang 60 segundo. Tatlo bawat koponan. Gamitin ang /unpause para magpatuloy.',
     'customRoom.fadeToBlack': 'Fade to black',
     'customRoom.fadeToBlackHint':
       'Itim ang screen ng patay na player hanggang sa susunod na round, kaya hindi siya makakapanood o makakapagturo sa kakampi.',
@@ -191,7 +201,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.roundTimeHint': '0.1–60 minuto. I-off para gamitin ang default ng mode at mapa.',
     'customRoom.customFreezeTime': 'Pasadyang freeze time',
     'customRoom.freezeTime': 'Freeze time (segundo)',
-    'customRoom.freezeTimeHint': '0–20 segundo bago magsimula ang bawat round. I-off para gamitin ang default ng mode.',
+    'customRoom.freezeTimeHint':
+      '0–20 segundo bago magsimula ang bawat round. I-off para gamitin ang default ng mode.',
     'customRoom.moneyHint': 'Default: $800. Pinakamataas: $16,000.',
     'customRoom.settings': 'Room settings',
     'customRoom.description': 'I-save ang changes bago simulan ang ready check.',
@@ -251,6 +262,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Kailangan mo ng {{amount}} para makalaro sa room na ito. Balanse: {{balance}}.'
   },
   th: {
+    'customRoom.chooseBetForFormat':
+      'เลือกเดิมพันด้านล่างเพื่อเล่นรูปแบบนี้ หากไม่เดิมพันจะเล่น Race to 5',
     'customRoom.raceToFiveNeedsBet':
       'Race to 30 และ MR12 ต้องมีเดิมพัน ส่วน Race to 5 เล่นแบบไม่เดิมพัน',
     'customRoom.saving': 'กำลังบันทึกการตั้งค่าห้อง…',
@@ -259,7 +272,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyModeHint':
       'สำหรับเกมกำหนดเอง CS 1.6 เท่านั้น: ใช้กฎ Legacy เดิม รวมถึงบันนีฮอปแบบกดเองไม่จำกัดความเร็ว พฤติกรรมอาวุธเดิม ปิดเป็นค่าเริ่มต้น CS 1.3 จริงยังใช้กฎดั้งเดิม',
     'customRoom.technicalTimeouts': 'เวลานอกทางเทคนิค',
-    'customRoom.technicalTimeoutHint': 'เมื่อผู้เล่นหลุดหรือใช้ /pause รอบถัดไปจะรอสูงสุด 60 วินาที ทีมละ 3 ครั้ง ใช้ /unpause เพื่อเล่นต่อ',
+    'customRoom.technicalTimeoutHint':
+      'เมื่อผู้เล่นหลุดหรือใช้ /pause รอบถัดไปจะรอสูงสุด 60 วินาที ทีมละ 3 ครั้ง ใช้ /unpause เพื่อเล่นต่อ',
     'customRoom.fadeToBlack': 'จอดำเมื่อเสียชีวิต',
     'customRoom.fadeToBlackHint':
       'ผู้เล่นที่ตายจะเห็นจอดำจนถึงรอบถัดไป จึงดูหรือบอกตำแหน่งให้เพื่อนร่วมทีมไม่ได้',
@@ -311,8 +325,7 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.lock.vip': 'คุณต้องมีสถานะ VIP จึงจะเข้าห้องนี้ได้',
     'customRoom.lock.communityVip': 'เฉพาะสมาชิก VIP ของ {{community}} เท่านั้นที่เข้าห้องนี้ได้',
     'customRoom.lock.host': 'ชุมชนของเจ้าของห้อง',
-    'customRoom.topUpRequired':
-      'เติมเงินอย่างน้อย {{amount}} เพื่อเล่นเกมกำหนดเองในชุมชนของคุณ',
+    'customRoom.topUpRequired': 'เติมเงินอย่างน้อย {{amount}} เพื่อเล่นเกมกำหนดเองในชุมชนของคุณ',
     'customRoom.vipRequired': 'เกมกำหนดเองเป็นฟีเจอร์ VIP ของชุมชนคุณ',
     'customRoom.betShare': 'เดิมพัน: {{amount}}',
     'customRoom.joinUnavailable': 'ไม่ว่าง',
@@ -330,6 +343,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'คุณต้องมี {{amount}} จึงจะเล่นในห้องนี้ ยอดคงเหลือ: {{balance}}'
   },
   id: {
+    'customRoom.chooseBetForFormat':
+      'Pilih taruhan di bawah untuk memainkan format ini. Tanpa taruhan memainkan Race to 5.',
     'customRoom.raceToFiveNeedsBet':
       'Race to 30 dan MR12 butuh taruhan. Race to 5 dimainkan tanpa taruhan.',
     'customRoom.saving': 'Menyimpan pengaturan ruang…',
@@ -338,7 +353,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyModeHint':
       'Hanya untuk game kustom CS 1.6: aturan Legacy lama, bunny hop manual tanpa batas kecepatan, perilaku senjata Legacy. Nonaktif secara default. CS 1.3 asli tetap memakai aturan bawaannya.',
     'customRoom.technicalTimeouts': 'Jeda teknis',
-    'customRoom.technicalTimeoutHint': 'Jika pemain terputus atau mengetik /pause, ronde berikutnya ditunda hingga 60 detik. Tiga kali per tim. Ketik /unpause untuk melanjutkan.',
+    'customRoom.technicalTimeoutHint':
+      'Jika pemain terputus atau mengetik /pause, ronde berikutnya ditunda hingga 60 detik. Tiga kali per tim. Ketik /unpause untuk melanjutkan.',
     'customRoom.fadeToBlack': 'Layar gelap saat mati',
     'customRoom.fadeToBlackHint':
       'Pemain yang mati melihat layar hitam sampai ronde berikutnya, sehingga tidak bisa menonton atau memberi info ke rekan tim.',
@@ -355,7 +371,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.roundTimeHint': '0.1–60 menit. Matikan untuk memakai bawaan mode dan peta.',
     'customRoom.customFreezeTime': 'Waktu freeze khusus',
     'customRoom.freezeTime': 'Waktu freeze (detik)',
-    'customRoom.freezeTimeHint': '0–20 detik sebelum setiap ronde dimulai. Matikan untuk memakai bawaan mode.',
+    'customRoom.freezeTimeHint':
+      '0–20 detik sebelum setiap ronde dimulai. Matikan untuk memakai bawaan mode.',
     'customRoom.moneyHint': 'Bawaan: $800. Maksimum: $16.000.',
     'customRoom.settings': 'Pengaturan ruangan',
     'customRoom.description': 'Simpan perubahan sebelum memulai pemeriksaan kesiapan.',
@@ -413,6 +430,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Anda butuh {{amount}} untuk bermain di room ini. Saldo: {{balance}}.'
   },
   hi: {
+    'customRoom.chooseBetForFormat':
+      'इस फ़ॉर्मेट के लिए नीचे दांव चुनें। बिना दांव के Race to 5 खेला जाता है।',
     'customRoom.raceToFiveNeedsBet':
       'Race to 30 और MR12 के लिए दांव ज़रूरी है। Race to 5 बिना दांव के खेला जाता है।',
     'customRoom.saving': 'रूम सेटिंग सहेजी जा रही हैं…',
@@ -421,7 +440,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyModeHint':
       'केवल CS 1.6 कस्टम गेम: पुराने Legacy नियम, बिना गति सीमा के मैनुअल बनी हॉप, Legacy हथियार व्यवहार। डिफ़ॉल्ट रूप से बंद। असली CS 1.3 के मूल नियम नहीं बदलते।',
     'customRoom.technicalTimeouts': 'तकनीकी टाइमआउट',
-    'customRoom.technicalTimeoutHint': 'खिलाड़ी का कनेक्शन टूटने या /pause लिखने पर अगला राउंड 60 सेकंड तक रुकेगा। हर टीम को तीन मौके मिलेंगे। जारी रखने के लिए /unpause लिखें।',
+    'customRoom.technicalTimeoutHint':
+      'खिलाड़ी का कनेक्शन टूटने या /pause लिखने पर अगला राउंड 60 सेकंड तक रुकेगा। हर टीम को तीन मौके मिलेंगे। जारी रखने के लिए /unpause लिखें।',
     'customRoom.fadeToBlack': 'मरने पर काली स्क्रीन',
     'customRoom.fadeToBlackHint':
       'मरे हुए खिलाड़ी को अगले राउंड तक काली स्क्रीन दिखती है, इसलिए वह देख या टीम को बता नहीं सकता।',
@@ -438,7 +458,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.roundTimeHint': '0.1–60 मिनट। मोड और मैप का डिफ़ॉल्ट समय रखने के लिए बंद करें।',
     'customRoom.customFreezeTime': 'मनचाहा फ़्रीज़ समय',
     'customRoom.freezeTime': 'फ़्रीज़ समय (सेकंड)',
-    'customRoom.freezeTimeHint': 'हर राउंड शुरू होने से पहले 0–20 सेकंड। मोड का डिफ़ॉल्ट रखने के लिए बंद करें।',
+    'customRoom.freezeTimeHint':
+      'हर राउंड शुरू होने से पहले 0–20 सेकंड। मोड का डिफ़ॉल्ट रखने के लिए बंद करें।',
     'customRoom.moneyHint': 'डिफ़ॉल्ट: $800। अधिकतम: $16,000।',
     'customRoom.settings': 'रूम सेटिंग',
     'customRoom.description': 'तैयारी जाँच शुरू करने से पहले बदलाव सहेजें।',
@@ -493,6 +514,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'इस रूम में खेलने के लिए आपको {{amount}} चाहिए। शेष: {{balance}}।'
   },
   pt: {
+    'customRoom.chooseBetForFormat':
+      'Escolha uma aposta abaixo para jogar este formato. Sem aposta joga-se Race to 5.',
     'customRoom.raceToFiveNeedsBet':
       'Race to 30 e MR12 precisam de aposta. Race to 5 é jogado sem aposta.',
     'customRoom.saving': 'Salvando configurações da sala…',
@@ -501,7 +524,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyModeHint':
       'Apenas em jogos personalizados de CS 1.6: regras antigas de Legacy, bunny hop manual sem limite de velocidade, comportamento de armas Legacy. Desativado por padrão. O CS 1.3 real mantém suas regras nativas.',
     'customRoom.technicalTimeouts': 'Pausas técnicas',
-    'customRoom.technicalTimeoutHint': 'Uma desconexão ou /pause adia a próxima rodada por até 60 segundos. Três pausas por equipe. Use /unpause para continuar.',
+    'customRoom.technicalTimeoutHint':
+      'Uma desconexão ou /pause adia a próxima rodada por até 60 segundos. Três pausas por equipe. Use /unpause para continuar.',
     'customRoom.fadeToBlack': 'Tela preta ao morrer',
     'customRoom.fadeToBlackHint':
       'Jogadores mortos veem a tela preta até a próxima rodada e não podem assistir nem avisar os colegas.',
@@ -517,7 +541,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.roundTimeHint': '0.1–60 minutos. Desative para usar o padrão do modo e mapa.',
     'customRoom.customFreezeTime': 'Tempo de congelamento personalizado',
     'customRoom.freezeTime': 'Tempo de congelamento (segundos)',
-    'customRoom.freezeTimeHint': '0–20 segundos antes de cada rodada começar. Desative para usar o padrão do modo.',
+    'customRoom.freezeTimeHint':
+      '0–20 segundos antes de cada rodada começar. Desative para usar o padrão do modo.',
     'customRoom.moneyHint': 'Padrão: $800. Máximo: $16.000.',
     'customRoom.settings': 'Configurações da sala',
     'customRoom.description': 'Salve as alterações antes de verificar se todos estão prontos.',
@@ -575,6 +600,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Você precisa de {{amount}} para jogar nesta sala. Saldo: {{balance}}.'
   },
   ja: {
+    'customRoom.chooseBetForFormat':
+      'この形式でプレイするには下でベットを選んでください。ベットなしはRace to 5です。',
     'customRoom.raceToFiveNeedsBet':
       'Race to 30とMR12にはベットが必要です。Race to 5はベットなしでプレイします。',
     'customRoom.saving': 'ルーム設定を保存中…',
@@ -583,7 +610,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.legacyModeHint':
       'CS 1.6のカスタムゲーム専用です。速度制限なしの手動バニーホップ、Legacyの武器挙動など旧Legacyルールを有効にします。初期設定はオフです。本物のCS 1.3のルールは変更しません。',
     'customRoom.technicalTimeouts': 'テクニカルタイムアウト',
-    'customRoom.technicalTimeoutHint': '切断時または /pause で次のラウンドを最大60秒待機します。各チーム3回まで。/unpause で再開できます。',
+    'customRoom.technicalTimeoutHint':
+      '切断時または /pause で次のラウンドを最大60秒待機します。各チーム3回まで。/unpause で再開できます。',
     'customRoom.fadeToBlack': '死亡時に暗転',
     'customRoom.fadeToBlackHint':
       '死亡したプレイヤーは次のラウンドまで画面が暗転し、観戦や味方への報告ができません。',
@@ -599,7 +627,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.roundTimeHint': '0.1～60分。オフにするとモードとマップの既定値を使用します。',
     'customRoom.customFreezeTime': 'フリーズタイムを変更',
     'customRoom.freezeTime': 'フリーズタイム（秒）',
-    'customRoom.freezeTimeHint': '各ラウンド開始前の0～20秒。オフにするとモードの既定値を使用します。',
+    'customRoom.freezeTimeHint':
+      '各ラウンド開始前の0～20秒。オフにするとモードの既定値を使用します。',
     'customRoom.moneyHint': '初期値：$800。上限：$16,000。',
     'customRoom.settings': 'ルーム設定',
     'customRoom.description': '準備確認を始める前に変更を保存してください。',

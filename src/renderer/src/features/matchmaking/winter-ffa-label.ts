@@ -87,6 +87,20 @@ export function betRuleChoice(
   return choice === 'cs13_3v3_race5' ? 'cs13_3v3_race30' : choice
 }
 
+/**
+ * The owner picked a format that needs a bet and has not chosen one yet. The
+ * room keeps showing that format, and cannot be saved, until a bet is chosen;
+ * "No bet" goes back to race to 5.
+ */
+export function waitsForBet(
+  choice: RoomModeChoice,
+  raceToFiveIsNoBet: boolean,
+  hasBet: boolean,
+  picked: boolean
+): boolean {
+  return picked && !hasBet && needsBet(choice, raceToFiveIsNoBet)
+}
+
 export function customModeLabel(choice: RoomModeChoice) {
   return choice === 'winter_ffa'
     ? 'warmup.tab'
