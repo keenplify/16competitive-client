@@ -687,24 +687,43 @@ fn choose_installation(game: &str) -> Result<(PathBuf, PathBuf, String), String>
     Ok(installation)
 }
 
+/// How long one attempt may wait for the connection to open. A healthy one opens in well
+/// under a second, so a longer wait only delays the next attempt.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
+/// A router that shares several internet lines can send one connection down a line that
+/// cannot reach the service while the next one gets through, so each attempt is a new chance.
+const CONNECT_ATTEMPTS: u32 = 4;
+
+/// Runs `request` again while its connection never opened, and reports how many attempts
+/// were made. Nothing was sent in that case, so this is safe for a single-use link too.
+// The error type is ureq's.
+#[allow(clippy::result_large_err)]
+fn with_connect_retries<T>(mut request: impl FnMut() -> Result<T, ureq::Error>) -> (Result<T, ureq::Error>, u32) {
+    let mut attempts = 1;
+    loop {
+        match request() {
+            Err(ureq::Error::Transport(transport))
+                if attempts < CONNECT_ATTEMPTS && network_failure::nothing_sent(&transport) =>
+            {
+                attempts += 1;
+                std::thread::sleep(Duration::from_millis(500));
+            }
+            result => return (result, attempts),
+        }
+    }
+}
+
 fn session(api: &str, handoff: &str) -> Result<session_authorization::HelperToken, String> {
     let agent = crate::tls::agent_builder()
         .redirects(0)
+        .timeout_connect(CONNECT_TIMEOUT)
         .timeout(Duration::from_secs(10))
         .build();
     let request = || agent.post(&format!("{api}/auth/web-handoff/consume"))
         .send_json(serde_json::json!({ "token": handoff, "clientKind": "rust", "clientVersion": helper_fingerprint(), "pguardProtocol": 1 }));
     // The link is single-use, so retry only a request that never left the PC.
     let started = std::time::Instant::now();
-    let mut attempts = 1;
-    let result = match request() {
-        Err(ureq::Error::Transport(transport)) if network_failure::nothing_sent(&transport) => {
-            std::thread::sleep(Duration::from_secs(1));
-            attempts = 2;
-            request()
-        }
-        result => result,
-    };
+    let (result, attempts) = with_connect_retries(request);
     let mut outcome = serde_json::json!({"attempts": attempts, "elapsedMs": started.elapsed().as_millis() as u64});
     match &result {
         Ok(_) => outcome["outcome"] = "ok".into(),
@@ -755,6 +774,7 @@ mod philippines_lan;
 fn connection(api: &str, token: &str, match_id: &str) -> Result<Connection, String> {
     let agent = crate::tls::agent_builder()
         .redirects(0)
+        .timeout_connect(CONNECT_TIMEOUT)
         .timeout(Duration::from_secs(10))
         .build();
     let request = || agent
@@ -763,8 +783,9 @@ fn connection(api: &str, token: &str, match_id: &str) -> Result<Connection, Stri
         ))
         .set("Authorization", &format!("Bearer {token}"))
         .call();
-    let response = match request() {
-        Err(error) if retryable_connection_error(&error) => request(),
+    // A connection that never opened has used its attempts; a busy or cut answer gets one more.
+    let response = match with_connect_retries(request).0 {
+        Err(error) if retryable_connection_error(&error) => with_connect_retries(request).0,
         result => result,
     }.map_err(|error| match error {
         ureq::Error::Status(404, _) => "MATCH_UNAVAILABLE",
@@ -781,7 +802,7 @@ fn connection(api: &str, token: &str, match_id: &str) -> Result<Connection, Stri
 
 fn retryable_connection_error(error: &ureq::Error) -> bool {
     match error {
-        ureq::Error::Transport(_) => true,
+        ureq::Error::Transport(transport) => !network_failure::nothing_sent(transport),
         ureq::Error::Status(status, _) => *status == 429 || *status >= 500,
     }
 }
@@ -1777,6 +1798,24 @@ mod launch_tests {
         let flags = super::launch_pattern().cs13.windows_flags.unwrap();
         assert!(super::won_video_flags(&flags, false).contains(&"-gl"));
         assert_eq!(super::won_video_flags(&flags, true), ["-nosierra"]);
+    }
+
+    #[test]
+    fn a_connection_that_never_opens_is_tried_four_times_and_an_answer_is_not() {
+        // Nothing listens on this port, so every attempt is refused before anything is sent.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let closed = format!("http://{}/", listener.local_addr().unwrap());
+        drop(listener);
+        let agent = ureq::AgentBuilder::new().timeout_connect(super::CONNECT_TIMEOUT).build();
+        let (result, attempts) = super::with_connect_retries(|| agent.get(&closed).call());
+        assert!(matches!(result, Err(ureq::Error::Transport(_))));
+        assert_eq!(attempts, super::CONNECT_ATTEMPTS);
+        let mut calls = 0;
+        let (result, attempts) = super::with_connect_retries(|| {
+            calls += 1;
+            Ok::<_, ureq::Error>(calls)
+        });
+        assert_eq!((result.unwrap(), attempts), (1, 1));
     }
 
     #[test]
