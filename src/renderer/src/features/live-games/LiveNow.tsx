@@ -28,10 +28,11 @@ export function LiveBadge({ className }: { className?: string }): JSX.Element {
 function LiveGameCard({ game }: { game: LiveGame }): JSX.Element {
   const { t } = useTranslation()
   const modeLabel = useProfileModeLabel()
-  const shot = useLiveGamesStore((state) => state.shots[game.id])
+  const card = useLiveGamesStore((state) => state.cards[game.id])
   const delaySeconds = useLiveGamesStore((state) => state.delaySeconds)
   const checkedAt = useLiveGamesStore((state) => state.checkedAt)
-  const picture = shot ?? localMapPreviews[game.map]
+  const picture = card?.picture ?? localMapPreviews[game.map]
+  const score = card?.score ?? null
   const started = game.startedAt ? Date.parse(game.startedAt) : NaN
   const minutes = Number.isFinite(started)
     ? Math.max(0, Math.round((checkedAt - started) / 60_000))
@@ -53,7 +54,19 @@ function LiveGameCard({ game }: { game: LiveGame }): JSX.Element {
       </div>
       <div className="flex items-center justify-between gap-2 px-2.5 pt-2">
         <span className="truncate text-sm font-semibold text-white">{game.map}</span>
-        <span className="shrink-0 text-[11px] text-neutral-400">{regionLabel(game.region)}</span>
+        {/* Always the same width, so the score arriving moves nothing. */}
+        <span
+          className="w-14 shrink-0 text-right text-sm font-semibold tabular-nums"
+          aria-label={score ? t('live.score', { ct: score.ct, t: score.t }) : undefined}
+        >
+          {score && (
+            <>
+              <span className="text-sky-300">{score.ct}</span>
+              <span className="px-1 text-neutral-500">:</span>
+              <span className="text-amber-300">{score.t}</span>
+            </>
+          )}
+        </span>
       </div>
       <div className="flex items-center justify-between gap-2 px-2.5 pt-0.5 pb-2 text-[11px] text-neutral-400">
         <span className="truncate">
@@ -63,7 +76,8 @@ function LiveGameCard({ game }: { game: LiveGame }): JSX.Element {
           )}
         </span>
         <span className="shrink-0 tabular-nums">
-          {minutes === null ? '' : t('live.started', { minutes })}
+          {regionLabel(game.region)}
+          {minutes === null ? '' : ` · ${t('live.started', { minutes })}`}
         </span>
       </div>
     </button>

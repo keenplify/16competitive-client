@@ -1,4 +1,10 @@
-import { liveWatchGames, liveWatchPart } from './live-watch'
+import {
+  liveWatchGames,
+  liveWatchPart,
+  liveWatchSendShot,
+  liveWatchShot,
+  liveWatchStatus
+} from './live-watch'
 import { LIVE_WATCH_CHANNELS } from '../shared/live-watch'
 import { accountGoldsrcCvars } from './game/goldsrc-cvars'
 import { CASE_CHANNELS } from '../shared/cases'
@@ -1224,6 +1230,11 @@ app.whenReady().then(async () => {
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.demo, (_, matchId: unknown) => replayViewerDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.savedMatches, () => replayViewerSavedMatches())
   ipcMain.handle(LIVE_WATCH_CHANNELS.games, () => liveWatchGames())
+  ipcMain.handle(LIVE_WATCH_CHANNELS.status, (_, game: unknown) => liveWatchStatus(game))
+  ipcMain.handle(LIVE_WATCH_CHANNELS.shot, (_, game: unknown) => liveWatchShot(game))
+  ipcMain.handle(LIVE_WATCH_CHANNELS.sendShot, (_, game: unknown, picture: unknown) =>
+    liveWatchSendShot(game, picture)
+  )
   ipcMain.handle(LIVE_WATCH_CHANNELS.part, (_, game: unknown, kind: unknown, from: unknown) =>
     liveWatchPart(game, kind, from)
   )

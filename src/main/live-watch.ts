@@ -5,11 +5,15 @@ import { API_BASE_URL } from './config'
 import { getMatchmakingNodes } from './matchmaking-regions'
 import {
   MAX_LIVE_PART_BYTES,
+  MAX_LIVE_SHOT_BYTES,
   liveFeedPartUrl,
+  liveFeedUrl,
+  parseLiveGameStatus,
   parseLiveGame,
   parseLiveGames,
   readLiveFeedPart,
   type LiveFeedPart,
+  type LiveGameStatus,
   type LiveGameList
 } from '../shared/live-watch'
 
@@ -52,4 +56,60 @@ export async function liveWatchPart(
     signal: AbortSignal.timeout(30000)
   })
   return readLiveFeedPart(response, MAX_LIVE_PART_BYTES)
+}
+
+/** A request to the node that records the game, about its card. */
+async function cardRequest(
+  game: unknown,
+  leaf: 'status' | 'shot',
+  init: RequestInit = {}
+): Promise<Response> {
+  const parsed = parseLiveGame(game)
+  if (!parsed) throw new Error('LIVE_WATCH_UNAVAILABLE')
+  const origins = new Set(
+    (await getMatchmakingNodes()).map((node) => new URL(node.publicApiUrl).origin)
+  )
+  const url = liveFeedUrl(parsed, leaf, new URL(API_BASE_URL).origin, (origin) =>
+    origins.has(origin)
+  )
+  return fetch(url, {
+    ...init,
+    headers: { ...init.headers, authorization: `Bearer ${bearer()}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000)
+  })
+}
+
+export async function liveWatchStatus(game: unknown): Promise<LiveGameStatus | null> {
+  const response = await cardRequest(game, 'status')
+  if (!response.ok) {
+    await response.body?.cancel()
+    return null
+  }
+  return parseLiveGameStatus(await response.json())
+}
+
+export async function liveWatchShot(game: unknown): Promise<ArrayBuffer | null> {
+  const response = await cardRequest(game, 'shot')
+  if (!response.ok) {
+    await response.body?.cancel()
+    return null
+  }
+  const bytes = await response.arrayBuffer()
+  return bytes.byteLength > 0 && bytes.byteLength <= MAX_LIVE_SHOT_BYTES ? bytes : null
+}
+
+export async function liveWatchSendShot(game: unknown, picture: unknown): Promise<void> {
+  if (
+    !(picture instanceof ArrayBuffer) ||
+    picture.byteLength === 0 ||
+    picture.byteLength > MAX_LIVE_SHOT_BYTES
+  )
+    throw new Error('LIVE_WATCH_UNAVAILABLE')
+  const response = await cardRequest(game, 'shot', {
+    method: 'POST',
+    headers: { 'content-type': 'image/webp' },
+    body: picture
+  })
+  await response.body?.cancel()
 }

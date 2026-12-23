@@ -4,7 +4,10 @@
 
 export const LIVE_WATCH_CHANNELS = {
   games: 'live-watch:games',
-  part: 'live-watch:part'
+  part: 'live-watch:part',
+  status: 'live-watch:status',
+  shot: 'live-watch:shot',
+  sendShot: 'live-watch:send-shot'
 } as const
 
 export interface LiveGame {
@@ -47,6 +50,40 @@ export interface LiveWatchApi {
    * has ended. Rejects with LIVE_WATCH_UNAVAILABLE when it cannot be watched.
    */
   part(game: LiveGame, kind: LiveFeedKind, from: number): Promise<LiveFeedPart | null>
+  /** What a game's card shows; null when the service has nothing for it. */
+  status(game: LiveGame): Promise<LiveGameStatus | null>
+  /** The picture a viewer last shared of the game (WebP), or null. */
+  shot(game: LiveGame): Promise<ArrayBuffer | null>
+  /**
+   * Shares this device's own frame of a game it is watching (WebP), for the
+   * cards of everyone else. The service keeps it for a short while.
+   */
+  sendShot(game: LiveGame, picture: ArrayBuffer): Promise<void>
+}
+
+export interface LiveGameStatus {
+  /** The score as the delayed feed has it, or null when unknown. */
+  score: { ct: number; t: number; round: number } | null
+  /** Changes when a viewer shared a newer picture; null when there is none. */
+  shotAt: number | null
+}
+
+/** The largest picture a viewer may share. */
+export const MAX_LIVE_SHOT_BYTES = 96 * 1024
+
+export function parseLiveGameStatus(value: unknown): LiveGameStatus | null {
+  if (!object(value)) return null
+  const whole = (entry: unknown): entry is number =>
+    typeof entry === 'number' && Number.isInteger(entry) && entry >= 0 && entry <= 999
+  const score =
+    object(value.score) && whole(value.score.ct) && whole(value.score.t) && whole(value.score.round)
+      ? { ct: value.score.ct, t: value.score.t, round: value.score.round }
+      : null
+  const shotAt =
+    typeof value.shotAt === 'number' && Number.isSafeInteger(value.shotAt) && value.shotAt > 0
+      ? value.shotAt
+      : null
+  return { score, shotAt }
 }
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
@@ -98,9 +135,22 @@ export function liveFeedPartUrl(
   apiOrigin: string,
   trustedOrigin: (origin: string) => boolean
 ): URL {
-  if (!UUID.test(game.id) || (kind !== 'demo' && kind !== 'hud'))
-    throw new Error('LIVE_WATCH_UNAVAILABLE')
+  if (kind !== 'demo' && kind !== 'hud') throw new Error('LIVE_WATCH_UNAVAILABLE')
   if (!Number.isSafeInteger(from) || from < 0) throw new Error('LIVE_WATCH_UNAVAILABLE')
+  const part = liveFeedUrl(game, kind, apiOrigin, trustedOrigin)
+  part.searchParams.set('from', String(from))
+  return part
+}
+
+/** The address of a game's card status or shared picture, under the same rules. */
+export function liveFeedUrl(
+  game: Pick<LiveGame, 'id' | 'feedUrl'>,
+  leaf: LiveFeedKind | 'status' | 'shot',
+  apiOrigin: string,
+  trustedOrigin: (origin: string) => boolean
+): URL {
+  if (!UUID.test(game.id) || !['demo', 'hud', 'status', 'shot'].includes(leaf))
+    throw new Error('LIVE_WATCH_UNAVAILABLE')
   let url: URL
   try {
     url = new URL(game.feedUrl)
@@ -117,9 +167,7 @@ export function liveFeedPartUrl(
     (url.protocol !== 'https:' && url.origin !== apiOrigin)
   )
     throw new Error('LIVE_WATCH_UNAVAILABLE')
-  const part = new URL(`${url.pathname}/${kind}`, url.origin)
-  part.searchParams.set('from', String(from))
-  return part
+  return new URL(`${url.pathname}/${leaf}`, url.origin)
 }
 
 /** Reads the answer to a part request. Null means the match has ended. */

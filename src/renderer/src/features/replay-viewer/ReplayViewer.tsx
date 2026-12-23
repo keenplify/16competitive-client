@@ -212,14 +212,28 @@ export function ReplayViewer(): JSX.Element | null {
         small.height = 270
         small.getContext('2d')?.drawImage(canvas, 0, 0, small.width, small.height)
         useLiveGamesStore.getState().setShot(liveId, small.toDataURL('image/webp', 0.7))
+        // The same frame goes to the service for a short while, for everyone else's card.
+        const game = useReplayViewerStore.getState().live?.game
+        if (game)
+          small.toBlob(
+            (blob) =>
+              void blob
+                ?.arrayBuffer()
+                .then((picture) => window.api.liveWatch.sendShot(game, picture))
+                .catch(() => undefined),
+            'image/webp',
+            0.6
+          )
       } catch {
         // The card then keeps its map picture.
       }
     }
+    // A first frame soon after the picture is up, then a fresh one now and then.
+    const first = window.setTimeout(keep, 4000)
     const timer = window.setInterval(keep, 20_000)
     return () => {
+      window.clearTimeout(first)
       window.clearInterval(timer)
-      keep()
     }
   }, [liveId, state.status, state.version])
 
@@ -248,12 +262,14 @@ export function ReplayViewer(): JSX.Element | null {
     const down = (event: globalThis.KeyboardEvent): void => {
       // 1–3 pick a camera, V goes to the next one and H switches the spectator HUD.
       const digit = /^Digit([1-3])$/.exec(event.code)
-      const viewKey = digit || event.code === 'KeyV' || event.code === 'KeyH'
+      // Tab is the game's own scoreboard key; here it switches the same view as H.
+      const hudKey = event.code === 'KeyH' || (event.code === 'Tab' && !event.shiftKey)
+      const viewKey = digit || event.code === 'KeyV' || hudKey
       if (viewKey && !event.altKey && !event.ctrlKey && !event.metaKey && !typing(event.target)) {
         event.preventDefault()
         if (event.repeat) return
         const store = useReplayViewerStore.getState()
-        if (event.code === 'KeyH') store.setSpectator(!store.spectator)
+        if (hudKey) store.setSpectator(!store.spectator)
         else {
           store.setCamera(
             digit

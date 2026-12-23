@@ -1,6 +1,10 @@
 import {
   MAX_LIVE_PART_BYTES,
+  MAX_LIVE_SHOT_BYTES,
   liveFeedPartUrl,
+  liveFeedUrl,
+  parseLiveGameStatus,
+  type LiveGame,
   parseLiveGame,
   parseLiveGames,
   readLiveFeedPart
@@ -260,6 +264,28 @@ const browserSettings = (): GameSettings => {
     clientType: 'steam',
     platform: 'other'
   }
+}
+
+/** A request to the node that records a live game, about its card. */
+const liveCardRequest = (
+  game: LiveGame,
+  leaf: 'status' | 'shot',
+  init: RequestInit = {}
+): Promise<Response> => {
+  const parsed = parseLiveGame(game)
+  if (!parsed) throw new Error('LIVE_WATCH_UNAVAILABLE')
+  return fetch(
+    liveFeedUrl(parsed, leaf, currentApiOrigin(), (origin) =>
+      Boolean(allowedHelperApiOrigin(origin))
+    ),
+    {
+      ...init,
+      headers: authenticatedHeaders(init.headers),
+      credentials: 'omit',
+      redirect: 'error',
+      signal: AbortSignal.timeout(15_000)
+    }
+  )
 }
 
 const authenticatedGet = <T>(path: string): Promise<T> =>
@@ -1524,6 +1550,24 @@ const api: Window['api'] = {
         }),
         MAX_LIVE_PART_BYTES
       )
+    },
+    async status(game) {
+      const response = await liveCardRequest(game, 'status')
+      return response.ok ? parseLiveGameStatus(await response.json()) : null
+    },
+    async shot(game) {
+      const response = await liveCardRequest(game, 'shot')
+      if (!response.ok) return null
+      const bytes = await response.arrayBuffer()
+      return bytes.byteLength > 0 && bytes.byteLength <= MAX_LIVE_SHOT_BYTES ? bytes : null
+    },
+    async sendShot(game, picture) {
+      if (picture.byteLength === 0 || picture.byteLength > MAX_LIVE_SHOT_BYTES) return
+      await liveCardRequest(game, 'shot', {
+        method: 'POST',
+        headers: { 'content-type': 'image/webp' },
+        body: picture
+      })
     }
   },
   replayViewer: {
