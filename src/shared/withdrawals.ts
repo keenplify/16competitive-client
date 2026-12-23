@@ -22,6 +22,8 @@ export type WithdrawalAccount = {
 export type WithdrawalOptions = {
   enabled: boolean
   balancePCash: number
+  /** P-Cash backed by money the player paid; the rest of the balance can only be spent. */
+  withdrawablePCash: number
   pCashPerUsd: number
   channels: WithdrawalChannel[]
   account: WithdrawalAccount | null
@@ -52,6 +54,7 @@ export type WithdrawalResult = {
   payout: WithdrawalRequest
   account: WithdrawalAccount
   balancePCash: number
+  withdrawablePCash: number
 }
 
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
@@ -67,7 +70,8 @@ const safeInteger = (value: unknown, min: number, max: number): number => {
   return value
 }
 const text = (value: unknown, max: number): string => {
-  if (typeof value !== 'string' || value.length > max) throw new Error('INVALID_WITHDRAWAL_RESPONSE')
+  if (typeof value !== 'string' || value.length > max)
+    throw new Error('INVALID_WITHDRAWAL_RESPONSE')
   return value
 }
 const optionalText = (value: unknown): string | null => {
@@ -76,11 +80,17 @@ const optionalText = (value: unknown): string | null => {
   return value
 }
 export const validateWithdrawalId = (value: unknown): string => {
-  if (typeof value !== 'string' || !uuidPattern.test(value)) throw new Error('INVALID_WITHDRAWAL_REQUEST')
+  if (typeof value !== 'string' || !uuidPattern.test(value))
+    throw new Error('INVALID_WITHDRAWAL_REQUEST')
   return value
 }
 export const validateWithdrawalAmount = (value: unknown): number => {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 2_147_483_647)
+  if (
+    typeof value !== 'number' ||
+    !Number.isSafeInteger(value) ||
+    value < 1 ||
+    value > 2_147_483_647
+  )
     throw new Error('INVALID_WITHDRAWAL_AMOUNT')
   return value
 }
@@ -119,7 +129,11 @@ const parseField = (value: unknown): WithdrawalField => {
 const parseChannel = (value: unknown): WithdrawalChannel => {
   const channel = object(value)
   if (!Array.isArray(channel.fields)) throw new Error('INVALID_WITHDRAWAL_RESPONSE')
-  if (channel.iconDataUrl !== null && channel.iconDataUrl !== undefined && typeof channel.iconDataUrl !== 'string')
+  if (
+    channel.iconDataUrl !== null &&
+    channel.iconDataUrl !== undefined &&
+    typeof channel.iconDataUrl !== 'string'
+  )
     throw new Error('INVALID_WITHDRAWAL_RESPONSE')
   return {
     id: validateWithdrawalId(channel.id),
@@ -138,7 +152,8 @@ const parseAccount = (value: unknown): WithdrawalAccount => {
 }
 const parseRequest = (value: unknown): WithdrawalRequest => {
   const request = object(value)
-  if (!statuses.includes(request.status as WithdrawalStatus)) throw new Error('INVALID_WITHDRAWAL_RESPONSE')
+  if (!statuses.includes(request.status as WithdrawalStatus))
+    throw new Error('INVALID_WITHDRAWAL_RESPONSE')
   return {
     id: validateWithdrawalId(request.id),
     amountUsdCents: safeInteger(request.amountUsdCents, 1, 2_147_483_647),
@@ -151,15 +166,30 @@ const parseRequest = (value: unknown): WithdrawalRequest => {
     updatedAt: text(request.updatedAt, 64)
   }
 }
+/**
+ * The server decides how much can be withdrawn. A server that does not say (an older one)
+ * leaves the whole balance, and the amount is never more than the balance or below zero.
+ */
+const withdrawable = (value: unknown, balancePCash: number): number => {
+  const balance = Math.max(0, balancePCash)
+  return value === undefined || value === null
+    ? balance
+    : Math.min(balance, safeInteger(value, 0, 2_147_483_647))
+}
 export const parseWithdrawalOptions = (value: unknown): WithdrawalOptions => {
   const options = object(value)
   if (!Array.isArray(options.channels)) throw new Error('INVALID_WITHDRAWAL_RESPONSE')
+  const balancePCash = safeInteger(options.balancePCash, -2_147_483_648, 2_147_483_647)
   return {
     enabled: options.enabled === true,
-    balancePCash: safeInteger(options.balancePCash, -2_147_483_648, 2_147_483_647),
+    balancePCash,
+    withdrawablePCash: withdrawable(options.withdrawablePCash, balancePCash),
     pCashPerUsd: safeInteger(options.pCashPerUsd, 1, 1_000_000),
     channels: options.channels.map(parseChannel),
-    account: options.account === null || options.account === undefined ? null : parseAccount(options.account)
+    account:
+      options.account === null || options.account === undefined
+        ? null
+        : parseAccount(options.account)
   }
 }
 export const parseWithdrawalHistory = (value: unknown): WithdrawalRequest[] => {
@@ -169,9 +199,11 @@ export const parseWithdrawalHistory = (value: unknown): WithdrawalRequest[] => {
 }
 export const parseWithdrawalResult = (value: unknown): WithdrawalResult => {
   const data = object(value)
+  const balancePCash = safeInteger(data.balancePCash, -2_147_483_648, 2_147_483_647)
   return {
     payout: parseRequest(data.payout),
     account: parseAccount(data.account),
-    balancePCash: safeInteger(data.balancePCash, -2_147_483_648, 2_147_483_647)
+    balancePCash,
+    withdrawablePCash: withdrawable(data.withdrawablePCash, balancePCash)
   }
 }

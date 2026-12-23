@@ -252,6 +252,10 @@ function WithdrawForm({
       showError(t('withdraw.invalidAmount'))
       return
     }
+    if (options && value > options.withdrawablePCash) {
+      showError(t('withdraw.overLimit', { amount: number.format(options.withdrawablePCash) }))
+      return
+    }
     const missing = channel.fields.find((field) => field.required && !details[field.key]?.trim())
     if (missing) {
       showError(t('withdraw.fieldRequired', { field: missing.label }))
@@ -269,7 +273,12 @@ function WithdrawForm({
       setAmount('')
       setOptions((current) =>
         current
-          ? { ...current, balancePCash: result.balancePCash, account: result.account }
+          ? {
+              ...current,
+              balancePCash: result.balancePCash,
+              withdrawablePCash: result.withdrawablePCash,
+              account: result.account
+            }
           : current
       )
       void refreshHistory()
@@ -294,7 +303,7 @@ function WithdrawForm({
                 </h2>
                 {options && (
                   <p className="mt-1 text-sm tabular-nums text-emerald-200">
-                    {t('withdraw.balance')}: {number.format(options.balancePCash)} P-Cash
+                    {t('withdraw.canWithdraw')}: {number.format(options.withdrawablePCash)} P-Cash
                   </p>
                 )}
               </div>
@@ -388,6 +397,53 @@ function WithdrawForm({
                     }
                   />
                 ))}
+                <table
+                  id="withdraw-breakdown"
+                  className="w-full border border-white/10 text-left text-sm tabular-nums"
+                >
+                  <caption className="pb-2 text-left text-sm font-medium text-neutral-200">
+                    {t('withdraw.breakdown')}
+                  </caption>
+                  <tbody>
+                    <tr className="border-b border-white/10">
+                      <th scope="row" className="px-3 py-2 font-normal">
+                        <span className="block font-medium text-emerald-200">
+                          {t('withdraw.canWithdraw')}
+                        </span>
+                        <span className="block text-xs text-neutral-400">
+                          {t('withdraw.canWithdrawHelp')}
+                        </span>
+                      </th>
+                      <td className="px-3 py-2 text-right font-semibold whitespace-nowrap text-emerald-200">
+                        {number.format(options.withdrawablePCash)} P-Cash
+                      </td>
+                    </tr>
+                    <tr className="border-b border-white/10">
+                      <th scope="row" className="px-3 py-2 font-normal">
+                        <span className="block font-medium text-neutral-200">
+                          {t('withdraw.spendOnly')}
+                        </span>
+                        <span className="block text-xs text-neutral-400">
+                          {t('withdraw.spendOnlyHelp')}
+                        </span>
+                      </th>
+                      <td className="px-3 py-2 text-right whitespace-nowrap text-neutral-200">
+                        {number.format(
+                          Math.max(0, options.balancePCash) - options.withdrawablePCash
+                        )}{' '}
+                        P-Cash
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row" className="px-3 py-2 font-medium text-neutral-400">
+                        {t('withdraw.totalBalance')}
+                      </th>
+                      <td className="px-3 py-2 text-right whitespace-nowrap text-neutral-400">
+                        {number.format(options.balancePCash)} P-Cash
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
                 <div className="grid gap-2">
                   <label htmlFor="withdraw-amount" className="text-sm font-medium text-neutral-200">
                     {t('withdraw.amount')}
@@ -397,7 +453,7 @@ function WithdrawForm({
                       id="withdraw-amount"
                       type="number"
                       min={1}
-                      max={2_147_483_647}
+                      max={Math.max(1, options.withdrawablePCash)}
                       step={1}
                       inputMode="numeric"
                       required
@@ -410,8 +466,8 @@ function WithdrawForm({
                       type="button"
                       variant="secondary"
                       className="h-11 shrink-0 gap-2 px-3 text-emerald-300"
-                      disabled={busy || (options.balancePCash ?? 0) <= 0}
-                      onClick={() => setAmount(String(Math.max(0, options.balancePCash ?? 0)))}
+                      disabled={busy || options.withdrawablePCash <= 0}
+                      onClick={() => setAmount(String(options.withdrawablePCash))}
                     >
                       <ChevronsUp className="size-5" aria-hidden="true" />
                       {t('withdraw.all')}
