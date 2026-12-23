@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type JSX } from 'react'
 import {
   Clipboard,
   Captions,
@@ -160,6 +160,34 @@ export function ReplayViewer(): JSX.Element | null {
         }
         return
       }
+      // Arrows step and set the volume wherever the focus is; a list keeps its own arrows.
+      const time = player.state.position.time
+      const steps: Record<string, () => void> = {
+        KeyK: () => player.toggle(),
+        ArrowLeft: () => player.seek(time - SEEK_STEP),
+        ArrowRight: () => player.seek(time + SEEK_STEP),
+        ArrowUp: () => player.setVolume(player.state.volume + 0.1),
+        ArrowDown: () => player.setVolume(player.state.volume - 0.1),
+        KeyF: () => {
+          if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+          else void frame.current?.requestFullscreen().catch(() => undefined)
+        }
+      }
+      const step = steps[event.code]
+      if (
+        step &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !typing(event.target) &&
+        !(event.target instanceof HTMLSelectElement) &&
+        !(event.target instanceof HTMLInputElement)
+      ) {
+        event.preventDefault()
+        if (event.repeat && !event.code.startsWith('Arrow')) return
+        step()
+        return
+      }
       if (!plain(event)) return
       event.preventDefault()
       event.stopPropagation()
@@ -279,26 +307,6 @@ export function ReplayViewer(): JSX.Element | null {
     else void frame.current?.requestFullscreen().catch(() => undefined)
   }
 
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
-    if (!player || busy || event.altKey || event.ctrlKey || event.metaKey) return
-    if ((event.target as HTMLElement).closest('input, select, textarea')) return
-    // Space is handled for the whole window below.
-    if (event.code === 'Space') return
-    const time = player.state.position.time
-    const actions: Record<string, () => void> = {
-      KeyK: () => player.toggle(),
-      ArrowLeft: () => player.seek(time - SEEK_STEP),
-      ArrowRight: () => player.seek(time + SEEK_STEP),
-      ArrowUp: () => player.setVolume(player.state.volume + 0.1),
-      ArrowDown: () => player.setVolume(player.state.volume - 0.1),
-      KeyF: toggleFullscreen
-    }
-    const action = actions[event.code]
-    if (!action) return
-    event.preventDefault()
-    action()
-  }
-
   const loadingKey = state.status === 'demo' ? 'replay.loadingDemo' : 'replay.loadingMap'
   const hint = state.missingMap
     ? t('replay.mapMissing', { map: state.missingMap })
@@ -317,7 +325,7 @@ export function ReplayViewer(): JSX.Element | null {
       className="bg-black"
       contentClassName="flex h-full flex-col"
     >
-      <div className="flex h-full min-h-0 flex-col" onKeyDown={onKeyDown}>
+      <div className="flex h-full min-h-0 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-4">
           <Clapperboard className="size-5 shrink-0 text-amber-300" aria-hidden />
           <h2 className="truncate text-base font-semibold">{t('replay.title')}</h2>
