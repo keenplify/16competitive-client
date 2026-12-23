@@ -6398,3 +6398,21 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Navigation
 
 - Header clicks and page changes now return the home view to the top.
+
+## v2026.1224.1 — 2026-12-23
+
+### Play with Bots
+
+- Play with Bots is now a regular tab with the map pool.
+- Bot matches use the shared Match Found screen.
+
+### Web Settings
+
+- Updated the download name to pNextClient.
+- Added a link to the fork’s setup wizard.
+
+### Character Previews
+
+- Built-in characters now show close-up previews.
+- Added a 3D preview.
+- Removed the sticker rail from character previews.
