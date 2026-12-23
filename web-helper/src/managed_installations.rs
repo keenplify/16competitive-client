@@ -165,10 +165,26 @@ pub fn fetch(api: &str, token: &str) -> Result<Option<Policy>, String> {
     policy.validate()?;
     Ok(Some(policy))
 }
+const PARTNER_CS16_STARTER: &str = "OlagueRCStrike16.exe";
+
+/// A NextClient installation whose launcher was given the partner starter's name. That
+/// launcher forwards its arguments to `cstrike.exe` beside it, unlike the partner starter,
+/// so the helper starts the game itself and treats the folder as any other NextClient one.
+/// The three files are the ones the installation scan uses to recognize NextClient.
+pub fn next_client_game(executable: &Path, root: &Path, game: &str) -> Option<PathBuf> {
+    if !cfg!(windows) || game != "cs16"
+        || !executable.file_name().is_some_and(|n| n.eq_ignore_ascii_case(PARTNER_CS16_STARTER)) {
+        return None;
+    }
+    let engine = root.join("cstrike.exe");
+    (plain_file(&engine) && plain_file(&root.join("nitro_api2.dll"))
+        && plain_file(&root.join("cstrike/cl_dlls/client_mini.dll"))).then_some(engine)
+}
+
 #[cfg(windows)]
 pub fn wrapper_engine(executable: &Path, root: &Path, game: &str) -> Result<Option<PathBuf>, String> {
     // This partner bootstrap starts a sibling engine with its own argument list.
-    if game != "cs16" || !executable.file_name().is_some_and(|n| n.eq_ignore_ascii_case("OlagueRCStrike16.exe")) {
+    if game != "cs16" || !executable.file_name().is_some_and(|n| n.eq_ignore_ascii_case(PARTNER_CS16_STARTER)) {
         return Ok(None);
     }
     let engine = root.join("hl.exe");
@@ -188,7 +204,8 @@ pub fn legacy_engine(executable: &Path, root: &Path, game: &str) -> Option<PathB
 
 pub fn choose(api: &str, token: &str, game: &str) -> Result<(PathBuf, PathBuf, String), String> {
     if let Some(policy) = fetch(api, token)? {
-        let found = policy.resolve(game)?;
+        let mut found = policy.resolve(game)?;
+        if let Some(engine) = next_client_game(&found.1, &found.0, game) { found.1 = engine; }
         // The compatibility runtime consumes this preference immediately before launch.
         let mut prefs = settings_bridge::load()?;
         if game == "cs13" {
@@ -210,6 +227,31 @@ mod tests {
         for name in ["hl.exe", "OlagueRCS13.exe", "OlagueR CS16.EXE"] { assert!(valid_executable(name, false), "{name}"); }
         for name in ["auto", "../hl.exe", "sub/hl.exe", "C:\\hl.exe", "hl.exe -game cstrike", "hl.exe:stream", "CON.exe", "cmd.exe", "powershell.exe", "hl.exe ", "hl.bat"] { assert!(!valid_executable(name, false), "{name}"); }
         assert!(valid_executable("auto", true));
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn next_client_under_the_partner_starter_name_starts_its_own_game() {
+        let folder = std::env::temp_dir().join(format!("managed-nextclient-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(folder.join("cstrike/cl_dlls")).unwrap();
+        let root = folder.canonicalize().unwrap();
+        let starter = root.join("olaguercstrike16.EXE");
+        fs::write(&starter, b"fixture").unwrap();
+        fs::write(root.join("hl.exe"), b"fixture").unwrap();
+        // The partner's own installation: the starter hands over to hl.exe.
+        assert!(next_client_game(&starter, &root, "cs16").is_none());
+        assert_eq!(wrapper_engine(&starter, &root, "cs16").unwrap(), Some(root.join("hl.exe")));
+        for file in ["cstrike.exe", "nitro_api2.dll"] {
+            fs::write(root.join(file), b"fixture").unwrap();
+            assert!(next_client_game(&starter, &root, "cs16").is_none(), "{file}");
+        }
+        fs::write(root.join("cstrike/cl_dlls/client_mini.dll"), b"fixture").unwrap();
+        let game = next_client_game(&starter, &root, "cs16").unwrap();
+        assert_eq!(game, root.join("cstrike.exe"));
+        assert_eq!(wrapper_engine(&game, &root, "cs16").unwrap(), None);
+        assert!(next_client_game(&starter, &root, "cs13").is_none());
+        assert!(next_client_game(&root.join("hl.exe"), &root, "cs16").is_none());
+        fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]
