@@ -142,6 +142,18 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
       data-page-scroll="lobby"
       className="fixed inset-0 z-0 flex min-h-screen flex-col overflow-y-auto pt-16 sm:pt-20"
     >
+      {/* On the home view the background belongs to the scene: it is one
+          screen tall and scrolls away with it, leaving the list on black. The
+          other pages keep the page's own fixed background (see LobbyPage). */}
+      {showFallback && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-screen overflow-hidden bg-neutral-950 bg-cover bg-center"
+          style={{ backgroundImage: `url(${dustBackground})` }}
+          aria-hidden="true"
+        >
+          <PartnerBackground className="absolute" />
+        </div>
+      )}
       {/* Never shorter than the window below the menu, so the list under it starts off screen. */}
       <div className="relative flex min-h-[calc(100vh-4rem)] flex-1 shrink-0 sm:min-h-[calc(100vh-5rem)]">
         {!communityOnly && railEnabled && <LobbyNewsPanel className="absolute top-0 left-0 z-10 h-full" />}
@@ -526,9 +538,10 @@ export function LobbyPage(): JSX.Element {
   return (
     <main
       className="relative min-h-screen bg-neutral-950 bg-cover bg-center bg-fixed text-white"
-      style={{ backgroundImage: `url(${dustBackground})` }}
+      // The home view draws the background inside its own scrolling scene.
+      style={page === 'lobby' ? undefined : { backgroundImage: `url(${dustBackground})` }}
     >
-      <PartnerBackground />
+      {page !== 'lobby' && <PartnerBackground />}
       <LobbyScene player={player} party={party} />
       {page === 'lobby' && !completedMatch && pendingSurvey && !surveyDeferred && (
         <MatchSurveyPrompt

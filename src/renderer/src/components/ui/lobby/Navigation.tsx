@@ -11,7 +11,7 @@ import type { DailyQuestSnapshot } from '../../../../../shared/daily-quests'
 import { useMatchmakingStore } from '../../../features/matchmaking/matchmaking.store'
 import { displayedPlayWindowNode } from '../../../features/matchmaking/play-window-node'
 import { PlayWindowStatus } from '../../../features/matchmaking/PlayWindowStatus'
-import { useHeaderScrolled } from './useHeaderScrolled'
+import { useHeaderPastFirstScreen, useHeaderScrolled } from './useHeaderScrolled'
 import { useCommunitiesStore } from '../../../features/communities/communities.store'
 import { usePartnerBrandingStore } from '../../../features/partner-branding/partner-branding.store'
 
@@ -58,6 +58,9 @@ export function LobbyNavigation({
 }: LobbyNavigationProps): JSX.Element {
   const { t } = useTranslation()
   const scrolled = useHeaderScrolled(activePage)
+  // On the home view the games list sits under the scene: once it fills the
+  // screen the header is plain black, not the scene showing through.
+  const solid = useHeaderPastFirstScreen(activePage) && activePage === 'lobby'
   const canReview = useAdminDemosStore((state) => state.allowed)
   const scopedName = usePartnerBrandingStore(state => state.branding?.communityBrandOnly ? state.branding.communityName : null)
   const communityName = useCommunitiesStore((state) => state.currentCommunity?.name)
@@ -91,13 +94,20 @@ export function LobbyNavigation({
         aria-hidden="true"
         className={twMerge(
           'pointer-events-none absolute inset-0 transition-opacity duration-150 motion-reduce:transition-none',
-          scrolled ? 'opacity-100' : 'opacity-0',
+          scrolled && !solid ? 'opacity-100' : 'opacity-0',
           'lobby-header-scroll-shade'
         )}
         style={{
           backgroundImage:
             'linear-gradient(to bottom, var(--partner-primary, var(--color-sky-950)) 0%, transparent 100%)'
         }}
+      />
+      <span
+        aria-hidden="true"
+        className={twMerge(
+          'pointer-events-none absolute inset-0 bg-neutral-950 transition-opacity duration-150 motion-reduce:transition-none',
+          solid ? 'opacity-100' : 'opacity-0'
+        )}
       />
       <div className="pointer-events-auto relative z-10 flex items-center gap-1.5 p-1.5">
         <IconButton
