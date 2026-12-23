@@ -48,6 +48,11 @@ interface LiveFeed {
   hudBytes: number
   decoder: TextDecoder
   final: boolean
+  /** How far the recording may be read right now, in bytes. */
+  available: number
+  /** True until the first time everything on offer has been loaded. */
+  catchingUp: boolean
+  delaySeconds: number
   timer: number
 }
 let liveFeed: LiveFeed | null = null
@@ -63,17 +68,18 @@ const stopLive = (): void => {
  */
 async function pullLive(feed: LiveFeed): Promise<'grew' | 'idle' | 'ended' | 'restart'> {
   const api = window.api.liveWatch
+  // One piece at a time, so the track shows the match filling in while a long one loads.
   let grew = false
-  for (;;) {
-    const part = await api.part(feed.game, 'demo', feed.session.byteLength)
-    if (liveFeed !== feed) return 'idle'
-    if (!part) return 'ended'
-    if (part.file && feed.file && part.file !== feed.file) return 'restart'
-    if (part.file) feed.file = part.file
-    if (part.bytes.byteLength > 0 && feed.session.append(new Uint8Array(part.bytes))) grew = true
-    feed.final = part.final && feed.session.byteLength >= part.available
-    if (part.bytes.byteLength === 0 || feed.session.byteLength >= part.available) break
-  }
+  const part = await api.part(feed.game, 'demo', feed.session.byteLength)
+  if (liveFeed !== feed) return 'idle'
+  if (!part) return 'ended'
+  if (part.file && feed.file && part.file !== feed.file) return 'restart'
+  if (part.file) feed.file = part.file
+  if (part.bytes.byteLength > 0 && feed.session.append(new Uint8Array(part.bytes))) grew = true
+  feed.available = Math.max(part.available, feed.session.byteLength)
+  feed.final = part.final && feed.session.byteLength >= part.available
+  // More is waiting: the money log can wait until the recording has caught up.
+  if (liveBehind(feed)) return grew ? 'grew' : 'idle'
   // Money and armor; the match plays without them.
   for (;;) {
     const part = await api.part(feed.game, 'hud', feed.hudBytes).catch(() => null)
@@ -83,6 +89,20 @@ async function pullLive(feed: LiveFeed): Promise<'grew' | 'idle' | 'ended' | 're
     if (feed.hudBytes >= part.available) break
   }
   return grew ? 'grew' : feed.final ? 'ended' : 'idle'
+}
+
+const liveBehind = (feed: LiveFeed): boolean => feed.session.byteLength < feed.available
+
+/**
+ * Seconds of the match that exist but are not loaded: what is still
+ * downloading, by the recording's size so far, and the minutes every viewer
+ * is kept behind the players.
+ */
+const livePending = (feed: LiveFeed): number => {
+  const loaded = feed.session.byteLength
+  const downloading =
+    loaded > 0 ? (feed.session.length * Math.max(0, feed.available - loaded)) / loaded : 0
+  return downloading + (feed.final ? 0 : feed.delaySeconds)
 }
 
 /** Whole rows of the money log so far; the last one may still be arriving. */
@@ -345,7 +365,8 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   const current = player
   timeline = new TimelineView(
     timelineWithFlags(created, language),
-    (demoTime) => current.seekMatch(demoTime),
+    // A click on the part of a live match not loaded yet goes to its newest loaded moment.
+    (demoTime) => current.seekMatch(Math.min(demoTime, created.matchLength)),
     (section) => current.setSection(section),
     created.killIcons,
     reelText(language)
@@ -515,6 +536,9 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       hudBytes: 0,
       decoder: new TextDecoder(),
       final: false,
+      available: 0,
+      catchingUp: true,
+      delaySeconds,
       timer: 0
     }
     liveFeed = feed
@@ -535,11 +559,12 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
           reelRoster(feed.session.matchEvents).length > 0
         if (playable) break
         if (result === 'ended' || Date.now() > deadline) throw new Error('LIVE_WATCH_UNAVAILABLE')
-        if (result === 'idle') await wait(LIVE_POLL_MS)
+        if (result === 'idle' && !liveBehind(feed)) await wait(LIVE_POLL_MS)
       }
       loaded = { demo: new ArrayBuffer(0), hud: feed.hud || null, names: [], live: feed.session }
       if (!(await show(run, null, set))) return toast.dismiss(pending)
       settle('success', 'live.watching')
+      timeline?.setPending(livePending(feed))
       get().goLive()
     } catch (error) {
       if (run !== loadRun) return toast.dismiss(pending)
@@ -560,15 +585,23 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
         set({ players: reel.roster })
         player.grew()
       }
+      timeline?.setPending(livePending(feed))
+      // A long match loads in pieces: once it is all here, go to the newest moment.
+      if (feed.catchingUp && !liveBehind(feed)) {
+        feed.catchingUp = false
+        if (result !== 'ended') get().goLive()
+      }
       if (result === 'ended') {
+        feed.final = true
+        timeline?.setPending(0)
         set((state) => ({ live: state.live && { ...state.live, ended: true } }))
         // Nothing more will come: playback that was waiting stops there.
         if (player?.state.waiting) player.pause()
         return
       }
-      feed.timer = window.setTimeout(() => void tick(), LIVE_POLL_MS)
+      feed.timer = window.setTimeout(() => void tick(), liveBehind(feed) ? 0 : LIVE_POLL_MS)
     }
-    feed.timer = window.setTimeout(() => void tick(), LIVE_POLL_MS)
+    feed.timer = window.setTimeout(() => void tick(), liveBehind(feed) ? 0 : LIVE_POLL_MS)
   },
 
   open: async (matchId, names = [], recordingId, reports = []) => {
