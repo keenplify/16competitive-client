@@ -246,11 +246,13 @@ pub(crate) fn web_retry_allowed(frame: &serde_json::Value) -> bool {
 pub(crate) fn request_web_join(api: &str, token: &str, match_id: &str) -> Result<(), String> {
     // The failed attempt has returned: its workers and ownership guards are gone.
     // Never put the helper login token or game credentials in process arguments.
-    let response: serde_json::Value = crate::tls::agent_builder().redirects(0)
-        .timeout(Duration::from_secs(10)).build()
+    // A connection that never opens is tried again: nothing was sent, so no handoff was issued.
+    let agent = crate::tls::agent_builder().redirects(0)
+        .timeout_connect(CONNECT_TIMEOUT).timeout(Duration::from_secs(10)).build();
+    let response: serde_json::Value = with_connect_retries(|| agent
         .post(&format!("{api}/auth/web-handoff"))
         .set("Authorization", &format!("Bearer {token}"))
-        .call().map_err(|_| "ADMIN_RESTART_FAILED")?
+        .call()).0.map_err(|_| "ADMIN_RESTART_FAILED")?
         .into_json().map_err(|_| "ADMIN_RESTART_FAILED")?;
     let handoff = response["token"].as_str().ok_or("ADMIN_RESTART_FAILED")?;
     let mut link = url::Url::parse(&format!("competitive16-helper://join/{match_id}"))
