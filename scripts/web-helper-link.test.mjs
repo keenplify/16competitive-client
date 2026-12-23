@@ -64,7 +64,8 @@ test('desktop web links carry only bounded handoff, match and regional API field
 test('PH browser creates setup and match links on both HTTPS ports', () => {
   for (const origin of [
     'https://16competitive.olaguergeyming.com',
-    'https://16competitive.olaguergeyming.com:2280'
+    'https://16competitive.olaguergeyming.com:2280',
+    'https://ph.16competitive.papamo.dev'
   ]) {
     const setup = {
       apiOrigin: origin,
