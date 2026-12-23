@@ -8,14 +8,6 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strike closed. Reconnect to continue the match.',
     'activity.playBotsHint':
       'Fill empty slots with bots so you can play even when alone. Solo bot matches use half the normal MMR gain or loss.',
-    'activity.playBotsStartsSearch': 'Starts a search and asks for a bot match.',
-    'activity.botReady.title': 'Your bot match is ready',
-    'activity.botReady.details':
-      'Accept to start a match with bots. Decline, or let the timer run out, and nothing starts.',
-    'activity.botReady.timer': 'Time left to accept',
-    'activity.botReady.accept': 'Accept',
-    'activity.botReady.decline': 'Decline',
-    'activity.playBotsOpensReady': 'Opens a ready check. Accept to play with bots.',
     'activity.playBotsPending': 'Requesting a bot match…',
     'activity.winterBotsQueued': 'Bot fill confirmed. You’re still in the Winter FFA queue.',
     'activity.playBotsRequested': 'Bot match found. Accept to join.',
@@ -62,14 +54,6 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strike закрыт. Подключитесь снова, чтобы продолжить матч.',
     'activity.playBotsHint':
       'Боты заполнят свободные места, чтобы можно было играть даже одному. В одиночных матчах с ботами начисляется или снимается половина обычного MMR.',
-    'activity.playBotsStartsSearch': 'Начинает поиск и запрашивает матч с ботами.',
-    'activity.botReady.title': 'Матч с ботами готов',
-    'activity.botReady.details':
-      'Примите, чтобы начать матч с ботами. Если отказаться или дождаться конца таймера, ничего не начнётся.',
-    'activity.botReady.timer': 'Время на принятие',
-    'activity.botReady.accept': 'Принять',
-    'activity.botReady.decline': 'Отклонить',
-    'activity.playBotsOpensReady': 'Открывает проверку готовности. Примите, чтобы играть с ботами.',
     'activity.playBotsPending': 'Запрашиваем матч с ботами…',
     'activity.winterBotsQueued':
       'Запрос на добавление ботов принят. Вы по-прежнему в очереди Winter FFA.',
@@ -117,16 +101,6 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Nagsara ang Counter-Strike. Kumonekta muli para ipagpatuloy ang match.',
     'activity.playBotsHint':
       'Pupunan ng bots ang bakanteng slots para makalaro ka kahit mag-isa. Kalahati ng normal na MMR ang makukuha o mawawala sa solo bot matches.',
-    'activity.playBotsStartsSearch':
-      'Magsisimula ng paghahanap at hihiling ng laban kasama ang mga bot.',
-    'activity.botReady.title': 'Handa na ang bot match mo',
-    'activity.botReady.details':
-      'Tanggapin para magsimula ng laban kasama ang mga bot. Kapag tinanggihan mo o naubos ang oras, walang magsisimula.',
-    'activity.botReady.timer': 'Oras para tanggapin',
-    'activity.botReady.accept': 'Tanggapin',
-    'activity.botReady.decline': 'Tanggihan',
-    'activity.playBotsOpensReady':
-      'Magbubukas ng ready check. Tanggapin para maglaro kasama ang mga bot.',
     'activity.playBotsPending': 'Humihiling ng bot match…',
     'activity.winterBotsQueued':
       'Kumpirmado ang pagdagdag ng mga bot. Nasa pila ka pa rin para sa Winter FFA.',
@@ -176,14 +150,6 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strike ปิดแล้ว เชื่อมต่อใหม่เพื่อเล่นแมตช์ต่อ',
     'activity.playBotsHint':
       'เติมช่องว่างด้วยบอตเพื่อให้เล่นได้แม้อยู่คนเดียว แมตช์บอตแบบเล่นคนเดียวจะเพิ่มหรือลด MMR ครึ่งหนึ่งของปกติ',
-    'activity.playBotsStartsSearch': 'เริ่มค้นหาและขอแมตช์กับบอท',
-    'activity.botReady.title': 'แมตช์บอตของคุณพร้อมแล้ว',
-    'activity.botReady.details':
-      'กดยอมรับเพื่อเริ่มแมตช์กับบอต หากปฏิเสธหรือปล่อยให้หมดเวลา จะไม่มีอะไรเริ่ม',
-    'activity.botReady.timer': 'เวลาที่เหลือในการยอมรับ',
-    'activity.botReady.accept': 'ยอมรับ',
-    'activity.botReady.decline': 'ปฏิเสธ',
-    'activity.playBotsOpensReady': 'เปิดการยืนยันความพร้อม กดยอมรับเพื่อเล่นกับบอต',
     'activity.playBotsPending': 'กำลังขอแมตช์บอต…',
     'activity.winterBotsQueued': 'ยืนยันการเติมบอตแล้ว คุณยังอยู่ในคิว Winter FFA',
     'activity.playBotsRequested': 'พบแมตช์บอตแล้ว กดยอมรับเพื่อเข้าร่วม',
@@ -228,14 +194,6 @@ export const matchNotificationTranslations = {
       'Counter-Strike ditutup. Sambungkan kembali untuk melanjutkan pertandingan.',
     'activity.playBotsHint':
       'Isi slot kosong dengan bot agar bisa bermain meski sendirian. Pertandingan bot solo memberi kenaikan atau penurunan MMR setengah dari biasanya.',
-    'activity.playBotsStartsSearch': 'Memulai pencarian dan meminta pertandingan dengan bot.',
-    'activity.botReady.title': 'Pertandingan bot Anda siap',
-    'activity.botReady.details':
-      'Terima untuk memulai pertandingan dengan bot. Jika Anda menolak atau waktunya habis, tidak ada yang dimulai.',
-    'activity.botReady.timer': 'Sisa waktu untuk menerima',
-    'activity.botReady.accept': 'Terima',
-    'activity.botReady.decline': 'Tolak',
-    'activity.playBotsOpensReady': 'Membuka pemeriksaan kesiapan. Terima untuk bermain dengan bot.',
     'activity.playBotsPending': 'Meminta pertandingan bot…',
     'activity.winterBotsQueued': 'Pengisian bot dikonfirmasi. Kamu masih dalam antrean Winter FFA.',
     'activity.playBotsRequested': 'Pertandingan bot ditemukan. Terima untuk bergabung.',
@@ -281,14 +239,6 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strike बंद हो गया। मैच जारी रखने के लिए फिर से जुड़ें।',
     'activity.playBotsHint':
       'खाली जगहें बॉट्स से भरें ताकि अकेले भी खेल सकें। अकेले बॉट मैच में सामान्य MMR लाभ या नुकसान का आधा लागू होता है।',
-    'activity.playBotsStartsSearch': 'खोज शुरू करता है और बॉट मैच का अनुरोध करता है।',
-    'activity.botReady.title': 'आपका बॉट मैच तैयार है',
-    'activity.botReady.details':
-      'बॉट के साथ मैच शुरू करने के लिए स्वीकार करें। अस्वीकार करने या समय खत्म होने पर कुछ शुरू नहीं होगा।',
-    'activity.botReady.timer': 'स्वीकार करने के लिए बचा समय',
-    'activity.botReady.accept': 'स्वीकार करें',
-    'activity.botReady.decline': 'अस्वीकार करें',
-    'activity.playBotsOpensReady': 'रेडी चेक खोलता है। बॉट के साथ खेलने के लिए स्वीकार करें।',
     'activity.playBotsPending': 'बॉट मैच का अनुरोध किया जा रहा है…',
     'activity.winterBotsQueued':
       'बॉट जोड़ने की पुष्टि हो गई है। आप अभी भी Winter FFA की कतार में हैं।',
@@ -336,14 +286,6 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'O Counter-Strike foi fechado. Reconecte para continuar a partida.',
     'activity.playBotsHint':
       'Preencha vagas com bots para jogar mesmo sozinho. Partidas solo com bots aplicam metade do ganho ou perda normal de MMR.',
-    'activity.playBotsStartsSearch': 'Inicia uma busca e pede uma partida com bots.',
-    'activity.botReady.title': 'Sua partida com bots está pronta',
-    'activity.botReady.details':
-      'Aceite para iniciar uma partida com bots. Se você recusar ou o tempo acabar, nada começa.',
-    'activity.botReady.timer': 'Tempo restante para aceitar',
-    'activity.botReady.accept': 'Aceitar',
-    'activity.botReady.decline': 'Recusar',
-    'activity.playBotsOpensReady': 'Abre uma confirmação. Aceite para jogar com bots.',
     'activity.playBotsPending': 'Solicitando partida com bots…',
     'activity.winterBotsQueued':
       'Preenchimento com bots confirmado. Você continua na fila do Winter FFA.',
@@ -393,14 +335,6 @@ export const matchNotificationTranslations = {
     'match.gameClosed': 'Counter-Strikeが終了しました。再接続して試合を続けてください。',
     'activity.playBotsHint':
       '空き枠をボットで埋めて、一人でもプレイできます。ソロのボット戦では通常の半分のMMRが増減します。',
-    'activity.playBotsStartsSearch': '検索を開始し、ボットマッチをリクエストします。',
-    'activity.botReady.title': 'ボットマッチの準備ができました',
-    'activity.botReady.details':
-      '承諾するとボットとのマッチが始まります。拒否するか時間切れになると、何も始まりません。',
-    'activity.botReady.timer': '承諾までの残り時間',
-    'activity.botReady.accept': '承諾',
-    'activity.botReady.decline': '拒否',
-    'activity.playBotsOpensReady': '準備確認を開きます。承諾するとボットとプレイします。',
     'activity.playBotsPending': 'ボット戦をリクエスト中…',
     'activity.winterBotsQueued':
       'ボット補充を受け付けました。引き続き Winter FFA のマッチングを待機中です。',

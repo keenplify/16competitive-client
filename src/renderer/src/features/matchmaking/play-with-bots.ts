@@ -1,7 +1,7 @@
 // No value imports: Node's type-stripping test runner loads this file directly.
 
-/** The value of the Play with Bots button in the Play screen's tab row. It is an action, not a tab. */
-export const PLAY_BOTS_ACTION = 'play_bots'
+/** The value of the Play with Bots tab in the Play screen's tab row. */
+export const PLAY_BOTS_TAB = 'play_bots'
 
 export interface BotMatchGate {
   /** The community shows Play with Bots. */
@@ -35,34 +35,23 @@ export function canRequestBotMatch({
   )
 }
 
-/** How long the ready check of the tab-row Play with Bots button waits for Accept. */
-export const BOT_READY_CHECK_MS = 20_000
-
-/** How long a Play with Bots click waits for the search it started to become active. */
-export const BOT_MATCH_AFTER_SEARCH_MS = 60_000
+/** How long a search started from the Play with Bots tab may take to become active and still ask for bots. */
+export const BOT_MATCH_AFTER_SEARCH_MS = 120_000
 
 /**
- * What a click on Play with Bots does: 'request' asks for a bot match in the
- * active search, 'search' starts a search first and asks once it is active,
- * and null leaves the button off (a party member who is not the leader, a
- * warmup or a request already under way, or a search that is starting,
- * leaving or already matched).
+ * The mode the Play with Bots tab searches in: the selected mode when it has
+ * bot matches, otherwise the first that does. Null when none is offered.
  */
-export function botMatchClick(gate: BotMatchGate): 'request' | 'search' | null {
-  if (canRequestBotMatch(gate)) return 'request'
-  const leads = !gate.partyLeaderId || gate.partyLeaderId === gate.playerId
-  return gate.botsEnabled &&
-    gate.queueStatus === 'idle' &&
-    !gate.botMatchPending &&
-    !gate.warmupBusy &&
-    leads
-    ? 'search'
-    : null
+export function botTabMode<T extends string>(
+  selectedMode: string,
+  botModes: readonly T[]
+): T | null {
+  return botModes.find((mode) => mode === selectedMode) ?? botModes[0] ?? null
 }
 
 /**
- * Where the community wants the button: 'tabs' is left of the Custom Game tab,
- * 'search' is beside the search status (the default), 'hidden' is turned off.
+ * Where the community wants Play with Bots: 'tabs' is a tab left of the Custom Game tab,
+ * 'search' is a button beside the search status (the default), 'hidden' is turned off.
  */
 export function playBotsPlacement(
   branding: { playWithBotsEnabled?: boolean; playWithBotsBesideCustom?: boolean } | null | undefined
@@ -71,9 +60,9 @@ export function playBotsPlacement(
   return branding?.playWithBotsBesideCustom === true ? 'tabs' : 'search'
 }
 
-/** Puts `action` directly left of the Custom Game tab, wherever the tab order placed it. */
-export function placeLeftOfCustom<T extends { value: string }>(tabs: readonly T[], action: T): T[] {
+/** Puts `tab` directly left of the Custom Game tab, wherever the tab order placed it. */
+export function placeLeftOfCustom<T extends { value: string }>(tabs: readonly T[], tab: T): T[] {
   const index = tabs.findIndex((tab) => tab.value === 'custom')
-  if (index < 0) return [...tabs, action]
-  return [...tabs.slice(0, index), action, ...tabs.slice(index)]
+  if (index < 0) return [...tabs, tab]
+  return [...tabs.slice(0, index), tab, ...tabs.slice(index)]
 }

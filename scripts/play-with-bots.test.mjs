@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import {
-  PLAY_BOTS_ACTION,
+  PLAY_BOTS_TAB,
+  botTabMode,
   canRequestBotMatch,
   placeLeftOfCustom,
   playBotsPlacement
@@ -33,7 +34,7 @@ test('the button stays beside the search status unless the community moves or hi
 })
 
 test('the button sits directly left of Custom Game in any tab order', () => {
-  const action = { value: PLAY_BOTS_ACTION }
+  const action = { value: PLAY_BOTS_TAB }
   const values = (tabs) => placeLeftOfCustom(tabs, action).map((tab) => tab.value)
   assert.deepEqual(values([{ value: 'cs13' }, { value: 'custom' }]), [
     'cs13',
@@ -79,18 +80,12 @@ test('the search panel drops its button when the community moves it to the tab r
   const panel = await source('features/matchmaking/MatchSearchPanel.tsx')
   assert.match(panel, /playBotsPlacement\(state\.branding\) === 'search'/)
   assert.equal(panel.match(/\{botsEnabled && selectedMode !== 'ffa' && \(/g)?.length, 2)
-  const hook = await source('features/matchmaking/use-play-bots-action.ts')
-  assert.match(hook, /const shown = placement === 'tabs'/)
-  assert.match(
-    hook,
-    /if \(!shown\) return \{ item: null, play, readyCheckUntil: null, accept, decline \}/
-  )
-  assert.match(hook, /useMatchmakingStore\(\(state\) => state\.playWithBots\)/)
+  const hook = await source('features/matchmaking/use-play-bots-tab.ts')
+  assert.match(hook, /playBotsPlacement\(state\.branding\) === 'tabs'/)
   const page = await source('features/matchmaking/PlayPage.tsx')
-  assert.match(page, /if \(view === PLAY_BOTS_ACTION\) \{ playBotsAction\.play\(\) return \}/)
   assert.match(
     page,
-    /placeLeftOfCustom<TabListItem<string>>\(sortedPlayTabs, playBotsAction\.item\)/
+    /placeLeftOfCustom<TabListItem<string>>\(sortedPlayTabs, \{ value: PLAY_BOTS_TAB,/
   )
 })
 
@@ -100,57 +95,51 @@ test('an action in the tab row is never selected and cannot be dragged', async (
   assert.match(tabs, /draggable=\{onReorder && !item\.action \? true : undefined\}/)
 })
 
-test('without a search, Play with Bots starts one for a player who may lead it', async () => {
-  const { botMatchClick } =
-    await import('../src/renderer/src/features/matchmaking/play-with-bots.ts')
-  const gate = {
-    botsEnabled: true,
-    queueStatus: 'idle',
-    botFillOptIn: false,
-    botMatchPending: false,
-    warmupBusy: false,
-    partyLeaderId: null,
-    playerId: 'me'
-  }
-  assert.equal(botMatchClick(gate), 'search')
-  assert.equal(botMatchClick({ ...gate, queueStatus: 'queued' }), 'request')
-  assert.equal(botMatchClick({ ...gate, partyLeaderId: 'me' }), 'search')
-  assert.equal(botMatchClick({ ...gate, partyLeaderId: 'someone-else' }), null)
-  assert.equal(botMatchClick({ ...gate, botsEnabled: false }), null)
-  assert.equal(botMatchClick({ ...gate, warmupBusy: true }), null)
-  assert.equal(botMatchClick({ ...gate, botMatchPending: true }), null)
-  for (const queueStatus of ['joining', 'leaving', 'ready_check'])
-    assert.equal(botMatchClick({ ...gate, queueStatus }), null)
-  assert.equal(botMatchClick({ ...gate, queueStatus: 'queued', botFillOptIn: true }), null)
+test('the tab searches in the selected mode when it has bot matches, otherwise the first that does', () => {
+  assert.equal(botTabMode('3v3', ['5v5', '3v3', 'cs13_3v3']), '3v3')
+  assert.equal(botTabMode('cs13_3v3', ['5v5', 'cs13_3v3']), 'cs13_3v3')
+  assert.equal(botTabMode('ffa', ['5v5', 'cs13_3v3']), '5v5')
+  assert.equal(botTabMode('arena', ['cs13_3v3']), 'cs13_3v3')
+  assert.equal(botTabMode('5v5', []), null)
 })
 
-test('the tab-row button opens a ready check and asks for nothing until it is accepted', async () => {
-  const hook = await source('features/matchmaking/use-play-bots-action.ts')
-  // A click only opens the ready check.
+test('opening the Play with Bots tab starts nothing; Find a Game does', async () => {
+  const page = await source('features/matchmaking/PlayPage.tsx')
+  // It is a real tab: selected like the others, with the map pool below it.
+  assert.match(page, /: botsTabOpen \? PLAY_BOTS_TAB :/)
+  assert.doesNotMatch(page, /action: true/)
+  // Opening it picks a mode with bot matches and nothing else: no search, no request.
+  const open = page.slice(
+    page.indexOf('if (view === PLAY_BOTS_TAB) {'),
+    page.indexOf('if (!isSearching) { botsTab.close()')
+  )
+  assert.match(open, /if \(isSearching\) return/)
+  assert.match(open, /botTabMode\(selectedMode, botModes\)/)
+  assert.match(open, /botsTab\.open\(\) return \}/)
+  assert.doesNotMatch(open, /handleFindMatch|beginQueue|joinQueue|playWithBots|armSearch/)
+  // Leaving for another matchmaking tab closes it, so that search is an ordinary one.
+  assert.match(page, /if \(!isSearching\) \{ botsTab\.close\(\)/)
+  // Only the search Find a Game starts on the tab asks for bots, with the picked maps.
+  assert.equal(page.split('botsTab.armSearch()').length, 2)
+  assert.match(page, /if \(botsTab\.active\) botsTab\.armSearch\(\)/)
+  const hook = await source('features/matchmaking/use-play-bots-tab.ts')
+  assert.match(hook, /open: \(\) => setBotsTab\(true\)/)
   assert.match(
     hook,
-    /const play = \(\): void => \{ if \(click !== null\) setReadyCheck\(Date\.now\(\) \+ BOT_READY_CHECK_MS\) \}/
+    /if \(queueStatus === 'queued' && Date\.now\(\) <= afterSearchUntil\) void playWithBots\(\)/
   )
-  assert.match(hook, /const decline = \(\): void => setReadyCheck\(null\)/)
-  // The bot match and the search it may need are started by Accept alone.
-  const accept = hook.slice(hook.indexOf('const accept ='), hook.indexOf('if (!shown)'))
-  assert.match(accept, /setReadyCheck\(null\) if \(click === 'request'\) void playWithBots\(\)/)
-  assert.match(
-    accept,
-    /setAfterSearch\(Date\.now\(\) \+ BOT_MATCH_AFTER_SEARCH_MS\) startSearch\(\)/
-  )
-  assert.equal(hook.split('startSearch()').length, 2)
-  assert.equal(hook.split('void playWithBots()').length, 3)
-  // A ready check whose button went off closes by itself.
-  assert.match(hook, /if \(readyCheckUntil !== null && click === null\) setReadyCheck\(null\)/)
+  assert.equal(hook.split('playWithBots()').length, 2)
+  assert.match(hook, /close: \(\) => \{ setBotsTab\(false\) setAfterSearch\(null\) \}/)
+})
+
+test('Play with Bots has no Match Found of its own', async () => {
   const page = await source('features/matchmaking/PlayPage.tsx')
-  assert.match(
-    page,
-    /onAccept=\{\(\) => playBotsAction\.accept\(\(\) => void handleFindMatch\(\)\)\} onDecline=\{playBotsAction\.decline\}/
+  assert.doesNotMatch(page, /BotMatchReadyCheck|botReady/)
+  await assert.rejects(
+    readFile(
+      new URL('../src/renderer/src/features/matchmaking/BotMatchReadyCheck.tsx', import.meta.url)
+    )
   )
-  const dialog = await source('features/matchmaking/BotMatchReadyCheck.tsx')
-  // Running out declines; Decline is the only close control.
-  assert.match(dialog, /if \(expired\) onDecline\(\)/)
-  assert.match(dialog, /vguiTitlebar=\{false\}/)
-  assert.equal(dialog.split('onClick={onDecline}').length, 2)
+  const strings = await source('features/i18n/match-notification-translations.ts')
+  assert.doesNotMatch(strings, /activity\.botReady\./)
 })

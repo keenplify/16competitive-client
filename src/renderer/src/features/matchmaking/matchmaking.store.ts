@@ -183,17 +183,14 @@ interface MatchmakingState {
   botFillOptIn: boolean
   botMatchPending: boolean
   /**
-   * Set by a Play with Bots click made without a search: the time until which
-   * the search it starts asks for a bot match as soon as it is active.
+   * Set by Find a Game on the Play with Bots tab: the time until which the
+   * search it starts asks for a bot match as soon as it is active.
    */
   botMatchAfterSearchUntil: number | null
   setBotMatchAfterSearch: (until: number | null) => void
-  /**
-   * Set by a click on the tab-row Play with Bots button: the time until which
-   * its ready check waits for Accept. Nothing is requested before the player accepts.
-   */
-  botReadyCheckUntil: number | null
-  setBotReadyCheck: (until: number | null) => void
+  /** The Play with Bots tab is the open matchmaking tab. Opening it starts nothing. */
+  botsTab: boolean
+  setBotsTab: (open: boolean) => void
   playWithBots: () => Promise<void>
   queuedPlayers: number
   activity: MatchmakingActivity | null
@@ -980,8 +977,8 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     botMatchPending: false,
     botMatchAfterSearchUntil: null,
     setBotMatchAfterSearch: (botMatchAfterSearchUntil) => set({ botMatchAfterSearchUntil }),
-    botReadyCheckUntil: null,
-    setBotReadyCheck: (botReadyCheckUntil) => set({ botReadyCheckUntil }),
+    botsTab: false,
+    setBotsTab: (botsTab) => set({ botsTab }),
     queuedPlayers: 0,
     activity: null,
     onlinePlayers: null,
@@ -1655,6 +1652,8 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         activeApiUrl: null,
         websocketUrl: null,
         allowRegionExpansion: true,
+        botsTab: false,
+        botMatchAfterSearchUntil: null,
         queuedPlayers: 0,
         activity: null,
         onlinePlayers: null,

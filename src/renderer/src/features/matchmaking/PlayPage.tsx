@@ -35,9 +35,8 @@ import {
 import { Button } from '../../components/ui/Button'
 import { TabList, type TabListItem } from '../../components/ui/TabList'
 import { defaultPlayTabOrder, sortPlayTabs } from './play-tab-order'
-import { PLAY_BOTS_ACTION, placeLeftOfCustom } from './play-with-bots'
-import { usePlayBotsAction } from './use-play-bots-action'
-import { BotMatchReadyCheck } from './BotMatchReadyCheck'
+import { PLAY_BOTS_TAB, botTabMode, placeLeftOfCustom } from './play-with-bots'
+import { usePlayBotsTab } from './use-play-bots-tab'
 import { NotificationContent } from '../../components/ui/NotificationContent'
 import { useTranslation } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
@@ -109,7 +108,7 @@ export function PlayPage({
     if (player?.id) void loadCommunityServers()
   }, [player?.id, branding, loadCommunityServers])
   const party = usePartyStore((state) => state.party)
-  const playBotsAction = usePlayBotsAction()
+  const botsTab = usePlayBotsTab()
   const connectionStatus = useMatchmakingStore((state) => state.connectionStatus)
   const queueStatus = useMatchmakingStore((state) => state.queueStatus)
   const checkingForUpdates = useUpdaterStore((state) => state.status.state === 'checking')
@@ -281,6 +280,8 @@ export function PlayPage({
     const currentMode = useMatchmakingStore.getState().selectedMode
     const game = usePartnerGamePreferenceStore.getState().game
     if (game && gameForMode(currentMode) !== game) return
+    // On the Play with Bots tab the search asks for a bot match once it is active.
+    if (botsTab.active) botsTab.armSearch()
     if (isCs16RankedMode(currentMode) && player) void requestOfflineQueue(player.id)
     else void joinQueue()
   }
@@ -442,16 +443,29 @@ export function PlayPage({
   )
   const ffaTabModes = noncompetitiveModes.filter((mode) => mode !== 'arena')
   const arenaModeName = t('customRoom.mode.arena')
+  // Play with Bots searches in the ranked modes of either game; FFA and Arena have no bot match.
+  const botModes = [...competitiveModes, ...cs13Modes]
+  const showBotsTab = botsTab.shown && botModes.length > 0
+  // Both games can carry the same community name, so the game is added when two labels match.
+  const botModeLabel = (mode: (typeof botModes)[number]): string => {
+    const label = getMatchmakingModeLabel(mode)
+    return botModes.some((other) => other !== mode && getMatchmakingModeLabel(other) === label)
+      ? `${label} (${gameForMode(mode) === 'cs13' ? 'CS 1.3' : 'CS 1.6'})`
+      : label
+  }
+  const botsTabOpen = showBotsTab && botsTab.active
   const activePlayTab =
     visiblePlayView !== 'matchmaking'
       ? visiblePlayView
-      : !isCs16RankedMode(selectedMode)
-        ? selectedMode === 'arena'
-          ? 'arena'
-          : selectedMode === 'cs13_3v3' || selectedMode === 'cs13_1v1'
-            ? 'cs13'
-            : activeFfaTab
-        : 'competitive'
+      : botsTabOpen
+        ? PLAY_BOTS_TAB
+        : !isCs16RankedMode(selectedMode)
+          ? selectedMode === 'arena'
+            ? 'arena'
+            : selectedMode === 'cs13_3v3' || selectedMode === 'cs13_1v1'
+              ? 'cs13'
+              : activeFfaTab
+          : 'competitive'
   const legacyFirst = branding?.partnerId === '583704ab-6fc5-4b58-8fc2-d91cf1d7c051'
   const cs13Mode = cs13Modes[0]
   const cs13ModeName = getMatchmakingModeLabel('cs13_3v3')
@@ -488,7 +502,8 @@ export function PlayPage({
               onClick: () => showModePreview(competitiveMode)
             },
             disabled:
-              (isSearching && !isCs16RankedMode(selectedMode)) || (!isSearching && !isLeader)
+              (isSearching && (botsTabOpen || !isCs16RankedMode(selectedMode))) ||
+              (!isSearching && !isLeader)
           }
         ]
       : []),
@@ -534,8 +549,13 @@ export function PlayPage({
   // The community's mode order (set in admin) decides the tab order; players cannot change it.
   const sortedPlayTabs = sortPlayTabs(rawPlayTabs, defaultTabOrder)
   // Communities that ask for it get Play with Bots left of Custom Game.
-  const playTabs = playBotsAction.item
-    ? placeLeftOfCustom<TabListItem<string>>(sortedPlayTabs, playBotsAction.item)
+  const playTabs = showBotsTab
+    ? placeLeftOfCustom<TabListItem<string>>(sortedPlayTabs, {
+        value: PLAY_BOTS_TAB,
+        label: t('activity.playBots'),
+        title: t('activity.playBotsHint'),
+        disabled: (isSearching && !botsTabOpen) || (!isSearching && !isLeader)
+      })
     : sortedPlayTabs
   const matchMapPreview = match
     ? maps.find((map) => map.id === match.mapId)?.previewUrl || localMapPreviews[match.mapId]
@@ -792,16 +812,21 @@ export function PlayPage({
               value={activePlayTab}
               items={playTabs}
               onChange={(view) => {
-                if (view === PLAY_BOTS_ACTION) {
-                  playBotsAction.play()
-                  return
-                }
                 if (view === 'custom' || view === 'partner') {
                   setPlayView(view)
                   return
                 }
                 setPlayView('matchmaking')
+                if (view === PLAY_BOTS_TAB) {
+                  // Opening the tab only shows its map pool; Find a Game starts the search.
+                  if (isSearching) return
+                  const mode = botTabMode(selectedMode, botModes)
+                  if (mode && mode !== selectedMode) selectMode(mode)
+                  botsTab.open()
+                  return
+                }
                 if (!isSearching) {
+                  botsTab.close()
                   if (view === 'competitive') selectMode(competitiveMode)
                   else if (view === 'arena') selectMode('arena')
                   else if (view === 'cs13') {
@@ -877,7 +902,26 @@ export function PlayPage({
           />
         ) : visiblePlayView === 'matchmaking' ? (
           <div className="flex min-h-0 flex-1 flex-col gap-3 pt-3">
-            {isCs16RankedMode(selectedMode) && competitiveModes.length > 1 && (
+            {botsTabOpen && botModes.length > 1 && (
+              <div className="w-64 max-w-full shrink-0">
+                <SelectField
+                  label={t('warmup.mode')}
+                  value={selectedMode}
+                  disabled={isSearching || !isLeader}
+                  onChange={(event) => {
+                    const mode = botModes.find((mode) => mode === event.target.value)
+                    if (mode) selectMode(mode)
+                  }}
+                >
+                  {botModes.map((mode) => (
+                    <option key={mode} value={mode}>
+                      {botModeLabel(mode)}
+                    </option>
+                  ))}
+                </SelectField>
+              </div>
+            )}
+            {!botsTabOpen && isCs16RankedMode(selectedMode) && competitiveModes.length > 1 && (
               <div className="w-64 max-w-full shrink-0">
                 <SelectField
                   label={t('warmup.mode')}
@@ -919,7 +963,8 @@ export function PlayPage({
                   </SelectField>
                 </div>
               )}
-            {cs13Modes.length > 1 &&
+            {!botsTabOpen &&
+              cs13Modes.length > 1 &&
               (selectedMode === 'cs13_3v3' || selectedMode === 'cs13_1v1') && (
                 <div className="w-64 max-w-full shrink-0">
                   <SelectField
@@ -1076,13 +1121,6 @@ export function PlayPage({
         )}
       </div>
       <OfflineQueuePrompt playerId={player.id} />
-      {playBotsAction.readyCheckUntil !== null && (
-        <BotMatchReadyCheck
-          until={playBotsAction.readyCheckUntil}
-          onAccept={() => playBotsAction.accept(() => void handleFindMatch())}
-          onDecline={playBotsAction.decline}
-        />
-      )}
     </main>
   )
 }
