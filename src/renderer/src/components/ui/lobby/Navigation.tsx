@@ -45,7 +45,7 @@ interface LobbyNavigationProps {
 
 export function LobbyNavigation({
   activePage,
-  onNavigate,
+  onNavigate: navigate,
   className,
   locked = false,
   missionsOpen,
@@ -57,6 +57,12 @@ export function LobbyNavigation({
   onOpenDeferredSurvey
 }: LobbyNavigationProps): JSX.Element {
   const { t } = useTranslation()
+  // Any header choice puts the home view back at its top, so the party scene
+  // is where it was the next time it shows, even when the page does not change.
+  const onNavigate = (page: LobbyPageId): void => {
+    document.querySelector('[data-page-scroll="lobby"]')?.scrollTo({ top: 0 })
+    navigate(page)
+  }
   const scrolled = useHeaderScrolled(activePage)
   // On the home view the games list sits under the scene: once it fills the
   // screen the header is plain black, not the scene showing through.

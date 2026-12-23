@@ -15,6 +15,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useRef,
   useState,
   type ErrorInfo,
   type JSX,
@@ -129,6 +130,11 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
   const [sceneStatus, setSceneStatus] = useState<PartySceneStatus>('loading')
   const showFallback = useNavigationStore((state) => state.page === 'lobby')
   const failScene = useCallback(() => setSceneStatus('error'), [])
+  const scroller = useRef<HTMLDivElement>(null)
+  // Leaving or returning to the home view by any route starts it at the top.
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 })
+  }, [showFallback])
   const communityOnly = usePartnerBrandingStore(state => state.branding?.communityBrandOnly === true) || Boolean(document.querySelector('meta[name="16c-brand-only"]'))
   const railEnabled = useNewsVisibilityStore((state) => state.visibility?.railEnabled)
   const lobbyPlayerModel = useLobbyLoadoutStore((state) => state.playerModel)
@@ -139,6 +145,7 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
 
   return (
     <div
+      ref={scroller}
       data-page-scroll="lobby"
       className="fixed inset-0 z-0 flex min-h-screen flex-col overflow-y-auto pt-16 sm:pt-20"
     >
