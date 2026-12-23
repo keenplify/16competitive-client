@@ -6304,3 +6304,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Room settings
 
 - Bet formats remain selectable when Race to 5 is the no-bet format.
+
+## v2026.1223.3 — 2026-12-23
+
+### Replay Viewer
+
+- Arrow keys now work wherever focus is.
+- Seeking now works on the second click.
