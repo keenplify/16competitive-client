@@ -603,7 +603,7 @@ export function PlayPage({
               {match?.warmupPhase === 'WARMUP'
                 ? t('rankedWarmup.title')
                 : match?.ratingMultiplier === 0.5
-                  ? t('rankedWarmup.botMmr')
+                  ? t('rankedWarmup.botMatch')
                   : queueStatus === 'countdown' || queueStatus === 'starting_server'
                     ? 'All players ready'
                     : 'In game'}

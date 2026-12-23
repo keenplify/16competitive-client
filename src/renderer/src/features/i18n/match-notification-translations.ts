@@ -15,6 +15,7 @@ export const matchNotificationTranslations = {
       'Could not request a bot match. Check your connection and retry from the queue.',
     'rankedWarmup.title': 'Warmup',
     'rankedWarmup.botMmr': 'Play with bots · Half MMR',
+    'rankedWarmup.botMatch': 'Match with bots · Half MMR',
     'rankedWarmup.earlyHint': 'Everyone in warmup can type {{command}} to start now.',
 
     'activity.nearbyHint': 'Searches {{region}} below 300 ms.',
@@ -62,6 +63,7 @@ export const matchNotificationTranslations = {
       'Не удалось запросить матч с ботами. Проверьте подключение и повторите из очереди.',
     'rankedWarmup.title': 'Разминка',
     'rankedWarmup.botMmr': 'Игра с ботами · Половина MMR',
+    'rankedWarmup.botMatch': 'Матч с ботами · Половина MMR',
     'rankedWarmup.earlyHint': 'Для раннего старта все игроки должны написать {{command}}.',
 
     'activity.nearbyHint': 'Поиск в {{region}} с пингом ниже 300 мс.',
@@ -109,6 +111,7 @@ export const matchNotificationTranslations = {
       'Hindi ma-request ang bot match. Tingnan ang koneksyon at subukan muli habang nakapila.',
     'rankedWarmup.title': 'Warmup',
     'rankedWarmup.botMmr': 'Laro sa bots · Kalahating MMR',
+    'rankedWarmup.botMatch': 'Laban na may bots · Kalahating MMR',
     'rankedWarmup.earlyHint':
       'Maaaring mag-type ang lahat sa warmup ng {{command}} para magsimula.',
 
@@ -156,6 +159,7 @@ export const matchNotificationTranslations = {
     'activity.playBotsError': 'ขอแมตช์บอตไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้งจากคิว',
     'rankedWarmup.title': 'วอร์มอัป',
     'rankedWarmup.botMmr': 'เล่นกับบอท · MMR ครึ่งหนึ่ง',
+    'rankedWarmup.botMatch': 'แมตช์กับบอท · MMR ครึ่งหนึ่ง',
     'rankedWarmup.earlyHint': 'ทุกคนในวอร์มอัปพิมพ์ {{command}} เพื่อเริ่มทันที',
 
     'activity.nearbyHint': 'ค้นหาใน {{region}} ที่ปิงต่ำกว่า 300 ms',
@@ -201,6 +205,7 @@ export const matchNotificationTranslations = {
       'Gagal meminta pertandingan bot. Periksa koneksi dan coba lagi dari antrean.',
     'rankedWarmup.title': 'Pemanasan',
     'rankedWarmup.botMmr': 'Main dengan bot · Setengah MMR',
+    'rankedWarmup.botMatch': 'Pertandingan dengan bot · Setengah MMR',
     'rankedWarmup.earlyHint':
       'Semua pemain pemanasan dapat mengetik {{command}} untuk mulai sekarang.',
 
@@ -247,6 +252,7 @@ export const matchNotificationTranslations = {
       'बॉट मैच का अनुरोध नहीं हो सका। कनेक्शन जाँचें और कतार से फिर कोशिश करें।',
     'rankedWarmup.title': 'वार्मअप',
     'rankedWarmup.botMmr': 'बॉट्स के साथ खेलें · आधा MMR',
+    'rankedWarmup.botMatch': 'बॉट्स के साथ मैच · आधा MMR',
     'rankedWarmup.earlyHint': 'अभी शुरू करने के लिए वार्मअप में सभी {{command}} लिखें।',
 
     'activity.nearbyHint': '300 ms से कम पिंग वाले {{region}} में खोजता है।',
@@ -294,6 +300,7 @@ export const matchNotificationTranslations = {
       'Não foi possível solicitar a partida com bots. Verifique a conexão e tente novamente na fila.',
     'rankedWarmup.title': 'Aquecimento',
     'rankedWarmup.botMmr': 'Jogar com bots · Metade do MMR',
+    'rankedWarmup.botMatch': 'Partida com bots · Metade do MMR',
     'rankedWarmup.earlyHint': 'Todos no aquecimento podem digitar {{command}} para começar agora.',
 
     'activity.nearbyHint': 'Busca em {{region}} com ping abaixo de 300 ms.',
@@ -343,6 +350,7 @@ export const matchNotificationTranslations = {
       'ボット戦をリクエストできませんでした。接続を確認し、検索中に再試行してください。',
     'rankedWarmup.title': 'ウォームアップ',
     'rankedWarmup.botMmr': 'ボットとプレイ · MMR半分',
+    'rankedWarmup.botMatch': 'ボット入りマッチ · MMR半分',
     'rankedWarmup.earlyHint': '全員が {{command}} を入力するとすぐに開始できます。',
 
     'activity.nearbyHint': 'ping が300 ms未満の {{region}} で検索します。',

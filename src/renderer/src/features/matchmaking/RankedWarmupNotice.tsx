@@ -20,7 +20,7 @@ export function RankedWarmupNotice({
       {phase === 'WARMUP'
         ? t('rankedWarmup.earlyHint', { command: readyCommand ?? '/startearly' })
         : ratingMultiplier === 0.5
-          ? t('rankedWarmup.botMmr')
+          ? t('rankedWarmup.botMatch')
           : ''}
     </p>
   )
