@@ -6385,3 +6385,16 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Improved recovery when helper connections fail to open.
 - Folder policy, module approval, compatibility checks, and administrator restart requests now retry automatically.
+
+## v2026.1223.9 — 2026-12-23
+
+### Replay viewer
+
+- Replays now show darker view models in shadow.
+- Exported replay sections now end with the community end card.
+- Replay corner text now shows the player’s community.
+- Reconnecting CS 1.3 players now appear only once.
+
+### Navigation
+
+- Header clicks and page changes now return the home view to the top.
