@@ -6416,3 +6416,17 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Built-in characters now show close-up previews.
 - Added a 3D preview.
 - Removed the sticker rail from character previews.
+
+## v2026.1224.2 — 2026-12-23
+
+### Launching
+
+- Partner-branded launchers now start NextClient correctly.
+
+### Match Alerts
+
+- Match alerts are registered when you join the queue, once browser notifications are allowed.
+
+### Community Installers
+
+- Steam and NextClient downloads are hidden for communities that provide their own installer.
