@@ -47,10 +47,24 @@ test('saved replays beyond the limit are dropped, least recently watched first',
     { matchId: 'older', usedAt: 2 },
     { matchId: 'new', usedAt: 5 }
   ]
-  assert.deepEqual(savedReplaysToDrop(saved, 2), ['older', 'old'])
-  assert.deepEqual(savedReplaysToDrop(saved, 4), [])
-  assert.deepEqual(savedReplaysToDrop(saved, 0).length, 4)
+  assert.deepEqual(savedReplaysToDrop(saved, 2, 10), ['older', 'old'])
+  assert.deepEqual(savedReplaysToDrop(saved, 4, 10), [])
+  assert.deepEqual(savedReplaysToDrop(saved, 0, 10).length, 4)
   assert.deepEqual(savedReplaysToDrop([], 20), [])
+})
+
+test('saved replays not opened for a month are dropped', () => {
+  const day = 24 * 60 * 60 * 1000
+  const now = 100 * day
+  const saved = [
+    { matchId: 'today', usedAt: now },
+    { matchId: 'four-weeks', usedAt: now - 29 * day },
+    { matchId: 'five-weeks', usedAt: now - 31 * day },
+    { matchId: 'never', usedAt: 0 }
+  ]
+  assert.deepEqual(savedReplaysToDrop(saved, 20, now), ['five-weeks', 'never'])
+  // The count limit still applies to the ones young enough to keep.
+  assert.deepEqual(savedReplaysToDrop(saved, 1, now), ['four-weeks', 'five-weeks', 'never'])
 })
 
 test('service game files are found in a demo at any bit alignment', async () => {

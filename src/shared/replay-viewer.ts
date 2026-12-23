@@ -50,14 +50,22 @@ export const MAX_REPLAY_HUD_BYTES = 8 * 1024 * 1024
 /** Replays kept on the device per account; the least recently watched go first. */
 export const MAX_SAVED_REPLAYS = 20
 
-/** The saved replays to delete so that the `keep` most recently used remain. */
+/** A saved replay nobody opened for this long is deleted from the device. */
+export const SAVED_REPLAY_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
+
+/**
+ * The saved replays to delete: those last opened more than a month ago, and
+ * then the least recently used beyond the `keep` newest.
+ */
 export function savedReplaysToDrop(
   saved: readonly { matchId: string; usedAt: number }[],
-  keep: number
+  keep: number,
+  now = Date.now()
 ): string[] {
-  return [...saved]
-    .sort((left, right) => right.usedAt - left.usedAt)
-    .slice(Math.max(0, keep))
+  const oldest = now - SAVED_REPLAY_MAX_AGE_MS
+  const sorted = [...saved].sort((left, right) => right.usedAt - left.usedAt)
+  return sorted
+    .filter((entry, index) => index >= Math.max(0, keep) || entry.usedAt < oldest)
     .map((entry) => entry.matchId)
 }
 

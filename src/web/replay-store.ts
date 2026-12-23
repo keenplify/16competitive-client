@@ -31,10 +31,25 @@ const savedIn = async (cache: Cache, accountId: string): Promise<string[]> => {
     .filter((matchId) => id.test(matchId))
 }
 
-/** Match IDs of the replays saved in this browser for this account. */
+/** Deletes replays not opened for a month and the least recently used beyond the limit. */
+const prune = async (cache: Cache, accountId: string): Promise<string[]> => {
+  const saved = await Promise.all(
+    (await savedIn(cache, accountId)).map(async (savedId) => ({
+      matchId: savedId,
+      usedAt: Number(await (await cache.match(key(accountId, savedId, 'used')))?.text()) || 0
+    }))
+  )
+  const drop = new Set(savedReplaysToDrop(saved, MAX_SAVED_WEB_REPLAYS))
+  for (const matchId of drop)
+    for (const part of ['demo', 'hud', 'used'] as const)
+      await cache.delete(key(accountId, matchId, part))
+  return saved.map((entry) => entry.matchId).filter((matchId) => !drop.has(matchId))
+}
+
+/** Match IDs of the replays saved in this browser for this account, after the old ones are deleted. */
 export async function savedWebReplayIds(accountId: string | null): Promise<string[]> {
   const cache = await open(accountId)
-  return cache && accountId ? savedIn(cache, accountId).catch(() => []) : []
+  return cache && accountId ? prune(cache, accountId).catch(() => []) : []
 }
 
 /** The saved replay, or null when there is none or it is not a usable demo. */
@@ -59,7 +74,7 @@ export async function readSavedWebReplay(
   }
 }
 
-/** Saves a downloaded replay and drops the least recently watched ones beyond the limit. */
+/** Saves a downloaded replay, then deletes the old ones and those beyond the limit. */
 export async function saveWebReplay(
   accountId: string | null,
   matchId: string,
@@ -72,14 +87,5 @@ export async function saveWebReplay(
   if (replay.hud) await cache.put(key(accountId, matchId, 'hud'), new Response(replay.hud))
   else await cache.delete(key(accountId, matchId, 'hud'))
   await cache.put(key(accountId, matchId, 'used'), new Response(String(Date.now())))
-
-  const saved = await Promise.all(
-    (await savedIn(cache, accountId)).map(async (savedId) => ({
-      matchId: savedId,
-      usedAt: Number(await (await cache.match(key(accountId, savedId, 'used')))?.text()) || 0
-    }))
-  )
-  for (const drop of savedReplaysToDrop(saved, MAX_SAVED_WEB_REPLAYS))
-    for (const part of ['demo', 'hud', 'used'] as const)
-      await cache.delete(key(accountId, drop, part))
+  await prune(cache, accountId)
 }

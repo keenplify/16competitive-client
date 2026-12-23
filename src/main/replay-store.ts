@@ -28,14 +28,33 @@ const folder = (accountId: string): string | null =>
 const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer =>
   bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
 
-/** Match IDs of the replays saved for this account. */
-export async function savedReplayIds(accountId: string | null): Promise<string[]> {
-  const root = accountId && folder(accountId)
-  if (!root) return []
+const idsIn = async (root: string): Promise<string[]> => {
   const names = await readdir(root).catch(() => [] as string[])
   return names
     .filter((name) => name.endsWith(DEMO) && id.test(name.slice(0, -DEMO.length)))
     .map((name) => name.slice(0, -DEMO.length).toLowerCase())
+}
+
+/** Deletes replays not opened for a month and the least recently used beyond the limit. */
+const prune = async (root: string): Promise<string[]> => {
+  const saved = await Promise.all(
+    (await idsIn(root)).map(async (matchId) => ({
+      matchId,
+      usedAt: (await stat(join(root, `${matchId}${DEMO}`)).catch(() => null))?.mtimeMs ?? 0
+    }))
+  )
+  const drop = new Set(savedReplaysToDrop(saved, MAX_SAVED_REPLAYS))
+  for (const matchId of drop) {
+    await rm(join(root, `${matchId}${DEMO}`), { force: true })
+    await rm(join(root, `${matchId}${HUD}`), { force: true })
+  }
+  return saved.map((entry) => entry.matchId).filter((matchId) => !drop.has(matchId))
+}
+
+/** Match IDs of the replays saved for this account, after the old ones are deleted. */
+export async function savedReplayIds(accountId: string | null): Promise<string[]> {
+  const root = accountId && folder(accountId)
+  return root ? prune(root).catch(() => []) : []
 }
 
 /** The saved replay, or null when there is none or the file is not a usable demo. */
@@ -56,13 +75,16 @@ export async function readSavedReplay(
     // The newest-used replays are the ones kept.
     const now = new Date()
     await utimes(path, now, now).catch(() => undefined)
-    return { demo: toArrayBuffer(demo), hud: hud && hud.length <= MAX_REPLAY_HUD_BYTES ? hud : null }
+    return {
+      demo: toArrayBuffer(demo),
+      hud: hud && hud.length <= MAX_REPLAY_HUD_BYTES ? hud : null
+    }
   } catch {
     return null
   }
 }
 
-/** Saves a downloaded replay and drops the least recently watched ones beyond the limit. */
+/** Saves a downloaded replay, then deletes the old ones and those beyond the limit. */
 export async function saveReplay(
   accountId: string | null,
   matchId: string,
@@ -78,15 +100,5 @@ export async function saveReplay(
   await rename(part, join(root, `${name}${DEMO}`))
   if (replay.hud) await writeFile(join(root, `${name}${HUD}`), replay.hud, 'utf8')
   else await rm(join(root, `${name}${HUD}`), { force: true })
-
-  const saved = await Promise.all(
-    (await savedReplayIds(accountId)).map(async (matchId) => ({
-      matchId,
-      usedAt: (await stat(join(root, `${matchId}${DEMO}`)).catch(() => null))?.mtimeMs ?? 0
-    }))
-  )
-  for (const drop of savedReplaysToDrop(saved, MAX_SAVED_REPLAYS)) {
-    await rm(join(root, `${drop}${DEMO}`), { force: true })
-    await rm(join(root, `${drop}${HUD}`), { force: true })
-  }
+  await prune(root)
 }
