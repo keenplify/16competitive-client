@@ -19,11 +19,54 @@ export type WithdrawalAccount = {
   details: Record<string, string>
 }
 
+export const walletStatementKinds = [
+  'TOP_UPS',
+  'EARNINGS',
+  'BETS',
+  'REWARDS',
+  'PURCHASES',
+  'WITHDRAWALS',
+  'OTHER',
+  'EARLIER'
+] as const
+export type WalletStatementKind = (typeof walletStatementKinds)[number]
+
+/** One wallet change: the P-Cash that moved and the withdrawable money that moved with it. */
+export type WalletStatementEntry = {
+  at: string
+  source: string
+  pCash: number
+  valueMinor: number
+}
+
+/** Wallet changes of one kind, with their totals. `count` may exceed the entries listed. */
+export type WalletStatementGroup = {
+  kind: WalletStatementKind
+  pCash: number
+  valueMinor: number
+  count: number
+  entries: WalletStatementEntry[]
+}
+
+/**
+ * Where the wallet's P-Cash came from and what can be withdrawn. Money is in the smallest
+ * unit of `currency`: the community's own currency, or US dollars without one.
+ */
+export type WalletStatement = {
+  currency: string
+  balancePCash: number
+  withdrawablePCash: number
+  withdrawableMinor: number
+  groups: WalletStatementGroup[]
+}
+
 export type WithdrawalOptions = {
   enabled: boolean
   balancePCash: number
   /** P-Cash backed by money the player paid; the rest of the balance can only be spent. */
   withdrawablePCash: number
+  /** Null from a server that does not send one, or when withdrawals are off. */
+  statement: WalletStatement | null
   pCashPerUsd: number
   channels: WithdrawalChannel[]
   account: WithdrawalAccount | null
@@ -176,6 +219,57 @@ const withdrawable = (value: unknown, balancePCash: number): number => {
     ? balance
     : Math.min(balance, safeInteger(value, 0, 2_147_483_647))
 }
+const INT_MIN = -2_147_483_648
+const INT_MAX = 2_147_483_647
+const MONEY_MAX = 9_000_000_000_000
+const parseStatementEntry = (value: unknown): WalletStatementEntry => {
+  const entry = object(value)
+  if (Number.isNaN(Date.parse(text(entry.at, 64)))) throw new Error('INVALID_WITHDRAWAL_RESPONSE')
+  return {
+    at: text(entry.at, 64),
+    source: text(entry.source, 64),
+    pCash: safeInteger(entry.pCash, INT_MIN, INT_MAX),
+    valueMinor: safeInteger(entry.valueMinor, -MONEY_MAX, MONEY_MAX)
+  }
+}
+const parseStatementGroup = (value: unknown): WalletStatementGroup => {
+  const group = object(value)
+  if (
+    !walletStatementKinds.includes(group.kind as WalletStatementKind) ||
+    !Array.isArray(group.entries) ||
+    group.entries.length > 200
+  )
+    throw new Error('INVALID_WITHDRAWAL_RESPONSE')
+  return {
+    kind: group.kind as WalletStatementKind,
+    pCash: safeInteger(group.pCash, INT_MIN, INT_MAX),
+    valueMinor: safeInteger(group.valueMinor, -MONEY_MAX, MONEY_MAX),
+    count: safeInteger(group.count, 0, 1_000_000),
+    entries: group.entries.map(parseStatementEntry)
+  }
+}
+/** The statement is extra information: a missing one is fine, a malformed one is refused. */
+export const parseWalletStatement = (value: unknown): WalletStatement | null => {
+  if (value === null || value === undefined) return null
+  const statement = object(value)
+  if (
+    typeof statement.currency !== 'string' ||
+    !/^[A-Z]{3}$/.test(statement.currency) ||
+    !Array.isArray(statement.groups) ||
+    statement.groups.length > walletStatementKinds.length
+  )
+    throw new Error('INVALID_WITHDRAWAL_RESPONSE')
+  const groups = statement.groups.map(parseStatementGroup)
+  if (new Set(groups.map((group) => group.kind)).size !== groups.length)
+    throw new Error('INVALID_WITHDRAWAL_RESPONSE')
+  return {
+    currency: statement.currency,
+    balancePCash: safeInteger(statement.balancePCash, INT_MIN, INT_MAX),
+    withdrawablePCash: safeInteger(statement.withdrawablePCash, 0, INT_MAX),
+    withdrawableMinor: safeInteger(statement.withdrawableMinor, 0, MONEY_MAX),
+    groups
+  }
+}
 export const parseWithdrawalOptions = (value: unknown): WithdrawalOptions => {
   const options = object(value)
   if (!Array.isArray(options.channels)) throw new Error('INVALID_WITHDRAWAL_RESPONSE')
@@ -184,6 +278,7 @@ export const parseWithdrawalOptions = (value: unknown): WithdrawalOptions => {
     enabled: options.enabled === true,
     balancePCash,
     withdrawablePCash: withdrawable(options.withdrawablePCash, balancePCash),
+    statement: parseWalletStatement(options.statement),
     pCashPerUsd: safeInteger(options.pCashPerUsd, 1, 1_000_000),
     channels: options.channels.map(parseChannel),
     account:

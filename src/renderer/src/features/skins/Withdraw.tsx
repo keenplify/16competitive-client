@@ -12,6 +12,7 @@ import { twMerge } from 'tailwind-merge'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { ModalDialog } from '../../components/ui/ModalDialog'
+import { WithdrawStatement } from './WithdrawStatement'
 import { useTranslation } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
 import type {
@@ -277,6 +278,8 @@ function WithdrawForm({
               ...current,
               balancePCash: result.balancePCash,
               withdrawablePCash: result.withdrawablePCash,
+              // The statement no longer matches the wallet; the short table stands in.
+              statement: null,
               account: result.account
             }
           : current
@@ -397,53 +400,57 @@ function WithdrawForm({
                     }
                   />
                 ))}
-                <table
-                  id="withdraw-breakdown"
-                  className="w-full border border-white/10 text-left text-sm tabular-nums"
-                >
-                  <caption className="pb-2 text-left text-sm font-medium text-neutral-200">
-                    {t('withdraw.breakdown')}
-                  </caption>
-                  <tbody>
-                    <tr className="border-b border-white/10">
-                      <th scope="row" className="px-3 py-2 font-normal">
-                        <span className="block font-medium text-emerald-200">
-                          {t('withdraw.canWithdraw')}
-                        </span>
-                        <span className="block text-xs text-neutral-400">
-                          {t('withdraw.canWithdrawHelp')}
-                        </span>
-                      </th>
-                      <td className="px-3 py-2 text-right font-semibold whitespace-nowrap text-emerald-200">
-                        {number.format(options.withdrawablePCash)} P-Cash
-                      </td>
-                    </tr>
-                    <tr className="border-b border-white/10">
-                      <th scope="row" className="px-3 py-2 font-normal">
-                        <span className="block font-medium text-neutral-200">
-                          {t('withdraw.spendOnly')}
-                        </span>
-                        <span className="block text-xs text-neutral-400">
-                          {t('withdraw.spendOnlyHelp')}
-                        </span>
-                      </th>
-                      <td className="px-3 py-2 text-right whitespace-nowrap text-neutral-200">
-                        {number.format(
-                          Math.max(0, options.balancePCash) - options.withdrawablePCash
-                        )}{' '}
-                        P-Cash
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row" className="px-3 py-2 font-medium text-neutral-400">
-                        {t('withdraw.totalBalance')}
-                      </th>
-                      <td className="px-3 py-2 text-right whitespace-nowrap text-neutral-400">
-                        {number.format(options.balancePCash)} P-Cash
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                {options.statement ? (
+                  <WithdrawStatement statement={options.statement} />
+                ) : (
+                  <table
+                    id="withdraw-breakdown"
+                    className="w-full border border-white/10 text-left text-sm tabular-nums"
+                  >
+                    <caption className="pb-2 text-left text-sm font-medium text-neutral-200">
+                      {t('withdraw.breakdown')}
+                    </caption>
+                    <tbody>
+                      <tr className="border-b border-white/10">
+                        <th scope="row" className="px-3 py-2 font-normal">
+                          <span className="block font-medium text-emerald-200">
+                            {t('withdraw.canWithdraw')}
+                          </span>
+                          <span className="block text-xs text-neutral-400">
+                            {t('withdraw.canWithdrawHelp')}
+                          </span>
+                        </th>
+                        <td className="px-3 py-2 text-right font-semibold whitespace-nowrap text-emerald-200">
+                          {number.format(options.withdrawablePCash)} P-Cash
+                        </td>
+                      </tr>
+                      <tr className="border-b border-white/10">
+                        <th scope="row" className="px-3 py-2 font-normal">
+                          <span className="block font-medium text-neutral-200">
+                            {t('withdraw.spendOnly')}
+                          </span>
+                          <span className="block text-xs text-neutral-400">
+                            {t('withdraw.spendOnlyHelp')}
+                          </span>
+                        </th>
+                        <td className="px-3 py-2 text-right whitespace-nowrap text-neutral-200">
+                          {number.format(
+                            Math.max(0, options.balancePCash) - options.withdrawablePCash
+                          )}{' '}
+                          P-Cash
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row" className="px-3 py-2 font-medium text-neutral-400">
+                          {t('withdraw.totalBalance')}
+                        </th>
+                        <td className="px-3 py-2 text-right whitespace-nowrap text-neutral-400">
+                          {number.format(options.balancePCash)} P-Cash
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
                 <div className="grid gap-2">
                   <label htmlFor="withdraw-amount" className="text-sm font-medium text-neutral-200">
                     {t('withdraw.amount')}
