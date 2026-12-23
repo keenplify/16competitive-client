@@ -6350,3 +6350,31 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - The home list is now called “Watch” when no match is live.
 - The home view now fills the available height above the games list.
+
+## v2026.1223.7 — 2026-12-23
+
+### Matchmaking
+
+- Added opt-in Classic Mode.
+- Added shop, loadout, and match-specific notices.
+- Added helpful tips during match readiness.
+- Improved helper connection retries.
+- Added Philippines API support.
+
+### Replay Viewer
+
+- Added CS 1.3 replay support with the correct game files.
+- Improved HUD sprite layout support.
+- Added Windows approval prompts when required.
+- Web Helper notices now appear once per launch.
+
+### Replay Storage
+
+- Added settings for replay storage limits.
+- Automatically removes old replays that have not been opened for a month.
+- Removes saved replays when storage reaches the configured limits.
+
+### Home
+
+- Added a scrolling scene background.
+- The header now turns black while scrolling through the list.
