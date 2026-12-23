@@ -6311,3 +6311,20 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Arrow keys now work wherever focus is.
 - Seeking now works on the second click.
+
+## v2026.1223.4 — 2026-12-23
+
+### Live Matches
+
+- Watch live matches from Home, five minutes behind, in a corner window.
+- See scores and shared match frames on live match cards.
+- Press Tab to switch to the spectator view.
+
+### Spectator View
+
+- See kills, deaths, and assists as K / D / A.
+- View the part of the live match that has not loaded yet on the track.
+
+### CS 1.3
+
+- Restore missing files in damaged CS 1.3 installations instead of blocking launch.
