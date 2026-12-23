@@ -193,7 +193,13 @@ import bundledMp5ModelUrl from '../../resources/web-models/p_mp5.mdl?url'
 import bundledM4a1ModelUrl from '../../resources/web-models/p_m4a1.mdl?url'
 import bundledAk47ModelUrl from '../../resources/web-models/p_ak47.mdl?url'
 import { browserAuthApi, readCachedSession } from './browser-auth'
-import { readSavedWebReplay, saveWebReplay, savedWebReplayIds } from './replay-store'
+import {
+  readSavedWebReplay,
+  saveWebReplay,
+  savedWebReplayIds,
+  setWebReplayStorage,
+  webReplayStorageStatus
+} from './replay-store'
 import { browserMatchmakingApi, browserPartyRealtime, navigateToNode } from './browser-matchmaking'
 import {
   authenticatedHeaders,
@@ -1616,6 +1622,9 @@ const api: Window['api'] = {
       return replay
     },
     savedMatches: () => savedWebReplayIds(readCachedSession()?.player.id ?? null),
+    storage: webReplayStorageStatus,
+    setStorage: (preference) =>
+      setWebReplayStorage(readCachedSession()?.player.id ?? null, preference),
     // A browser tab cannot ask to stay at full speed.
     exporting: async () => undefined,
     localGameFile: readNativeReplayFile,

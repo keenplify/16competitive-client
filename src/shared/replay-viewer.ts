@@ -7,6 +7,8 @@ export const REPLAY_VIEWER_CHANNELS = {
   localGameFile: 'replay-viewer:local-game-file',
   serverGameFile: 'replay-viewer:server-game-file',
   savedMatches: 'replay-viewer:saved-matches',
+  storage: 'replay-viewer:storage',
+  setStorage: 'replay-viewer:set-storage',
   exporting: 'replay-viewer:exporting'
 } as const
 
@@ -28,6 +30,10 @@ export interface ReplayViewerApi {
   demo(matchId: string): Promise<ReplayDemo>
   /** Match IDs of the replays saved on this device for the signed-in account. */
   savedMatches(): Promise<string[]>
+  /** How long saved replays are kept on this device, and how full its storage is. */
+  storage(): Promise<ReplayStorageStatus>
+  /** Changes how long saved replays are kept, then deletes the ones that no longer fit. */
+  setStorage(preference: ReplayStoragePreference): Promise<ReplayStorageStatus>
   /** A game file from the player's own Counter-Strike folder, or null when it has none. */
   localGameFile(path: string): Promise<ArrayBuffer | null>
   /** A game file streamed from the service, or null when unavailable. */
@@ -50,23 +56,86 @@ export const MAX_REPLAY_HUD_BYTES = 8 * 1024 * 1024
 /** Replays kept on the device per account; the least recently watched go first. */
 export const MAX_SAVED_REPLAYS = 20
 
-/** A saved replay nobody opened for this long is deleted from the device. */
-export const SAVED_REPLAY_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
+/** The player's own choice of how long replays stay on this device. Local only. */
+export interface ReplayStoragePreference {
+  /** A saved replay nobody opened for this many days is deleted. */
+  keepDays: number
+  /** Once the device's storage is this full, the oldest saved replays are deleted. */
+  storageLimitPercent: number
+}
+
+export interface ReplayStorageStatus {
+  preference: ReplayStoragePreference
+  /** How full the storage holding the replays is, or null when it cannot be read. */
+  usedPercent: number | null
+}
+
+export const REPLAY_KEEP_DAYS = [7, 14, 30, 60, 90] as const
+export const REPLAY_STORAGE_LIMITS = [70, 80, 90, 95] as const
+export const DEFAULT_REPLAY_STORAGE: ReplayStoragePreference = {
+  keepDays: 30,
+  storageLimitPercent: 80
+}
+
+/** The stored preference, with the default for any part that is missing or not offered. */
+export function parseReplayStorage(value: unknown): ReplayStoragePreference {
+  const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
+  const one = (list: readonly number[], candidate: unknown, fallback: number): number =>
+    typeof candidate === 'number' && list.includes(candidate) ? candidate : fallback
+  return {
+    keepDays: one(REPLAY_KEEP_DAYS, raw.keepDays, DEFAULT_REPLAY_STORAGE.keepDays),
+    storageLimitPercent: one(
+      REPLAY_STORAGE_LIMITS,
+      raw.storageLimitPercent,
+      DEFAULT_REPLAY_STORAGE.storageLimitPercent
+    )
+  }
+}
+
+/** How full a storage is, in whole percent, or null when the sizes make no sense. */
+export function storageUsedPercent(totalBytes: number, freeBytes: number): number | null {
+  if (!(totalBytes > 0) || !(freeBytes >= 0) || freeBytes > totalBytes) return null
+  return Math.round(((totalBytes - freeBytes) / totalBytes) * 100)
+}
+
+/** The bytes to delete to bring a storage back under its limit; 0 when it is under. */
+export function bytesOverStorageLimit(
+  totalBytes: number,
+  freeBytes: number,
+  limitPercent: number
+): number {
+  if (storageUsedPercent(totalBytes, freeBytes) === null) return 0
+  return Math.max(0, Math.ceil(totalBytes - freeBytes - (totalBytes * limitPercent) / 100))
+}
 
 /**
- * The saved replays to delete: those last opened more than a month ago, and
- * then the least recently used beyond the `keep` newest.
+ * The saved replays to delete, oldest first in each step:
+ * 1. those not opened for `keepDays`,
+ * 2. those beyond the `keep` most recently used,
+ * 3. while the storage is over its limit, more of the oldest until `bytesToFree`
+ *    is covered. The most recently opened one always stays, or a nearly full
+ *    disk would delete every replay the moment it was saved.
  */
 export function savedReplaysToDrop(
-  saved: readonly { matchId: string; usedAt: number }[],
+  saved: readonly { matchId: string; usedAt: number; bytes?: number }[],
   keep: number,
-  now = Date.now()
+  options: { now?: number; keepDays?: number; bytesToFree?: number } = {}
 ): string[] {
-  const oldest = now - SAVED_REPLAY_MAX_AGE_MS
+  const now = options.now ?? Date.now()
+  const oldest = now - (options.keepDays ?? DEFAULT_REPLAY_STORAGE.keepDays) * 24 * 60 * 60 * 1000
   const sorted = [...saved].sort((left, right) => right.usedAt - left.usedAt)
-  return sorted
-    .filter((entry, index) => index >= Math.max(0, keep) || entry.usedAt < oldest)
-    .map((entry) => entry.matchId)
+  const dropped = new Set(
+    sorted.filter((entry, index) => index >= Math.max(0, keep) || entry.usedAt < oldest)
+  )
+  let toFree = options.bytesToFree ?? 0
+  for (const entry of dropped) toFree -= entry.bytes ?? 0
+  for (let index = sorted.length - 1; index > 0 && toFree > 0; index--) {
+    const entry = sorted[index]
+    if (dropped.has(entry)) continue
+    dropped.add(entry)
+    toFree -= entry.bytes ?? 0
+  }
+  return sorted.filter((entry) => dropped.has(entry)).map((entry) => entry.matchId)
 }
 
 /** The HUD log's address: beside the demo download on the same API node. */

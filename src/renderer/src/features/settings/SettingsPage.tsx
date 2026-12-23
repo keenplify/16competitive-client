@@ -43,6 +43,7 @@ import { useAuthStore } from '../auth/auth.store'
 import { useCommunityLinks, useDesktopAppUrl } from '../community/links'
 import { useUpdaterStore } from '../updates/updater.store'
 import { AssetDownloadSettings } from './AssetDownloadSettings'
+import { ReplayStorageSetting } from './ReplayStorageSetting'
 import { ReferralSettings } from './ReferralSettings'
 import { ChangelogModal } from './ChangelogModal'
 import { GoldsrcSettings } from './GoldsrcSettings'
@@ -938,6 +939,7 @@ export function SettingsPage(): JSX.Element {
               </div>
 
               <AssetDownloadSettings />
+              <ReplayStorageSetting />
             </section>
 
             <section

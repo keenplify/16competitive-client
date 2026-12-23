@@ -1,5 +1,15 @@
 import { app } from 'electron'
-import { mkdir, readFile, readdir, rename, rm, stat, utimes, writeFile } from 'node:fs/promises'
+import {
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  stat,
+  statfs,
+  utimes,
+  writeFile
+} from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { gunzip, gzip } from 'node:zlib'
@@ -8,9 +18,14 @@ import {
   MAX_SAVED_REPLAYS,
   MAX_VIEWER_DEMO_BYTES,
   VIEWER_DEMO_PROTOCOLS,
+  bytesOverStorageLimit,
   demoNetProtocol,
+  parseReplayStorage,
   savedReplaysToDrop,
-  type ReplayDemo
+  storageUsedPercent,
+  type ReplayDemo,
+  type ReplayStoragePreference,
+  type ReplayStorageStatus
 } from '../shared/replay-viewer'
 
 // Replays the player watched in the app, kept in the launcher's own data
@@ -35,15 +50,52 @@ const idsIn = async (root: string): Promise<string[]> => {
     .map((name) => name.slice(0, -DEMO.length).toLowerCase())
 }
 
-/** Deletes replays not opened for a month and the least recently used beyond the limit. */
+// The player's choice of how long replays stay. Kept in the launcher's data
+// folder: it is about this device, not the account.
+const preferenceFile = (): string => join(app.getPath('userData'), 'replay-storage.json')
+
+const readPreference = async (): Promise<ReplayStoragePreference> => {
+  const bytes = await readFile(preferenceFile()).catch(() => null)
+  if (!bytes || bytes.length > 1024) return parseReplayStorage(null)
+  try {
+    return parseReplayStorage(JSON.parse(bytes.toString('utf8')))
+  } catch {
+    return parseReplayStorage(null)
+  }
+}
+
+/** Total and free bytes of the disk the launcher's data folder is on. */
+const disk = async (): Promise<{ total: number; free: number } | null> => {
+  try {
+    const info = await statfs(app.getPath('userData'))
+    return { total: info.blocks * info.bsize, free: info.bavail * info.bsize }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Deletes replays not opened for as long as the player chose, the least
+ * recently used beyond the limit and, while the disk is fuller than the
+ * player's limit, the oldest of the rest.
+ */
 const prune = async (root: string): Promise<string[]> => {
   const saved = await Promise.all(
-    (await idsIn(root)).map(async (matchId) => ({
-      matchId,
-      usedAt: (await stat(join(root, `${matchId}${DEMO}`)).catch(() => null))?.mtimeMs ?? 0
-    }))
+    (await idsIn(root)).map(async (matchId) => {
+      const file = await stat(join(root, `${matchId}${DEMO}`)).catch(() => null)
+      return { matchId, usedAt: file?.mtimeMs ?? 0, bytes: file?.size ?? 0 }
+    })
   )
-  const drop = new Set(savedReplaysToDrop(saved, MAX_SAVED_REPLAYS))
+  const preference = await readPreference()
+  const space = await disk()
+  const drop = new Set(
+    savedReplaysToDrop(saved, MAX_SAVED_REPLAYS, {
+      keepDays: preference.keepDays,
+      bytesToFree: space
+        ? bytesOverStorageLimit(space.total, space.free, preference.storageLimitPercent)
+        : 0
+    })
+  )
   for (const matchId of drop) {
     await rm(join(root, `${matchId}${DEMO}`), { force: true })
     await rm(join(root, `${matchId}${HUD}`), { force: true })
@@ -55,6 +107,26 @@ const prune = async (root: string): Promise<string[]> => {
 export async function savedReplayIds(accountId: string | null): Promise<string[]> {
   const root = accountId && folder(accountId)
   return root ? prune(root).catch(() => []) : []
+}
+
+/** The player's replay storage choice and how full the disk is. */
+export async function replayStorageStatus(): Promise<ReplayStorageStatus> {
+  const space = await disk()
+  return {
+    preference: await readPreference(),
+    usedPercent: space ? storageUsedPercent(space.total, space.free) : null
+  }
+}
+
+/** Saves the choice and applies it to this account's saved replays at once. */
+export async function setReplayStorage(
+  accountId: string | null,
+  value: unknown
+): Promise<ReplayStorageStatus> {
+  await mkdir(app.getPath('userData'), { recursive: true })
+  await writeFile(preferenceFile(), JSON.stringify(parseReplayStorage(value)), { mode: 0o600 })
+  await savedReplayIds(accountId)
+  return replayStorageStatus()
 }
 
 /** The saved replay, or null when there is none or the file is not a usable demo. */

@@ -47,9 +47,9 @@ test('saved replays beyond the limit are dropped, least recently watched first',
     { matchId: 'older', usedAt: 2 },
     { matchId: 'new', usedAt: 5 }
   ]
-  assert.deepEqual(savedReplaysToDrop(saved, 2, 10), ['older', 'old'])
-  assert.deepEqual(savedReplaysToDrop(saved, 4, 10), [])
-  assert.deepEqual(savedReplaysToDrop(saved, 0, 10).length, 4)
+  assert.deepEqual(savedReplaysToDrop(saved, 2, { now: 10 }), ['older', 'old'])
+  assert.deepEqual(savedReplaysToDrop(saved, 4, { now: 10 }), [])
+  assert.deepEqual(savedReplaysToDrop(saved, 0, { now: 10 }).length, 4)
   assert.deepEqual(savedReplaysToDrop([], 20), [])
 })
 
@@ -62,9 +62,52 @@ test('saved replays not opened for a month are dropped', () => {
     { matchId: 'five-weeks', usedAt: now - 31 * day },
     { matchId: 'never', usedAt: 0 }
   ]
-  assert.deepEqual(savedReplaysToDrop(saved, 20, now), ['five-weeks', 'never'])
+  assert.deepEqual(savedReplaysToDrop(saved, 20, { now }), ['five-weeks', 'never'])
+  // The player's own number of days replaces the month.
+  assert.deepEqual(savedReplaysToDrop(saved, 20, { now, keepDays: 60 }), ['never'])
+  assert.deepEqual(savedReplaysToDrop(saved, 20, { now, keepDays: 7 }), [
+    'four-weeks',
+    'five-weeks',
+    'never'
+  ])
   // The count limit still applies to the ones young enough to keep.
-  assert.deepEqual(savedReplaysToDrop(saved, 1, now), ['four-weeks', 'five-weeks', 'never'])
+  assert.deepEqual(savedReplaysToDrop(saved, 1, { now }), ['four-weeks', 'five-weeks', 'never'])
+})
+
+test('a storage over its limit drops the oldest saved replays, never the newest', async () => {
+  const { bytesOverStorageLimit, parseReplayStorage, storageUsedPercent } =
+    await import('../src/shared/replay-viewer.ts')
+  const saved = [
+    { matchId: 'a', usedAt: 4, bytes: 100 },
+    { matchId: 'b', usedAt: 3, bytes: 100 },
+    { matchId: 'c', usedAt: 2, bytes: 100 },
+    { matchId: 'd', usedAt: 1, bytes: 100 }
+  ]
+  const at = { now: 10 }
+  assert.deepEqual(savedReplaysToDrop(saved, 20, { ...at, bytesToFree: 0 }), [])
+  assert.deepEqual(savedReplaysToDrop(saved, 20, { ...at, bytesToFree: 1 }), ['d'])
+  assert.deepEqual(savedReplaysToDrop(saved, 20, { ...at, bytesToFree: 150 }), ['c', 'd'])
+  // Nothing the replays hold can cover it: all but the newest go.
+  assert.deepEqual(savedReplaysToDrop(saved, 20, { ...at, bytesToFree: 1e12 }), ['b', 'c', 'd'])
+  // What the count limit already drops counts toward the bytes.
+  assert.deepEqual(savedReplaysToDrop(saved, 3, { ...at, bytesToFree: 100 }), ['d'])
+
+  assert.equal(storageUsedPercent(1000, 250), 75)
+  assert.equal(storageUsedPercent(0, 0), null)
+  assert.equal(storageUsedPercent(100, 200), null)
+  assert.equal(bytesOverStorageLimit(1000, 250, 80), 0)
+  assert.equal(bytesOverStorageLimit(1000, 100, 80), 100)
+  assert.equal(bytesOverStorageLimit(0, 0, 80), 0)
+
+  assert.deepEqual(parseReplayStorage(null), { keepDays: 30, storageLimitPercent: 80 })
+  assert.deepEqual(parseReplayStorage({ keepDays: 7, storageLimitPercent: 95 }), {
+    keepDays: 7,
+    storageLimitPercent: 95
+  })
+  assert.deepEqual(parseReplayStorage({ keepDays: 5, storageLimitPercent: '90' }), {
+    keepDays: 30,
+    storageLimitPercent: 80
+  })
 })
 
 test('service game files are found in a demo at any bit alignment', async () => {

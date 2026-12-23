@@ -1,7 +1,13 @@
 import { readdir, realpath, stat, readFile } from 'node:fs/promises'
 import { dirname, join, relative, isAbsolute } from 'node:path'
 import { getSessionPlayerId, getSessionToken } from './auth'
-import { readSavedReplay, saveReplay, savedReplayIds } from './replay-store'
+import {
+  readSavedReplay,
+  replayStorageStatus,
+  saveReplay,
+  savedReplayIds,
+  setReplayStorage
+} from './replay-store'
 import { API_BASE_URL } from './config'
 import { getGameSettings, getSavedCs16Executable } from './game/game-settings'
 import { macGameDataRoot } from './game/mac-xash'
@@ -15,7 +21,8 @@ import {
   readReplayHud,
   replayFileKey,
   replayHudUrl,
-  type ReplayDemo
+  type ReplayDemo,
+  type ReplayStorageStatus
 } from '../shared/replay-viewer'
 
 // The launcher side of the in-app replay viewer: the recording from the API,
@@ -184,6 +191,11 @@ export async function replayViewerAdminDemo(recordingId: unknown): Promise<Repla
 
 export const replayViewerSavedMatches = (): Promise<string[]> =>
   savedReplayIds(getSessionPlayerId())
+
+export const replayViewerStorage = replayStorageStatus
+
+export const replayViewerSetStorage = (value: unknown): Promise<ReplayStorageStatus> =>
+  setReplayStorage(getSessionPlayerId(), value)
 
 /** Money and armor for the HUD; the replay plays without them. */
 async function replayHud(demoUrl: URL, token: string): Promise<string | null> {

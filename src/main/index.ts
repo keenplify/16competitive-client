@@ -98,6 +98,8 @@ import {
   replayViewerDemo,
   replayViewerLocalFile,
   replayViewerSavedMatches,
+  replayViewerSetStorage,
+  replayViewerStorage,
   replayViewerServerFile
 } from './replay-viewer'
 import { REPLAY_VIEWER_CHANNELS } from '../shared/replay-viewer'
@@ -1230,6 +1232,10 @@ app.whenReady().then(async () => {
   ipcMain.handle(MATCH_HISTORY_CHANNELS.watchDemo, (_, matchId: unknown) => watchMatchDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.demo, (_, matchId: unknown) => replayViewerDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.savedMatches, () => replayViewerSavedMatches())
+  ipcMain.handle(REPLAY_VIEWER_CHANNELS.storage, () => replayViewerStorage())
+  ipcMain.handle(REPLAY_VIEWER_CHANNELS.setStorage, (_, value: unknown) =>
+    replayViewerSetStorage(value)
+  )
   ipcMain.handle(LIVE_WATCH_CHANNELS.games, () => liveWatchGames())
   ipcMain.handle(LIVE_WATCH_CHANNELS.recent, (_, before: unknown) => liveWatchRecent(before))
   ipcMain.handle(LIVE_WATCH_CHANNELS.status, (_, game: unknown) => liveWatchStatus(game))
