@@ -2,6 +2,7 @@ import { isWebRuntime } from '../../web-runtime'
 import { create } from 'zustand'
 import { useAuthStore } from '../auth/auth.store'
 import { useNavigationStore } from '../navigation/navigation.store'
+import { useLanguageStore } from '../i18n/i18n'
 import { useMatchmakingStore } from './matchmaking.store'
 import { isCs16RankedMode } from '../../../../shared/matchmaking'
 
@@ -44,12 +45,11 @@ export const useOfflineQueuePromptStore = create<OfflineQueuePromptState>((set, 
       return
     }
     set({ checking: true, open: false, promptPlayerId: null, serviceUnavailable: false })
-    const push = await (
-      await import('../../../../web/browser-push')
-    )
-      .getBrowserPushStatus()
-      .catch(() => null)
-    if (push?.enabled) {
+    // Allowing notifications in the browser is enough; register this login without asking again.
+    const pushEnabled = await import('../../../../web/browser-push')
+      .then((push) => push.ensureBrowserPush(useLanguageStore.getState().language))
+      .catch(() => false)
+    if (pushEnabled) {
       set({ checking: false })
       joinQueue(playerId)
       return

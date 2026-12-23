@@ -1359,7 +1359,13 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
       if (get().connectionStatus !== 'ready' || get().queueStatus !== 'idle') return
       // Ask while the Join Queue click still has browser user activation.
       if (isWebRuntime() && 'Notification' in window && Notification.permission === 'default') {
-        void Notification.requestPermission().catch(() => undefined)
+        void Notification.requestPermission()
+          .then(async (permission) => {
+            if (permission !== 'granted') return
+            const push = await import('../../../../web/browser-push')
+            await push.ensureBrowserPush(useLanguageStore.getState().language)
+          })
+          .catch(() => undefined)
       }
       const settings = await window.api.gameSettings.get().catch(() => null)
       const game = gameForMode(selectedMode)
