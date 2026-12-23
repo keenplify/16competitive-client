@@ -20,7 +20,9 @@ export const useMatchDemoStore = create<MatchDemoState>((set, get) => ({
     // Follow the player whose profile the replay was opened from, or else
     // the signed-in player. Read before the profile is dismissed.
     const profiles = useProfileStore.getState()
-    const viewed = profiles.selectedId ? profiles.entries[profiles.selectedId]?.profile?.username : null
+    const viewed = profiles.selectedId
+      ? profiles.entries[profiles.selectedId]?.profile?.username
+      : null
     const own = useAuthStore.getState().session?.player.username
     const names = [viewed, own].filter((name): name is string => Boolean(name))
     useMatchDetailsStore.getState().close()
@@ -71,7 +73,9 @@ export const useMatchDemoStore = create<MatchDemoState>((set, get) => ({
             ? 'legacy.error.installationRequired'
             : message.includes('MATCH_DEMO_INSTALLATION')
               ? 'demo.installation'
-              : 'demo.error'
+              : message.includes('MATCH_DEMO_ADMIN_DECLINED')
+                ? 'demo.adminDeclined'
+                : 'demo.error'
       toast.update(id, {
         render: translate(language, key),
         type: 'error',

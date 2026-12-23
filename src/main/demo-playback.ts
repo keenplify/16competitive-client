@@ -1,6 +1,7 @@
 import { resolveLegacyDemo, prepareLegacyDemo } from './game/cs13-demo'
 import { macGameDataRoot, macLaunchArgs } from './game/mac-xash'
 import { spawn } from 'node:child_process'
+import { needsApproval, startWithApproval } from './game/approved-game-start'
 import { access, mkdir, open, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
@@ -292,20 +293,29 @@ export async function playDemo(
     await rename(temporary, destination)
     temporary = undefined
     ensureIdle()
-    await new Promise<void>((resolve, reject) => {
-      const child = spawn(target.executable, [...target.argumentPrefix, target.command, name], {
-        cwd: target.cwd,
-        env: target.env,
-        shell: false,
-        detached: true,
-        stdio: 'ignore'
+    const args = [...target.argumentPrefix, target.command, name]
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const child = spawn(target.executable, args, {
+          cwd: target.cwd,
+          env: target.env,
+          shell: false,
+          detached: true,
+          stdio: 'ignore'
+        })
+        child.once('error', reject)
+        child.once('spawn', () => {
+          child.unref()
+          resolve()
+        })
       })
-      child.once('error', reject)
-      child.once('spawn', () => {
-        child.unref()
-        resolve()
+    } catch (error) {
+      // The game needs administrator rights (CS 1.3 on Windows): let Windows ask.
+      if (!needsApproval(error)) throw error
+      await startWithApproval(target.executable, args, target.cwd, target.env).catch(() => {
+        throw new Error('MATCH_DEMO_ADMIN_DECLINED')
       })
-    })
+    }
   } finally {
     watching = false
     if (temporary) await rm(temporary, { force: true })
