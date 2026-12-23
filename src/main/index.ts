@@ -1252,11 +1252,11 @@ app.whenReady().then(async () => {
     if (typeof active !== 'boolean') throw new Error('Invalid export state')
     event.sender.setBackgroundThrottling(!active)
   })
-  ipcMain.handle(REPLAY_VIEWER_CHANNELS.localGameFile, (_, path: unknown) =>
-    replayViewerLocalFile(path)
+  ipcMain.handle(REPLAY_VIEWER_CHANNELS.localGameFile, (_, path: unknown, game: unknown) =>
+    replayViewerLocalFile(path, game ?? 'cs16')
   )
-  ipcMain.handle(REPLAY_VIEWER_CHANNELS.serverGameFile, (_, path: unknown) =>
-    replayViewerServerFile(path)
+  ipcMain.handle(REPLAY_VIEWER_CHANNELS.serverGameFile, (_, path: unknown, game: unknown) =>
+    replayViewerServerFile(path, game ?? 'cs16')
   )
   ipcMain.handle(MATCH_HISTORY_CHANNELS.get, () => getMatchHistory())
   ipcMain.handle(MATCH_HISTORY_CHANNELS.getSummary, (_, matchId: unknown) =>

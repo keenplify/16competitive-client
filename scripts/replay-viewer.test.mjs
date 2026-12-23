@@ -53,6 +53,23 @@ test('saved replays beyond the limit are dropped, least recently watched first',
   assert.deepEqual(savedReplaysToDrop([], 20), [])
 })
 
+test('a recording loads the files of its own game version', async () => {
+  const { isReplayGame, replayGameOfProtocol, replayServerFilePath } =
+    await import('../src/shared/replay-viewer.ts')
+  assert.equal(replayGameOfProtocol(45), 'cs13')
+  assert.equal(replayGameOfProtocol(47), 'cs16')
+  assert.equal(replayGameOfProtocol(48), 'cs16')
+  assert.equal(replayGameOfProtocol(null), 'cs16')
+  assert.equal(
+    replayServerFilePath('models/player/gign/gign.mdl', 'cs13'),
+    '/replay-files/models/player/gign/gign.mdl?game=cs13'
+  )
+  assert.equal(replayServerFilePath('maps/de_dust.bsp', 'cs16'), '/replay-files/maps/de_dust.bsp')
+  assert.equal(isReplayGame('cs13'), true)
+  assert.equal(isReplayGame('cs15'), false)
+  assert.equal(isReplayGame(undefined), false)
+})
+
 test('saved replays not opened for a month are dropped', () => {
   const day = 24 * 60 * 60 * 1000
   const now = 100 * day

@@ -341,8 +341,10 @@ const replayViewer: ReplayViewerApi = {
   storage: () => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.storage),
   setStorage: (preference) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.setStorage, preference),
   exporting: (active) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.exporting, active),
-  localGameFile: (path) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.localGameFile, path),
-  serverGameFile: (path) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.serverGameFile, path),
+  localGameFile: (path, game) =>
+    ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.localGameFile, path, game),
+  serverGameFile: (path, game) =>
+    ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.serverGameFile, path, game),
   canOpenInGame: async () => true
 }
 

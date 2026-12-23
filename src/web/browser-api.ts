@@ -216,7 +216,9 @@ import {
   readReplayHud,
   replayFileKey,
   replayHudUrl,
-  type ReplayDemo
+  replayServerFilePath,
+  type ReplayDemo,
+  type ReplayGame
 } from '../shared/replay-viewer'
 
 const runtimeWindow = window as Window & { __SIXTEEN_COMPETITIVE_WEB__?: boolean }
@@ -1627,11 +1629,14 @@ const api: Window['api'] = {
       setWebReplayStorage(readCachedSession()?.player.id ?? null, preference),
     // A browser tab cannot ask to stay at full speed.
     exporting: async () => undefined,
-    localGameFile: readNativeReplayFile,
-    async serverGameFile(path: string): Promise<ArrayBuffer | null> {
+    // The web helper reads the CS 1.6 folder only, so a CS 1.3 recording takes
+    // every file from the service: never a CS 1.6 model in its place.
+    localGameFile: (path, game = 'cs16') =>
+      game === 'cs16' ? readNativeReplayFile(path) : Promise.resolve(null),
+    async serverGameFile(path: string, game: ReplayGame = 'cs16'): Promise<ArrayBuffer | null> {
       const key = replayFileKey(path)
       if (!key) return null
-      const response = await fetch(new URL(`/replay-files/${key}`, currentApiOrigin()), {
+      const response = await fetch(new URL(replayServerFilePath(key, game), currentApiOrigin()), {
         headers: authenticatedHeaders(),
         credentials: 'omit',
         redirect: 'error',

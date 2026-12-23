@@ -21,6 +21,23 @@ export interface ReplayDemo {
   hud: string | null
 }
 
+/**
+ * The game a recording was made in. Its files differ between versions (CS 1.3
+ * has its own player and weapon models), so they are never mixed.
+ */
+export type ReplayGame = 'cs16' | 'cs13'
+
+export const isReplayGame = (value: unknown): value is ReplayGame =>
+  value === 'cs16' || value === 'cs13'
+
+/** CS 1.3 recordings use network protocol 45; 47 and 48 are CS 1.6. */
+export const replayGameOfProtocol = (protocol: number | null): ReplayGame =>
+  protocol === 45 ? 'cs13' : 'cs16'
+
+/** The service address of a game file for the viewer, for that game version. */
+export const replayServerFilePath = (key: string, game: ReplayGame): string =>
+  game === 'cs13' ? `/replay-files/${key}?game=cs13` : `/replay-files/${key}`
+
 export interface ReplayViewerApi {
   /**
    * The recording of a match this account played. A replay watched before
@@ -35,9 +52,9 @@ export interface ReplayViewerApi {
   /** Changes how long saved replays are kept, then deletes the ones that no longer fit. */
   setStorage(preference: ReplayStoragePreference): Promise<ReplayStorageStatus>
   /** A game file from the player's own Counter-Strike folder, or null when it has none. */
-  localGameFile(path: string): Promise<ArrayBuffer | null>
+  localGameFile(path: string, game?: ReplayGame): Promise<ArrayBuffer | null>
   /** A game file streamed from the service, or null when unavailable. */
-  serverGameFile(path: string): Promise<ArrayBuffer | null>
+  serverGameFile(path: string, game?: ReplayGame): Promise<ArrayBuffer | null>
   /** Whether "Open in game" can work here: the launcher, or the website with the web helper. */
   canOpenInGame(): Promise<boolean>
   /**

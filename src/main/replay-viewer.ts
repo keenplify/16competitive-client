@@ -1,6 +1,7 @@
 import { readdir, realpath, stat, readFile } from 'node:fs/promises'
 import { dirname, join, relative, isAbsolute } from 'node:path'
 import { getSessionPlayerId, getSessionToken } from './auth'
+import { legacyGameFolders } from './game/cs13-demo'
 import {
   readSavedReplay,
   replayStorageStatus,
@@ -22,7 +23,9 @@ import {
   replayFileKey,
   replayHudUrl,
   type ReplayDemo,
-  type ReplayStorageStatus
+  type ReplayStorageStatus,
+  isReplayGame,
+  replayServerFilePath
 } from '../shared/replay-viewer'
 
 // The launcher side of the in-app replay viewer: the recording from the API,
@@ -242,11 +245,18 @@ async function findIgnoringCase(root: string, key: string): Promise<string | nul
   return path
 }
 
-export async function replayViewerLocalFile(path: unknown): Promise<ArrayBuffer | null> {
+export async function replayViewerLocalFile(
+  path: unknown,
+  game: unknown = 'cs16'
+): Promise<ArrayBuffer | null> {
   const key = replayFileKey(path)
-  const root = key && (await gameRoot())
-  if (!key || !root) return null
-  for (const folder of SEARCH_FOLDERS) {
+  if (!key || !isReplayGame(game)) return null
+  // A CS 1.3 recording reads the CS 1.3 game only: never a CS 1.6 model in its place.
+  const legacy = game === 'cs13' ? await legacyGameFolders() : null
+  const root =
+    game === 'cs13' ? legacy && (await realpath(legacy.root).catch(() => null)) : await gameRoot()
+  if (!root) return null
+  for (const folder of legacy ? [legacy.mod, 'valve'] : SEARCH_FOLDERS) {
     const base = await realpath(join(root, folder)).catch(() => null)
     const found = base && (await findIgnoringCase(base, key))
     if (!base || !found) continue
@@ -261,11 +271,14 @@ export async function replayViewerLocalFile(path: unknown): Promise<ArrayBuffer 
   return null
 }
 
-export async function replayViewerServerFile(path: unknown): Promise<ArrayBuffer | null> {
+export async function replayViewerServerFile(
+  path: unknown,
+  game: unknown = 'cs16'
+): Promise<ArrayBuffer | null> {
   const key = replayFileKey(path)
-  if (!key) return null
+  if (!key || !isReplayGame(game)) return null
   const response = await fetch(
-    new URL(`/replay-files/${key}`, await resolvePreferredMatchmakingApiUrl()),
+    new URL(replayServerFilePath(key, game), await resolvePreferredMatchmakingApiUrl()),
     {
       headers: { authorization: `Bearer ${bearer()}` },
       redirect: 'error',

@@ -45,6 +45,13 @@ export async function resolveLegacyDemo(): Promise<{
   }
 }
 
+/** The saved CS 1.3 game: its folder and mod directory, for reading its own files. */
+export const legacyGameFolders = async (): Promise<{ root: string; mod: string } | null> =>
+  savedInstallation().then(
+    (installation) => ({ root: installation.folderPath, mod: installation.modDirectory }),
+    () => null
+  )
+
 export async function prepareLegacyDemo(executable: string, directory: string): Promise<void> {
   const current = await savedInstallation()
   if (current.executablePath !== executable || current.gameDirectory !== directory)

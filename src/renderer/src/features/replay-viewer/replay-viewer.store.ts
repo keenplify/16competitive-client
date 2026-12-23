@@ -1,6 +1,10 @@
 import type { LiveGame } from '../../../../shared/live-watch'
 import { create } from 'zustand'
-import { demoNetProtocol } from '../../../../shared/replay-viewer'
+import {
+  demoNetProtocol,
+  replayGameOfProtocol,
+  type ReplayGame
+} from '../../../../shared/replay-viewer'
 import { toast, type Id } from 'react-toastify'
 import {
   HighlightReel,
@@ -330,6 +334,12 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   set({ status: 'map' })
   const brand = endCardBrand()
   const api = window.api.replayViewer
+  const liveMode = useReplayViewerStore.getState().live?.game.mode
+  const game: ReplayGame = loaded.live
+    ? liveMode?.startsWith('cs13')
+      ? 'cs13'
+      : 'cs16'
+    : replayGameOfProtocol(demoNetProtocol(new Uint8Array(demo, 0, Math.min(544, demo.byteLength))))
   const viewModels = await skinViewModels()
   if (run !== loadRun) return false
   const created = await HighlightReel.create({
@@ -337,7 +347,11 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
     player: playerRef ?? undefined,
     pickPlayer: (roster) => findReelPlayer(roster, names),
     // The player's own game folder first, then the service for what it lacks.
-    files: chainGameFiles(api.localGameFile, api.serverGameFile),
+    // A CS 1.3 recording is drawn with CS 1.3 files, a CS 1.6 one with CS 1.6 files.
+    files: chainGameFiles(
+      (path) => api.localGameFile(path, game),
+      (path) => api.serverGameFile(path, game)
+    ),
     // Which first-person model belongs to each skin a player holds.
     viewModels,
     width: WIDTH,
