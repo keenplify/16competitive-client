@@ -238,5 +238,7 @@ test('a launch the helper never redeems shows the blocked notice, and redeeming 
   const firstShow = events.find(([action]) => action === 'show')
   assert.deepEqual(firstShow?.slice(0, 2), ['show', 'match-1'])
   assert.ok(firstShow[2] >= 15_000 && firstShow[2] < 17_000, `shown at ${firstShow[2]} ms`)
+  // Once only: closing the notice must not bring it back a second later.
+  assert.equal(events.filter(([action]) => action === 'show').length, 1)
   assert.deepEqual(events.at(-1).slice(0, 2), ['clear', 'match-1'])
 })

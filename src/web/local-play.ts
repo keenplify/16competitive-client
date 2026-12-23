@@ -892,14 +892,13 @@ async function watchHelperLaunch(
           error: error instanceof Error ? error.message : String(error)
         })
     }
-    if (Date.now() - started >= HELPER_LAUNCH_NOTICE_MS) {
-      if (!noticeLogged) {
-        noticeLogged = true
-        console.warn('[HelperLaunch] helper has not redeemed the launch link', {
-          matchId,
-          elapsedMs: Date.now() - started
-        })
-      }
+    // Shown once per launch: a player who closes the notice must not get it back every second.
+    if (!noticeLogged && Date.now() - started >= HELPER_LAUNCH_NOTICE_MS) {
+      noticeLogged = true
+      console.warn('[HelperLaunch] helper has not redeemed the launch link', {
+        matchId,
+        elapsedMs: Date.now() - started
+      })
       blocked.show(matchId)
     }
   }
