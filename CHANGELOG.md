@@ -6343,3 +6343,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Review your wallet statement in the community’s currency before withdrawing.
 - See which funds can be withdrawn and which can only be spent in the community.
+
+## v2026.1223.6 — 2026-12-23
+
+### Home
+
+- The home list is now called “Watch” when no match is live.
+- The home view now fills the available height above the games list.
