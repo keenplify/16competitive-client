@@ -29,7 +29,7 @@ new Function('require', 'module', 'exports', compiled.outputFiles[0].text)(
   mod,
   mod.exports
 )
-const { supportedWonBase, installCs13 } = mod.exports
+const { supportedWonBase, installCs13, copyMissingTree } = mod.exports
 const distribution = JSON.parse(
   await readFile(new URL('../resources/cs13-setup/distribution.json', import.meta.url), 'utf8')
 )
@@ -219,6 +219,66 @@ test('an unrecognized existing target is preserved', async () => {
   }
 })
 
+test('restoring an installed game adds missing files and never replaces existing ones', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cs13-restore-test-'))
+  try {
+    const source = join(root, 'package')
+    const target = join(root, 'installed')
+    await mkdir(join(source, 'cstrk13', 'cl_dlls'), { recursive: true })
+    await mkdir(join(target, 'cstrk13'), { recursive: true })
+    await writeFile(join(source, 'cstrk13', 'liblist.gam'), 'stock metadata')
+    await writeFile(join(source, 'cstrk13', 'cl_dlls', 'client.dll'), 'stock client')
+    await writeFile(join(source, 'cstrk13', 'autoexec.cfg'), 'stock')
+    await writeFile(join(target, 'cstrk13', 'autoexec.cfg'), 'player')
+    await writeFile(join(target, 'cstrk13', 'own.cfg'), 'player')
+    assert.equal(await copyMissingTree(source, target), 2)
+    assert.equal(await readFile(join(target, 'cstrk13', 'liblist.gam'), 'utf8'), 'stock metadata')
+    assert.equal(
+      await readFile(join(target, 'cstrk13', 'cl_dlls', 'client.dll'), 'utf8'),
+      'stock client'
+    )
+    assert.equal(await readFile(join(target, 'cstrk13', 'autoexec.cfg'), 'utf8'), 'player')
+    assert.equal(await readFile(join(target, 'cstrk13', 'own.cfg'), 'utf8'), 'player')
+    assert.equal(await copyMissingTree(source, target), 0)
+    // A file where the package has a folder is not a game this installer can repair.
+    await mkdir(join(source, 'cstrk13', 'maps'))
+    await writeFile(join(source, 'cstrk13', 'maps', 'de_dust.bsp'), 'map')
+    await writeFile(join(target, 'cstrk13', 'maps'), 'not a folder')
+    await assert.rejects(copyMissingTree(source, target), { code: 'invalidInstallation' })
+    assert.equal(await readFile(join(target, 'cstrk13', 'maps'), 'utf8'), 'not a folder')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test("a damaged install with this installer's receipt is repaired instead of refused", async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cs13-damaged-test-'))
+  const originalFetch = globalThis.fetch
+  let requests = 0
+  globalThis.fetch = async () => {
+    requests++
+    throw new Error('offline')
+  }
+  try {
+    const target = join(root, archiveId)
+    await mkdir(target)
+    await writeFile(join(target, 'kept'), 'keep')
+    // No receipt: refused before anything is downloaded.
+    await assert.rejects(installCs13(root, null, assert.fail, 'win32'), {
+      code: 'invalidInstallation'
+    })
+    assert.equal(requests, 0)
+    // With the receipt the installer goes on to fetch the package for the repair.
+    await writeFile(join(target, '.16competitive-won-install'), archiveId)
+    await assert.rejects(installCs13(root, null, assert.fail, 'win32'), { code: 'installFailed' })
+    assert.ok(requests > 0)
+    assert.equal(await readFile(join(target, 'kept'), 'utf8'), 'keep')
+  } finally {
+    globalThis.fetch = originalFetch
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
 test(
   'a verified archive survives cancellation and installs over an isolated copy of a WON base',
   { skip: !process.env.CS13_TEST_WON_BASE },
@@ -286,6 +346,17 @@ test(
       assert.deepEqual(await readFile(wad), stock)
       assert.equal((await stat(join(folder, 'cstrk13', 'cl_dlls', 'client.dll'))).size, 655360)
       assert.equal(await installCs13(root, join(root, 'old-profile'), assert.fail, 'win32'), folder)
+      assert.equal(downloads, 1)
+      // The report this covers: the installed game lost its version file.
+      const metadata = join(folder, 'cstrk13', 'liblist.gam')
+      const stockMetadata = await readFile(metadata)
+      const own = join(folder, 'cstrk13', 'userconfig.cfg')
+      await writeFile(own, 'player')
+      await unlink(metadata)
+      await assert.rejects(stat(metadata), { code: 'ENOENT' })
+      assert.equal(await installCs13(root, null, assert.fail, 'win32'), folder)
+      assert.deepEqual(await readFile(metadata), stockMetadata)
+      assert.equal(await readFile(own, 'utf8'), 'player')
       assert.equal(downloads, 1)
     } finally {
       globalThis.fetch = originalFetch

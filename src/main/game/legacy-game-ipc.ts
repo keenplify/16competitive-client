@@ -101,7 +101,7 @@ export function registerLegacyGameIpc(): void {
       console.warn('[CS13] Managed game installation failed', { code: (error as NodeJS.ErrnoException).code })
       throw new LegacyInstallationError('installFailed')
     }
-  }))
+  }, 'install'))
   ipcMain.handle(LEGACY_GAME_CHANNELS.launch, () => service.launch())
   ipcMain.handle(LEGACY_GAME_CHANNELS.preferredGame, () => detectPreferredGame().catch(() => null))
   // The DxWnd profile is the player's to change. Both actions end the hidden DxWnd, so they wait

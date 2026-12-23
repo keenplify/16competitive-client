@@ -61,7 +61,10 @@ export class LegacyGameService {
     }
   }
 
-  async choose(select: () => Promise<string | null> = this.dependencies.chooseFolder): Promise<LegacyGameResult<LegacyGameProfile | null>> {
+  async choose(
+    select: () => Promise<string | null> = this.dependencies.chooseFolder,
+    action: 'choose' | 'install' = 'choose'
+  ): Promise<LegacyGameResult<LegacyGameProfile | null>> {
     if (this.working) return failure('busy')
     if (this.dependencies.platform !== 'win32' && this.dependencies.platform !== 'linux')
       return failure('unsupportedPlatform')
@@ -103,6 +106,7 @@ export class LegacyGameService {
       return { ok: true, value: { folderPath: installation.folderPath, installation } }
     } catch (error) {
       console.warn('[LegacyGame] Installation selection failed', {
+        action,
         code: error instanceof LegacyInstallationError ? error.code : 'settingsFailed'
       })
       return failure(error instanceof LegacyInstallationError ? error.code : 'settingsFailed')

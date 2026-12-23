@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
-import { createReadStream } from 'node:fs'
+import { constants, createReadStream } from 'node:fs'
 import {
+  copyFile,
   cp,
   link,
   lstat,
@@ -86,16 +87,52 @@ export async function supportedWonBase(folder: string): Promise<boolean> {
   )
 }
 
-async function verifyInstalled(root: string, platform: NodeJS.Platform): Promise<void> {
-  const metadata = await lstat(root)
+/** True only for a folder this installer published for the current package. */
+async function hasReceipt(root: string): Promise<boolean> {
+  const metadata = await lstat(root).catch(() => null)
   const receipt = join(root, marker)
   const receiptInfo = await lstat(receipt).catch(() => null)
+  return (
+    !!metadata?.isDirectory() &&
+    !metadata.isSymbolicLink() &&
+    !!receiptInfo?.isFile() &&
+    receiptInfo.size === sha256.length &&
+    (await readFile(receipt, 'utf8')) === sha256
+  )
+}
+
+/**
+ * Put back files that are missing from an installed game. Nothing that exists is replaced,
+ * moved or removed, so the player's own files stay as they are.
+ */
+export async function copyMissingTree(source: string, target: string, depth = 0): Promise<number> {
+  if (depth > 16) throw new LegacyInstallationError('installFailed')
+  let restored = 0
+  for (const entry of await readdir(source, { withFileTypes: true })) {
+    const from = join(source, entry.name)
+    const to = join(target, entry.name)
+    const existing = await lstat(to).catch(() => null)
+    if (entry.isDirectory()) {
+      if (!existing) await mkdir(to)
+      else if (!existing.isDirectory() || existing.isSymbolicLink())
+        throw new LegacyInstallationError('invalidInstallation')
+      restored += await copyMissingTree(from, to, depth + 1)
+    } else if (entry.isFile() && !existing) {
+      try {
+        await copyFile(from, to, constants.COPYFILE_EXCL)
+        restored += 1
+      } catch (error) {
+        // Another launcher window may be restoring the same file.
+        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
+      }
+    }
+  }
+  return restored
+}
+
+async function verifyInstalled(root: string, platform: NodeJS.Platform): Promise<void> {
   if (
-    !metadata.isDirectory() ||
-    metadata.isSymbolicLink() ||
-    !receiptInfo?.isFile() ||
-    receiptInfo.size !== sha256.length ||
-    (await readFile(receipt, 'utf8')) !== sha256 ||
+    !(await hasReceipt(root)) ||
     !(await supportedWonBase(root)) ||
     (await hashFile(join(root, 'cstrk13/cl_dlls/client.dll'), 4 << 20)) !== WON13_CLIENT_SHA256
   )
@@ -152,9 +189,18 @@ export async function installCs13(
   await mkdir(storage, { recursive: true })
   const root = await realpath(storage)
   const target = join(root, sha256)
+  // An installed copy that fails its check is repaired in place when it carries this
+  // installer's receipt. Any other folder at that path is left alone and reported.
+  let repairing = false
   if (await lstat(target).catch(() => null)) {
-    await verifyInstalled(target, platform)
-    return target
+    try {
+      await verifyInstalled(target, platform)
+      return target
+    } catch (error) {
+      if (!(await hasReceipt(target))) throw error
+      repairing = true
+      console.warn('[CS13] Installed game failed its check; restoring missing files')
+    }
   }
   const stage = await mkdtemp(join(root, '.setup-'))
   try {
@@ -177,7 +223,7 @@ export async function installCs13(
         throw new LegacyInstallationError('installFailed')
       }
     }
-    let base = previous
+    let base = repairing && (await supportedWonBase(target)) ? target : previous
     if (!base || !(await supportedWonBase(base))) {
       const selected = await chooseBase()
       if (!selected) return null
@@ -192,6 +238,29 @@ export async function installCs13(
     await extractGameArchive(archive, game, distribution.unpackedBytes, signal, validateModEntry)
     if ((await hashFile(join(game, 'cstrk13', 'cached.wad'), 129636)) !== stockCs13WadHash)
       throw new LegacyInstallationError('installFailed')
+    if (repairing) {
+      const restored = await copyMissingTree(game, target)
+      if (base !== target) {
+        for (const entry of await readdir(base, { withFileTypes: true })) {
+          if (!engineFiles.has(entry.name.toLowerCase())) continue
+          await cp(join(base, entry.name), join(target, entry.name), {
+            recursive: true,
+            force: false,
+            errorOnExist: false,
+            filter: async (path) => {
+              if (privateFile.test(basename(path)) && path !== join(base, 'valve', 'cached.wad'))
+                return false
+              if ((await lstat(path)).isSymbolicLink())
+                throw new LegacyInstallationError('wonRequired')
+              return true
+            }
+          })
+        }
+      }
+      console.info('[CS13] Installed game repair finished', { restoredModFiles: restored })
+      await verifyInstalled(target, platform)
+      return target
+    }
     for (const entry of await readdir(base, { withFileTypes: true })) {
       if (!engineFiles.has(entry.name.toLowerCase())) continue
       await cp(join(base, entry.name), join(game, entry.name), {

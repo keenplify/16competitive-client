@@ -95,6 +95,20 @@ export async function hasAgcCs13Client(
   }
 }
 
+const foundGameParts = async (root: string): Promise<Record<string, boolean>> => {
+  const has = async (...parts: string[]): Promise<boolean> =>
+    !!(await stat(join(root, ...parts)).catch(() => null))
+  return {
+    engine: (await has('hl.exe')) || (await has('hl_linux')),
+    valve: await has('valve'),
+    cstrk13: await has('cstrk13'),
+    cstrk13Metadata: await has('cstrk13', 'liblist.gam'),
+    cstrike: await has('cstrike'),
+    cstrikeMetadata: await has('cstrike', 'liblist.gam'),
+    installerReceipt: await has('.16competitive-won-install')
+  }
+}
+
 export const cs13Adapter: GameAdapter<LegacyInstallation> = {
   id: 'cs13',
   async validateInstallation(folder, platform) {
@@ -102,6 +116,7 @@ export const cs13Adapter: GameAdapter<LegacyInstallation> = {
       throw new LegacyInstallationError('unsupportedPlatform')
     if (typeof folder !== 'string' || folder.includes('\0') || !isAbsolute(folder)) return invalid()
     let stage = 'folder'
+    let checked: string | undefined
     try {
       const selected = normalize(folder)
       const selectedName = basename(selected).toLowerCase()
@@ -109,6 +124,7 @@ export const cs13Adapter: GameAdapter<LegacyInstallation> = {
         selectedName === 'cstrike' || selectedName === 'cstrk13' ? selectedName : null
       const root = await realpath(selectedMod ? dirname(selected) : selected)
       if (!(await stat(root)).isDirectory()) return invalid()
+      checked = root
       const modDirectory =
         selectedMod ??
         ((await stat(join(root, 'cstrk13', 'liblist.gam')).catch(() => null))?.isFile()
@@ -162,7 +178,9 @@ export const cs13Adapter: GameAdapter<LegacyInstallation> = {
         code:
           error instanceof LegacyInstallationError
             ? error.code
-            : ((error as NodeJS.ErrnoException).code ?? 'unknown')
+            : ((error as NodeJS.ErrnoException).code ?? 'unknown'),
+        // Which parts of a game exist in the checked folder. Never its path or its contents.
+        found: checked ? await foundGameParts(checked) : null
       })
       if (error instanceof LegacyInstallationError) throw error
       return invalid()
