@@ -6328,3 +6328,18 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### CS 1.3
 
 - Restore missing files in damaged CS 1.3 installations instead of blocking launch.
+
+## v2026.1223.5 — 2026-12-23
+
+### Replays
+
+- Open a recent game’s replay from the match’s top scorer.
+
+### Home
+
+- Recent games now appear below live games, with three games per row.
+
+### Withdrawals
+
+- Review your wallet statement in the community’s currency before withdrawing.
+- See which funds can be withdrawn and which can only be spent in the community.
