@@ -32,16 +32,21 @@ pub struct Server {
 pub(crate) fn request(api: &str, token: &str, path: &str, post: bool) -> Result<Value, String> {
     let agent = crate::tls::agent_builder()
         .redirects(0)
+        .timeout_connect(crate::CONNECT_TIMEOUT)
         .timeout(Duration::from_secs(10))
         .build();
-    let request = agent
-        .request(if post { "POST" } else { "GET" }, &format!("{api}{path}"))
-        .set("Authorization", &format!("Bearer {token}"));
-    let response = if post {
-        request.send_json(json!({}))
-    } else {
-        request.call()
-    }
+    // A connection that never opens is tried again: nothing reached the server.
+    let response = crate::with_connect_retries(|| {
+        let request = agent
+            .request(if post { "POST" } else { "GET" }, &format!("{api}{path}"))
+            .set("Authorization", &format!("Bearer {token}"));
+        if post {
+            request.send_json(json!({}))
+        } else {
+            request.call()
+        }
+    })
+    .0
     .map_err(|_| "Partner request failed")?;
     let mut bytes = Vec::new();
     response

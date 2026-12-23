@@ -140,12 +140,14 @@ fn launch_target(
     let asset_config_home = windows_path(runtime, &assets::desktop_config_home()?)?;
     let agent = crate::tls::agent_builder()
         .redirects(0)
+        .timeout_connect(crate::CONNECT_TIMEOUT)
         .timeout(Duration::from_secs(10))
         .build();
-    let handoff: serde_json::Value = agent
+    let handoff: serde_json::Value = crate::with_connect_retries(|| agent
         .post(&format!("{api}/auth/web-handoff/"))
         .set("Authorization", &format!("Bearer {token}"))
-        .send_json(serde_json::json!({}))
+        .send_json(serde_json::json!({})))
+        .0
         .map_err(|_| "Could not authorize the Windows session supervisor")?
         .into_json()
         .map_err(|_| "Invalid compatibility authorization")?;

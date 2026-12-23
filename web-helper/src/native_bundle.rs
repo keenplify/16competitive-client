@@ -295,9 +295,10 @@ fn approve(config: &ReleaseConfig, envelope: &Envelope) -> Result<(), ApprovalEr
         .map_err(|_| ApprovalError::Rejected)?;
     let agent = crate::tls::agent_builder()
         .redirects(0)
+        .timeout_connect(crate::CONNECT_TIMEOUT)
         .timeout(Duration::from_secs(10))
         .build();
-    let response = match agent.get(endpoint.as_str()).call() {
+    let response = match crate::with_connect_retries(|| agent.get(endpoint.as_str()).call()).0 {
         Ok(response) => response,
         Err(ureq::Error::Transport(_)) => return Err(ApprovalError::Unavailable),
         Err(ureq::Error::Status(status, _)) if status == 429 || status >= 500 => {
