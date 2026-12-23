@@ -140,7 +140,8 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
       data-page-scroll="lobby"
       className="fixed inset-0 z-0 flex min-h-screen flex-col overflow-y-auto pt-16 sm:pt-20"
     >
-      <div className="relative flex min-h-0 flex-1">
+      {/* Never shorter than the window below the menu, so the list under it starts off screen. */}
+      <div className="relative flex min-h-[calc(100vh-4rem)] flex-1 shrink-0 sm:min-h-[calc(100vh-5rem)]">
         {!communityOnly && railEnabled && <LobbyNewsPanel className="absolute top-0 left-0 z-10 h-full" />}
         <LobbyModelErrorBoundary onFailure={failScene}>
           <PartyModelScene
