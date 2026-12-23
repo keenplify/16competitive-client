@@ -957,6 +957,88 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
     }
   }
 
+  let queueJoin: Promise<void> | null = null
+  const joinOnce: MatchmakingState['joinQueue'] = async (options) => {
+    if (get().showReadyWarning()) return
+    for (const matchId of leftMatchIds) terminalMatchIds.delete(matchId)
+    leftMatchIds.clear()
+    const {
+      connectionStatus,
+      maps,
+      mapsStatus,
+      selectedMapIds,
+      selectedNodeId,
+      nodes,
+      selectedMode
+    } = get()
+    if (connectionStatus !== 'ready' || get().queueStatus !== 'idle') return
+    if (!(await ensureRequiredWebHelper(() => void get().joinQueue(options)))) return
+    if (get().connectionStatus !== 'ready' || get().queueStatus !== 'idle') return
+    // Ask while the Join Queue click still has browser user activation.
+    if (isWebRuntime() && 'Notification' in window && Notification.permission === 'default') {
+      void Notification.requestPermission()
+        .then(async (permission) => {
+          if (permission !== 'granted') return
+          const push = await import('../../../../web/browser-push')
+          await push.ensureBrowserPush(useLanguageStore.getState().language)
+        })
+        .catch(() => undefined)
+    }
+    const settings = await window.api.gameSettings.get().catch(() => null)
+    const game = gameForMode(selectedMode)
+    const ready =
+      game === 'cs13' ? (await configuredGames()).includes(game) : !!settings?.cs16ExecutablePath
+    if (!ready) {
+      set({
+        error: translate(useLanguageStore.getState().language, 'gameSetup.required')
+      })
+      return
+    }
+    if (mapsStatus !== 'ready' || selectedMapIds.length === 0) {
+      set({ error: 'Select at least one available map before joining matchmaking.' })
+      return
+    }
+    const availableMapIds = new Set(
+      maps.filter((map) => map.supportedModes.includes(selectedMode)).map((map) => map.id)
+    )
+    if (selectedMapIds.some((mapId) => !availableMapIds.has(mapId))) {
+      set({
+        selectedMapIds: selectedMapIds.filter((mapId) => availableMapIds.has(mapId)),
+        error: `One or more selected maps are no longer available for ${selectedMode}. Review your map pool.`
+      })
+      return
+    }
+
+    set({
+      queueStatus: 'joining',
+      completedMatch: options?.keepCompletedMatch ? get().completedMatch : null,
+      queuedAt: null,
+      onlinePlayers: null,
+      autoFillAt: null,
+      searchStage: null,
+      queueStartedAt: null,
+      error: null
+    })
+    try {
+      const { preferredNode, eligibleRegions } = matchmakingRegionSelection(
+        nodes,
+        selectedNodeId,
+        !selectedNodeId
+      )
+      if (!preferredNode)
+        throw new Error(translate(useLanguageStore.getState().language, 'activity.noNearby'))
+      await window.api.matchmaking.joinQueue(
+        selectedMode,
+        selectedMapIds,
+        !selectedNodeId,
+        preferredNode?.region ?? null,
+        eligibleRegions
+      )
+    } catch (error) {
+      set({ queueStatus: 'idle', queueStartedAt: null, error: readableError(error) })
+    }
+  }
+
   return {
     connectionStatus: 'disconnected',
     queueStatus: 'idle',
@@ -1341,85 +1423,13 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
       return joined
     },
 
-    joinQueue: async (options) => {
-      if (get().showReadyWarning()) return
-      for (const matchId of leftMatchIds) terminalMatchIds.delete(matchId)
-      leftMatchIds.clear()
-      const {
-        connectionStatus,
-        maps,
-        mapsStatus,
-        selectedMapIds,
-        selectedNodeId,
-        nodes,
-        selectedMode
-      } = get()
-      if (connectionStatus !== 'ready' || get().queueStatus !== 'idle') return
-      if (!(await ensureRequiredWebHelper(() => void get().joinQueue(options)))) return
-      if (get().connectionStatus !== 'ready' || get().queueStatus !== 'idle') return
-      // Ask while the Join Queue click still has browser user activation.
-      if (isWebRuntime() && 'Notification' in window && Notification.permission === 'default') {
-        void Notification.requestPermission()
-          .then(async (permission) => {
-            if (permission !== 'granted') return
-            const push = await import('../../../../web/browser-push')
-            await push.ensureBrowserPush(useLanguageStore.getState().language)
-          })
-          .catch(() => undefined)
-      }
-      const settings = await window.api.gameSettings.get().catch(() => null)
-      const game = gameForMode(selectedMode)
-      const ready =
-        game === 'cs13' ? (await configuredGames()).includes(game) : !!settings?.cs16ExecutablePath
-      if (!ready) {
-        set({
-          error: translate(useLanguageStore.getState().language, 'gameSetup.required')
-        })
-        return
-      }
-      if (mapsStatus !== 'ready' || selectedMapIds.length === 0) {
-        set({ error: 'Select at least one available map before joining matchmaking.' })
-        return
-      }
-      const availableMapIds = new Set(
-        maps.filter((map) => map.supportedModes.includes(selectedMode)).map((map) => map.id)
-      )
-      if (selectedMapIds.some((mapId) => !availableMapIds.has(mapId))) {
-        set({
-          selectedMapIds: selectedMapIds.filter((mapId) => availableMapIds.has(mapId)),
-          error: `One or more selected maps are no longer available for ${selectedMode}. Review your map pool.`
-        })
-        return
-      }
-
-      set({
-        queueStatus: 'joining',
-        completedMatch: options?.keepCompletedMatch ? get().completedMatch : null,
-        queuedAt: null,
-        onlinePlayers: null,
-        autoFillAt: null,
-        searchStage: null,
-        queueStartedAt: null,
-        error: null
+    joinQueue: (options) => {
+      // The checks below run before the state becomes "joining", so repeated
+      // clicks share the first attempt instead of each sending a request.
+      queueJoin ??= joinOnce(options).finally(() => {
+        queueJoin = null
       })
-      try {
-        const { preferredNode, eligibleRegions } = matchmakingRegionSelection(
-          nodes,
-          selectedNodeId,
-          !selectedNodeId
-        )
-        if (!preferredNode)
-          throw new Error(translate(useLanguageStore.getState().language, 'activity.noNearby'))
-        await window.api.matchmaking.joinQueue(
-          selectedMode,
-          selectedMapIds,
-          !selectedNodeId,
-          preferredNode?.region ?? null,
-          eligibleRegions
-        )
-      } catch (error) {
-        set({ queueStatus: 'idle', queueStartedAt: null, error: readableError(error) })
-      }
+      return queueJoin
     },
 
     leaveQueue: async () => {

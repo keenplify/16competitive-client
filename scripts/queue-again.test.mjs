@@ -725,3 +725,22 @@ test('a drop-in requeue keeps the finished result for the reopen notice', async 
   h.store.getState().dismissMissedResult()
   assert.equal(h.store.getState().missedResult, null)
 })
+
+test('repeated Find a Game clicks send one queue request and allow a later retry', async () => {
+  let release
+  const h = await harness({
+    fail: true,
+    settings: () => new Promise((resolve) => (release = resolve))
+  })
+  const clicks = [1, 2, 3].map(() => h.store.getState().joinQueue())
+  await new Promise((resolve) => setImmediate(resolve))
+  release({ cs16ExecutablePath: '/games/hl' })
+  await Promise.all(clicks)
+  assert.equal(h.requests.length, 1)
+  assert.equal(h.store.getState().queueStatus, 'idle')
+  const retry = h.store.getState().joinQueue()
+  await new Promise((resolve) => setImmediate(resolve))
+  release({ cs16ExecutablePath: '/games/hl' })
+  await retry
+  assert.equal(h.requests.length, 2)
+})
