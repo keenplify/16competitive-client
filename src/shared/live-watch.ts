@@ -42,6 +42,8 @@ export interface RecentGame {
   score: { teamA: number; teamB: number } | null
   /** Average MMR of the players; null for games that are not ranked. */
   averageMmr: number | null
+  /** Account name of the match's top scorer, who the replay opens on; null when unknown. */
+  topPlayer: string | null
 }
 
 export interface RecentGameList {
@@ -173,7 +175,8 @@ export function parseRecentGames(value: unknown): RecentGameList {
         region: game.region,
         completedAt,
         score,
-        averageMmr: game.averageMmr
+        averageMmr: game.averageMmr,
+        topPlayer: text(entry.topPlayer, 64) || null
       }
     ]
   })

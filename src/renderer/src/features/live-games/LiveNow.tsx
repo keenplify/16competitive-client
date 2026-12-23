@@ -114,7 +114,9 @@ function RecentGameCard({ game }: { game: RecentGame }): JSX.Element {
   return (
     <button
       type="button"
-      onClick={() => void useReplayViewerStore.getState().open(game.id)}
+      onClick={() =>
+        void useReplayViewerStore.getState().open(game.id, game.topPlayer ? [game.topPlayer] : [])
+      }
       className="group w-full rounded-none border border-white/15 bg-neutral-950/90 text-left transition hover:border-amber-300/70 focus-visible:border-amber-300 focus-visible:outline-none"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">

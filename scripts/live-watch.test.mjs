@@ -106,7 +106,8 @@ test('recent games are read like live ones, with their end time and final score'
     region: 'sea',
     completedAt: '2026-12-22T11:03:57.446Z',
     score: { teamA: 5, teamB: 13 },
-    averageMmr: 1238.6
+    averageMmr: 1238.6,
+    topPlayer: 'keen'
   }
   const list = parseRecentGames({
     games: [
