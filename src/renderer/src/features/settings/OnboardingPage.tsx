@@ -5,6 +5,7 @@ import { LegacyGameSettings } from './LegacyGameSettings'
 import { useLegacyGameStore } from './legacy-game.store'
 import { CommunityTransferPrompt } from '../partner-branding/CommunityTransferPrompt'
 import { useCommunityMembershipStore } from '../partner-branding/community-membership.store'
+import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 import { useTranslation } from '../i18n/i18n'
 import {
   CheckCircle2,
@@ -93,6 +94,9 @@ export function OnboardingPage(): JSX.Element {
   const nextClientInstallStatus = useGameSettingsStore((state) => state.nextClientInstallStatus)
   const nextClientInstallProgress = useGameSettingsStore((state) => state.nextClientInstallProgress)
   const installNextClient = useGameSettingsStore((state) => state.installNextClient)
+  const hideGameDownloads = usePartnerBrandingStore(
+    (state) => state.branding?.hideGameDownloads === true
+  )
   const cancelNextClientDetection = useGameSettingsStore((state) => state.cancelNextClientDetection)
   const busy = status !== 'idle' || completionPhase === 'finishing'
   const nextClientBusy = [
@@ -303,104 +307,106 @@ export function OnboardingPage(): JSX.Element {
                       : 'Choose installation folder'}
                 </Button>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="border border-white/10 bg-white/2 p-4">
-                    <p className="text-sm font-semibold">
-                      Steam CS 1.6{' '}
-                      <span className="ml-1 text-[10px] font-bold tracking-wide text-sky-300 uppercase">
-                        Recommended
-                      </span>
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-neutral-400">
-                      Own the game on Steam, then select its Half-Life folder.
-                    </p>
-                    <Button
-                      variant="ghost"
-                      className="mt-3 h-8 gap-2 px-0 text-sky-300"
-                      onClick={() => void window.api.window.openCounterStrikeSteamStore()}
-                    >
-                      <Download className="size-4" aria-hidden="true" /> Open Steam store
-                    </Button>
-                  </div>
-                  {platform === 'win32' && !(clientType === 'nextclient' && savedPath) && (
+                {!hideGameDownloads && (
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <div className="border border-white/10 bg-white/2 p-4">
-                      <Slideshow
-                        className="mb-3"
-                        label={t('nextInstall.slides')}
-                        previousLabel={t('nextInstall.slidePrevious')}
-                        nextLabel={t('nextInstall.slideNext')}
-                        showLabel={(number) => t('nextInstall.slideShow', { number })}
-                        slides={[
-                          { src: pNextGameplay, caption: t('nextInstall.slideGameplay') },
-                          { src: pNextRadar, caption: t('nextInstall.slideRadar') },
-                          { src: pNextCrosshair, caption: t('nextInstall.slideCrosshair') }
-                        ]}
-                      />
                       <p className="text-sm font-semibold">
-                        pNextClient{' '}
-                        <span className="ml-1 text-[10px] font-bold tracking-wide text-neutral-400 uppercase">
-                          Windows only
+                        Steam CS 1.6{' '}
+                        <span className="ml-1 text-[10px] font-bold tracking-wide text-sky-300 uppercase">
+                          Recommended
                         </span>
                       </p>
                       <p className="mt-1 text-xs leading-5 text-neutral-400">
-                        {t('nextInstall.help')}
+                        Own the game on Steam, then select its Half-Life folder.
                       </p>
                       <Button
                         variant="ghost"
                         className="mt-3 h-8 gap-2 px-0 text-sky-300"
-                        disabled={busy || nextClientBusy || nextClientInstallStatus === 'waiting'}
-                        onClick={() => void installNextClient()}
+                        onClick={() => void window.api.window.openCounterStrikeSteamStore()}
                       >
-                        {nextClientBusy ? (
-                          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Download className="size-4" aria-hidden="true" />
-                        )}
-                        {t(nextClientInstallStatus === 'error' ? 'nextInstall.retry' : 'nextInstall.action')}
+                        <Download className="size-4" aria-hidden="true" /> Open Steam store
                       </Button>
-                      <div
-                        className="mt-2 min-h-10 text-xs leading-5 text-neutral-400"
-                        role="status"
-                      >
-                        {nextClientInstallStatus === 'downloading' && (
-                          <span>
-                            {t('nextInstall.downloading')}
-                            {nextClientInstallProgress?.totalBytes
-                              ? ` · ${Math.round((nextClientInstallProgress.downloadedBytes / nextClientInstallProgress.totalBytes) * 100)}%`
-                              : '…'}
-                          </span>
-                        )}
-                        {nextClientInstallStatus === 'checking_source' && t('nextInstall.preparing')}
-                        {nextClientInstallStatus === 'extracting' && t('nextInstall.extracting')}
-                        {['launching', 'waiting', 'detecting'].includes(nextClientInstallStatus) &&
-                          t('nextInstall.pending')}
-                        {nextClientInstallStatus === 'error' && (
-                          <span className="text-red-400">{t('nextInstall.failed')}</span>
-                        )}
-                      </div>
-                      <div className="mt-2 h-1 overflow-hidden bg-white/10" aria-hidden="true">
-                        <div
-                          className="h-full bg-sky-400 transition-[width] duration-200"
-                          style={{
-                            width:
-                              nextClientInstallProgress?.phase === 'downloading' &&
-                              nextClientInstallProgress.totalBytes
-                                ? `${Math.min(100, (nextClientInstallProgress.downloadedBytes / nextClientInstallProgress.totalBytes) * 100)}%`
-                                : [
-                                      'extracting',
-                                      'launching',
-                                      'waiting',
-                                      'detecting',
-                                      'ready'
-                                    ].includes(nextClientInstallStatus)
-                                  ? '100%'
-                                  : '0%'
-                          }}
-                        />
-                      </div>
                     </div>
-                  )}
-                </div>
+                    {platform === 'win32' && !(clientType === 'nextclient' && savedPath) && (
+                      <div className="border border-white/10 bg-white/2 p-4">
+                        <Slideshow
+                          className="mb-3"
+                          label={t('nextInstall.slides')}
+                          previousLabel={t('nextInstall.slidePrevious')}
+                          nextLabel={t('nextInstall.slideNext')}
+                          showLabel={(number) => t('nextInstall.slideShow', { number })}
+                          slides={[
+                            { src: pNextGameplay, caption: t('nextInstall.slideGameplay') },
+                            { src: pNextRadar, caption: t('nextInstall.slideRadar') },
+                            { src: pNextCrosshair, caption: t('nextInstall.slideCrosshair') }
+                          ]}
+                        />
+                        <p className="text-sm font-semibold">
+                          pNextClient{' '}
+                          <span className="ml-1 text-[10px] font-bold tracking-wide text-neutral-400 uppercase">
+                            Windows only
+                          </span>
+                        </p>
+                        <p className="mt-1 text-xs leading-5 text-neutral-400">
+                          {t('nextInstall.help')}
+                        </p>
+                        <Button
+                          variant="ghost"
+                          className="mt-3 h-8 gap-2 px-0 text-sky-300"
+                          disabled={busy || nextClientBusy || nextClientInstallStatus === 'waiting'}
+                          onClick={() => void installNextClient()}
+                        >
+                          {nextClientBusy ? (
+                            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Download className="size-4" aria-hidden="true" />
+                          )}
+                          {t(nextClientInstallStatus === 'error' ? 'nextInstall.retry' : 'nextInstall.action')}
+                        </Button>
+                        <div
+                          className="mt-2 min-h-10 text-xs leading-5 text-neutral-400"
+                          role="status"
+                        >
+                          {nextClientInstallStatus === 'downloading' && (
+                            <span>
+                              {t('nextInstall.downloading')}
+                              {nextClientInstallProgress?.totalBytes
+                                ? ` · ${Math.round((nextClientInstallProgress.downloadedBytes / nextClientInstallProgress.totalBytes) * 100)}%`
+                                : '…'}
+                            </span>
+                          )}
+                          {nextClientInstallStatus === 'checking_source' && t('nextInstall.preparing')}
+                          {nextClientInstallStatus === 'extracting' && t('nextInstall.extracting')}
+                          {['launching', 'waiting', 'detecting'].includes(nextClientInstallStatus) &&
+                            t('nextInstall.pending')}
+                          {nextClientInstallStatus === 'error' && (
+                            <span className="text-red-400">{t('nextInstall.failed')}</span>
+                          )}
+                        </div>
+                        <div className="mt-2 h-1 overflow-hidden bg-white/10" aria-hidden="true">
+                          <div
+                            className="h-full bg-sky-400 transition-[width] duration-200"
+                            style={{
+                              width:
+                                nextClientInstallProgress?.phase === 'downloading' &&
+                                nextClientInstallProgress.totalBytes
+                                  ? `${Math.min(100, (nextClientInstallProgress.downloadedBytes / nextClientInstallProgress.totalBytes) * 100)}%`
+                                  : [
+                                        'extracting',
+                                        'launching',
+                                        'waiting',
+                                        'detecting',
+                                        'ready'
+                                      ].includes(nextClientInstallStatus)
+                                    ? '100%'
+                                    : '0%'
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 

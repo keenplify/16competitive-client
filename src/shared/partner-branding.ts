@@ -27,6 +27,8 @@ export interface PartnerBranding {
   disableEmailCollection?: boolean
   offerCs13Installer?: boolean
   hideNativeHelperSetup?: boolean
+  /** Hide the Steam and pNextClient downloads; the community ships its own installer. */
+  hideGameDownloads?: boolean
   /** Web players must have the helper running to queue or use custom rooms. */
   requireWebHelper?: boolean
   /** Queued players may fill their match with bots. Absent or null means enabled. */
@@ -247,6 +249,8 @@ export const parsePartnerBranding = (
     throw new Error("Invalid partner email collection setting.")
   if (value.hideNativeHelperSetup !== undefined && typeof value.hideNativeHelperSetup !== 'boolean')
     throw new Error('Invalid native helper setup visibility.')
+  if (value.hideGameDownloads !== undefined && typeof value.hideGameDownloads !== 'boolean')
+    throw new Error('Invalid game download visibility.')
   if (value.requireWebHelper !== undefined && typeof value.requireWebHelper !== 'boolean')
     throw new Error('Invalid Web Helper requirement.')
   if (
@@ -329,6 +333,7 @@ export const parsePartnerBranding = (
       disableEmailCollection: value.disableEmailCollection === true,
       offerCs13Installer: value.offerCs13Installer === true,
       hideNativeHelperSetup: value.hideNativeHelperSetup === true,
+      hideGameDownloads: value.hideGameDownloads === true,
       requireWebHelper: value.requireWebHelper === true,
       playWithBotsEnabled: value.playWithBotsEnabled !== false,
       ...(value.playWithBotsBesideCustom === true ? { playWithBotsBesideCustom: true } : {}),

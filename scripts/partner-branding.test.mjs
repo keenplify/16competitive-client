@@ -35,6 +35,7 @@ const branding = {
   showPapamoGamesLogo: true,
   disableEmailCollection:false,
   hideNativeHelperSetup: false,
+  hideGameDownloads: false,
   requireWebHelper: false,
   playWithBotsEnabled: true,
   unlockGameConfig: false,
@@ -168,6 +169,21 @@ test('setup dialog visibility defaults to false and rejects non-boolean flags', 
   for (const bad of ['true', 1, null, {}])
     assert.throws(() =>
       parsePartnerBranding({ branding: { ...branding, hideNativeHelperSetup: bad } }, origin)
+    )
+})
+
+test('game download visibility defaults to false and rejects non-boolean flags', () => {
+  const legacy = { ...branding }
+  delete legacy.hideGameDownloads
+  assert.equal(parsePartnerBranding({ branding: legacy }, origin).branding.hideGameDownloads, false)
+  assert.equal(
+    parsePartnerBranding({ branding: { ...branding, hideGameDownloads: true } }, origin).branding
+      .hideGameDownloads,
+    true
+  )
+  for (const bad of ['true', 1, null, {}])
+    assert.throws(() =>
+      parsePartnerBranding({ branding: { ...branding, hideGameDownloads: bad } }, origin)
     )
 })
 

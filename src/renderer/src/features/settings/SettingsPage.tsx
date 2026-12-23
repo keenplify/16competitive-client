@@ -145,6 +145,9 @@ export function SettingsPage(): JSX.Element {
   const webHelperRequired = usePartnerBrandingStore(
     (state) => state.branding?.requireWebHelper === true
   )
+  const hideGameDownloads = usePartnerBrandingStore(
+    (state) => state.branding?.hideGameDownloads === true
+  )
   // A partner login can limit the account to one game; the other game's setup is then hidden.
   const partnerGame = usePartnerGamePreferenceStore((state) => state.game)
   const selectedGame = useSettingsGameStore((state) => state.game)
@@ -635,7 +638,7 @@ export function SettingsPage(): JSX.Element {
                     <h3 className="mb-3 text-lg font-semibold">CS 1.3 mod files</h3><Cs13ModSetup />
                   </div>}
                   {nativeHelperReady && <NativeHelperSettingsPanel />}
-                  {partnerGame !== 'cs13' && <div className="mt-5 space-y-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
+                  {partnerGame !== 'cs13' && !hideGameDownloads && <div className="mt-5 space-y-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                     <div>
                       <h3 className="text-lg font-semibold">Counter-Strike 1.6 on Steam</h3>
                       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
@@ -663,7 +666,7 @@ export function SettingsPage(): JSX.Element {
                       : 'Choose the game folder or its cstrike subfolder. The launcher will find the executable and save your selection automatically.'}
                   </p>
 
-                  {status !== 'loading' && !folderPath && (
+                  {status !== 'loading' && !folderPath && !hideGameDownloads && (
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border border-sky-400/20 bg-sky-400/5 p-4">
                       <p className="text-sm text-neutral-300">
                         Counter-Strike is not installed yet?
