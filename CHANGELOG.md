@@ -6430,3 +6430,18 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Community Installers
 
 - Steam and NextClient downloads are hidden for communities that provide their own installer.
+
+## v2026.1224.3 — 2026-12-23
+
+### Match Replays
+
+- Added sniper scope, zoom, and no-crosshair behavior for scoped rifles.
+
+### Watch
+
+- Watch cards now show map artwork when the app doesn’t have a local image.
+
+### Matchmaking
+
+- Matches filled with bots are now labeled “Match with Bots.”
+- Repeated clicks on “Find a Game” send only one queue request.
