@@ -6378,3 +6378,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Added a scrolling scene background.
 - The header now turns black while scrolling through the list.
+
+## v2026.1223.8 — 2026-12-23
+
+### Reliability
+
+- Improved recovery when helper connections fail to open.
+- Folder policy, module approval, compatibility checks, and administrator restart requests now retry automatically.
