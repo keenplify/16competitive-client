@@ -1,3 +1,5 @@
+import { liveWatchGames, liveWatchPart } from './live-watch'
+import { LIVE_WATCH_CHANNELS } from '../shared/live-watch'
 import { accountGoldsrcCvars } from './game/goldsrc-cvars'
 import { CASE_CHANNELS } from '../shared/cases'
 import { previewCase, shopCases, purchaseCase, inventoryCases, unlockCase } from './cases'
@@ -1221,6 +1223,10 @@ app.whenReady().then(async () => {
   ipcMain.handle(MATCH_HISTORY_CHANNELS.watchDemo, (_, matchId: unknown) => watchMatchDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.demo, (_, matchId: unknown) => replayViewerDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.savedMatches, () => replayViewerSavedMatches())
+  ipcMain.handle(LIVE_WATCH_CHANNELS.games, () => liveWatchGames())
+  ipcMain.handle(LIVE_WATCH_CHANNELS.part, (_, game: unknown, kind: unknown, from: unknown) =>
+    liveWatchPart(game, kind, from)
+  )
   // A covered or minimized window is slowed down by default, which stretches a
   // video export from seconds to minutes. Full speed only while one runs.
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.exporting, (event, active: unknown) => {

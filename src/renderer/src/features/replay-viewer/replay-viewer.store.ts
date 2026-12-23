@@ -1,12 +1,15 @@
+import type { LiveGame } from '../../../../shared/live-watch'
 import { create } from 'zustand'
 import { demoNetProtocol } from '../../../../shared/replay-viewer'
 import { toast, type Id } from 'react-toastify'
 import {
   HighlightReel,
   ReelPlayer,
+  ReplaySession,
   TimelineView,
   chainGameFiles,
   findReelPlayer,
+  reelRoster,
   parseServerHudLog,
   type ReelPlayerState,
   type ReelRosterPlayer,
@@ -31,8 +34,72 @@ const HEIGHT = 720
 
 export type ReplayViewerStatus = 'closed' | 'demo' | 'map' | 'ready' | 'failed' | 'unsupported'
 
+/** How far behind the newest playable moment a live match starts, so playback rarely has to wait. */
+const LIVE_START_BACK = 20
+/** How often a live match asks for more. */
+const LIVE_POLL_MS = 5000
+
+interface LiveFeed {
+  game: LiveGame
+  session: ReplaySession
+  /** The recording file being read; the recorder starts another when it reconnects. */
+  file: string
+  hud: string
+  hudBytes: number
+  decoder: TextDecoder
+  final: boolean
+  timer: number
+}
+let liveFeed: LiveFeed | null = null
+const stopLive = (): void => {
+  if (liveFeed) window.clearTimeout(liveFeed.timer)
+  liveFeed = null
+}
+
+/**
+ * Asks for everything new in a live match's recording and money log.
+ * 'grew' when more of the match became playable, 'ended' once the service has
+ * no more of it, 'restart' when the recorder moved to another file.
+ */
+async function pullLive(feed: LiveFeed): Promise<'grew' | 'idle' | 'ended' | 'restart'> {
+  const api = window.api.liveWatch
+  let grew = false
+  for (;;) {
+    const part = await api.part(feed.game, 'demo', feed.session.byteLength)
+    if (liveFeed !== feed) return 'idle'
+    if (!part) return 'ended'
+    if (part.file && feed.file && part.file !== feed.file) return 'restart'
+    if (part.file) feed.file = part.file
+    if (part.bytes.byteLength > 0 && feed.session.append(new Uint8Array(part.bytes))) grew = true
+    feed.final = part.final && feed.session.byteLength >= part.available
+    if (part.bytes.byteLength === 0 || feed.session.byteLength >= part.available) break
+  }
+  // Money and armor; the match plays without them.
+  for (;;) {
+    const part = await api.part(feed.game, 'hud', feed.hudBytes).catch(() => null)
+    if (liveFeed !== feed || !part || part.bytes.byteLength === 0) break
+    feed.hud += feed.decoder.decode(part.bytes, { stream: true })
+    feed.hudBytes += part.bytes.byteLength
+    if (feed.hudBytes >= part.available) break
+  }
+  return grew ? 'grew' : feed.final ? 'ended' : 'idle'
+}
+
+/** Whole rows of the money log so far; the last one may still be arriving. */
+const liveHudRows = (feed: LiveFeed): ReturnType<typeof parseServerHudLog> =>
+  parseServerHudLog(feed.hud.slice(0, feed.hud.lastIndexOf('\n') + 1))
+
 interface ReplayViewerState {
   matchId: string | null
+  /** Set while a match in progress is on screen; null for a finished replay. */
+  live: { game: LiveGame; delaySeconds: number; ended: boolean } | null
+  /** Whether the viewer is a small window in a corner instead of the whole screen. */
+  pip: boolean
+  setPip: (pip: boolean) => void
+  /** Opens a match in progress, some minutes behind, and keeps it growing. */
+  openLive: (game: LiveGame, delaySeconds: number) => Promise<void>
+  /** Jumps to the newest moment a live match can show. */
+  goLive: () => void
   /** The anti-cheat recording on screen when an administrator opened one, else null. */
   recordingId: string | null
   status: ReplayViewerStatus
@@ -101,7 +168,13 @@ let player: ReelPlayer | null = null
 let timeline: TimelineView | null = null
 let loadRun = 0
 // The downloaded replay, kept so following another player does not download it again.
-let loaded: { demo: ArrayBuffer; hud: string | null; names: readonly string[] } | null = null
+let loaded: {
+  demo: ArrayBuffer
+  hud: string | null
+  names: readonly string[]
+  /** The growing session of a match in progress, in place of a finished file. */
+  live?: ReplaySession
+} | null = null
 /** Who the open replay should follow; kept so a retry after a failed download asks the same. */
 let wanted: readonly string[] = []
 
@@ -143,6 +216,7 @@ export const replayViewerParts = (): {
 } => ({ reel, player, timeline })
 
 const release = (): void => {
+  stopLive()
   player?.dispose()
   reel?.dispose()
   player = null
@@ -239,7 +313,7 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   const viewModels = await skinViewModels()
   if (run !== loadRun) return false
   const created = await HighlightReel.create({
-    demo,
+    ...(loaded.live ? { live: loaded.live } : { demo }),
     player: playerRef ?? undefined,
     pickPlayer: (roster) => findReelPlayer(roster, names),
     // The player's own game folder first, then the service for what it lacks.
@@ -388,11 +462,122 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
   canOpenInGame: false,
   version: 0,
 
+  live: null,
+  pip: false,
+  setPip: (pip) => set({ pip }),
+  goLive: () => {
+    if (!player || !reel) return
+    player.seekMatch(Math.max(0, reel.matchLength - LIVE_START_BACK))
+    if (!player.state.playing) void player.play()
+  },
+  openLive: async (game, delaySeconds) => {
+    const run = ++loadRun
+    release()
+    const language = useLanguageStore.getState().language
+    set({
+      matchId: game.id,
+      recordingId: null,
+      live: { game, delaySeconds, ended: false },
+      pip: false,
+      status: 'demo',
+      errorKey: null,
+      playback: null,
+      playerName: '',
+      players: [],
+      playerRef: null,
+      clipCount: 0,
+      missingMap: null,
+      exporting: null,
+      canOpenInGame: false
+    })
+    loaded = null
+    wanted = []
+    flags = []
+    const pending: Id = toast.loading(translate(language, 'live.connecting'), {
+      ...toastOptions,
+      closeButton: false,
+      closeOnClick: false
+    })
+    const settle = (type: 'success' | 'error' | 'info', key: TranslationKey): void => {
+      toast.update(pending, {
+        render: translate(language, key),
+        type,
+        isLoading: false,
+        autoClose: type === 'success' ? 3000 : 8000,
+        closeButton: true
+      })
+    }
+    const feed: LiveFeed = {
+      game,
+      session: ReplaySession.live(),
+      file: '',
+      hud: '',
+      hudBytes: 0,
+      decoder: new TextDecoder(),
+      final: false,
+      timer: 0
+    }
+    liveFeed = feed
+    const wait = (ms: number): Promise<void> => new Promise((done) => window.setTimeout(done, ms))
+    try {
+      // Enough of the match to draw: its map, its players and a little play.
+      const deadline = Date.now() + 90_000
+      for (;;) {
+        const result = await pullLive(feed)
+        if (run !== loadRun || liveFeed !== feed) return toast.dismiss(pending)
+        if (result === 'restart') {
+          toast.dismiss(pending)
+          return void get().openLive(game, delaySeconds)
+        }
+        const playable =
+          feed.session.mapName !== '' &&
+          feed.session.length >= LIVE_START_BACK &&
+          reelRoster(feed.session.matchEvents).length > 0
+        if (playable) break
+        if (result === 'ended' || Date.now() > deadline) throw new Error('LIVE_WATCH_UNAVAILABLE')
+        if (result === 'idle') await wait(LIVE_POLL_MS)
+      }
+      loaded = { demo: new ArrayBuffer(0), hud: feed.hud || null, names: [], live: feed.session }
+      if (!(await show(run, null, set))) return toast.dismiss(pending)
+      settle('success', 'live.watching')
+      get().goLive()
+    } catch (error) {
+      if (run !== loadRun) return toast.dismiss(pending)
+      console.warn('[ReplayViewer] Could not open the live match', error)
+      stopLive()
+      set({ status: 'failed', errorKey: 'live.unavailable' })
+      return settle('error', 'live.unavailable')
+    }
+    // Keep it growing: more rounds on the track, and playback that was waiting goes on.
+    const tick = async (): Promise<void> => {
+      if (liveFeed !== feed || run !== loadRun) return
+      const result = await pullLive(feed).catch(() => 'idle' as const)
+      if (liveFeed !== feed || run !== loadRun) return
+      if (result === 'restart') return void get().openLive(game, delaySeconds)
+      if (result === 'grew' && reel && player) {
+        reel.refresh(liveHudRows(feed))
+        timeline?.setData(timelineWithFlags(reel, useLanguageStore.getState().language))
+        set({ players: reel.roster })
+        player.grew()
+      }
+      if (result === 'ended') {
+        set((state) => ({ live: state.live && { ...state.live, ended: true } }))
+        // Nothing more will come: playback that was waiting stops there.
+        if (player?.state.waiting) player.pause()
+        return
+      }
+      feed.timer = window.setTimeout(() => void tick(), LIVE_POLL_MS)
+    }
+    feed.timer = window.setTimeout(() => void tick(), LIVE_POLL_MS)
+  },
+
   open: async (matchId, names = [], recordingId, reports = []) => {
     const run = ++loadRun
     release()
     const language = useLanguageStore.getState().language
     set({
+      live: null,
+      pip: false,
       matchId,
       recordingId: recordingId ?? null,
       status: 'demo',
@@ -543,7 +728,15 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
     release()
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
     loaded = null
-    set({ matchId: null, recordingId: null, status: 'closed', playback: null, exporting: null })
+    set({
+      matchId: null,
+      recordingId: null,
+      live: null,
+      pip: false,
+      status: 'closed',
+      playback: null,
+      exporting: null
+    })
   },
 
   exportVideo: async () => {

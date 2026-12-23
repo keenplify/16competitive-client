@@ -1,3 +1,4 @@
+import type { LiveWatchApi } from '../shared/live-watch'
 import type { RewardInboxApi } from '../shared/reward-inbox'
 import type { PCashBetsApi } from '../shared/pcash-bets'
 import type { CommunityDirectoryApi } from '../shared/community-directory'
@@ -49,6 +50,7 @@ declare global {
       matchmaking: MatchmakingApi
       matchHistory: MatchHistoryApi
       replayViewer: ReplayViewerApi
+      liveWatch: LiveWatchApi
       news: NewsApi
       operations: OperationsApi
       redeemCodes: RedeemCodesApi

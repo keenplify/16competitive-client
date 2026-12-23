@@ -1,3 +1,10 @@
+import {
+  MAX_LIVE_PART_BYTES,
+  liveFeedPartUrl,
+  parseLiveGame,
+  parseLiveGames,
+  readLiveFeedPart
+} from '../shared/live-watch'
 import { readWebStockModel } from './web-stock-model'
 import { readCustomScoreboard, saveCustomScoreboard } from './browser-scoreboard'
 import { getPttKeys, PTT_KEYS_KEY } from './browser-ptt-keys'
@@ -1476,7 +1483,9 @@ const api: Window['api'] = {
     },
     async getMmrHistoryAccess() {
       if (!readCachedSession()) return false
-      return parseMmrHistoryAccess(await authenticatedGet<unknown>('/leaderboard/mmr-history/access'))
+      return parseMmrHistoryAccess(
+        await authenticatedGet<unknown>('/leaderboard/mmr-history/access')
+      )
     },
     async getMmrHistory(range, playerIds) {
       if (!isMmrHistoryRange(range) || !isMmrHistoryPlayerIds(playerIds)) {
@@ -1498,6 +1507,25 @@ const api: Window['api'] = {
 
   matchmaking: { ...browserMatchmakingApi, nativeHelperSettings: webHelperSettings },
 
+  liveWatch: {
+    games: async () => parseLiveGames(await authenticatedGet<unknown>('/live-watch')),
+    async part(game, kind, from) {
+      const parsed = parseLiveGame(game)
+      if (!parsed) throw new Error('LIVE_WATCH_UNAVAILABLE')
+      const url = liveFeedPartUrl(parsed, kind, from, currentApiOrigin(), (origin) =>
+        Boolean(allowedHelperApiOrigin(origin))
+      )
+      return readLiveFeedPart(
+        await fetch(url, {
+          headers: authenticatedHeaders(),
+          credentials: 'omit',
+          redirect: 'error',
+          signal: AbortSignal.timeout(30_000)
+        }),
+        MAX_LIVE_PART_BYTES
+      )
+    }
+  },
   replayViewer: {
     async demo(matchId: string): Promise<ReplayDemo> {
       // A replay watched before opens from this browser, also after the service deleted its copy.

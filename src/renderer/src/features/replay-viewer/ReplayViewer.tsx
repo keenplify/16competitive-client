@@ -10,7 +10,9 @@ import {
   Maximize,
   Minimize,
   Pause,
+  PictureInPicture2,
   Play,
+  Radio,
   RotateCcw,
   Volume2,
   VolumeX,
@@ -26,6 +28,9 @@ import { IssueReportForm } from '../issue-report/IssueReportForm'
 import { useIssueReport } from '../issue-report/issue-report.store'
 import reportLabels from '../../../../shared/issue-report-translations.json'
 import type { ReelCamera } from 'hlviewer.js/reel'
+import { LiveBadge } from '../live-games/LiveNow'
+import { useLiveGamesStore } from '../live-games/live-games.store'
+import { useMatchmakingStore } from '../matchmaking/matchmaking.store'
 import {
   REPLAY_CAMERAS,
   formatClock,
@@ -89,6 +94,69 @@ const FREE_KEYS = new Set([
 ])
 
 /**
+ * A live match in a small window in the corner, so the rest of the app stays
+ * usable while waiting for a match. A click on the picture makes it large again.
+ */
+function ReplayPip(): JSX.Element {
+  const { t } = useTranslation()
+  const state = useReplayViewerStore()
+  const stage = useRef<HTMLDivElement>(null)
+  const ready = state.status === 'ready'
+  useEffect(() => {
+    const { reel } = replayViewerParts()
+    const box = stage.current
+    if (!ready || !reel || !box) return
+    reel.canvas.className = 'block size-full object-contain'
+    box.replaceChildren(reel.canvas)
+    return () => box.replaceChildren()
+  }, [ready, state.version])
+  const muted = state.playback?.volume === 0
+  return (
+    <section
+      aria-label={t('live.title')}
+      className="fixed right-4 bottom-20 z-40 w-[24rem] max-w-[calc(100vw-2rem)] border border-white/20 bg-neutral-950 shadow-2xl"
+    >
+      <div className="flex h-9 items-center gap-2 border-b border-white/10 pl-2 text-xs text-neutral-200">
+        {state.live && <LiveBadge />}
+        <span className="min-w-0 flex-1 truncate font-semibold">
+          {state.live?.game.map ?? t('replay.title')}
+        </span>
+        <IconButton
+          label={t('replay.volume')}
+          className="size-9"
+          onClick={() => replayViewerParts().player?.setVolume(muted ? 1 : 0)}
+        >
+          {muted ? (
+            <VolumeX className="size-4" aria-hidden />
+          ) : (
+            <Volume2 className="size-4" aria-hidden />
+          )}
+        </IconButton>
+        <IconButton label={t('live.expand')} className="size-9" onClick={() => state.setPip(false)}>
+          <Maximize className="size-4" aria-hidden />
+        </IconButton>
+        <IconButton label={t('live.stop')} className="size-9" onClick={state.close}>
+          <X className="size-4" aria-hidden />
+        </IconButton>
+      </div>
+      <button
+        type="button"
+        aria-label={t('live.expand')}
+        className="relative block aspect-video w-full rounded-none bg-black"
+        onClick={() => state.setPip(false)}
+      >
+        <div ref={stage} className="absolute inset-0" />
+        {!ready && (
+          <span className="absolute inset-0 flex items-center justify-center" role="status">
+            <LoaderCircle className="size-6 animate-spin text-amber-300" aria-hidden />
+          </span>
+        )}
+      </button>
+    </section>
+  )
+}
+
+/**
  * The match replay drawn in the app: the followed player's highlights first,
  * then any moment of the match from the timeline, with MP4 export.
  */
@@ -108,7 +176,7 @@ export function ReplayViewer(): JSX.Element | null {
   // Mount the reel's canvas and timeline whenever a new reel is ready.
   useEffect(() => {
     const { reel, timeline } = replayViewerParts()
-    if (state.status !== 'ready' || !reel || !timeline) return
+    if (state.status !== 'ready' || !reel || !timeline || state.pip) return
     const picture = stage.current
     const bar = track.current
     reel.canvas.className = 'block size-full object-contain'
@@ -118,7 +186,42 @@ export function ReplayViewer(): JSX.Element | null {
       picture?.replaceChildren()
       bar?.replaceChildren()
     }
-  }, [state.status, state.version])
+  }, [state.status, state.version, state.pip])
+
+  // A live match never covers a match of the player's own: it shrinks to the
+  // corner when one is found.
+  const ownMatch = useMatchmakingStore((store) => Boolean(store.match))
+  const isLive = state.live !== null
+  const setPip = state.setPip
+  useEffect(() => {
+    if (!isLive || !ownMatch) return
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+    setPip(true)
+  }, [isLive, ownMatch, setPip])
+
+  // The picture last drawn of a live match becomes its card on the home view.
+  const liveId = state.live?.game.id ?? null
+  useEffect(() => {
+    if (!liveId || state.status !== 'ready') return
+    const keep = (): void => {
+      const canvas = replayViewerParts().reel?.canvas
+      if (!canvas) return
+      try {
+        const small = document.createElement('canvas')
+        small.width = 480
+        small.height = 270
+        small.getContext('2d')?.drawImage(canvas, 0, 0, small.width, small.height)
+        useLiveGamesStore.getState().setShot(liveId, small.toDataURL('image/webp', 0.7))
+      } catch {
+        // The card then keeps its map picture.
+      }
+    }
+    const timer = window.setInterval(keep, 20_000)
+    return () => {
+      window.clearInterval(timer)
+      keep()
+    }
+  }, [liveId, state.status, state.version])
 
   useEffect(() => {
     const update = (): void => setFullscreen(document.fullscreenElement === frame.current)
@@ -130,7 +233,7 @@ export function ReplayViewer(): JSX.Element | null {
   // button or on the player list. Only a text field keeps its own space.
   useEffect(() => {
     const { player } = replayViewerParts()
-    if (state.status !== 'ready' || !player || state.exporting !== null) return
+    if (state.status !== 'ready' || !player || state.exporting !== null || state.pip) return
     const typing = (target: EventTarget | null): boolean =>
       target instanceof HTMLElement &&
       (target.isContentEditable ||
@@ -203,7 +306,7 @@ export function ReplayViewer(): JSX.Element | null {
       window.removeEventListener('keydown', down, true)
       window.removeEventListener('keyup', up, true)
     }
-  }, [state.status, state.version, state.exporting])
+  }, [state.status, state.version, state.exporting, state.pip])
 
   // The free camera: W A S D along the view, Q and E down and up, Shift faster.
   useEffect(() => {
@@ -213,7 +316,8 @@ export function ReplayViewer(): JSX.Element | null {
       state.camera !== 'free' ||
       !reel ||
       !player ||
-      state.exporting !== null
+      state.exporting !== null ||
+      state.pip
     )
       return
     const held = new Set<string>()
@@ -282,9 +386,10 @@ export function ReplayViewer(): JSX.Element | null {
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', clear)
     }
-  }, [state.status, state.version, state.camera, state.exporting])
+  }, [state.status, state.version, state.camera, state.exporting, state.pip])
 
   if (state.status === 'closed') return null
+  if (state.pip) return <ReplayPip />
   const { player } = replayViewerParts()
   const playback = state.playback
   const ready = state.status === 'ready' && Boolean(player)
@@ -308,27 +413,41 @@ export function ReplayViewer(): JSX.Element | null {
   }
 
   const loadingKey = state.status === 'demo' ? 'replay.loadingDemo' : 'replay.loadingMap'
+  const live = state.live
+  const liveDelay = live ? t('live.delay', { minutes: Math.round(live.delaySeconds / 60) }) : ''
+  // At the newest moment a live match can show, within a few seconds.
+  const atLive = Boolean(live && playback && playback.length - playback.position.time < 30)
   const hint = state.missingMap
     ? t('replay.mapMissing', { map: state.missingMap })
-    : ready && state.camera === 'free'
-      ? t('replay.freeHint')
-      : ready && state.clipCount === 0
-        ? t('replay.noHighlights')
-        : t('replay.exportHint')
+    : live
+      ? live.ended
+        ? t('live.ended')
+        : liveDelay
+      : ready && state.camera === 'free'
+        ? t('replay.freeHint')
+        : ready && state.clipCount === 0
+          ? t('replay.noHighlights')
+          : t('replay.exportHint')
 
   return (
     <ModalDialog
       open
       fullScreen
       onClose={state.close}
-      label={t('replay.title')}
+      label={t(live ? 'live.title' : 'replay.title')}
       className="bg-black"
       contentClassName="flex h-full flex-col"
     >
       <div className="flex h-full min-h-0 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-4">
-          <Clapperboard className="size-5 shrink-0 text-amber-300" aria-hidden />
-          <h2 className="truncate text-base font-semibold">{t('replay.title')}</h2>
+          {live ? (
+            <LiveBadge />
+          ) : (
+            <Clapperboard className="size-5 shrink-0 text-amber-300" aria-hidden />
+          )}
+          <h2 className="truncate text-base font-semibold">
+            {live ? live.game.map : t('replay.title')}
+          </h2>
           {/* Always the same width, so the header does not move when the list fills. */}
           <select
             aria-label={t('replay.followPlayer')}
@@ -382,7 +501,12 @@ export function ReplayViewer(): JSX.Element | null {
             <MonitorPlay className="size-5" aria-hidden />
           </IconButton>
           <span className="min-w-0 flex-1" />
-          {state.canOpenInGame && state.matchId && (
+          {live && (
+            <IconButton label={t('live.pip')} disabled={!ready} onClick={() => state.setPip(true)}>
+              <PictureInPicture2 className="size-5" aria-hidden />
+            </IconButton>
+          )}
+          {!live && state.canOpenInGame && state.matchId && (
             <Button
               variant="secondary"
               className="w-44 shrink-0 gap-2 rounded-none"
@@ -443,6 +567,16 @@ export function ReplayViewer(): JSX.Element | null {
               onDoubleClick={toggleFullscreen}
             >
               <div ref={stage} className="absolute inset-0" />
+              {/* Over the picture, so nothing moves when playback catches up with the match. */}
+              {ready && live && (playback?.waiting || live.ended) && atLive && (
+                <p
+                  role="status"
+                  className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 bg-black/75 px-3 py-1.5 text-xs text-neutral-200"
+                >
+                  {!live.ended && <LoaderCircle className="size-3.5 animate-spin" aria-hidden />}
+                  {t(live.ended ? 'live.ended' : 'live.waiting')}
+                </p>
+              )}
               {state.status !== 'ready' && (
                 <div
                   className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center"
@@ -468,7 +602,8 @@ export function ReplayViewer(): JSX.Element | null {
                           className="w-40 gap-2 rounded-none"
                           onClick={(event) => {
                             event.stopPropagation()
-                            state.retry()
+                            if (live) void state.openLive(live.game, live.delaySeconds)
+                            else state.retry()
                           }}
                         >
                           <RotateCcw className="size-4" aria-hidden />
@@ -502,15 +637,31 @@ export function ReplayViewer(): JSX.Element | null {
                   ? `${formatTime(playback.position.time)} / ${formatTime(playback.length)}`
                   : '—'}
               </span>
-              <Button
-                variant="secondary"
-                className="w-44 shrink-0 gap-2 rounded-none"
-                disabled={!ready || busy || state.clipCount === 0}
-                onClick={() => player?.playHighlights()}
-              >
-                <Clapperboard className="size-4" aria-hidden />
-                {t('replay.playHighlights')}
-              </Button>
+              {live ? (
+                <Button
+                  variant="secondary"
+                  aria-pressed={atLive}
+                  className={twMerge(
+                    'w-44 shrink-0 gap-2 rounded-none',
+                    atLive && !live.ended && 'border-red-500 bg-red-600 text-white hover:bg-red-600'
+                  )}
+                  disabled={!ready || live.ended}
+                  onClick={state.goLive}
+                >
+                  <Radio className="size-4" aria-hidden />
+                  {t(atLive && !live.ended ? 'live.badge' : 'live.goLive')}
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  className="w-44 shrink-0 gap-2 rounded-none"
+                  disabled={!ready || busy || state.clipCount === 0}
+                  onClick={() => player?.playHighlights()}
+                >
+                  <Clapperboard className="size-4" aria-hidden />
+                  {t('replay.playHighlights')}
+                </Button>
+              )}
               <span className="min-w-0 flex-1" />
               <IconButton
                 label={t(state.labels ? 'replay.hideLabels' : 'replay.showLabels')}
@@ -548,8 +699,10 @@ export function ReplayViewer(): JSX.Element | null {
                   />
                 </div>
               </div>
+              {/* A match in progress has no finished recording to cut a video from. */}
               <Button
                 variant="primary"
+                hidden={Boolean(live)}
                 className="relative h-11 w-44 shrink-0 gap-2 overflow-hidden rounded-none px-2"
                 disabled={!ready || busy || (!section && state.clipCount === 0)}
                 onClick={() => void state.exportVideo()}

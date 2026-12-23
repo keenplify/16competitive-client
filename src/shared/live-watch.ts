@@ -1,0 +1,152 @@
+// Watching a match while it is played. The service serves the match's own
+// recording some minutes behind, so nobody joins the match server. The
+// launcher and the website implement the same API.
+
+export const LIVE_WATCH_CHANNELS = {
+  games: 'live-watch:games',
+  part: 'live-watch:part'
+} as const
+
+export interface LiveGame {
+  id: string
+  map: string
+  mode: string
+  region: string
+  /** ISO time the match went live, or null when unknown. */
+  startedAt: string | null
+  /** Where this match's feed is served: the API of the node that records it. */
+  feedUrl: string
+  /** Average MMR of the players; null for games that are not ranked. */
+  averageMmr: number | null
+}
+
+export interface LiveGameList {
+  /** How far behind the match every viewer is, in seconds. */
+  delaySeconds: number
+  games: LiveGame[]
+}
+
+export type LiveFeedKind = 'demo' | 'hud'
+
+export interface LiveFeedPart {
+  /** Names the recording file; when it changes, start over from byte 0. */
+  file: string
+  /** How far the file may be read right now. */
+  available: number
+  bytes: ArrayBuffer
+  /** True when `available` is the end of the finished recording. */
+  final: boolean
+}
+
+export interface LiveWatchApi {
+  /** Matches that can be watched now. */
+  games(): Promise<LiveGameList>
+  /**
+   * The next bytes of a live match's recording or money log from `from`;
+   * `bytes` is empty when nothing new is available yet. Null once the match
+   * has ended. Rejects with LIVE_WATCH_UNAVAILABLE when it cannot be watched.
+   */
+  part(game: LiveGame, kind: LiveFeedKind, from: number): Promise<LiveFeedPart | null>
+}
+
+const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+const object = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+const text = (value: unknown, max: number): string | null =>
+  typeof value === 'string' && value.length <= max ? value : null
+
+/** One game from the service's list, or null when a field is not as expected. */
+export function parseLiveGame(value: unknown): LiveGame | null {
+  if (!object(value)) return null
+  const id = text(value.id, 36)
+  const map = text(value.map, 64)
+  const mode = text(value.mode, 32)
+  const region = text(value.region, 32)
+  const feedUrl = text(value.feedUrl, 512)
+  if (!id || !UUID.test(id) || map === null || !mode || region === null || !feedUrl) return null
+  if (!/^[A-Za-z0-9_-]*$/.test(map) || !/^[A-Za-z0-9_-]+$/.test(mode)) return null
+  const startedAt =
+    typeof value.startedAt === 'string' && Number.isFinite(Date.parse(value.startedAt))
+      ? value.startedAt
+      : null
+  const averageMmr =
+    typeof value.averageMmr === 'number' && Number.isFinite(value.averageMmr)
+      ? Math.round(value.averageMmr)
+      : null
+  return { id, map, mode, region, startedAt, feedUrl, averageMmr }
+}
+
+export function parseLiveGames(value: unknown): LiveGameList {
+  if (!object(value) || !Array.isArray(value.games)) throw new Error('LIVE_WATCH_UNAVAILABLE')
+  const delay = typeof value.delaySeconds === 'number' ? value.delaySeconds : NaN
+  return {
+    delaySeconds: Number.isFinite(delay) && delay >= 0 && delay <= 3600 ? delay : 300,
+    games: value.games.slice(0, 50).flatMap((entry) => parseLiveGame(entry) ?? [])
+  }
+}
+
+/**
+ * The address of one part of a game's feed. The account's token travels with
+ * the request, so the feed must be on one of the service's own APIs, over
+ * HTTPS unless it is the API the client already talks to, and at exactly the
+ * path of that match. Throws LIVE_WATCH_UNAVAILABLE otherwise.
+ */
+export function liveFeedPartUrl(
+  game: Pick<LiveGame, 'id' | 'feedUrl'>,
+  kind: LiveFeedKind,
+  from: number,
+  apiOrigin: string,
+  trustedOrigin: (origin: string) => boolean
+): URL {
+  if (!UUID.test(game.id) || (kind !== 'demo' && kind !== 'hud'))
+    throw new Error('LIVE_WATCH_UNAVAILABLE')
+  if (!Number.isSafeInteger(from) || from < 0) throw new Error('LIVE_WATCH_UNAVAILABLE')
+  let url: URL
+  try {
+    url = new URL(game.feedUrl)
+  } catch {
+    throw new Error('LIVE_WATCH_UNAVAILABLE')
+  }
+  if (
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    url.pathname !== `/live-watch/${game.id}` ||
+    !(url.origin === apiOrigin || trustedOrigin(url.origin)) ||
+    (url.protocol !== 'https:' && url.origin !== apiOrigin)
+  )
+    throw new Error('LIVE_WATCH_UNAVAILABLE')
+  const part = new URL(`${url.pathname}/${kind}`, url.origin)
+  part.searchParams.set('from', String(from))
+  return part
+}
+
+/** Reads the answer to a part request. Null means the match has ended. */
+export async function readLiveFeedPart(
+  response: Response,
+  maxBytes: number
+): Promise<LiveFeedPart | null> {
+  if (response.status === 410) {
+    await response.body?.cancel()
+    return null
+  }
+  if (!response.ok) {
+    await response.body?.cancel()
+    throw new Error('LIVE_WATCH_UNAVAILABLE')
+  }
+  const available = Number(response.headers.get('x-live-available'))
+  const file = response.headers.get('x-live-file') ?? ''
+  const bytes = await response.arrayBuffer()
+  if (
+    !Number.isSafeInteger(available) ||
+    available < 0 ||
+    file.length > 200 ||
+    bytes.byteLength > maxBytes
+  )
+    throw new Error('LIVE_WATCH_UNAVAILABLE')
+  return { file, available, bytes, final: response.headers.get('x-live-final') === '1' }
+}
+
+/** The most one part may carry; the service sends less. */
+export const MAX_LIVE_PART_BYTES = 8 * 1024 * 1024

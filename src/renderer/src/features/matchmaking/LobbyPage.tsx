@@ -1,3 +1,4 @@
+import { LiveNowHint, LiveNowSection } from '../live-games/LiveNow'
 import { configuredGames } from '../settings/game-availability'
 import { Button } from '../../components/ui/Button'
 import { InventoryDialogs } from '../inventory/InventoryPage'
@@ -183,7 +184,10 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
             </section>
           </div>
         )}
+        <LiveNowHint />
       </div>
+      {/* Below the scene: scrolling down shows the matches being played now. */}
+      <LiveNowSection className="md:pr-72 md:pl-60" />
     </div>
   )
 })

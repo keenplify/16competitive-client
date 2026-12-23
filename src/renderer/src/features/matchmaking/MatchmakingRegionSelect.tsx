@@ -1,3 +1,4 @@
+import { regionLabel } from './region-label'
 import { useTranslation } from '../i18n/i18n'
 import { nearbyMatchmakingNodes } from '../../../../shared/matchmaking-region-selection'
 import Select from 'react-select'
@@ -17,14 +18,6 @@ interface RegionOption {
   automatic: boolean
 }
 
-const regionLabel = (region: string): string => {
-  if (region === 'sea') return 'SEA'
-  if (region === 'sa') return 'South America'
-  return region
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ')
-}
 
 interface MatchmakingRegionSelectProps {
   id?: string

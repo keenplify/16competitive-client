@@ -1,3 +1,4 @@
+import { LIVE_WATCH_CHANNELS, type LiveWatchApi } from '../shared/live-watch'
 import { CASE_CHANNELS, type CasesApi } from '../shared/cases'
 import { REWARD_CHANNELS, type RewardInboxApi } from '../shared/reward-inbox'
 import { PCASH_BET_CHANNELS, type PCashBetsApi } from '../shared/pcash-bets'
@@ -325,6 +326,11 @@ const matchHistory: MatchHistoryApi = {
     )
 }
 
+const liveWatch: LiveWatchApi = {
+  games: () => ipcRenderer.invoke(LIVE_WATCH_CHANNELS.games),
+  part: (game, kind, from) => ipcRenderer.invoke(LIVE_WATCH_CHANNELS.part, game, kind, from)
+}
+
 const replayViewer: ReplayViewerApi = {
   demo: (matchId) => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.demo, matchId),
   savedMatches: () => ipcRenderer.invoke(REPLAY_VIEWER_CHANNELS.savedMatches),
@@ -539,6 +545,7 @@ const api = {
   matchmaking,
   matchHistory,
   replayViewer,
+  liveWatch,
   models,
   news,
   operations,
