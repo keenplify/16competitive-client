@@ -1,77 +1,75 @@
 export const webGameDownloadTranslations = {
   en: {
     'web.nextClientHelperHelp':
-      'The native helper downloads the official Windows installer and detects your installation.',
+      'The native helper downloads pNextClient for Windows and detects your installation.',
     'web.nextClientCancel': 'Cancel',
-    'web.nextClientInstalling': 'Preparing NextClient…',
+    'web.nextClientInstalling': 'Preparing pNextClient…',
 
-    'web.nextClientDownload': 'Download NextClient',
-    'web.nextClientDownloadHelp': 'For Windows. Download and install NextClient manually.'
+    'web.nextClientDownload': 'Download pNextClient',
+    'web.nextClientDownloadHelp': 'For Windows. Download the pNextClient installer and run it.'
   },
   ru: {
     'web.nextClientHelperHelp':
-      'Нативный помощник загрузит официальный установщик Windows и найдёт установленную игру.',
+      'Нативный помощник загрузит pNextClient для Windows и найдёт установленную игру.',
     'web.nextClientCancel': 'Отмена',
-    'web.nextClientInstalling': 'Подготовка NextClient…',
+    'web.nextClientInstalling': 'Подготовка pNextClient…',
 
-    'web.nextClientDownload': 'Скачать NextClient',
-    'web.nextClientDownloadHelp': 'Для Windows. Скачайте и установите NextClient вручную.'
+    'web.nextClientDownload': 'Скачать pNextClient',
+    'web.nextClientDownloadHelp': 'Для Windows. Скачайте установщик pNextClient и запустите его.'
   },
   tl: {
     'web.nextClientHelperHelp':
-      'Ida-download ng native helper ang opisyal na Windows installer at hahanapin ang installation.',
+      'Ida-download ng native helper ang pNextClient para sa Windows at hahanapin ang installation.',
     'web.nextClientCancel': 'Kanselahin',
-    'web.nextClientInstalling': 'Inihahanda ang NextClient…',
+    'web.nextClientInstalling': 'Inihahanda ang pNextClient…',
 
-    'web.nextClientDownload': 'I-download ang NextClient',
+    'web.nextClientDownload': 'I-download ang pNextClient',
     'web.nextClientDownloadHelp':
-      'Para sa Windows. I-download at manu-manong i-install ang NextClient.'
+      'Para sa Windows. I-download ang installer ng pNextClient at patakbuhin ito.'
   },
   th: {
-    'web.nextClientHelperHelp':
-      'ตัวช่วยจะดาวน์โหลดตัวติดตั้ง Windows อย่างเป็นทางการและตรวจหาการติดตั้ง',
+    'web.nextClientHelperHelp': 'ตัวช่วยจะดาวน์โหลด pNextClient สำหรับ Windows และตรวจหาการติดตั้ง',
     'web.nextClientCancel': 'ยกเลิก',
-    'web.nextClientInstalling': 'กำลังเตรียม NextClient…',
+    'web.nextClientInstalling': 'กำลังเตรียม pNextClient…',
 
-    'web.nextClientDownload': 'ดาวน์โหลด NextClient',
-    'web.nextClientDownloadHelp': 'สำหรับ Windows ดาวน์โหลดและติดตั้ง NextClient ด้วยตนเอง'
+    'web.nextClientDownload': 'ดาวน์โหลด pNextClient',
+    'web.nextClientDownloadHelp': 'สำหรับ Windows ดาวน์โหลดตัวติดตั้ง pNextClient แล้วเปิดใช้งาน'
   },
   id: {
     'web.nextClientHelperHelp':
-      'Helper mengunduh penginstal resmi Windows dan mendeteksi instalasi Anda.',
+      'Helper mengunduh pNextClient untuk Windows dan mendeteksi instalasi Anda.',
     'web.nextClientCancel': 'Batal',
-    'web.nextClientInstalling': 'Menyiapkan NextClient…',
+    'web.nextClientInstalling': 'Menyiapkan pNextClient…',
 
-    'web.nextClientDownload': 'Unduh NextClient',
-    'web.nextClientDownloadHelp': 'Untuk Windows. Unduh dan instal NextClient secara manual.'
+    'web.nextClientDownload': 'Unduh pNextClient',
+    'web.nextClientDownloadHelp': 'Untuk Windows. Unduh penginstal pNextClient lalu jalankan.'
   },
   pt: {
     'web.nextClientHelperHelp':
-      'O auxiliar baixa o instalador oficial do Windows e detecta a instalação.',
+      'O auxiliar baixa o pNextClient para Windows e detecta a instalação.',
     'web.nextClientCancel': 'Cancelar',
-    'web.nextClientInstalling': 'Preparando NextClient…',
+    'web.nextClientInstalling': 'Preparando pNextClient…',
 
-    'web.nextClientDownload': 'Baixar NextClient',
-    'web.nextClientDownloadHelp': 'Para Windows. Baixe e instale o NextClient manualmente.'
+    'web.nextClientDownload': 'Baixar pNextClient',
+    'web.nextClientDownloadHelp': 'Para Windows. Baixe o instalador do pNextClient e execute-o.'
   },
   ja: {
     'web.nextClientHelperHelp':
-      'ヘルパーがWindows用の公式インストーラーをダウンロードし、インストール先を検出します。',
+      'ヘルパーがWindows用のpNextClientをダウンロードし、インストール先を検出します。',
     'web.nextClientCancel': 'キャンセル',
-    'web.nextClientInstalling': 'NextClientを準備中…',
+    'web.nextClientInstalling': 'pNextClientを準備中…',
 
-    'web.nextClientDownload': 'NextClientをダウンロード',
+    'web.nextClientDownload': 'pNextClientをダウンロード',
     'web.nextClientDownloadHelp':
-      'Windows用です。NextClientをダウンロードして手動でインストールしてください。'
+      'Windows用です。pNextClientのインストーラーをダウンロードして実行してください。'
   },
   hi: {
     'web.nextClientHelperHelp':
-      'नेटिव हेल्पर आधिकारिक Windows इंस्टॉलर डाउनलोड करके इंस्टॉलेशन ढूँढता है।',
+      'नेटिव हेल्पर Windows के लिए pNextClient डाउनलोड करके इंस्टॉलेशन ढूँढता है।',
     'web.nextClientCancel': 'रद्द करें',
-    'web.nextClientInstalling': 'NextClient तैयार हो रहा है…',
+    'web.nextClientInstalling': 'pNextClient तैयार हो रहा है…',
 
-    'web.nextClientDownload': 'NextClient डाउनलोड करें',
-    'web.nextClientDownloadHelp':
-      'Windows के लिए। NextClient डाउनलोड करें और मैन्युअल रूप से इंस्टॉल करें।'
+    'web.nextClientDownload': 'pNextClient डाउनलोड करें',
+    'web.nextClientDownloadHelp': 'Windows के लिए। pNextClient का इंस्टॉलर डाउनलोड करें और चलाएँ।'
   }
 } as const

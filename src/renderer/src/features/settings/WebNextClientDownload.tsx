@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { Download, LoaderCircle } from 'lucide-react'
 import { twMerge } from 'tailwind-merge'
-import { NEXTCLIENT_DOWNLOAD_URL } from '../../../../shared/game-downloads'
+import { PNEXTCLIENT_DOWNLOAD_URL } from '../../../../shared/game-downloads'
 import { useTranslation } from '../i18n/i18n'
 import { useWebHelperPromptStore } from '../matchmaking/web-helper-prompt.store'
 import { useGameSettingsStore } from './game-settings.store'
@@ -31,7 +31,7 @@ export function WebNextClientDownload({
         className
       )}
     >
-      <h3 className="text-lg font-semibold">NextClient</h3>
+      <h3 className="text-lg font-semibold">pNextClient</h3>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
         {t(native ? 'web.nextClientHelperHelp' : 'web.nextClientDownloadHelp')}
       </p>
@@ -58,7 +58,7 @@ export function WebNextClientDownload({
         </div>
       ) : (
         <ButtonLink
-          href={NEXTCLIENT_DOWNLOAD_URL}
+          href={PNEXTCLIENT_DOWNLOAD_URL}
           target="_blank"
           rel="noopener noreferrer"
           variant="secondary"
