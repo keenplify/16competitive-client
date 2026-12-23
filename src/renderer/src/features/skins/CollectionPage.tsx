@@ -1,3 +1,4 @@
+import { ClassicModeBanner } from '../settings/ClassicMode'
 import { fundsMessage } from './funds-message'
 import { toast } from 'react-toastify'
 import { useEffect, useState } from 'react'
@@ -98,6 +99,7 @@ export function CollectionPage() {
   return (
     <section className="collection-page h-[calc(100dvh-4rem)] min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain bg-neutral-950/95 px-5 py-6 text-white sm:h-[calc(100dvh-5rem)] md:px-10">
       <div className="mx-auto max-w-7xl">
+        <ClassicModeBanner />
         <Button
           variant="ghost"
           onClick={state.close}

@@ -1,3 +1,5 @@
+import { ClassicModeBanner } from '../settings/ClassicMode'
+import { useClassicMode } from '../settings/classic-mode.store'
 import { InventoryPage } from '../inventory/InventoryPage'
 import { useInventoryText } from '../inventory/inventory-i18n'
 import { ProfileLoadout } from './ProfileLoadout'
@@ -16,6 +18,7 @@ import { MatchHistoryPage } from './MatchHistoryPage'
 import { OperationPage } from '../operations/OperationPage'
 
 export function ProfilePage({ playerId }: { playerId?: string }): JSX.Element {
+  const classic = useClassicMode((s) => s.enabled)
   const inventoryText = useInventoryText()
   const [toolbarTarget, setToolbarTarget] = useState<HTMLDivElement | null>(null)
   const accountId = useAuthStore((state) => state.session?.player.id)
@@ -94,7 +97,7 @@ export function ProfilePage({ playerId }: { playerId?: string }): JSX.Element {
                 {t('profile.loading')}
               </div>
             ) : visibleTab === 'skins' ? (
-              <ProfileLoadout profile={profile} />
+              classic ? <ClassicModeBanner /> : <ProfileLoadout profile={profile} />
             ) : visibleTab === 'matches' ? (
               <ProfileHistory profile={profile} />
             ) : (
@@ -102,7 +105,7 @@ export function ProfilePage({ playerId }: { playerId?: string }): JSX.Element {
             )}
           </div>
         ) : visibleTab === 'skins' ? (
-          <SkinsPage toolbarTarget={toolbarTarget} />
+          <><ClassicModeBanner /><SkinsPage toolbarTarget={toolbarTarget} /></>
         ) : visibleTab === 'inventory' ? (
           <InventoryPage toolbarTarget={toolbarTarget} />
         ) : visibleTab === 'matches' ? (

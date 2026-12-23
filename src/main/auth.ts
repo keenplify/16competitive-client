@@ -920,6 +920,25 @@ const validateChatTranslationPreference = (body: unknown): ChatTranslationPrefer
   return { language }
 }
 
+export const classicMode = async (enabled: unknown): Promise<boolean> => {
+  if (enabled !== undefined && typeof enabled !== 'boolean') throw new Error('Invalid preference')
+  if (!sessionToken) throw new Error('Authentication required')
+  const token = sessionToken
+  const { resolveServiceApiUrl } = await import('./matchmaking-regions')
+  const origin = await resolveServiceApiUrl()
+  if (token !== sessionToken) throw new Error('Session changed')
+  const response = await fetchWithServerClock(origin + '/auth/classic-mode', {
+    method: enabled === undefined ? 'GET' : 'POST',
+    headers: { authorization: 'Bearer ' + sessionToken, 'content-type': 'application/json' },
+    body: enabled === undefined ? undefined : JSON.stringify({ enabled }),
+    signal: AbortSignal.timeout(10_000)
+  })
+  const body: unknown = await response.json()
+  if (!response.ok || !body || typeof body !== 'object' || !('enabled' in body) ||
+      typeof body.enabled !== 'boolean') throw new Error('Invalid Classic Mode response')
+  return body.enabled
+}
+
 export const getChatTranslation = async (): Promise<ChatTranslationPreference> => {
   if (!sessionToken) throw new Error('Authentication required')
   const response = await fetchWithServerClock(`${API_BASE_URL}/auth/chat-translation`, {

@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process'
 import electron from 'electron'
 
 test(
-  'ready check previews rules without responding and releases the background in both themes',
+  'ready check, Classic Mode tips, setting and banner work in both themes',
   { timeout: 60000 },
   async () => {
     const dir = await mkdtemp(join(tmpdir(), '16c-ready-recovery-'))
@@ -21,8 +21,11 @@ test(
           contents: `
 import React from 'react';import {createRoot} from 'react-dom/client';
 import {MatchReadyOverlay} from './src/renderer/src/features/matchmaking/MatchReadyOverlay';
+import {ClassicModeSetting, ClassicModeBanner} from './src/renderer/src/features/settings/ClassicMode';
+import {ToastContainer} from 'react-toastify';
 window.theme='modern';window.clicks=0;
-createRoot(document.getElementById('root')).render(<><button id='background' style={{position:'fixed',top:24,left:24,width:100,height:36}} onClick={()=>window.clicks++}>Background</button><MatchReadyOverlay/></>);
+window.mockApi={auth:{classicMode:value=>new Promise((resolve,reject)=>{window.confirmMode=()=>resolve(value);window.failMode=()=>reject(new Error('offline'))})}};
+createRoot(document.getElementById('root')).render(<><button id='background' style={{position:'fixed',top:24,left:24,width:100,height:36}} onClick={()=>window.clicks++}>Background</button><MatchReadyOverlay/><section id="classic" style={{marginTop:100}}><ClassicModeSetting/><ClassicModeBanner/></section><ToastContainer/></>);
 `
         },
         bundle: true,
@@ -37,14 +40,14 @@ createRoot(document.getElementById('root')).render(<><button id='background' sty
               b.onResolve(
                 {
                   filter:
-                    /matchmaking\.store$|custom-games\.store$|queue-warmup\.store$|pcash-bets\.store$|ready-player-ranks\.store$|\/PCashStakePanel$|i18n\/i18n$|use-effective-launcher-theme$|partner-identity$/
+                    /auth\.store$|matchmaking\.store$|custom-games\.store$|queue-warmup\.store$|pcash-bets\.store$|ready-player-ranks\.store$|\/PCashStakePanel$|i18n\/i18n$|use-effective-launcher-theme$|partner-identity$/
                 },
-                (args) => ({ path: args.path, namespace: 'fixture' })
+                (args) => ({ path: args.path.endsWith('matchmaking.store') ? './matchmaking.store' : args.path, namespace: 'fixture' })
               )
               b.onLoad({ filter: /.*/, namespace: 'fixture' }, (args) => ({
                 loader: 'js',
                 resolveDir: process.cwd(),
-                contents: args.path.endsWith('/PCashStakePanel')
+                contents: args.path.endsWith('auth.store') ? 'export const useAuthStore=()=>null' : args.path.endsWith('/PCashStakePanel')
                   ? 'export const PCashStakePanel=()=>null'
                   : args.path.endsWith('use-effective-launcher-theme')
                     ? 'export const useEffectiveLauncherTheme=()=>window.theme'
@@ -86,6 +89,7 @@ try{await w.loadFile(${JSON.stringify(join(dir, 'index.html'))});w.showInactive(
 for(const theme of ['modern','vgui2']){
  await run('window.theme='+JSON.stringify(theme)+';document.documentElement.dataset.launcherTheme='+JSON.stringify(theme)+';window.clicks=0;queue.setState({match:{...fixture},queueStatus:"match_found",dismissedReadyMatchId:null,readyResponse:"pending",readyDeadline:null})');await pause();
  assert.equal(await run('document.querySelector("dialog").open'),true);
+ assert.notEqual(await run('document.querySelector(".match-ready-note code")?.textContent'),'/classic');
  assert.equal(await run('document.querySelector(".match-ready-actions button").disabled'),true);
  await click('button[aria-label="Close"]');assert.equal(await run('document.querySelector("dialog")'),null);
  await click('#background');assert.equal(await run('window.clicks'),1);
@@ -110,6 +114,23 @@ for(const theme of ['modern','vgui2']){
  assert.equal(await run('document.querySelectorAll("dialog[open]").length'),2);
  await run('queue.setState({match:null,queueStatus:"idle"})');await pause();assert.equal(await run('document.querySelector("dialog")'),null);
  await click('#background');assert.equal(await run('window.clicks'),2);assert.equal(await run('document.body.style.overflow'),'');
+ await run('queue.setState({match:{...fixture,mode:"5v5",matchId:"d"},queueStatus:"ready_check",readyResponse:"pending",readyDeadline:new Date(Date.now()+30000).toISOString()})');await pause();
+ assert.equal(await run('document.querySelector(".match-ready-note code").textContent'),'/classic');
+ await run('queue.setState({match:null,queueStatus:"idle"})');await pause();
+ await run('window.api=window.mockApi;true');
+ const toggle='#classic input';
+ const original=await run('document.querySelector("#classic input").getBoundingClientRect().top');
+ assert.equal(await run('document.querySelector("#classic aside")'),null);
+ await click(toggle);
+ assert.equal(await run('document.querySelector("#classic input").disabled'),true);
+ await run('window.confirmMode()');await pause();
+ assert.equal(await run('document.querySelector("#classic aside").textContent.includes("classic.banner")'),true);
+ await click(toggle);await run('window.failMode()');await pause();
+ assert.equal(await run('document.querySelector("#classic input").checked'),true);
+ assert.equal(await run('document.querySelector("#classic input").getBoundingClientRect().top'),original);
+ await click(toggle);await run('window.confirmMode()');await pause();
+ assert.equal(await run('document.querySelector("#classic aside")'),null);
+ await run('delete window.api');
 }w.destroy();app.exit(0);}catch(e){console.error(e);w.destroy();app.exit(1)}});
 `
       )

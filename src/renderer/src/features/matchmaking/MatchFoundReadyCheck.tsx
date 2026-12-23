@@ -1,3 +1,5 @@
+import { useCustomGamesStore } from './custom-games.store'
+import { readyCheckTip } from './ready-check-tips'
 import { PCashStakePanel } from './PCashStakePanel'
 import { usePCashBetsStore } from './pcash-bets.store'
 import { useTranslation } from '../i18n/i18n'
@@ -19,6 +21,9 @@ interface MatchFoundReadyCheckProps {
   acceptedPlayerIds: string[]
   match: {
     matchId: string
+    isCustomRoom?: boolean
+    dropIn?: boolean
+    warmupPhase?: string
     mapId: string
     mode: MatchmakingMode
     teams: { teamA: QueuedPlayer[]; teamB: QueuedPlayer[] }
@@ -96,6 +101,11 @@ export function MatchFoundReadyCheck({
   onDecline
 }: MatchFoundReadyCheckProps): JSX.Element {
   const { t } = useTranslation()
+  const room = useCustomGamesStore((state) =>
+    state.currentRoom?.matchId === match.matchId ? state.currentRoom : null
+  )
+  const tip = readyCheckTip(match, room)
+  const [before, after] = t(tip.description).split('{{command}}')
   const placingBet = usePCashBetsStore((state) => state.busy)
   const loadRanks = useReadyPlayerRanksStore((state) => state.load)
   useEffect(() => {
@@ -191,9 +201,29 @@ export function MatchFoundReadyCheck({
             <p className="font-mono text-3xl font-bold tabular-nums text-emerald-200">
               {preparing ? '—:—' : timeLeft}
             </p>
-            <p className="mt-1 text-xs tracking-[0.14em] text-emerald-100/65 uppercase">
-              {t('match.ready.timerLabel')}
-            </p>
+            <div
+              role="status"
+              className="mt-1 grid text-xs tracking-[0.1em] text-emerald-100/65 uppercase"
+            >
+              {(['pending', 'accepted', 'declineAvailable'] as const).map((state) => (
+                <p
+                  key={state}
+                  className={twMerge(
+                    'col-start-1 row-start-1',
+                    state !== decisionState && 'invisible'
+                  )}
+                  aria-hidden={state !== decisionState}
+                >
+                  {t(
+                    state === 'accepted'
+                      ? 'match.ready.decisionAccepted'
+                      : state === 'declineAvailable'
+                        ? 'match.ready.decisionDeclineAvailable'
+                        : 'match.ready.timerLabel'
+                  )}
+                </p>
+              ))}
+            </div>
           </div>
 
           {isCs16RankedMode(match.mode) && playingMr8 && (
@@ -237,34 +267,15 @@ export function MatchFoundReadyCheck({
               DECLINE
             </Button>
           </div>
-          <div
-            className="mt-4 grid text-center text-sm leading-relaxed text-emerald-100"
-            role="status"
-          >
-            {(['pending', 'accepted', 'declineAvailable'] as const).map((state) => (
-              <p
-                key={state}
-                className={twMerge(
-                  'col-start-1 row-start-1',
-                  state !== decisionState && 'invisible'
-                )}
-                aria-hidden={state !== decisionState}
-              >
-                {t(
-                  state === 'accepted'
-                    ? 'match.ready.decisionAccepted'
-                    : state === 'declineAvailable'
-                      ? 'match.ready.decisionDeclineAvailable'
-                      : 'match.ready.decisionPending'
-                )}
-              </p>
-            ))}
-          </div>
         </section>
 
         <aside className="match-ready-note mt-3 flex gap-4 bg-black/85 px-5 py-3 text-xs leading-relaxed text-white/80 shadow-xl sm:px-6">
           <Info className="mt-0.5 size-5 shrink-0 text-white" aria-hidden="true" />
-          <p>{t('match.ready.commitmentNote')}</p>
+          <p>
+            {before}
+            {tip.command && <code className="font-bold text-emerald-300">{tip.command}</code>}
+            {after}
+          </p>
         </aside>
       </div>
     </div>

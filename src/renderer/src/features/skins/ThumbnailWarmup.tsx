@@ -1,3 +1,4 @@
+import { useClassicMode } from '../settings/classic-mode.store'
 import { useEffect, useState } from 'react'
 import { skinPreviewRevision } from '../../../../shared/skins'
 import { useAuthStore } from '../auth/auth.store'
@@ -8,7 +9,8 @@ import { useThumbnailWarmupStore } from './thumbnail-warmup.store'
 
 /** Fill the persistent store-card cache one item at a time before Store is opened. */
 export function ThumbnailWarmup(): React.JSX.Element | null {
-  const owner = useAuthStore((state) => state.session?.player.id ?? null)
+  const classic = useClassicMode((state) => state.enabled)
+  const owner = useAuthStore((state) => classic ? null : state.session?.player.id ?? null)
   const page = useNavigationStore((state) => state.page)
   const playing = useMatchmakingStore((state) => state.queueStatus !== 'idle' || !!state.match)
   const { skins, index, load, advance } = useThumbnailWarmupStore()

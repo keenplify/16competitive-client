@@ -7,6 +7,7 @@ import { useNewsStore } from './news.store'
 import { useOperationStore } from '../operations/operation.store'
 import { useNavigationStore } from '../navigation/navigation.store'
 import { Plus } from 'lucide-react'
+import { useClassicMode } from '../settings/classic-mode.store'
 import { useCollectionsStore } from '../skins/collections.store'
 import { CollectionCard } from '../skins/CollectionCard'
 
@@ -34,13 +35,19 @@ export function LobbyNewsPanel({ className }: LobbyNewsPanelProps): JSX.Element 
   const loadOperation = useOperationStore((state) => state.loadMine)
   const navigate = useNavigationStore((state) => state.navigate)
   const setProfileTab = useNavigationStore((state) => state.setProfileTab)
-  const featured = useCollectionsStore((state) => state.collections.find((item) => item.featured))
+  const classic = useClassicMode((state) => state.enabled)
+  const featured = useCollectionsStore((state) =>
+    classic ? undefined : state.collections.find((item) => item.featured)
+  )
   const loadCollections = useCollectionsStore((state) => state.load)
   const openCollection = useCollectionsStore((state) => state.open)
 
   useEffect(() => {
-    void Promise.all([loadPreview(), loadOperation(), loadCollections()])
-  }, [loadOperation, loadPreview, loadCollections])
+    void Promise.all([loadPreview(), loadOperation()])
+  }, [loadOperation, loadPreview])
+  useEffect(() => {
+    if (!classic) void loadCollections()
+  }, [classic, loadCollections])
 
   const openOperation = (): void => {
     setProfileTab('operation')

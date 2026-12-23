@@ -1,6 +1,7 @@
 import { LiveNowHint, LiveNowSection } from '../live-games/LiveNow'
 import { configuredGames } from '../settings/game-availability'
 import { Button } from '../../components/ui/Button'
+import { useClassicMode } from '../settings/classic-mode.store'
 import { InventoryDialogs } from '../inventory/InventoryPage'
 import { isWebRuntime } from '../../web-runtime'
 import { LauncherWindow } from '../../components/ui/LauncherWindow'
@@ -124,6 +125,7 @@ const soloLobbyMember = (player: AuthPlayer): PartyMember => ({
 
 const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps): JSX.Element {
   const { t } = useTranslation()
+  const classic = useClassicMode((s) => s.enabled)
   const [sceneStatus, setSceneStatus] = useState<PartySceneStatus>('loading')
   const showFallback = useNavigationStore((state) => state.page === 'lobby')
   const failScene = useCallback(() => setSceneStatus('error'), [])
@@ -155,12 +157,12 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
                 : (member.lobbyPlayerModel ?? fallbackModelPath)
               return {
                 member,
-                modelPath: presentationModelPath(selectedModelPath),
+                modelPath: presentationModelPath(classic ? fallbackModelPath : selectedModelPath),
                 fallbackModelPath,
-                weaponPath: isCurrentPlayer
+                weaponPath: classic ? defaultWeaponModelPath(isCurrentPlayer ? lobbyWeaponKey : member.lobbyWeaponKey) : isCurrentPlayer
                   ? (lobbyWeaponModelPath ?? defaultWeaponModelPath(lobbyWeaponKey))
                   : (member.lobbyWeaponModelPath ?? defaultWeaponModelPath(member.lobbyWeaponKey)),
-                weaponSkinId: isCurrentPlayer ? lobbyWeaponSkinId : member.lobbyWeaponSkinId,
+                weaponSkinId: classic ? null : isCurrentPlayer ? lobbyWeaponSkinId : member.lobbyWeaponSkinId,
                 weaponKey: isCurrentPlayer ? lobbyWeaponKey : member.lobbyWeaponKey,
                 isLeader: party?.leaderId === member.id,
                 isCurrentPlayer

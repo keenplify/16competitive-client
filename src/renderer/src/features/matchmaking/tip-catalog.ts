@@ -1,0 +1,35 @@
+// Keep queue advice out of in-game chat. Run scripts/sync-game-tips.mjs after changing the list.
+export const readyCheckTips = [
+  { command: '/classic', description: 'classic.tip', scope: 'classic' },
+  { command: '/report', description: 'classic.report', scope: 'report' },
+  { command: '/startearly', description: 'classic.early', scope: 'warmup' },
+  { command: '/pause', description: 'tip.pause', scope: 'pause' },
+  { command: '/unpause', description: 'tip.unpause', scope: 'unpause' },
+  { command: '/break', description: 'tip.break', scope: 'break' },
+  {
+    command: '/unbreak',
+    aliases: ['/continue', '/resume'],
+    description: 'tip.back',
+    scope: 'back'
+  },
+  { command: '/restart', description: 'tip.restart', scope: 'restart' },
+  { command: '/restart', description: 'tip.round', scope: 'round' },
+  { command: '/w', description: 'tip.whisper', scope: 'whisper' },
+  { command: '/r', description: 'tip.reply', scope: 'reply' },
+  { command: '/ready', description: 'tip.ready', scope: 'ready' },
+  { command: '/queue', description: 'tip.queue', scope: 'queue' },
+  { command: '/queue status', description: 'tip.status', scope: 'status' },
+  { command: '/leavequeue', description: 'tip.leave', scope: 'leave' },
+  { command: '/stats', description: 'tip.stats', scope: 'stats' },
+  { command: '/points', description: 'tip.points', scope: 'points' },
+  { command: '/setemail', description: 'tip.email', scope: 'email' },
+  { command: '/g', description: 'tip.global', scope: 'global' },
+  { command: '/global off', description: 'tip.mute', scope: 'mute' },
+  { command: '/login', description: 'tip.login', scope: 'login' },
+  { command: '/register', description: 'tip.register', scope: 'register' },
+  { command: '/announce', aliases: ['/a'], description: 'tip.announce', scope: 'announce' },
+  { command: '/killbots', description: 'tip.bots', scope: 'bots' },
+  { command: '/classic on', description: 'tip.hide', scope: 'hide' },
+  { command: '/classic off', description: 'tip.restore', scope: 'restore' },
+  { command: null, description: 'match.ready.commitmentNote', scope: 'notice' }
+] as const

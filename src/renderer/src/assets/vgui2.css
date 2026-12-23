@@ -1538,7 +1538,7 @@
   font-size: 24px;
 }
 
-:root[data-launcher-theme='vgui2'] .match-ready-timer > p:last-child {
+:root[data-launcher-theme='vgui2'] .match-ready-timer > [role="status"] {
   color: var(--color-neutral-400);
   letter-spacing: 0;
 }

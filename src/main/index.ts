@@ -119,6 +119,7 @@ import {
   completeSocialWithPassword,
   changePassword,
   changeFlagCountryCode,
+  classicMode,
   getChatTranslation,
   setChatTranslation,
   changeUsername,
@@ -1087,6 +1088,7 @@ app.whenReady().then(async () => {
   ipcMain.handle(AUTH_CHANNELS.flagChange, (_, flagCountryCode: unknown) =>
     changeFlagCountryCode(flagCountryCode)
   )
+  ipcMain.handle(AUTH_CHANNELS.classicMode, (_, enabled: unknown) => classicMode(enabled))
   ipcMain.handle(AUTH_CHANNELS.chatTranslationGet, () => getChatTranslation())
   ipcMain.handle(AUTH_CHANNELS.chatTranslationSet, (_, language: unknown) =>
     setChatTranslation(language)
@@ -1512,9 +1514,9 @@ app.whenReady().then(async () => {
   ipcMain.handle(WINDOW_CHANNELS.exit, () => mainWindow?.close())
   ipcMain.handle(GAME_SETTINGS_CHANNELS.get, async (event) => {
     const settings = await getGameSettings()
-    void earlyAssetSync(settings.cs16ExecutablePath, getSessionToken(), () =>
-      runSkinAssetSync(event.sender, 'download')
-    ).catch((error: unknown) => console.warn('[GameSettings] early asset sync failed', error))
+    void earlyAssetSync(settings.cs16ExecutablePath, getSessionToken(), async () => {
+      if (!(await classicMode(undefined).catch(() => false))) await runSkinAssetSync(event.sender, 'download')
+    }).catch((error: unknown) => console.warn('[GameSettings] early asset sync failed', error))
     return settings
   })
   ipcMain.handle(GAME_SETTINGS_CHANNELS.setDisplay, (_, preferences: unknown) =>
@@ -1588,9 +1590,9 @@ app.whenReady().then(async () => {
     folderPath: unknown
   ): Promise<GameSettings> {
     const settings = await saveGameSettings(folderPath)
-    void earlyAssetSync(settings.cs16ExecutablePath, getSessionToken(), () =>
-      runSkinAssetSync(sender, 'download')
-    ).catch((error: unknown) => {
+    void earlyAssetSync(settings.cs16ExecutablePath, getSessionToken(), async () => {
+      if (!(await classicMode(undefined).catch(() => false))) await runSkinAssetSync(sender, 'download')
+    }).catch((error: unknown) => {
       console.warn(
         '[GameSettings] skin asset sync retry failed',
         error instanceof Error ? error.message : String(error)

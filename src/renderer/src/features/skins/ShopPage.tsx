@@ -1,3 +1,4 @@
+import { ClassicModeBanner } from '../settings/ClassicMode'
 import { useCaseShop } from '../cases/use-case-shop'
 import { twMerge } from 'tailwind-merge'
 import { StoreItemCard } from './StoreItemCard'
@@ -626,6 +627,7 @@ export function ShopPage(): JSX.Element {
   return (
     <main className="shop-page flex h-[calc(100dvh-4rem)] min-h-0 w-full flex-col overflow-hidden p-4 text-white sm:h-[calc(100dvh-5rem)] sm:p-6 xl:p-8">
       <div className="flex min-h-0 w-full flex-1 flex-col">
+        <ClassicModeBanner />
         <header className="flex shrink-0 flex-wrap items-end justify-between gap-5 border-b border-white/10 pb-6 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]">
           <div>
             <p className="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Store</p>

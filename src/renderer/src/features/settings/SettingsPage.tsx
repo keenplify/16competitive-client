@@ -49,6 +49,7 @@ import { ChangelogModal } from './ChangelogModal'
 import { GoldsrcSettings } from './GoldsrcSettings'
 import { CrosshairSettings } from './CrosshairSettings'
 import { LanguageSettings } from '../i18n/LanguageSettings'
+import { ClassicModeSetting } from './ClassicMode'
 import { ChatTranslationSettings } from './ChatTranslationSettings'
 import { useTranslation } from '../i18n/i18n'
 import { useGameSettingsStore } from './game-settings.store'
@@ -614,6 +615,7 @@ export function SettingsPage(): JSX.Element {
               <LauncherThemeSetting className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7" />
               <CommunitySettings />
               <ChatTranslationSettings />
+              {shownGame === 'cs16' && <ClassicModeSetting />}
               <GoldsrcSettings />
               {!webRuntime && shownGame === 'cs13' && <LegacyGameSettings header={gameSwitch} />}
 

@@ -31,6 +31,7 @@ import { Slide, ToastContainer } from 'react-toastify'
 import { ModalToastLayer } from './components/ui/ModalToastLayer'
 import 'react-toastify/dist/ReactToastify.css'
 import './assets/toast.css'
+import { ClassicModeSync } from './features/settings/ClassicMode'
 import { useEffect } from 'react'
 import { AlphaReleaseWatermark } from './components/AlphaReleaseWatermark'
 import { WebHelperController } from './features/matchmaking/WebHelperController'
@@ -57,6 +58,7 @@ function App({ preserveMusic = false, partnerSignInOnly = false }: {
         <CommunityMembershipController />
         <PartnerSessionController />
         <ChatTranslationInitializer />
+        <ClassicModeSync />
         <AudioController preserveMusic={preserveMusic} />
         <UpdateBanner />
         <OutdatedBanner />

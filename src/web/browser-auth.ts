@@ -511,6 +511,15 @@ export const browserAuthApi: AuthApi = {
     })
   },
 
+  async classicMode(enabled) {
+    const body = await requestJson<{ enabled: unknown }>('/auth/classic-mode', {
+      authenticated: true,
+      init: enabled === undefined ? undefined : { method: 'POST', body: JSON.stringify({ enabled }) }
+    })
+    if (typeof body?.enabled !== 'boolean') throw new Error('Invalid Classic Mode response')
+    return body.enabled
+  },
+
   async getChatTranslation() {
     return requestJson<ChatTranslationPreference>('/auth/chat-translation', { authenticated: true })
   },

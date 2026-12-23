@@ -19,6 +19,7 @@ export const AUTH_CHANNELS = {
   referralClaim: 'auth:referral-claim',
   passwordChange: 'auth:password-change',
   flagChange: 'auth:flag-change',
+  classicMode: 'auth:classic-mode',
   chatTranslationGet: 'auth:chat-translation-get',
   chatTranslationSet: 'auth:chat-translation-set',
   logout: 'auth:logout',
@@ -178,6 +179,7 @@ export interface AuthApi {
   claimReferralCode(code: string): Promise<{ claimed: true }>
   changePassword(credentials: PasswordChangeCredentials): Promise<PasswordChangeResult>
   changeFlagCountryCode(flagCountryCode: string | null): Promise<FlagChangeResult>
+  classicMode(enabled?: boolean): Promise<boolean>
   getChatTranslation(): Promise<ChatTranslationPreference>
   setChatTranslation(language: ChatTranslationLanguage): Promise<ChatTranslationPreference>
   restore(): Promise<AuthSession | null>
