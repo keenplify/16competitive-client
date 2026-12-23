@@ -328,6 +328,7 @@ const matchHistory: MatchHistoryApi = {
 
 const liveWatch: LiveWatchApi = {
   games: () => ipcRenderer.invoke(LIVE_WATCH_CHANNELS.games),
+  recent: (before) => ipcRenderer.invoke(LIVE_WATCH_CHANNELS.recent, before),
   part: (game, kind, from) => ipcRenderer.invoke(LIVE_WATCH_CHANNELS.part, game, kind, from),
   status: (game) => ipcRenderer.invoke(LIVE_WATCH_CHANNELS.status, game),
   shot: (game) => ipcRenderer.invoke(LIVE_WATCH_CHANNELS.shot, game),

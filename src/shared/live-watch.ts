@@ -4,6 +4,7 @@
 
 export const LIVE_WATCH_CHANNELS = {
   games: 'live-watch:games',
+  recent: 'live-watch:recent',
   part: 'live-watch:part',
   status: 'live-watch:status',
   shot: 'live-watch:shot',
@@ -29,6 +30,29 @@ export interface LiveGameList {
   games: LiveGame[]
 }
 
+/** A finished match whose replay the service still holds. */
+export interface RecentGame {
+  id: string
+  map: string
+  mode: string
+  region: string
+  /** ISO time the match ended. */
+  completedAt: string
+  /** The final score of the two teams, or null when it was not stored. */
+  score: { teamA: number; teamB: number } | null
+  /** Average MMR of the players; null for games that are not ranked. */
+  averageMmr: number | null
+}
+
+export interface RecentGameList {
+  games: RecentGame[]
+  /** Pass it back to get the games before these; null when there are none. */
+  next: string | null
+}
+
+/** How many recent games one request asks for: one row of the list. */
+export const RECENT_PAGE = 3
+
 export type LiveFeedKind = 'demo' | 'hud'
 
 export interface LiveFeedPart {
@@ -44,6 +68,11 @@ export interface LiveFeedPart {
 export interface LiveWatchApi {
   /** Matches that can be watched now. */
   games(): Promise<LiveGameList>
+  /**
+   * One row of finished matches that can be replayed, newest first; `before`
+   * is the `next` of the row above, or null for the newest.
+   */
+  recent(before: string | null): Promise<RecentGameList>
   /**
    * The next bytes of a live match's recording or money log from `from`;
    * `bytes` is empty when nothing new is available yet. Null once the match
@@ -111,6 +140,52 @@ export function parseLiveGame(value: unknown): LiveGame | null {
       ? Math.round(value.averageMmr)
       : null
   return { id, map, mode, region, startedAt, feedUrl, averageMmr }
+}
+
+const isoTime = (value: unknown): string | null =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$/.test(value) &&
+  Number.isFinite(Date.parse(value))
+    ? value
+    : null
+
+/** The service's list of recent games; entries that are not as expected are left out. */
+export function parseRecentGames(value: unknown): RecentGameList {
+  if (!object(value) || !Array.isArray(value.games)) throw new Error('LIVE_WATCH_UNAVAILABLE')
+  const whole = (entry: unknown): entry is number =>
+    typeof entry === 'number' && Number.isInteger(entry) && entry >= 0 && entry <= 999
+  const games = value.games.slice(0, 12).flatMap((entry): RecentGame[] => {
+    // The same checks as a live game; a finished one has no feed of its own.
+    const game = object(entry)
+      ? parseLiveGame({ ...entry, feedUrl: 'none', startedAt: null })
+      : null
+    const completedAt = object(entry) ? isoTime(entry.completedAt) : null
+    if (!game || !completedAt || !object(entry)) return []
+    const score =
+      object(entry.score) && whole(entry.score.teamA) && whole(entry.score.teamB)
+        ? { teamA: entry.score.teamA, teamB: entry.score.teamB }
+        : null
+    return [
+      {
+        id: game.id,
+        map: game.map,
+        mode: game.mode,
+        region: game.region,
+        completedAt,
+        score,
+        averageMmr: game.averageMmr
+      }
+    ]
+  })
+  return { games, next: isoTime(value.next) }
+}
+
+/** The path that lists one row of recent games; throws when `before` is not a time. */
+export function recentGamesPath(before: unknown): string {
+  if (before === null) return `/live-watch/recent?limit=${RECENT_PAGE}`
+  const time = isoTime(before)
+  if (!time) throw new Error('LIVE_WATCH_UNAVAILABLE')
+  return `/live-watch/recent?limit=${RECENT_PAGE}&before=${encodeURIComponent(new Date(time).toISOString())}`
 }
 
 export function parseLiveGames(value: unknown): LiveGameList {

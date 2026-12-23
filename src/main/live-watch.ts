@@ -11,10 +11,13 @@ import {
   parseLiveGameStatus,
   parseLiveGame,
   parseLiveGames,
+  parseRecentGames,
+  recentGamesPath,
   readLiveFeedPart,
   type LiveFeedPart,
   type LiveGameStatus,
-  type LiveGameList
+  type LiveGameList,
+  type RecentGameList
 } from '../shared/live-watch'
 
 const bearer = (): string => {
@@ -34,6 +37,19 @@ export async function liveWatchGames(): Promise<LiveGameList> {
     throw new Error('LIVE_WATCH_UNAVAILABLE')
   }
   return parseLiveGames(await response.json())
+}
+
+export async function liveWatchRecent(before: unknown): Promise<RecentGameList> {
+  const response = await fetch(new URL(recentGamesPath(before), API_BASE_URL), {
+    headers: { authorization: `Bearer ${bearer()}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000)
+  })
+  if (!response.ok) {
+    await response.body?.cancel()
+    throw new Error('LIVE_WATCH_UNAVAILABLE')
+  }
+  return parseRecentGames(await response.json())
 }
 
 export async function liveWatchPart(

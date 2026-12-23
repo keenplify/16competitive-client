@@ -7,6 +7,8 @@ import {
   type LiveGame,
   parseLiveGame,
   parseLiveGames,
+  parseRecentGames,
+  recentGamesPath,
   readLiveFeedPart
 } from '../shared/live-watch'
 import { readWebStockModel } from './web-stock-model'
@@ -1535,6 +1537,8 @@ const api: Window['api'] = {
 
   liveWatch: {
     games: async () => parseLiveGames(await authenticatedGet<unknown>('/live-watch')),
+    recent: async (before) =>
+      parseRecentGames(await authenticatedGet<unknown>(recentGamesPath(before))),
     async part(game, kind, from) {
       const parsed = parseLiveGame(game)
       if (!parsed) throw new Error('LIVE_WATCH_UNAVAILABLE')

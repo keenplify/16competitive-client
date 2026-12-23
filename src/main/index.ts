@@ -1,5 +1,6 @@
 import {
   liveWatchGames,
+  liveWatchRecent,
   liveWatchPart,
   liveWatchSendShot,
   liveWatchShot,
@@ -1230,6 +1231,7 @@ app.whenReady().then(async () => {
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.demo, (_, matchId: unknown) => replayViewerDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.savedMatches, () => replayViewerSavedMatches())
   ipcMain.handle(LIVE_WATCH_CHANNELS.games, () => liveWatchGames())
+  ipcMain.handle(LIVE_WATCH_CHANNELS.recent, (_, before: unknown) => liveWatchRecent(before))
   ipcMain.handle(LIVE_WATCH_CHANNELS.status, (_, game: unknown) => liveWatchStatus(game))
   ipcMain.handle(LIVE_WATCH_CHANNELS.shot, (_, game: unknown) => liveWatchShot(game))
   ipcMain.handle(LIVE_WATCH_CHANNELS.sendShot, (_, game: unknown, picture: unknown) =>

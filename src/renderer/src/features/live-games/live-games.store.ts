@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { LiveGame, LiveGameStatus } from '../../../../shared/live-watch'
+import type { LiveGame, LiveGameStatus, RecentGame } from '../../../../shared/live-watch'
 
 /** How often the list of live matches is asked for while someone looks at it. */
 const REFRESH_MS = 30_000
@@ -19,6 +19,13 @@ interface LiveGamesState {
   /** When the list was last received, for how long each match has been going. */
   checkedAt: number
   cards: Record<string, LiveGameCard>
+  /** Finished matches that can be replayed, newest first, as far as they were asked for. */
+  recent: RecentGame[]
+  /** What to ask the next row with; null when there is nothing older, undefined before the first row. */
+  recentNext: string | null | undefined
+  recentLoading: boolean
+  /** Asks for the next row of recent games; does nothing while one is on its way. */
+  loadRecent: () => Promise<void>
   /** This device's own frame of a match it is watching; shown at once on its card. */
   setShot: (matchId: string, picture: string) => void
   /** Keeps the list fresh while a view shows it; every start needs its stop. */
@@ -63,10 +70,37 @@ export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
     status: 'idle',
     checkedAt: 0,
     cards: {},
+    recent: [],
+    recentNext: undefined,
+    recentLoading: false,
+    loadRecent: async () => {
+      const { recentNext, recentLoading } = get()
+      if (recentLoading || recentNext === null) return
+      set({ recentLoading: true })
+      try {
+        const page = await window.api.liveWatch.recent(recentNext ?? null)
+        set((state) => {
+          const known = new Set(state.recent.map((game) => game.id))
+          return {
+            recent: [...state.recent, ...page.games.filter((game) => !known.has(game.id))],
+            recentNext: page.next,
+            recentLoading: false,
+            checkedAt: Date.now()
+          }
+        })
+      } catch (error) {
+        console.warn('[LiveGames] Could not load recent games', error)
+        // Asking again would fail the same way; the rows already shown stay.
+        set({ recentLoading: false, recentNext: null })
+      }
+    },
     setShot: (matchId, picture) => patch(matchId, { picture }),
     start: () => {
       if (watchers++ > 0) return
       void get().refresh()
+      // The newest row again, in case matches ended since the list was last shown.
+      set({ recent: [], recentNext: undefined })
+      void get().loadRecent()
       timer = window.setInterval(() => void get().refresh(), REFRESH_MS)
     },
     stop: () => {
