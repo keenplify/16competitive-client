@@ -31,6 +31,8 @@ import {
 import { useAuthStore } from '../auth/auth.store'
 import { reelText } from './reel-text'
 import { endCardBrand } from './end-card-logo'
+import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
+import { hostedCommunityBrand } from '../partner-branding/partner-identity'
 
 /** Picture size of the viewer and of exported video: 720p keeps low-end PCs smooth. */
 const WIDTH = 1280
@@ -70,6 +72,12 @@ const stopLive = (): void => {
  * 'grew' when more of the match became playable, 'ended' once the service has
  * no more of it, 'restart' when the recorder moved to another file.
  */
+/** The community the player is in, as the app names itself there. */
+const partnerName = (): string | null => {
+  const branding = usePartnerBrandingStore.getState().branding
+  return (branding?.communityName ?? branding?.appName ?? hostedCommunityBrand()?.name)?.trim() || null
+}
+
 async function pullLive(feed: LiveFeed): Promise<'grew' | 'idle' | 'ended' | 'restart'> {
   const api = window.api.liveWatch
   // One piece at a time, so the track shows the match filling in while a long one loads.
@@ -346,6 +354,8 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
     ...(loaded.live ? { live: loaded.live } : { demo }),
     player: playerRef ?? undefined,
     pickPlayer: (roster) => findReelPlayer(roster, names),
+    // The corner text names the player's community when they are in one.
+    watermark: partnerName() ?? undefined,
     // The player's own game folder first, then the service for what it lacks.
     // A CS 1.3 recording is drawn with CS 1.3 files, a CS 1.6 one with CS 1.6 files.
     files: chainGameFiles(
