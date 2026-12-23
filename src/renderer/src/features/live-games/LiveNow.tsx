@@ -217,7 +217,8 @@ export function LiveNowHint({ className }: { className?: string }): JSX.Element 
     >
       <span className="flex items-center gap-2">
         {live > 0 && <span className="size-2 animate-pulse rounded-full bg-red-500" aria-hidden />}
-        {t('live.listTitle')}
+        {/* Nothing live: the list is replays to watch. */}
+        {t(live > 0 ? 'live.listTitle' : 'live.watch')}
         {live > 0 && ` · ${t('live.liveCount', { count: live })}`}
       </span>
       <ChevronDown className="size-4 animate-bounce text-neutral-400" aria-hidden />
@@ -267,7 +268,7 @@ export function LiveNowSection({ className }: { className?: string }): JSX.Eleme
   return (
     <section
       id={SECTION_ID}
-      aria-label={t('live.listTitle')}
+      aria-label={t(games.length > 0 ? 'live.listTitle' : 'live.watch')}
       className={twMerge(
         'relative z-10 min-h-[calc(100vh-5rem)] shrink-0 border-t border-white/15 bg-neutral-950 px-6 pt-10 pb-16',
         className
@@ -275,7 +276,7 @@ export function LiveNowSection({ className }: { className?: string }): JSX.Eleme
     >
       <div className="mx-auto max-w-6xl">
         <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-neutral-200 uppercase">
-          {t('live.listTitle')}
+          {t(games.length > 0 ? 'live.listTitle' : 'live.watch')}
           {games.length > 0 && (
             <span className="font-normal normal-case text-neutral-500">
               · {t('live.liveCount', { count: games.length })} ·{' '}
