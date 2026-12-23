@@ -6,7 +6,7 @@ import { supportsWeapon } from '../../../../shared/game-version'
 import refundTranslations from './refund-translations.json'
 import { useNavigationStore } from '../navigation/navigation.store'
 import { stockStickerModel } from '../../../../shared/stock-sticker-models'
-import { stockWeaponPreview } from './stock-weapon-preview'
+import { stockCharacterPreview, stockWeaponPreview } from './stock-weapon-preview'
 import { useItemContextMenu } from '../inventory/use-item-context-menu'
 import { useInventoryStore } from '../inventory/inventory.store'
 import { useInventoryText } from '../inventory/inventory-i18n'
@@ -725,18 +725,26 @@ function GameSkinsPage({ toolbarTarget }: { toolbarTarget?: HTMLElement | null }
                       >
                         <button
                           type="button"
-                          title={`${t(active ? 'profile.equipped' : 'character.select')}: ${model.toUpperCase()}`}
-                          aria-pressed={selectedStock === model}
-                          disabled={loadoutLocked || characterPending || changingId !== null}
-                          onClick={() => setSelectedStock(model)}
+                          aria-label={`${inventoryText('preview')}: ${model.toUpperCase()}`}
+                          onClick={() =>
+                            setPreviewSkin(stockCharacterPreview(modelTeam, model, game))
+                          }
                           className="block w-full text-left"
                         >
                           <span className="block h-64">
-                            <img
-                              src={stockCharacterPortraits[model]}
-                              className="h-full w-full object-contain p-1"
-                              alt=""
-                              draggable={false}
+                            {/* Rendered like an owned character card, so both show the same close-up. */}
+                            <SkinModelThumbnail
+                              cacheKey={`stock-character:v2:${model}`}
+                              weaponKey={`player_${modelTeam}`}
+                              modelPath={`player/${model}/${model}.mdl`}
+                              fallback={
+                                <img
+                                  src={stockCharacterPortraits[model]}
+                                  className="h-full w-full object-contain p-1"
+                                  alt=""
+                                  draggable={false}
+                                />
+                              }
                             />
                           </span>
                           <span className="block text-sm font-bold">{model.toUpperCase()}</span>

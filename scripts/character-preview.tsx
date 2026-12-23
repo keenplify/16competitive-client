@@ -57,6 +57,8 @@ window.api = new Proxy(
               }
             if (area === 'skins' && method === 'musicKits')
               return async () => ({ kits: [], owned: [], equipped: { ct: null, t: null } })
+            if (area === 'skins' && method === 'stickers')
+              return async () => ({ items: [], catalog: [] })
             if (area === 'skins' && method === 'mine') return async () => [...demoInventory]
             if (area === 'skins' && method === 'previewModel')
               return async (id: string) =>

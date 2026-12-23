@@ -56,6 +56,7 @@ import { PurchaseConfirmModal } from './PurchaseConfirmModal'
 import { useAuthStore } from '../auth/auth.store'
 import type { OwnedSkin, Skin, SkinCurrency } from '../../../../shared/skins'
 import { ModelViewer } from '../../libs/web-hlmv/ui/ModelViewer'
+import { presentationModelPath } from '../party/party-models'
 import { useNavigationStore } from '../navigation/navigation.store'
 import { RedeemCodeModal } from '../redeem-codes/RedeemCodeModal'
 import { getCachedSkinModel } from './skin-model-cache'
@@ -1015,7 +1016,12 @@ function SkinPreviewContent({
   useEffect(() => {
     if (hasFirstPerson) return
     let active = true
-    void getCachedSkinModel(skin.id, skinPreviewRevision(skin)).then(
+    // A built-in character has no skin record; read its bundled preview model by path.
+    const request =
+      stock && isCharacterModel(skin.weaponKey) && skin.playerModelPath
+        ? window.api.models.read(presentationModelPath(skin.playerModelPath))
+        : getCachedSkinModel(skin.id, skinPreviewRevision(skin))
+    void request.then(
       (bytes) => {
         if (active) setModel(bytes)
       },
@@ -1026,7 +1032,7 @@ function SkinPreviewContent({
     return () => {
       active = false
     }
-  }, [hasFirstPerson, skin])
+  }, [hasFirstPerson, skin, stock])
 
   const sourceUrl = safeExternalUrl(skin.sourceUrl)
   const creatorUrl = safeExternalUrl(skin.creatorUrl)
@@ -1131,7 +1137,8 @@ function SkinPreviewContent({
         )}
       </div>
       {action && <div className="flex justify-end border-t border-white/15 p-3">{action}</div>}
-      {stickerTargetKey && (
+      {/* Stickers go on weapons only, so a character preview has no sticker rail. */}
+      {stickerTargetKey && !isCharacterModel(skin.weaponKey) && (
         <AttachedStickerLinks
           targetKey={stickerTargetKey}
           targetName={skin.name}

@@ -1,5 +1,20 @@
 import { stockStickerModelPath } from '../../../../shared/stock-sticker-models'
-import type { Skin } from '../../../../shared/skins'
+import type { CharacterTeam, Skin } from '../../../../shared/skins'
+
+/** A built-in character as a previewable item; it has no first-person or world model. */
+export function stockCharacterPreview(
+  team: CharacterTeam,
+  model: string,
+  gameVersion: 'cs16' | 'cs13' = 'cs16'
+): Skin {
+  return {
+    ...stockWeaponPreview(`player_${team}`, model.toUpperCase(), gameVersion),
+    id: `stock:player_${team}:${model}`,
+    viewModelPath: null,
+    playerModelPath: `player/${model}/${model}.mdl`,
+    worldModelPath: null
+  }
+}
 
 export function stockWeaponPreview(
   weaponKey: string,
