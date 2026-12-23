@@ -180,8 +180,11 @@ export async function readReplayHud(response: Response): Promise<string | null> 
 // The kinds of game file the viewer draws or plays. The API serves the same
 // list (src/replays/replay-game-files.ts in the backend); configs, plugins and
 // binaries never qualify.
+// The two text kinds are sprite layouts: `sprites/hud.txt` and each weapon's
+// `sprites/weapon_<name>.txt` say where the HUD's digits and icons sit in the
+// sprite sheets. Without them the viewer draws no HUD and no kill icons.
 const REPLAY_FILE =
-  /^(?:maps\/[a-z0-9_.-]+\.bsp|models\/[a-z0-9_./-]+\.mdl|sprites\/[a-z0-9_./-]+\.spr|sound\/[a-z0-9_./-]+\.wav|gfx\/env\/[a-z0-9_.-]+\.tga|[a-z0-9_.-]+\.wad)$/
+  /^(?:maps\/[a-z0-9_.-]+\.bsp|models\/[a-z0-9_./-]+\.mdl|sprites\/[a-z0-9_./-]+\.spr|sprites\/(?:hud|weapon_[a-z0-9_]+)\.txt|sound\/[a-z0-9_./-]+\.wav|gfx\/env\/[a-z0-9_.-]+\.tga|[a-z0-9_.-]+\.wad)$/
 
 /** The file's game path in lower case, or null when the viewer may not ask for it. */
 export function replayFileKey(path: unknown): string | null {

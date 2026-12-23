@@ -7,6 +7,12 @@ test('replay viewer accepts only the game files it draws', () => {
   assert.equal(replayFileKey('Models\\Player\\GIGN\\gign.mdl'), 'models/player/gign/gign.mdl')
   assert.equal(replayFileKey('gfx/env/DESbk.tga'), 'gfx/env/desbk.tga')
   assert.equal(replayFileKey('decals.wad'), 'decals.wad')
+  // The HUD's sprite layouts, and no other text file.
+  assert.equal(replayFileKey('sprites/hud.txt'), 'sprites/hud.txt')
+  assert.equal(replayFileKey('sprites/weapon_ak47.txt'), 'sprites/weapon_ak47.txt')
+  assert.equal(replayFileKey('sprites/other.txt'), null)
+  assert.equal(replayFileKey('motd.txt'), null)
+  assert.equal(replayFileKey('sprites/../hud.txt'), null)
   for (const path of [
     'config.cfg',
     'userconfig.cfg',
