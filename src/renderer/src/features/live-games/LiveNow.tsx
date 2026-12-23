@@ -4,6 +4,7 @@ import { twMerge } from 'tailwind-merge'
 import { RECENT_PAGE, type LiveGame, type RecentGame } from '../../../../shared/live-watch'
 import { useTranslation } from '../i18n/i18n'
 import { localMapPreviews } from '../matchmaking/map-previews'
+import { useMatchmakingStore } from '../matchmaking/matchmaking.store'
 import { regionLabel } from '../matchmaking/region-label'
 import { useProfileModeLabel } from '../profile/useProfileModeLabel'
 import { useReplayViewerStore } from '../replay-viewer/replay-viewer.store'
@@ -15,6 +16,35 @@ const ROW_STAGGER_MS = 350
 
 /** Which game a mode is played in; a name, so it is the same in every language. */
 const gameName = (mode: string): string => (mode.startsWith('cs13') ? 'CS 1.3' : 'CS 1.6')
+
+/**
+ * A map's picture for a card: the one the service's map list gives, as the
+ * Play page shows, or else the few that come with the app. A picture that
+ * does not load gives way to the app's own, or to the plain card.
+ */
+function MapPicture({ map, lazy }: { map: string; lazy?: boolean }): JSX.Element | null {
+  const listed = useMatchmakingStore(
+    (state) => state.maps.find((entry) => entry.id === map)?.previewUrl ?? null
+  )
+  const own = localMapPreviews[map]
+  const picture = listed ?? own
+  if (!picture) return null
+  return (
+    <img
+      key={picture}
+      src={picture}
+      alt=""
+      loading={lazy ? 'lazy' : undefined}
+      className="h-full w-full object-cover"
+      draggable={false}
+      onError={(event) => {
+        event.currentTarget.onerror = null
+        if (own && picture !== own) event.currentTarget.src = own
+        else event.currentTarget.hidden = true
+      }}
+    />
+  )
+}
 
 function GameTag({ mode }: { mode: string }): JSX.Element {
   return (
@@ -44,7 +74,6 @@ function LiveGameCard({ game }: { game: LiveGame }): JSX.Element {
   const card = useLiveGamesStore((state) => state.cards[game.id])
   const delaySeconds = useLiveGamesStore((state) => state.delaySeconds)
   const checkedAt = useLiveGamesStore((state) => state.checkedAt)
-  const picture = card?.picture ?? localMapPreviews[game.map]
   const score = card?.score ?? null
   const started = game.startedAt ? Date.parse(game.startedAt) : NaN
   const minutes = Number.isFinite(started)
@@ -57,8 +86,10 @@ function LiveGameCard({ game }: { game: LiveGame }): JSX.Element {
       className="group w-full rounded-none border border-white/15 bg-neutral-950/90 text-left transition hover:border-amber-300/70 focus-visible:border-amber-300 focus-visible:outline-none"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
-        {picture && (
-          <img src={picture} alt="" className="h-full w-full object-cover" draggable={false} />
+        {card?.picture ? (
+          <img src={card.picture} alt="" className="h-full w-full object-cover" draggable={false} />
+        ) : (
+          <MapPicture map={game.map} />
         )}
         <LiveBadge className="absolute top-1.5 left-1.5" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -103,7 +134,6 @@ function RecentGameCard({ game }: { game: RecentGame }): JSX.Element {
   const { t } = useTranslation()
   const modeLabel = useProfileModeLabel()
   const checkedAt = useLiveGamesStore((state) => state.checkedAt)
-  const picture = localMapPreviews[game.map]
   const minutes = Math.max(1, Math.round((checkedAt - Date.parse(game.completedAt)) / 60_000))
   const ago =
     minutes < 120
@@ -120,15 +150,7 @@ function RecentGameCard({ game }: { game: RecentGame }): JSX.Element {
       className="group w-full rounded-none border border-white/15 bg-neutral-950/90 text-left transition hover:border-amber-300/70 focus-visible:border-amber-300 focus-visible:outline-none"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
-        {picture && (
-          <img
-            src={picture}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover"
-            draggable={false}
-          />
-        )}
+        <MapPicture map={game.map} lazy />
         <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
           {t('live.watchReplay')}
         </span>
@@ -263,6 +285,11 @@ export function LiveNowSection({ className }: { className?: string }): JSX.Eleme
       observer.disconnect()
     }
   }, [more, recent.length])
+  // The map list holds the pictures; the home view may be open before the Play page asked for it.
+  useEffect(() => {
+    const matchmaking = useMatchmakingStore.getState()
+    if (shown > 0 && matchmaking.mapsStatus === 'idle') void matchmaking.loadMaps()
+  }, [shown])
   // Nothing to watch: the home view ends where it always did.
   if (shown === 0) return <div id={SECTION_ID} />
   return (
