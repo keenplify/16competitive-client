@@ -48,7 +48,6 @@ const room = (): CustomGameRoom => ({
   startingMoney: 800,
   roundTimeMinutes: null,
   friendlyFire: true,
-  legacyMode: false,
   state: 'WAITING',
   maxPlayers: 18,
   teamOneCapacity: 5,

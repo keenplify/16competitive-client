@@ -6,6 +6,7 @@ import {
   roomHalfRounds,
   roomModeChoices,
   supportsChoice,
+  supportsClassicMode,
   type RoomModeChoice
 } from './winter-ffa-label'
 import { CustomGameModePicker } from './CustomGameModePicker'
@@ -91,6 +92,8 @@ export function CreateCustomGameModal({
   })
   const [mapId, setMapId] = useState<string | null>(null)
   const [password, setPassword] = useState('')
+  // Never remembered: the owner turns Classic Mode on for each room that needs it.
+  const [classicMode, setClassicMode] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   // Catalog refreshes must never substitute a different mode for the draft.
@@ -104,6 +107,7 @@ export function CreateCustomGameModal({
       ?.id ??
     supportedMaps[0]?.id ??
     ''
+  const allowsClassicMode = supportsClassicMode(mode)
   const mapAvailable = supportedMaps.some((map) => map.id === selectedMapId)
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -135,6 +139,7 @@ export function CreateCustomGameModal({
         ? { roundTimeMinutes: remembered.roundTimeMinutes }
         : {}),
       ...(selectedMode !== 'ffa' && freezeTime !== null ? { freezeTimeSeconds: freezeTime } : {}),
+      ...(allowsClassicMode && classicMode ? { classicMode: true } : {}),
       ...(password ? { password } : {})
     }).then((created) => {
       setSubmitting(false)
@@ -258,6 +263,26 @@ export function CreateCustomGameModal({
               onChange={(event) => setPassword(event.target.value)}
             />
           </label>
+
+          {/* Kept in place and disabled for modes without it, so switching modes never shifts the form. */}
+          {availableModes.some(supportsClassicMode) && (
+            <div className="grid gap-1">
+              <label className="flex min-h-6 items-center gap-2 text-sm text-neutral-200">
+                <input
+                  type="checkbox"
+                  className="size-4 shrink-0 rounded-none accent-sky-400"
+                  checked={allowsClassicMode && classicMode}
+                  disabled={submitting || !allowsClassicMode}
+                  aria-describedby="create-room-classic-hint"
+                  onChange={(event) => setClassicMode(event.target.checked)}
+                />
+                {t('classic.title')}
+              </label>
+              <p id="create-room-classic-hint" className="text-xs leading-4 text-neutral-400">
+                {t('customRoom.classicModeHint')}
+              </p>
+            </div>
+          )}
 
           {!selectedNodeId && (
             <p className="text-sm text-neutral-400">{t('customGames.automaticHint')}</p>

@@ -127,13 +127,13 @@ test('switching mode then saving starts the newly persisted mode', async () => {
   assert.equal(
     await h
       .state()
-      .updateRoom({ name: 'Legacy room', mode: 'unrated', legacyMode: true, mapId: 'de_inferno' }),
+      .updateRoom({ name: 'Classic room', mode: 'unrated', classicMode: true, mapId: 'de_inferno' }),
     true
   )
   await h.state().startRoom()
   assert.equal(h.starts(), 1)
   assert.equal(h.state().currentRoom.mode, 'unrated')
-  assert.equal(h.state().currentRoom.legacyMode, true)
+  assert.equal(h.state().currentRoom.classicMode, true)
   assert.equal(h.state().currentRoom.mapId, 'de_inferno')
   assert.equal(h.state().currentRoom.state, 'READY_CHECK')
 })

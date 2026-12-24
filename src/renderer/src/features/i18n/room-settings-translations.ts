@@ -7,9 +7,6 @@ const english = {
     'Race to 30 and MR12 need a bet. Race to 5 is played without a bet.',
   'customRoom.saving': 'Saving room settings…',
   'customRoom.saved': 'Room settings saved.',
-  'customRoom.legacyMode': 'Legacy Mode',
-  'customRoom.legacyModeHint':
-    'CS 1.6 custom games only: enables the former Legacy rules, including unrestricted manual bunny hopping and legacy weapon behavior. Off by default. Real CS 1.3 keeps its native rules.',
   'customRoom.technicalTimeouts': 'Technical timeouts',
   'customRoom.technicalTimeoutHint':
     'A disconnect or /pause holds the next round for up to 60 seconds. Three per team. Use /unpause to resume.',
@@ -19,6 +16,8 @@ const english = {
   'customRoom.disableBreaks': 'Disable breaks',
   'customRoom.disableBreaksHint':
     'By default a player can type /break in game to sit out as a spectator and /unbreak again to return. Tick this to turn breaks off.',
+  'customRoom.classicModeHint':
+    'Everyone in the match sees the original CS 1.6 models, with no skins. Useful for tournaments where players don’t want skins. CS 1.6 only. Off for every new room.',
   'customRoom.friendlyFire': 'Friendly fire',
   'customRoom.friendlyFireHint': 'Allow teammates to damage each other. Has no effect in FFA.',
   'customRoom.customMoney': 'Custom starting money',
@@ -94,9 +93,6 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Для «До 30 побед» и MR12 нужна ставка. До 5 побед играют без ставки.',
     'customRoom.saving': 'Сохранение настроек…',
     'customRoom.saved': 'Настройки комнаты сохранены.',
-    'customRoom.legacyMode': 'Режим Legacy',
-    'customRoom.legacyModeHint':
-      'Только для своих игр CS 1.6: прежние правила Legacy, ручной баннихоп без ограничения скорости, поведение оружия Legacy. По умолчанию выключен. Настоящая CS 1.3 сохраняет родные правила.',
     'customRoom.technicalTimeouts': 'Технические паузы',
     'customRoom.technicalTimeoutHint':
       'При отключении или по /pause следующий раунд задерживается до 60 секунд. По три паузы на команду. Для продолжения введите /unpause.',
@@ -106,6 +102,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.disableBreaks': 'Отключить перерывы',
     'customRoom.disableBreaksHint':
       'По умолчанию игрок может написать /break в игре, чтобы уйти в наблюдатели, и снова /unbreak, чтобы вернуться. Отметьте, чтобы отключить перерывы.',
+    'customRoom.classicModeHint':
+      'Все в матче видят оригинальные модели CS 1.6 без скинов. Удобно для турниров, где скины не нужны. Только CS 1.6. В каждой новой комнате выключено.',
     'customRoom.friendlyFire': 'Огонь по своим',
     'customRoom.friendlyFireHint': 'Разрешить урон союзникам. Не влияет на FFA.',
     'customRoom.customMoney': 'Свои стартовые деньги',
@@ -180,9 +178,6 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Kailangan ng taya para sa Race to 30 at MR12. Walang taya ang Race to 5.',
     'customRoom.saving': 'Sine-save ang room settings…',
     'customRoom.saved': 'Na-save ang room settings.',
-    'customRoom.legacyMode': 'Legacy Mode',
-    'customRoom.legacyModeHint':
-      'Para lang sa CS 1.6 custom games: dating Legacy rules, manual bunny hopping na walang speed limit, Legacy weapon behavior. Naka-off bilang default. Native rules pa rin ang tunay na CS 1.3.',
     'customRoom.technicalTimeouts': 'Mga teknikal na timeout',
     'customRoom.technicalTimeoutHint':
       'Kapag may nadiskonekta o gumamit ng /pause, maghihintay ang susunod na round nang hanggang 60 segundo. Tatlo bawat koponan. Gamitin ang /unpause para magpatuloy.',
@@ -192,6 +187,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.disableBreaks': 'I-off ang break',
     'customRoom.disableBreaksHint':
       'Bilang default, puwedeng mag-type ng /break sa laro ang player para manood muna bilang spectator, at /unbreak ulit para bumalik. I-tick ito para i-off ang break.',
+    'customRoom.classicModeHint':
+      'Orihinal na modelo ng CS 1.6 ang makikita ng lahat sa laban, walang skin. Bagay sa mga tournament na ayaw ng skin. CS 1.6 lang. Naka-off sa bawat bagong room.',
     'customRoom.friendlyFire': 'Friendly fire',
     'customRoom.friendlyFireHint': 'Payagang masaktan ang kakampi. Walang epekto sa FFA.',
     'customRoom.customMoney': 'Custom na panimulang pera',
@@ -268,9 +265,6 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Race to 30 และ MR12 ต้องมีเดิมพัน ส่วน Race to 5 เล่นแบบไม่เดิมพัน',
     'customRoom.saving': 'กำลังบันทึกการตั้งค่าห้อง…',
     'customRoom.saved': 'บันทึกการตั้งค่าห้องแล้ว',
-    'customRoom.legacyMode': 'โหมด Legacy',
-    'customRoom.legacyModeHint':
-      'สำหรับเกมกำหนดเอง CS 1.6 เท่านั้น: ใช้กฎ Legacy เดิม รวมถึงบันนีฮอปแบบกดเองไม่จำกัดความเร็ว พฤติกรรมอาวุธเดิม ปิดเป็นค่าเริ่มต้น CS 1.3 จริงยังใช้กฎดั้งเดิม',
     'customRoom.technicalTimeouts': 'เวลานอกทางเทคนิค',
     'customRoom.technicalTimeoutHint':
       'เมื่อผู้เล่นหลุดหรือใช้ /pause รอบถัดไปจะรอสูงสุด 60 วินาที ทีมละ 3 ครั้ง ใช้ /unpause เพื่อเล่นต่อ',
@@ -280,6 +274,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.disableBreaks': 'ปิดการพัก',
     'customRoom.disableBreaksHint':
       'โดยปกติผู้เล่นพิมพ์ /break ในเกมเพื่อออกไปเป็นผู้ชม และพิมพ์ /unbreak อีกครั้งเพื่อกลับมา ติ๊กเพื่อปิดการพัก',
+    'customRoom.classicModeHint':
+      'ทุกคนในแมตช์จะเห็นโมเดลดั้งเดิมของ CS 1.6 โดยไม่มีสกิน เหมาะกับทัวร์นาเมนต์ที่ไม่ต้องการสกิน เฉพาะ CS 1.6 และปิดไว้ในทุกห้องใหม่',
     'customRoom.friendlyFire': 'ยิงพวกเดียวกัน',
     'customRoom.friendlyFireHint': 'อนุญาตให้ทำความเสียหายแก่เพื่อนร่วมทีม ไม่มีผลใน FFA',
     'customRoom.customMoney': 'กำหนดเงินเริ่มต้น',
@@ -349,9 +345,6 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Race to 30 dan MR12 butuh taruhan. Race to 5 dimainkan tanpa taruhan.',
     'customRoom.saving': 'Menyimpan pengaturan ruang…',
     'customRoom.saved': 'Pengaturan ruang disimpan.',
-    'customRoom.legacyMode': 'Mode Legacy',
-    'customRoom.legacyModeHint':
-      'Hanya untuk game kustom CS 1.6: aturan Legacy lama, bunny hop manual tanpa batas kecepatan, perilaku senjata Legacy. Nonaktif secara default. CS 1.3 asli tetap memakai aturan bawaannya.',
     'customRoom.technicalTimeouts': 'Jeda teknis',
     'customRoom.technicalTimeoutHint':
       'Jika pemain terputus atau mengetik /pause, ronde berikutnya ditunda hingga 60 detik. Tiga kali per tim. Ketik /unpause untuk melanjutkan.',
@@ -361,6 +354,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.disableBreaks': 'Matikan istirahat',
     'customRoom.disableBreaksHint':
       'Secara default pemain bisa mengetik /break di dalam game untuk menjadi penonton dan /unbreak lagi untuk kembali. Centang untuk mematikan istirahat.',
+    'customRoom.classicModeHint':
+      'Semua pemain di pertandingan melihat model asli CS 1.6 tanpa skin. Cocok untuk turnamen yang tidak ingin memakai skin. Khusus CS 1.6. Nonaktif di setiap room baru.',
     'customRoom.friendlyFire': 'Tembakan teman',
     'customRoom.friendlyFireHint':
       'Izinkan kerusakan pada rekan satu tim. Tidak berpengaruh di FFA.',
@@ -436,9 +431,6 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Race to 30 और MR12 के लिए दांव ज़रूरी है। Race to 5 बिना दांव के खेला जाता है।',
     'customRoom.saving': 'रूम सेटिंग सहेजी जा रही हैं…',
     'customRoom.saved': 'रूम सेटिंग सहेजी गईं।',
-    'customRoom.legacyMode': 'Legacy मोड',
-    'customRoom.legacyModeHint':
-      'केवल CS 1.6 कस्टम गेम: पुराने Legacy नियम, बिना गति सीमा के मैनुअल बनी हॉप, Legacy हथियार व्यवहार। डिफ़ॉल्ट रूप से बंद। असली CS 1.3 के मूल नियम नहीं बदलते।',
     'customRoom.technicalTimeouts': 'तकनीकी टाइमआउट',
     'customRoom.technicalTimeoutHint':
       'खिलाड़ी का कनेक्शन टूटने या /pause लिखने पर अगला राउंड 60 सेकंड तक रुकेगा। हर टीम को तीन मौके मिलेंगे। जारी रखने के लिए /unpause लिखें।',
@@ -448,6 +440,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.disableBreaks': 'ब्रेक बंद करें',
     'customRoom.disableBreaksHint':
       'डिफ़ॉल्ट रूप से खिलाड़ी गेम में /break लिखकर दर्शक बन सकता है और फिर /unbreak लिखकर लौट सकता है। ब्रेक बंद करने के लिए इसे चुनें।',
+    'customRoom.classicModeHint':
+      'मैच में सभी को CS 1.6 के मूल मॉडल दिखते हैं, बिना स्किन के। उन टूर्नामेंट के लिए उपयोगी जहाँ खिलाड़ी स्किन नहीं चाहते। केवल CS 1.6 के लिए। हर नए रूम में बंद रहता है।',
     'customRoom.friendlyFire': 'साथियों को नुकसान',
     'customRoom.friendlyFireHint':
       'टीम के साथियों को नुकसान पहुँचाने दें। FFA में कोई प्रभाव नहीं।',
@@ -520,9 +514,6 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Race to 30 e MR12 precisam de aposta. Race to 5 é jogado sem aposta.',
     'customRoom.saving': 'Salvando configurações da sala…',
     'customRoom.saved': 'Configurações da sala salvas.',
-    'customRoom.legacyMode': 'Modo Legacy',
-    'customRoom.legacyModeHint':
-      'Apenas em jogos personalizados de CS 1.6: regras antigas de Legacy, bunny hop manual sem limite de velocidade, comportamento de armas Legacy. Desativado por padrão. O CS 1.3 real mantém suas regras nativas.',
     'customRoom.technicalTimeouts': 'Pausas técnicas',
     'customRoom.technicalTimeoutHint':
       'Uma desconexão ou /pause adia a próxima rodada por até 60 segundos. Três pausas por equipe. Use /unpause para continuar.',
@@ -532,6 +523,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.disableBreaks': 'Desativar pausas',
     'customRoom.disableBreaksHint':
       'Por padrão, o jogador pode digitar /break no jogo para ficar como espectador e /unbreak de novo para voltar. Marque para desativar as pausas.',
+    'customRoom.classicModeHint':
+      'Todos na partida veem os modelos originais do CS 1.6, sem skins. Útil para torneios em que não se quer skins. Somente CS 1.6. Desativado em cada nova sala.',
     'customRoom.friendlyFire': 'Fogo amigo',
     'customRoom.friendlyFireHint': 'Permitir dano aos companheiros de equipe. Sem efeito no FFA.',
     'customRoom.customMoney': 'Dinheiro inicial personalizado',
@@ -606,9 +599,6 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'Race to 30とMR12にはベットが必要です。Race to 5はベットなしでプレイします。',
     'customRoom.saving': 'ルーム設定を保存中…',
     'customRoom.saved': 'ルーム設定を保存しました。',
-    'customRoom.legacyMode': 'Legacyモード',
-    'customRoom.legacyModeHint':
-      'CS 1.6のカスタムゲーム専用です。速度制限なしの手動バニーホップ、Legacyの武器挙動など旧Legacyルールを有効にします。初期設定はオフです。本物のCS 1.3のルールは変更しません。',
     'customRoom.technicalTimeouts': 'テクニカルタイムアウト',
     'customRoom.technicalTimeoutHint':
       '切断時または /pause で次のラウンドを最大60秒待機します。各チーム3回まで。/unpause で再開できます。',
@@ -618,6 +608,8 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.disableBreaks': '休憩を無効にする',
     'customRoom.disableBreaksHint':
       '既定では、プレイヤーはゲーム内で /break と入力して観戦に回り、もう一度 /unbreak で戻れます。チェックすると休憩を無効にします。',
+    'customRoom.classicModeHint':
+      '試合の全員にCS 1.6の標準モデルが表示され、スキンは表示されません。スキンなしで行う大会に便利です。CS 1.6専用で、新しいルームでは毎回オフです。',
     'customRoom.friendlyFire': 'フレンドリーファイア',
     'customRoom.friendlyFireHint': '味方へのダメージを許可します。FFAでは効果がありません。',
     'customRoom.customMoney': '開始資金を指定',

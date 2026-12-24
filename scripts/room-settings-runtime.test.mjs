@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process'
 import electron from 'electron'
 
 test(
-  'room settings save, Legacy Mode help and pending/error layout in both themes',
+  'room settings save, help and pending/error layout in both themes',
   { timeout: 60000 },
   async () => {
     const dir = await mkdtemp(join(tmpdir(), '16c-room-settings-'))
@@ -79,8 +79,8 @@ app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,
   await run('window.theme='+JSON.stringify(theme)+';document.documentElement.dataset.launcherTheme='+JSON.stringify(theme)+';window.room.mode="unrated";window.render()');await pause();
   assert.equal(await run('document.querySelector("button[type=submit]").disabled'),false);
   assert.equal(await run('[...document.querySelectorAll("dialog button")].filter(b=>/^(Close room settings|Close|Cancel)$/i.test(b.getAttribute("aria-label") || b.textContent.trim())).length'),1);
-  await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Legacy Mode")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
-  assert.equal(await run('window.saved.at(-1).legacyMode'),true);
+  await run('document.querySelector("button[type=submit]").click()');await pause();
+  assert.equal(await run('Object.hasOwn(window.saved.at(-1), "legacyMode")'),false);
   assert.equal(await run('window.saved.at(-1).halfRounds'),15);
   assert.equal(await run('JSON.parse(localStorage.getItem("16competitive.custom-room.settings.test-owner")).mode'),'unrated');
   await run('window.__SIXTEEN_COMPETITIVE_WEB__=true;window.helperReady=false;window.render()');await pause();
@@ -98,11 +98,15 @@ app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,
   assert.equal(await run('window.saved.at(-1).disableBreaks'),false);
   await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("Disable breaks")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
   assert.equal(await run('window.saved.at(-1).disableBreaks'),true);
+  assert.equal(await run('window.saved.at(-1).classicMode'),false);
+  await run('[...document.querySelectorAll("label")].find(e=>e.textContent.includes("classic.title")).querySelector("input").click();document.querySelector("button[type=submit]").click()');await pause();
+  assert.equal(await run('window.saved.at(-1).classicMode'),true);
+  assert.equal(await run('localStorage.getItem("16competitive.custom-room.settings.test-owner").includes("classicMode")'),false,'Classic Mode is never remembered');
   assert.equal(await run('Object.hasOwn(window.saved.at(-1), "botDifficulty")'),false);
   await run('{const levels=[...document.querySelectorAll("select")].find(el=>[...el.options].some(o=>o.value==="expert"));levels.value="hard";levels.dispatchEvent(new Event("change",{bubbles:true}));}');await pause();
   await run('document.querySelector("button[type=submit]").click()');await pause();
   assert.equal(await run('window.saved.at(-1).botDifficulty'),'hard');
-  await run('[...document.querySelectorAll("button")].find(e=>e.getAttribute("aria-label")?.includes("CS 1.6 custom games only")).focus()');await pause();
+  await run('[...document.querySelectorAll("button")].find(e=>e.getAttribute("aria-label")?.includes("Allow teammates to damage")).focus()');await pause();
   assert.equal(await run('!!document.querySelector("dialog [role=tooltip]")'),true,'tooltip belongs to the native dialog top layer');
   assert.equal(await run('getComputedStyle(document.querySelector("[role=tooltip]")).visibility'), 'visible');
   fs.writeFileSync(${JSON.stringify(join(tmpdir(), '16c-room-settings-'))}+theme+'.png',(await w.webContents.capturePage()).toPNG());
@@ -111,8 +115,8 @@ app.whenReady().then(async()=>{const w=new BrowserWindow({show:false,width:1000,
   await run('settings.setState({savingSettings:false,error:"offline"})');await pause();assert.equal(await geometry(),before);
   await run('settings.setState({error:null});window.room.mode="cs13_3v3";window.render()');await pause();
   assert.equal(await run('document.querySelector("button[type=submit]").disabled'),false,'current room saves with missing catalog');
-  assert.equal(await run('[...document.querySelectorAll("label")].some(e=>e.textContent.includes("Legacy Mode"))'),false);
-  await run('document.querySelector("button[type=submit]").click()');await pause();assert.equal(await run('window.saved.at(-1).legacyMode'),false);
+  await run('document.querySelector("button[type=submit]").click()');await pause();
+  assert.equal(await run('window.saved.at(-1).classicMode'),false,'CS 1.3 rooms have no Classic Mode');
  }
  w.destroy();app.exit(0);
 }catch(error){console.error(error);w.destroy();app.exit(1)}});

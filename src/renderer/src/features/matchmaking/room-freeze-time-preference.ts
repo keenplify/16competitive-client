@@ -32,7 +32,8 @@ export function rememberFreezeTime(
 
 /**
  * The other room settings an owner last saved, remembered the same way. The password is
- * never kept, and neither are the bet or a bot difficulty change.
+ * never kept, and neither are the bet, a bot difficulty change or Classic Mode: the owner
+ * turns Classic Mode on for each room that needs it.
  */
 export interface RememberedRoomSettings {
   mode?: RoomModeChoice

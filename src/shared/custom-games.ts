@@ -94,6 +94,8 @@ export interface CustomGameRoom {
   /** mp_fadetoblack: a dead player sees a black screen until the next round. */
   fadeToBlack?: boolean
   disableBreaks?: boolean
+  /** Everyone in the match sees stock models; /classic cannot turn it off there. CS 1.6 only. */
+  classicMode?: boolean
   friendlyFire?: boolean
   halfRounds?: CustomHalfRounds
   /**
@@ -103,7 +105,6 @@ export interface CustomGameRoom {
   roundFormat?: CustomRoundFormat
   /** The host's community limits Legacy 1.3 rooms without a bet to race to 5. */
   noBetRaceToFive?: boolean
-  legacyMode?: boolean
   state: CustomGameState
   maxPlayers: 18
   teamOneCapacity: number
@@ -168,9 +169,10 @@ export interface CustomGameSettings {
   /** mp_fadetoblack: a dead player sees a black screen until the next round. */
   fadeToBlack?: boolean
   disableBreaks?: boolean
+  /** Everyone in the match sees stock models; /classic cannot turn it off there. CS 1.6 only. */
+  classicMode?: boolean
   friendlyFire?: boolean
   halfRounds?: SelectableHalfRounds
-  legacyMode?: boolean
   name: string
   mode: CustomGameMode
   mapId: string

@@ -27,6 +27,12 @@ export function backendMode(choice: RoomModeChoice): CustomGameMode {
   return choice === 'winter_ffa' ? 'ffa' : choice
 }
 
+/** Classic Mode exists only in CS 1.6 rooms; Winter FFA has its own models and no /classic. */
+export function supportsClassicMode(choice: RoomModeChoice): boolean {
+  const mode = backendMode(choice)
+  return mode !== 'cs13_3v3' && mode !== 'cs13_1v1' && choice !== 'winter_ffa'
+}
+
 export function roomHalfRounds(choice: RoomModeChoice): SelectableHalfRounds | undefined {
   if (choice === 'unrated_race30' || choice === 'cs13_3v3_race30') return 30
   if (choice === 'cs13_3v3_race5') return 5

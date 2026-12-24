@@ -73,6 +73,8 @@ test('ready check filters commands by game, room rules, player counts and phase'
     commands('cs13_3v3', { technicalTimeouts: false, disableBreaks: true }),
     new Set([null])
   )
+  assert.ok(commands('unrated', { classicMode: false }).has('/classic'))
+  assert.ok(!commands('unrated', { classicMode: true }).has('/classic'))
   assert.ok(commands('cs13_3v3', {}).has('/break'))
   assert.ok(!commands('cs13_1v1', {}, { teams: { teamA: [1], teamB: [2] } }).has('/break'))
   assert.ok(commands('5v5', null, { dropIn: true, warmupPhase: 'WARMUP' }).has('/startearly'))

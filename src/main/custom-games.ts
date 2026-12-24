@@ -76,11 +76,11 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
   (value.technicalTimeouts === undefined || typeof value.technicalTimeouts === 'boolean') &&
   (value.fadeToBlack === undefined || typeof value.fadeToBlack === 'boolean') &&
   (value.disableBreaks === undefined || typeof value.disableBreaks === 'boolean') &&
+  (value.classicMode === undefined || typeof value.classicMode === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
   (value.halfRounds === undefined || isCustomHalfRounds(value.halfRounds)) &&
   (value.roundFormat === undefined || isCustomRoundFormat(value.roundFormat)) &&
   (value.noBetRaceToFive === undefined || typeof value.noBetRaceToFive === 'boolean') &&
-  (value.legacyMode === undefined || typeof value.legacyMode === 'boolean') &&
   value.maxPlayers === 18 &&
   Number.isInteger(value.teamOneCapacity) &&
   Number(value.teamOneCapacity) >= 1 &&
@@ -133,9 +133,6 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   const halfRounds = value.halfRounds
   if (halfRounds !== undefined && !isSelectableHalfRounds(halfRounds))
     throw new Error('Invalid round format')
-  const legacyMode = value.legacyMode
-  if (legacyMode !== undefined && typeof legacyMode !== 'boolean')
-    throw new Error('Invalid Legacy Mode setting')
   if (value.requirePguard !== undefined && typeof value.requirePguard !== 'boolean') throw new Error('Invalid pGuard setting')
   const technicalTimeouts = value.technicalTimeouts
   if (technicalTimeouts !== undefined && typeof technicalTimeouts !== 'boolean') throw new Error('Invalid technical timeout setting')
@@ -143,6 +140,9 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   if (fadeToBlack !== undefined && typeof fadeToBlack !== 'boolean') throw new Error('Invalid fade to black setting')
   const disableBreaks = value.disableBreaks
   if (disableBreaks !== undefined && typeof disableBreaks !== 'boolean') throw new Error('Invalid disable breaks setting')
+  const classicMode = value.classicMode
+  if (classicMode !== undefined && typeof classicMode !== 'boolean')
+    throw new Error('Invalid Classic Mode setting')
   const friendlyFire = value.friendlyFire
   if (friendlyFire !== undefined && typeof friendlyFire !== 'boolean')
     throw new Error('Invalid friendly fire setting')
@@ -167,9 +167,9 @@ const validateSettings = (value: unknown): CustomGameSettings => {
     ...(technicalTimeouts === undefined ? {} : { technicalTimeouts }),
     ...(fadeToBlack === undefined ? {} : { fadeToBlack }),
     ...(disableBreaks === undefined ? {} : { disableBreaks }),
+    ...(classicMode === undefined ? {} : { classicMode }),
     ...(friendlyFire === undefined ? {} : { friendlyFire }),
     ...(halfRounds === undefined ? {} : { halfRounds }),
-    ...(legacyMode === undefined ? {} : { legacyMode }),
     ...(botDifficulty === undefined ? {} : { botDifficulty }),
     name,
     mode,
@@ -190,10 +190,6 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
     if (!isSelectableHalfRounds(value.halfRounds)) throw new Error('Invalid round format')
     update.halfRounds = value.halfRounds
   }
-  if (value.legacyMode !== undefined) {
-    if (typeof value.legacyMode !== 'boolean') throw new Error('Invalid Legacy Mode setting')
-    update.legacyMode = value.legacyMode
-  }
   if (value.roundTimeMinutes !== undefined) {
     if (!isRoundTime(value.roundTimeMinutes)) throw new Error('Invalid round time')
     update.roundTimeMinutes = value.roundTimeMinutes
@@ -213,6 +209,10 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
   if (value.disableBreaks !== undefined) {
     if (typeof value.disableBreaks !== 'boolean') throw new Error('Invalid disable breaks setting')
     update.disableBreaks = value.disableBreaks
+  }
+  if (value.classicMode !== undefined) {
+    if (typeof value.classicMode !== 'boolean') throw new Error('Invalid Classic Mode setting')
+    update.classicMode = value.classicMode
   }
   if (value.botDifficulty !== undefined) {
     if (!isBotDifficulty(value.botDifficulty)) throw new Error('Invalid bot difficulty')

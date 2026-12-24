@@ -231,7 +231,7 @@ test('existing actual CS 1.3 room remains saveable while its catalog is unavaila
   find(tree, (node) => node.type === 'form').props.onSubmit({ preventDefault: noop })
   assert.equal(h.submitted[0].mode, 'cs13_3v3')
   assert.equal(h.submitted[0].mapId, 'de_mirage')
-  assert.equal(h.submitted[0].legacyMode, false)
+  assert.equal(h.submitted[0].classicMode, false)
 })
 
 for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
@@ -309,6 +309,29 @@ for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
     })
   }
 }
+
+test('Classic Mode is offered at creation, starts off and stays off for CS 1.3', async () => {
+  const h = await formHarness('CreateCustomGameModal', 'unrated')
+  const box = (tree) => find(tree, (node) => node.props?.type === 'checkbox')
+  const submit = (tree) =>
+    find(tree, (node) => node.type === 'form').props.onSubmit({ preventDefault: noop })
+  let tree = h.render()
+  assert.equal(box(tree).props.checked, false)
+  box(tree).props.onChange({ target: { checked: true } })
+  tree = h.render()
+  assert.equal(box(tree).props.checked, true)
+  find(tree, (node) => node.type === 'select').props.onChange({ target: { value: 'cs13_3v3' } })
+  tree = h.render()
+  assert.equal(box(tree).props.checked, false)
+  assert.equal(box(tree).props.disabled, true)
+  find(tree, (node) => node.type === 'select').props.onChange({ target: { value: 'unrated' } })
+  submit(h.render())
+  assert.equal(h.submitted[0].classicMode, true)
+
+  const next = await formHarness('CreateCustomGameModal', 'unrated')
+  submit(next.render())
+  assert.equal('classicMode' in next.submitted[0], false)
+})
 
 test('the saved mode wins over the queue only while it is available', async () => {
   for (const [game, saved, expected] of [

@@ -37,6 +37,8 @@ export function readyCheckTip(
       case 'warmup':
         return !custom && match.dropIn && match.warmupPhase === 'WARMUP'
       case 'classic':
+        // A Classic Mode room keeps it on for everyone, so the command does nothing there.
+        return !mode.startsWith('cs13_') && room?.classicMode !== true
       case 'report':
       case 'whisper':
         return !mode.startsWith('cs13_')

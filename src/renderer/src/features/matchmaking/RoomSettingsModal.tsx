@@ -11,6 +11,7 @@ import {
   roomHalfRounds,
   roomModeChoices,
   supportsChoice,
+  supportsClassicMode,
   roomModeChoice,
   type RoomModeChoice
 } from './winter-ffa-label'
@@ -90,10 +91,10 @@ export function RoomSettingsModal({
   const nativeReady = useWebHelperPromptStore((state) => state.nativeReady)
   const [requirePguard, setRequirePguard] = useState(room.requirePguard === true)
   const needsHelper = isWebRuntime() && !nativeReady
-  const [legacyMode, setLegacyMode] = useState(room.legacyMode === true)
   const [technicalTimeouts, setTechnicalTimeouts] = useState(room.technicalTimeouts ?? true)
   const [fadeToBlack, setFadeToBlack] = useState(room.fadeToBlack === true)
   const [disableBreaks, setDisableBreaks] = useState(room.disableBreaks === true)
+  const [classicMode, setClassicMode] = useState(room.classicMode === true)
   const [friendlyFire, setFriendlyFire] = useState(room.friendlyFire ?? room.mode !== 'arena')
   const [customMoney, setCustomMoney] = useState((room.startingMoney ?? 800) !== 800)
   const [startingMoney, setStartingMoney] = useState(String(room.startingMoney ?? 800))
@@ -139,7 +140,7 @@ export function RoomSettingsModal({
     modes.push(currentChoice)
   const modeAvailable = modes.includes(shownMode)
   const showModes = modes.length > 1 || !modeAvailable
-  const allowsLegacyMode = selectedMode !== 'cs13_3v3' && selectedMode !== 'cs13_1v1'
+  const allowsClassicMode = supportsClassicMode(shownMode)
   const allowsMoney = selectedMode !== 'ffa' && selectedMode !== 'arena'
   const allowsRoundTime = selectedMode !== 'ffa'
   const freezeTimeValid =
@@ -224,7 +225,7 @@ export function RoomSettingsModal({
                 disableBreaks: selectedMode !== 'ffa' && selectedMode !== 'arena' && disableBreaks,
                 ...(bulkDifficulty && showBotDifficulty ? { botDifficulty: bulkDifficulty } : {}),
                 friendlyFire,
-                legacyMode: allowsLegacyMode && legacyMode,
+                classicMode: allowsClassicMode && classicMode,
                 startingMoney: allowsMoney && customMoney ? Number(startingMoney) : 800,
                 roundTimeMinutes: allowsRoundTime && customRoundTime ? Number(roundTime) : null,
                 freezeTimeSeconds: chosenFreezeTime,
@@ -374,19 +375,22 @@ export function RoomSettingsModal({
 
             <div className="grid min-w-0 content-start gap-3">
               {/* Counter-Strike 1.3 rooms have no Legacy rules to switch on. */}
-              {allowsLegacyMode && (
-                <div className="flex items-center gap-2">
+              {allowsClassicMode && (
+                <div className="grid gap-1">
                   <label className={toggleClass}>
                     <input
                       type="checkbox"
                       className={checkboxClass}
-                      checked={legacyMode}
+                      checked={classicMode}
                       disabled={saving || disabled}
-                      onChange={(event) => setLegacyMode(event.target.checked)}
+                      aria-describedby="room-classic-hint"
+                      onChange={(event) => setClassicMode(event.target.checked)}
                     />
-                    {t('customRoom.legacyMode')}
+                    {t('classic.title')}
                   </label>
-                  <HelpTooltip text={t('customRoom.legacyModeHint')} />
+                  <p id="room-classic-hint" className={hintClass}>
+                    {t('customRoom.classicModeHint')}
+                  </p>
                 </div>
               )}
               <div className="flex items-center gap-2">
