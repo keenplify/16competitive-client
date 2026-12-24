@@ -149,14 +149,15 @@ const matchmaking: MatchmakingApi = {
   getPreferences: () => ipcRenderer.invoke(MATCHMAKING_CHANNELS.getPreferences),
   setAllowRegionExpansion: (value) =>
     ipcRenderer.invoke(MATCHMAKING_CHANNELS.setAllowRegionExpansion, value),
-  joinQueue: (mode, mapIds, allowRegionExpansion, preferredRegion, eligibleRegions) =>
+  joinQueue: (mode, mapIds, allowRegionExpansion, preferredRegion, eligibleRegions, withBots) =>
     ipcRenderer.invoke(
       MATCHMAKING_CHANNELS.joinQueue,
       mode,
       mapIds,
       allowRegionExpansion,
       preferredRegion,
-      eligibleRegions
+      eligibleRegions,
+      withBots
     ),
   playWithBots: () => ipcRenderer.invoke(MATCHMAKING_CHANNELS.playWithBots),
   leaveQueue: () => ipcRenderer.invoke(MATCHMAKING_CHANNELS.leaveQueue),

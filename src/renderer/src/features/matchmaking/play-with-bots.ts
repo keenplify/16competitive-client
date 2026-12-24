@@ -38,6 +38,11 @@ export function canRequestBotMatch({
 /** How long a search started from the Play with Bots tab may take to become active and still ask for bots. */
 export const BOT_MATCH_AFTER_SEARCH_MS = 120_000
 
+/** Whether a search starting now was started from the Play with Bots tab (`until`: when its wait runs out). */
+export function searchAsksForBots(until: number | null, now = Date.now()): boolean {
+  return until !== null && now <= until
+}
+
 /**
  * The mode the Play with Bots tab searches in: the selected mode when it has
  * bot matches, otherwise the first that does. Null when none is offered.

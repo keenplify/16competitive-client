@@ -1144,7 +1144,8 @@ app.whenReady().then(async () => {
       mapIds: unknown,
       allowRegionExpansion: unknown,
       preferredRegion: unknown,
-      eligibleRegions: unknown
+      eligibleRegions: unknown,
+      withBots: unknown
     ) => {
       await ensureLatestClientForMatchmaking()
       return matchmakingConnection.joinQueue(
@@ -1152,7 +1153,8 @@ app.whenReady().then(async () => {
         mapIds,
         allowRegionExpansion,
         preferredRegion,
-        eligibleRegions
+        eligibleRegions,
+        withBots
       )
     }
   )

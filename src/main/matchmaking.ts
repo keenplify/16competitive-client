@@ -814,6 +814,7 @@ class MatchmakingConnection {
   private desiredAllowRegionExpansion = true
   private desiredPreferredRegion: string | null = null
   private desiredEligibleRegions: string[] = []
+  private desiredWithBots = false
   private globalChatLanguage = 'en'
   private activeApiUrl: string | null = null
   private hostApiUrl: string | null = null
@@ -1048,9 +1049,12 @@ class MatchmakingConnection {
     mapIds: unknown,
     allowRegionExpansion: unknown,
     preferredRegion: unknown,
-    eligibleRegions: unknown
+    eligibleRegions: unknown,
+    withBots?: unknown
   ): void {
     if (!isMatchmakingMode(mode)) throw new Error('Unsupported matchmaking mode')
+    if (withBots !== undefined && typeof withBots !== 'boolean')
+      throw new Error('Invalid Play with Bots choice')
     if (!isMapIds(mapIds)) throw new Error('Select at least one valid matchmaking map')
     if (typeof allowRegionExpansion !== 'boolean')
       throw new Error('Invalid regional search preference')
@@ -1073,6 +1077,7 @@ class MatchmakingConnection {
     this.desiredAllowRegionExpansion = allowRegionExpansion
     this.desiredPreferredRegion = preferredRegion ?? null
     this.desiredEligibleRegions = [...eligibleRegions]
+    this.desiredWithBots = withBots === true
     this.send({
       type: 'join_queue',
       mode,
@@ -1080,6 +1085,7 @@ class MatchmakingConnection {
       allowRegionExpansion,
       eligibleRegions,
       rejoinWarmup: true,
+      ...(withBots === true ? { withBots: true } : {}),
       ...(preferredRegion ? { preferredRegion } : {})
     })
   }
@@ -1096,6 +1102,7 @@ class MatchmakingConnection {
     this.desiredMapIds = []
     this.desiredPreferredRegion = null
     this.desiredEligibleRegions = []
+    this.desiredWithBots = false
     this.send({ type: 'leave_queue' })
   }
 
@@ -1761,6 +1768,7 @@ class MatchmakingConnection {
                 mapIds: this.desiredMapIds,
                 allowRegionExpansion: this.desiredAllowRegionExpansion,
                 eligibleRegions: this.desiredEligibleRegions,
+                ...(this.desiredWithBots ? { withBots: true } : {}),
                 ...(this.desiredPreferredRegion
                   ? { preferredRegion: this.desiredPreferredRegion }
                   : {})

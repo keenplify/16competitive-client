@@ -600,7 +600,9 @@ export interface MatchmakingApi {
     mapIds: string[],
     allowRegionExpansion: boolean,
     preferredRegion?: string | null,
-    eligibleRegions?: string[]
+    eligibleRegions?: string[],
+    /** The search was started from Play with Bots, so it plays in games with bots. */
+    withBots?: boolean
   ): Promise<void>
   playWithBots(): Promise<void>
   leaveQueue(): Promise<void>

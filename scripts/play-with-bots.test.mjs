@@ -7,7 +7,8 @@ import {
   botTabMode,
   canRequestBotMatch,
   placeLeftOfCustom,
-  playBotsPlacement
+  playBotsPlacement,
+  searchAsksForBots
 } from '../src/renderer/src/features/matchmaking/play-with-bots.ts'
 
 const source = async (path) =>
@@ -142,4 +143,17 @@ test('Play with Bots has no Match Found of its own', async () => {
   )
   const strings = await source('features/i18n/match-notification-translations.ts')
   assert.doesNotMatch(strings, /activity\.botReady\./)
+})
+
+test('a search started on the Play with Bots tab tells the backend it wants bots', async () => {
+  assert.equal(searchAsksForBots(null, 1_000), false)
+  assert.equal(searchAsksForBots(2_000, 1_000), true)
+  // A search that starts after the wait ran out is an ordinary one.
+  assert.equal(searchAsksForBots(2_000, 2_001), false)
+  const store = await source('features/matchmaking/matchmaking.store.ts')
+  assert.match(store, /eligibleRegions, .*searchAsksForBots\(get\(\)\.botMatchAfterSearchUntil\) \)/)
+  for (const path of ['../src/main/matchmaking.ts', '../src/web/browser-matchmaking.ts']) {
+    const text = await readFile(new URL(path, import.meta.url), 'utf8')
+    assert.match(text, /withBots === true \? \{ withBots: true \} : \{\}/)
+  }
 })

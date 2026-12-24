@@ -660,7 +660,7 @@ export const browserMatchmakingApi: MatchmakingApi = {
     return preferences()
   },
 
-  async joinQueue(mode, mapIds, allowRegionExpansion, preferredRegion, eligibleRegions) {
+  async joinQueue(mode, mapIds, allowRegionExpansion, preferredRegion, eligibleRegions, withBots) {
     await openSocket()
     if (preferredLocalLauncher() === 'rust') await nativeHelperReadiness()
     synchronizeNativeCapability()
@@ -671,6 +671,7 @@ export const browserMatchmakingApi: MatchmakingApi = {
       mapIds,
       allowRegionExpansion,
       rejoinWarmup: true,
+      ...(withBots === true ? { withBots: true } : {}),
       ...(preferredRegion ? { preferredRegion } : {}),
       ...(eligibleRegions?.length ? { eligibleRegions } : {})
     })

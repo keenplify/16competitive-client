@@ -10,6 +10,7 @@ import { usePCashBetsStore } from './pcash-bets.store'
 import { matchmakingRegionSelection } from '../../../../shared/matchmaking-region-selection'
 import type { MatchmakingActivity } from '../../../../shared/matchmaking-activity'
 import { useQueueWarmupStore } from './queue-warmup.store'
+import { searchAsksForBots } from './play-with-bots'
 import type { ServerCustomGameMode } from '../../../../shared/custom-games'
 import { friendlyFireMessage } from './friendly-fire-message'
 import { ANTI_CHEAT_CANCELLED_MESSAGE } from '../../../../shared/anti-cheat'
@@ -1032,7 +1033,10 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
         selectedMapIds,
         !selectedNodeId,
         preferredNode?.region ?? null,
-        eligibleRegions
+        eligibleRegions,
+        // A search started on the Play with Bots tab plays in games with bots, also
+        // where the community keeps the mode's ordinary search to human players.
+        searchAsksForBots(get().botMatchAfterSearchUntil)
       )
     } catch (error) {
       set({ queueStatus: 'idle', queueStartedAt: null, error: readableError(error) })
