@@ -173,6 +173,8 @@ export interface CustomGameSettings {
   classicMode?: boolean
   friendlyFire?: boolean
   halfRounds?: SelectableHalfRounds
+  /** The per-team bet in the owner's community currency; null or absent is no bet. */
+  betTeamStakeLocalMinor?: number | null
   name: string
   mode: CustomGameMode
   mapId: string

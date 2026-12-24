@@ -16,6 +16,7 @@ import {
   type RoomModeChoice
 } from './winter-ffa-label'
 import { CustomGameModePicker } from './CustomGameModePicker'
+import { RoomBetPicker } from './RoomBetPicker'
 import { HelpTooltip } from '../../components/ui/HelpTooltip'
 import { ModalHeader } from '../../components/ui/ModalHeader'
 import { ModalDialog } from '../../components/ui/ModalDialog'
@@ -30,7 +31,6 @@ import {
   type BotDifficulty,
   type CustomGameRoom
 } from '../../../../shared/custom-games'
-import { formatLocalMinor, localMinorToPcash } from '../../../../shared/community-currency'
 import type { MatchmakingMap } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
@@ -72,7 +72,7 @@ export function RoomSettingsModal({
   maps: MatchmakingMap[]
   disabled?: boolean
 }): JSX.Element {
-  const { t, language } = useTranslation()
+  const { t } = useTranslation()
   const close = useCustomGamesStore((state) => state.closeRoomSettings)
   const save = useCustomGamesStore((state) => state.updateRoom)
   const saving = useCustomGamesStore((state) => state.savingSettings)
@@ -128,6 +128,8 @@ export function RoomSettingsModal({
     ? mode
     : betRuleChoice(mode, raceToFiveIsNoBet, hasBet)
   const betOnlyModes = betting ? [] : modes.filter((choice) => needsBet(choice, noBetRaceToFive))
+  // Only race to 5 is played without a bet there, so the other formats offer no "No bet".
+  const allowNoBet = !needsBet(shownMode, raceToFiveIsNoBet)
   const showBetRule =
     raceToFiveIsNoBet && modes.some((choice) => backendMode(choice) === 'cs13_3v3')
   const selectedMode = backendMode(mode)
@@ -584,89 +586,20 @@ export function RoomSettingsModal({
             </div>
 
             {betting && (
-              <div className="grid min-w-0 gap-2 border border-white/15 bg-black/25 p-3 md:col-span-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-amber-200">
-                  {t('customRoom.betTitle')}
-                </div>
-                <p id="room-bet-hint" className={hintClass}>
-                  {t('customRoom.betHint')}
-                </p>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <div
-                    className="flex flex-wrap gap-1.5"
-                    role="group"
-                    aria-label={t('customRoom.betPerTeam')}
-                    aria-describedby="room-bet-hint"
-                  >
-                    <button
-                      type="button"
-                      className={twMerge(
-                        'flex h-10 min-w-20 flex-col items-center justify-center gap-0.5 rounded-none border border-white/30 px-3 text-xs text-neutral-200',
-                        betMinor === null && 'border-amber-200 bg-amber-200/15 text-amber-100'
-                      )}
-                      aria-pressed={betMinor === null}
-                      disabled={saving}
-                      onClick={() => {
-                        setBetMinor(null)
-                        setCustomBetText('')
-                        setPickedBetFormat(false)
-                      }}
-                    >
-                      {t('customRoom.betNoBet')}
-                    </button>
-                    {betting.presets.map((preset) => (
-                      <button
-                        key={preset.localMinor}
-                        type="button"
-                        className={twMerge(
-                          'flex h-10 min-w-20 flex-col items-center justify-center gap-0.5 rounded-none border border-white/30 px-3 tabular-nums',
-                          betMinor === preset.localMinor &&
-                            'border-amber-200 bg-amber-200/15 text-amber-100'
-                        )}
-                        aria-pressed={betMinor === preset.localMinor}
-                        disabled={saving}
-                        onClick={() => {
-                          setBetMinor(preset.localMinor)
-                          setCustomBetText('')
-                        }}
-                      >
-                        <span className="text-sm font-semibold leading-none">
-                          {formatLocalMinor(preset.localMinor, betting.currency.symbol, language)}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                  {betting.custom.enabled && (
-                    <label className="flex flex-wrap items-center gap-2 text-xs text-neutral-200">
-                      <span className="shrink-0">{t('customRoom.betCustom')}</span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="text-sm">{betting.currency.symbol}</span>
-                        <input
-                          type="number"
-                          min={0.01}
-                          step={0.01}
-                          inputMode="decimal"
-                          value={customBetText}
-                          disabled={saving}
-                          placeholder={t('customRoom.betCustomPlaceholder')}
-                          onChange={(event) => {
-                            const next = event.target.value
-                            setCustomBetText(next)
-                            const minor = Math.round(Number(next) * 100)
-                            const pcash =
-                              Number.isFinite(minor) && minor >= 1
-                                ? localMinorToPcash(minor, betting.currency.localPerPcashMicros)
-                                : 0
-                            setBetMinor(pcash >= 1 && pcash <= 1_000_000 ? minor : null)
-                          }}
-                          className="h-10 w-28 rounded-none border border-white/30 bg-black/40 px-2 text-sm tabular-nums text-white outline-none focus:border-amber-200"
-                          aria-label={t('customRoom.betCustom')}
-                        />
-                      </span>
-                    </label>
-                  )}
-                </div>
-              </div>
+              <RoomBetPicker
+                betting={betting}
+                betMinor={betMinor}
+                customBetText={customBetText}
+                allowNoBet={allowNoBet}
+                disabled={saving}
+                hintId="room-bet-hint"
+                className="md:col-span-2"
+                onChange={(nextBet, nextText) => {
+                  setBetMinor(nextBet)
+                  setCustomBetText(nextText)
+                  if (nextBet === null && nextText === '' && allowNoBet) setPickedBetFormat(false)
+                }}
+              />
             )}
           </div>
 

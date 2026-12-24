@@ -10,6 +10,7 @@ import {
   type RoomModeChoice
 } from './winter-ffa-label'
 import { CustomGameModePicker } from './CustomGameModePicker'
+import { RoomBetPicker } from './RoomBetPicker'
 import { usePartnerGamePreferenceStore } from '../settings/partner-game-preference.store'
 import { gameForMode } from '../../../../shared/game-version'
 import { ModalDialog } from '../../components/ui/ModalDialog'
@@ -66,12 +67,19 @@ export function CreateCustomGameModal({
     ),
     maps
   )
-  // A new room has no bet yet, so in a community with this rule a Legacy 1.3 room
-  // starts as race to 5; the owner adds a bet in room settings for another format.
+  // In a community with this rule a Legacy 1.3 room without a bet is race to 5,
+  // and the other formats need a bet. Where the community offers bets the owner
+  // picks one here; elsewhere those formats cannot be chosen.
   const noBetRaceToFive = usePartnerBrandingStore(
     (state) => state.branding?.noBetCs13RaceToFive === true
   )
-  const betOnlyModes = availableModes.filter((choice) => needsBet(choice, noBetRaceToFive))
+  const betting = useCustomGamesStore((state) => state.betting)
+  const [betMinor, setBetMinor] = useState<number | null>(null)
+  const [customBetText, setCustomBetText] = useState('')
+  const hasBet = Boolean(betting) && betMinor !== null
+  const betOnlyModes = betting
+    ? []
+    : availableModes.filter((choice) => needsBet(choice, noBetRaceToFive))
   const showBetRule =
     noBetRaceToFive && availableModes.some((choice) => backendMode(choice) === 'cs13_3v3')
   const [mode, setMode] = useState<RoomModeChoice>(() => {
@@ -98,7 +106,10 @@ export function CreateCustomGameModal({
 
   // Catalog refreshes must never substitute a different mode for the draft.
   const selectedMode = backendMode(mode)
-  const modeAvailable = availableModes.includes(mode) && !needsBet(mode, noBetRaceToFive)
+  // A format that needs a bet waits for one; "No bet" is not offered for it.
+  const formatNeedsBet = needsBet(mode, noBetRaceToFive)
+  const needsBetChoice = formatNeedsBet && !hasBet
+  const modeAvailable = availableModes.includes(mode) && !needsBetChoice
   const supportedMaps = maps.filter((map) => supportsChoice(map, mode))
   const selectedMapId =
     mapId ??
@@ -140,6 +151,7 @@ export function CreateCustomGameModal({
         : {}),
       ...(selectedMode !== 'ffa' && freezeTime !== null ? { freezeTimeSeconds: freezeTime } : {}),
       ...(allowsClassicMode && classicMode ? { classicMode: true } : {}),
+      ...(hasBet ? { betTeamStakeLocalMinor: betMinor } : {}),
       ...(password ? { password } : {})
     }).then((created) => {
       setSubmitting(false)
@@ -215,6 +227,11 @@ export function CreateCustomGameModal({
               onChange={(nextMode) => {
                 setMode(nextMode)
                 setMapId(null)
+                // Race to 5 is the no-bet format there, so choosing it drops the bet.
+                if (noBetRaceToFive && nextMode === 'cs13_3v3_race5') {
+                  setBetMinor(null)
+                  setCustomBetText('')
+                }
               }}
             />
             <label className="grid gap-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase">
@@ -246,8 +263,32 @@ export function CreateCustomGameModal({
               id="create-room-bet-rule"
               className="-mt-2 min-h-8 text-xs leading-4 text-neutral-400"
             >
-              {backendMode(mode) === 'cs13_3v3' ? t('customRoom.raceToFiveNeedsBet') : ''}
+              {needsBetChoice ? (
+                <span className="text-amber-200">{t('customRoom.chooseBetForFormat')}</span>
+              ) : backendMode(mode) === 'cs13_3v3' ? (
+                t('customRoom.raceToFiveNeedsBet')
+              ) : (
+                ''
+              )}
             </p>
+          )}
+
+          {betting && (
+            <RoomBetPicker
+              betting={betting}
+              betMinor={betMinor}
+              customBetText={customBetText}
+              allowNoBet={!formatNeedsBet}
+              disabled={submitting}
+              hintId="create-room-bet-hint"
+              onChange={(nextBet, nextText) => {
+                setBetMinor(nextBet)
+                setCustomBetText(nextText)
+                // A bet cannot sit on race to 5 there: the room becomes race to 30.
+                if (nextBet !== null && noBetRaceToFive && mode === 'cs13_3v3_race5')
+                  setMode('cs13_3v3_race30')
+              }}
+            />
           )}
 
           <label className="grid gap-2 text-xs font-semibold tracking-wide text-neutral-300 uppercase">

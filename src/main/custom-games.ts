@@ -160,7 +160,17 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   const freezeTimeSeconds = value.freezeTimeSeconds
   if (freezeTimeSeconds !== undefined && !isFreezeTime(freezeTimeSeconds))
     throw new Error('Invalid freeze time')
+  const betStake = value.betTeamStakeLocalMinor
+  if (
+    betStake !== undefined &&
+    betStake !== null &&
+    (!Number.isSafeInteger(betStake) || Number(betStake) < 1 || Number(betStake) > 100_000_000)
+  )
+    throw new Error('Invalid per-team bet')
   return {
+    ...(betStake === undefined || betStake === null
+      ? {}
+      : { betTeamStakeLocalMinor: Number(betStake) }),
     ...(roundTimeMinutes === undefined ? {} : { roundTimeMinutes }),
     ...(freezeTimeSeconds === undefined ? {} : { freezeTimeSeconds }),
     ...(value.requirePguard === true ? { requirePguard: true } : {}),
