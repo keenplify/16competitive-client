@@ -42,9 +42,10 @@ async function formHarness(
   remembered = {},
   { roomOverrides = {}, betting = null } = {}
 ) {
-  const [source, pickerSource] = await Promise.all([
+  const [source, pickerSource, betPickerSource] = await Promise.all([
     componentSource(component),
-    componentSource('CustomGameModePicker')
+    componentSource('CustomGameModePicker'),
+    componentSource('RoomBetPicker')
   ])
   const state = { selectedMode, mapsStatus: 'ready', customModes: [...modes] }
   const submitted = []
@@ -86,11 +87,15 @@ async function formHarness(
   matchmaking.getState = () => state
   const context = vm.createContext({ console })
   const picker = new vm.SourceTextModule(pickerSource, { context })
+  const betPicker = new vm.SourceTextModule(betPickerSource, { context })
   const jsx = (type, props) =>
-    type === picker.namespace.CustomGameModePicker ? type(props) : { type, props }
+    type === picker.namespace.CustomGameModePicker || type === betPicker.namespace.RoomBetPicker
+      ? type(props)
+      : { type, props }
   const module = new vm.SourceTextModule(source, { context })
   await module.link((specifier) => {
     if (specifier === './CustomGameModePicker') return picker
+    if (specifier === './RoomBetPicker') return betPicker
     const exports =
       specifier === './custom-room-top-up'
         ? { customRoomErrorOffersTopUp: () => false }
@@ -465,9 +470,10 @@ test('room settings keep race to 5 and a bet apart where it is the no-bet format
   const before = h.submitted.length
   save(h)
   assert.equal(h.submitted.length, before)
-  // "No bet" goes back to race to 5.
-  find(h.render(legacyMaps), betButton(true)).props.onClick()
-  assert.equal(find(h.render(legacyMaps), modeSelect).props.value, 'cs13_3v3_race5')
+  // "No bet" is not offered for a format that needs a bet; race to 5 is the way back.
+  assert.equal(find(h.render(legacyMaps), betButton(true)).props.disabled, true)
+  find(h.render(legacyMaps), modeSelect).props.onChange({ target: { value: 'cs13_3v3_race5' } })
+  assert.equal(find(h.render(legacyMaps), betButton(true)).props.disabled, false)
   find(h.render(legacyMaps), modeSelect).props.onChange({ target: { value: 'cs13_3v3_race30' } })
   // Adding a bet moves the room off race to 5.
   find(h.render(legacyMaps), betButton(false)).props.onClick()
@@ -481,6 +487,9 @@ test('room settings keep race to 5 and a bet apart where it is the no-bet format
   assert.equal(saved.halfRounds, 15)
   assert.equal(saved.betTeamStakeLocalMinor, 10_000)
 
+  // With a bet on the room, "No bet" stays away until race to 5 is picked.
+  assert.equal(find(h.render(legacyMaps), betButton(true)).props.disabled, true)
+
   // Other communities keep a bet on race to 5.
   const open = await harness(false)
   find(open.render(legacyMaps), modeSelect).props.onChange({
@@ -489,4 +498,42 @@ test('room settings keep race to 5 and a bet apart where it is the no-bet format
   saved = save(open)
   assert.equal(saved.halfRounds, 5)
   assert.equal(saved.betTeamStakeLocalMinor, 10_000)
+})
+
+test('Create Room offers bets, and a format that needs a bet waits for one', async () => {
+  const legacyMaps = [{ id: 'cs13_de_dust2', displayName: 'Dust II', customModes: ['cs13_3v3'] }]
+  const betting = {
+    presets: [{ localMinor: 10_000 }],
+    custom: { enabled: false },
+    currency: { symbol: 'P', localPerPcashMicros: 1_000_000 }
+  }
+  const modeSelect = (node) =>
+    node.type === 'select' && String(node.props.value).startsWith('cs13_')
+  const betButton = (noBet) => (node) =>
+    node.type === 'button' &&
+    node.props['aria-pressed'] !== undefined &&
+    (node.props.children === 'customRoom.betNoBet') === noBet
+  const submit = (h) => {
+    find(h.render(legacyMaps), (node) => node.type === 'form').props.onSubmit({
+      preventDefault: noop
+    })
+    return h.submitted.at(-1)
+  }
+
+  // Without betting in the community there are no bet choices.
+  const plain = await formHarness('CreateCustomGameModal', 'cs13_3v3', 'cs13_3v3', false, 'cs13')
+  assert.equal(find(plain.render(legacyMaps), betButton(true)), null)
+
+  const h = await formHarness('CreateCustomGameModal', 'cs13_3v3', 'cs13_3v3', false, 'cs13', {}, {
+    betting
+  })
+  const select = find(h.render(legacyMaps), modeSelect)
+  assert.ok(select, 'Create Room should show the Legacy 1.3 formats')
+  // No bet is picked first, and a room made that way carries none.
+  assert.equal(find(h.render(legacyMaps), betButton(true)).props['aria-pressed'], true)
+  assert.equal('betTeamStakeLocalMinor' in submit(h), false)
+  // The first create settles before the form takes another.
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  find(h.render(legacyMaps), betButton(false)).props.onClick()
+  assert.equal(submit(h).betTeamStakeLocalMinor, 10_000)
 })

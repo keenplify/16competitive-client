@@ -239,6 +239,9 @@ async function harness() {
       useLanguageStore: { getState: () => ({ language: 'en' }) }
     },
     './winter-ffa-label': winterModes,
+    './play-with-bots': {
+      searchAsksForBots: (until, now = Date.now()) => until !== null && now <= until
+    },
     './custom-mode-name': { customModeName: (choice, t) => t(winterModes.customModeLabel(choice)) },
     './matchmaking-preferences': {
       readMatchmakingPreferences: () => ({}),

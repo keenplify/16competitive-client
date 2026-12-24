@@ -224,6 +224,9 @@ async function harness({
     './custom-games.store': { useCustomGamesStore: { getState: () => ({ currentRoom: null }) } },
     '../../web-runtime': { isWebRuntime: () => web },
     './winter-ffa-label': winterModes,
+    './play-with-bots': {
+      searchAsksForBots: (until, now = Date.now()) => until !== null && now <= until
+    },
     './custom-mode-name': { customModeName: (choice, t) => t(winterModes.customModeLabel(choice)) },
     './matchmaking-preferences': {
       readMatchmakingPreferences: () => ({
@@ -355,7 +358,8 @@ test('Arena queue again keeps the saved pool and manual region after consent', a
     ['fy_pool_day', 'fy_iceworld'],
     false,
     'asia',
-    ['asia']
+    ['asia'],
+    false
   ])
   assert.equal(h.store.getState().completedMatch, null)
 })
@@ -549,7 +553,8 @@ test('automatic queue excludes distant regions even with an old expansion opt-ou
   assert.deepEqual(JSON.parse(JSON.stringify(h.requests[0])).slice(2), [
     true,
     'sea',
-    ['sea', 'europe-east']
+    ['sea', 'europe-east'],
+    false
   ])
 })
 
