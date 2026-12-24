@@ -6445,3 +6445,17 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Matches filled with bots are now labeled “Match with Bots.”
 - Repeated clicks on “Find a Game” send only one queue request.
+
+## v2026.1224.4 — 2026-12-24
+
+### Custom Rooms
+
+- Added Classic Mode to custom rooms.
+- Removed Legacy Mode.
+- Added bet selection when creating a room.
+- Kept No bet for Race to 5, its no-bet format.
+
+### Play with Bots
+
+- Play with Bots searches are now tracked correctly.
+- Updated matchmaking and room settings to match the Play with Bots flow.
