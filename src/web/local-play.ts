@@ -487,6 +487,7 @@ function parseProgress(value: unknown): SkinAssetSyncProgress {
   if (
     !['idle', 'syncing', 'ready', 'error'].includes(p.status) ||
     (p.matchId !== undefined && (typeof p.matchId !== 'string' || !/^[a-f0-9-]{36}$/i.test(p.matchId))) ||
+    (p.downloaded !== undefined && typeof p.downloaded !== 'boolean') ||
     !Number.isInteger(p.completedFiles) ||
     !Number.isInteger(p.totalFiles) ||
     p.completedFiles < 0 ||

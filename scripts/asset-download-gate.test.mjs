@@ -27,9 +27,11 @@ function harness() {
   const api = {}
   let view, listener
   let toastCount = 0
+  let now = 0
   const player = { id: 'one' }
   const toast = Object.assign(
-    (element) => {
+    (element, options) => {
+      assert.equal(options.autoClose, false)
       toastCount++
       view = element.type
       return 1
@@ -68,6 +70,7 @@ function harness() {
   }
   vm.runInNewContext(source, {
     require: (id) => modules[id],
+    Date: { now: () => now },
     exports: api,
     window: { api: { gameSettings } }
   })
@@ -83,6 +86,9 @@ function harness() {
   return {
     ...api,
     toastCount: () => toastCount,
+    advance: (ms) => {
+      now += ms
+    },
     checks,
     player,
     find,
@@ -117,7 +123,9 @@ test('a failed verification waits for Retry and a second successful check', asyn
   await new Promise(setImmediate)
   assert.equal(h.checks[1].game, 'cs16')
   h.checks[1].resolve()
-  assert.equal(await first, true)
+  assert.equal(await first, false)
+  assert.equal(h.find('strong').children, 'Download complete')
+  h.find('button', 'Dismiss').onClick()
   assert.ok(h.closed())
 })
 
@@ -143,6 +151,58 @@ test('background resource downloads and repeated lobby clicks use a single live 
   assert.equal(h.toastCount(), 1)
   assert.equal(h.checks.length, 1)
   h.checks[0].resolve()
-  assert.equal(await join, true)
+  assert.equal(await join, false)
+  assert.equal(h.find('progress').value, 9)
+  assert.equal(h.find('strong').children, 'Download complete')
+  assert.equal(h.checkingGameFiles(), false)
+  const next = h.waitForGameFiles('unrated')
+  h.checks[1].resolve()
+  assert.equal(await next, true)
   assert.ok(h.closed())
+})
+
+test('a player away during a download sees completion until their next click', async () => {
+  const h = harness()
+  const first = h.waitForGameFiles('unrated')
+  h.progress({ status: 'syncing', completedFiles: 3, totalFiles: 8, currentFile: 'v.mdl' })
+  h.checks[0].resolve()
+  assert.equal(await first, false)
+  h.advance(30 * 60_000)
+  assert.equal(h.find('strong').children, 'Download complete')
+  assert.equal(h.find('progress').value, 8)
+  assert.equal(h.toastCount(), 1)
+  const next = h.waitForGameFiles('unrated')
+  h.checks[1].resolve()
+  assert.equal(await next, true)
+  assert.ok(h.closed())
+})
+
+test('even a slow check without a filename requires another click', async () => {
+  const h = harness()
+  const join = h.waitForGameFiles('unrated')
+  h.advance(60_000)
+  h.checks[0].resolve()
+  assert.equal(await join, false)
+  assert.equal(h.find('strong').children, 'Download complete')
+})
+
+test('a background download finishes in place and stays dismissible', () => {
+  const h = harness()
+  h.showResourceProgress({ status: 'ready', completedFiles: 3, totalFiles: 3 })
+  assert.equal(h.toastCount(), 0)
+  h.showResourceProgress({ status: 'syncing', completedFiles: 2, totalFiles: 3 })
+  h.showResourceProgress({ status: 'ready', completedFiles: 3, totalFiles: 3 })
+  assert.equal(h.toastCount(), 1)
+  assert.equal(h.find('strong').children, 'Download complete')
+  h.find('button', 'Dismiss').onClick()
+  assert.ok(h.closed())
+})
+
+test('a transfer between Helper polls still asks for a fresh click', async () => {
+  const h = harness()
+  const join = h.waitForGameFiles('cs13_3v3')
+  h.progress({ status: 'ready', downloaded: true, completedFiles: 4, totalFiles: 4 })
+  h.checks[0].resolve()
+  assert.equal(await join, false)
+  assert.equal(h.find('strong').children, 'Download complete')
 })

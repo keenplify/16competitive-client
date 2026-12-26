@@ -600,13 +600,11 @@ const syncSkinAssets = async (
   )
   for (const asset of stickerAssets as CatalogAsset[]) {
     await catalogHold.whenFree()
-    activeDownloads.add(asset.path)
-    publish()
-    try {
-      await cachedStickerImage(asset.path, apiUrl)
-    } finally {
-      activeDownloads.delete(asset.path)
-    }
+    await cachedStickerImage(asset.path, apiUrl, (active) => {
+      if (active) activeDownloads.add(asset.path)
+      else activeDownloads.delete(asset.path)
+      publish()
+    })
     completedFiles += 1
     publish()
   }

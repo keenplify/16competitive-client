@@ -30,7 +30,9 @@ export function showResourceProgress(
   if (progress.status === 'syncing' || progress.status === 'error') {
     current ??= downloadNotice()
     current.update(progress, retryLaunch)
-  } else {
+  } else if (progress.status === 'ready') {
+    current?.complete(progress)
+  } else if (!current?.isComplete()) {
     current?.close()
   }
 }
@@ -38,12 +40,15 @@ export function showResourceProgress(
 function downloadNotice(): {
   update: (progress: SkinAssetSyncProgress, retryLaunch?: () => void) => void
   beginCheck: () => void
+  complete: (progress?: SkinAssetSyncProgress) => void
+  isComplete: () => boolean
   close: () => void
   retry: () => Promise<boolean>
   cancelled: Promise<false>
 } {
   const useStatus = create<{
     progress?: SkinAssetSyncProgress
+    complete?: boolean
     failed: boolean
     retryLaunch?: () => void
   }>(() => ({
@@ -55,12 +60,42 @@ function downloadNotice(): {
     cancel = () => resolve(false)
   })
   function Notice(): React.JSX.Element {
-    const { progress, failed, retryLaunch } = useStatus()
+    const { progress, failed, retryLaunch, complete } = useStatus()
     const blocking = useCheckingGameFiles()
     const { t } = useTranslation()
     const count = progress?.completedFiles ?? 0
     const total = progress?.totalFiles ?? 0
     const percent = total ? Math.floor((count * 100) / total) : 0
+    if (complete) {
+      return (
+        <div
+          id="game-file-progress"
+          className="w-full min-w-0 border-l-2 border-emerald-300 px-3 py-1 text-sm"
+          role="status"
+        >
+          <strong className="text-emerald-300">Download complete</strong>
+          <progress
+            aria-label="Game files"
+            className="my-2 block h-1.5 w-full appearance-none accent-emerald-300 [&::-webkit-progress-value]:bg-emerald-300"
+            max={total || 1}
+            value={total || 1}
+          />
+          {total > 0 && (
+            <div className="text-xs tabular-nums">
+              {t('assets.sync.files', { completed: total, total })}
+            </div>
+          )}
+          <p className="mt-1 text-xs">
+            {progress?.matchId
+              ? 'Match files are ready.'
+              : 'You can queue, create a room or join one now.'}
+          </p>
+          <button type="button" className="mt-2 text-xs underline" onClick={() => notice.close()}>
+            Dismiss
+          </button>
+        </div>
+      )
+    }
     return (
       <div
         id="game-file-progress"
@@ -143,13 +178,29 @@ function downloadNotice(): {
       current = undefined
       toast.dismiss(id)
     },
+    isComplete: () => useStatus.getState().complete === true,
+    complete: (progress?: SkinAssetSyncProgress) => {
+      const previous = useStatus.getState().progress
+      useStatus.setState({
+        complete: true,
+        failed: false,
+        progress: progress?.totalFiles ? progress : previous,
+        retryLaunch: undefined
+      })
+    },
     beginCheck: () => {
-      if (useStatus.getState().failed)
-        useStatus.setState({ progress: undefined, failed: false, retryLaunch: undefined })
+      if (useStatus.getState().failed || useStatus.getState().complete)
+        useStatus.setState({
+          progress: undefined,
+          complete: false,
+          failed: false,
+          retryLaunch: undefined
+        })
     },
     update: (progress: SkinAssetSyncProgress, retryLaunch?: () => void) =>
       useStatus.setState({
         progress,
+        complete: false,
         retryLaunch,
         failed: !checkingGameFiles() && progress.status === 'error'
       }),
@@ -179,10 +230,18 @@ export async function waitForGameFiles(mode: string): Promise<boolean> {
   const owner = (): string | undefined => useAuthStore.getState().session?.player.id
   const player = owner()
   if (!player) return false
+  // Only a quick cached check may continue the original click. A download,
+  // retry or long wait always needs a fresh click from the returning player.
+  let waited = !!current && !current.isComplete()
+  const started = Date.now()
+  let keepNotice = false
   useCheckingGameFiles.setState(true)
   const notice = (current ??= downloadNotice())
   notice.beginCheck()
-  const unsubscribe = api.onAssetSyncProgress(notice.update)
+  const unsubscribe = api.onAssetSyncProgress((progress) => {
+    if (progress.downloaded || progress.currentFile) waited = true
+    notice.update(progress)
+  })
   try {
     while (owner() === player) {
       try {
@@ -190,8 +249,13 @@ export async function waitForGameFiles(mode: string): Promise<boolean> {
           api.syncAssets('download', game).then(() => true),
           notice.cancelled
         ])
-        return done && owner() === player
+        if (!done || owner() !== player) return false
+        if (!waited && Date.now() - started < 10_000) return true
+        notice.complete()
+        keepNotice = true
+        return false
       } catch {
+        waited = true
         if (owner() !== player || !(await Promise.race([notice.retry(), notice.cancelled])))
           return false
       }
@@ -199,7 +263,7 @@ export async function waitForGameFiles(mode: string): Promise<boolean> {
     return false
   } finally {
     unsubscribe()
-    notice.close()
+    if (!keepNotice) notice.close()
     useCheckingGameFiles.setState(false)
   }
 }

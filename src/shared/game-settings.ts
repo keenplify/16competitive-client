@@ -67,6 +67,7 @@ export interface NextClientInstallProgress {
 export type SkinAssetSyncMode = 'download' | 'repair'
 
 export interface SkinAssetSyncProgress {
+  downloaded?: boolean
   matchId?: string
   status: 'idle' | 'syncing' | 'ready' | 'error'
   completedFiles: number

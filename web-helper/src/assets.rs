@@ -42,6 +42,9 @@ pub fn busy() -> bool {
 pub struct Progress {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub match_id: Option<String>,
+    // Preserve transfers that finish between browser polls.
+    #[serde(default)]
+    pub downloaded: bool,
     pub status: String,
     pub completed_files: usize,
     pub total_files: usize,
@@ -442,7 +445,7 @@ pub fn status() -> Progress {
         serde_json::from_slice(&fs::read(path).ok()?).ok()
     };
     read().unwrap_or(Progress {
-        match_id: None,
+        match_id: None, downloaded: false,
         status: "idle".into(),
         completed_files: 0,
         total_files: 0,
@@ -555,9 +558,10 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
         .truncate(false)
         .open(config.join("asset-sync.lock"))
         .map_err(|e| e.to_string())?;
+    let mut downloaded = false;
     fs2::FileExt::lock_exclusive(&lock).map_err(|e| e.to_string())?;
     write_progress(&Progress {
-        match_id: match_id.map(str::to_owned),
+        match_id: match_id.map(str::to_owned), downloaded,
         status: "syncing".into(),
         completed_files: 0,
         total_files: 0,
@@ -598,11 +602,6 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
             if catalog_must_yield(match_id) { return Err(CATALOG_PAUSED.into()); }
             if match_id.is_some() { crate::desktop_session::report_progress("assets", index, total); }
             let expected = hash_for(asset, match_id.is_none())?;
-            write_progress(&Progress {
-                match_id: match_id.map(str::to_owned),
-                status: "syncing".into(), completed_files: index, total_files: total,
-                current_file: Some(asset.path.clone()), error_code: None,
-            });
             let target = game_destination(root, &asset.path)?;
             if !matches(&target, asset, &expected) {
                 let cached = destination(
@@ -624,6 +623,13 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
                     });
                     url.query_pairs_mut().append_pair("path", &asset.path);
                     if match_id.is_some() { crate::desktop_session::report_progress("downloading", index, total); }
+                    downloaded = true;
+                    // A filename signals a real transfer, not a cached hash check.
+                    write_progress(&Progress {
+                        match_id: match_id.map(str::to_owned), downloaded,
+                        status: "syncing".into(), completed_files: index, total_files: total,
+                        current_file: Some(asset.path.clone()), error_code: None,
+                    });
                     let bytes = download_verified(&agent, url.as_str(), token, asset, &expected)?;
                     let temp = cached.with_extension(format!("{}.tmp", uuid::Uuid::new_v4()));
                     let mut options = OpenOptions::new();
@@ -658,7 +664,7 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
                 }
             }
             write_progress(&Progress {
-                match_id: match_id.map(str::to_owned),
+                match_id: match_id.map(str::to_owned), downloaded,
                 status: "syncing".into(),
                 completed_files: index + 1,
                 total_files: total,
@@ -667,7 +673,7 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
             });
         }
         write_progress(&Progress {
-            match_id: match_id.map(str::to_owned),
+            match_id: match_id.map(str::to_owned), downloaded,
             status: if final_destination { "ready" } else { "syncing" }.into(),
             completed_files: total,
             total_files: total,
@@ -713,7 +719,7 @@ pub fn start_catalog(origin: String, token: String, _repair: bool, game: Option<
         return Err("An asset download is already running. Wait for it to finish, then retry.".into());
     }
     write_progress(&Progress {
-        match_id: None,
+        match_id: None, downloaded: false,
         status: "syncing".into(),
         completed_files: 0,
         total_files: 0,
@@ -744,7 +750,7 @@ mod tests {
             let _pending = MatchPending::begin();
             assert!(catalog_must_yield(None));
             assert!(!catalog_must_yield(Some("match")));
-            let paused = paused_progress(Progress { match_id: None, status: "syncing".into(), completed_files: 80, total_files: 100, current_file: Some("a.mdl".into()), error_code: None });
+            let paused = paused_progress(Progress { match_id: None, downloaded: false, status: "syncing".into(), completed_files: 80, total_files: 100, current_file: Some("a.mdl".into()), error_code: None });
             assert_eq!((paused.status.as_str(), paused.completed_files, paused.total_files), ("idle", 80, 100));
             assert!(paused.current_file.is_none() && paused.error_code.is_none());
         }
@@ -753,7 +759,7 @@ mod tests {
 
     #[test]
     fn failed_download_keeps_filename_counts_and_only_a_safe_error_code() {
-        let progress = Progress { match_id: None, status: "syncing".into(), completed_files: 7, total_files: 223,
+        let progress = Progress { match_id: None, downloaded: false, status: "syncing".into(), completed_files: 7, total_files: 223,
             current_file: Some("models/16competitive/knife/aaaaaaaaaaaaaaaa/v.mdl".into()), error_code: None };
         let failed = failed_progress(progress.clone(), "Permission denied (os error 13)");
         assert_eq!(failed.status, "error");
