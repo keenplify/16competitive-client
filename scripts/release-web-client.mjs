@@ -11,7 +11,7 @@ import { join } from 'node:path'
 // the links of the batches that are running. The old /root/16competitive
 // checkout is not part of this.
 const cacheRoot = '/root/.cache/16competitive'
-const allowedHosts = new Set(['sg', 'na', 'ws', 'sa'])
+const allowedHosts = new Set(['sg', 'na', 'ws'])
 const liveDirPattern = /^\/root\/\.cache\/16competitive\/batch-[0-9a-f]+\/(?:source|ph-source)$/
 const tagPattern = /^v\d{4}\.\d{4}\.\d+$/
 
@@ -28,17 +28,14 @@ export function releaseWebHosts() {
   const hosts = process.env.RELEASE_WEB_HOSTS?.split(',').map((host) => host.trim()) ?? [
     'sg',
     'na',
-    'ws',
-    'sa'
+    'ws'
   ]
   if (
     !hosts.length ||
     hosts.some((host) => !allowedHosts.has(host)) ||
     new Set(hosts).size !== hosts.length
   ) {
-    throw new Error(
-      'RELEASE_WEB_HOSTS must list each desired host once, using only sg, na, ws, or sa.'
-    )
+    throw new Error('RELEASE_WEB_HOSTS must list each desired host once, using only sg, na, or ws.')
   }
   return hosts
 }

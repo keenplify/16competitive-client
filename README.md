@@ -30,7 +30,7 @@ platform and may change during the alpha.
 - **Operations and rewards:** follow active operations, including First Wave,
   and claim rewards as you progress.
 - **Regional play:** select available servers in North America, Europe East,
-  Southeast Asia, and South America.
+  and Southeast Asia.
 - **Desktop integration:** game installation selection, automatic launching,
   launcher updates, and Discord Rich Presence.
 

@@ -237,11 +237,7 @@ test('failed latency probes recover through regional HTTPS before SEA', async ()
 
 test('SEA fallback requires two failed rounds for every bundled region', async () => {
   const requests = []
-  const origins = [
-    'https://euw.16competitive.papamo.dev',
-    'https://na.16competitive.papamo.dev',
-    'https://sa.16competitive.papamo.dev'
-  ]
+  const origins = ['https://euw.16competitive.papamo.dev', 'https://na.16competitive.papamo.dev']
   const regions = await loadRegionsModule({ serviceFails: origins, requests })
   assert.equal(await regions.resolvePreferredMatchmakingApiUrl(), 'https://bootstrap.example')
   for (const origin of origins)

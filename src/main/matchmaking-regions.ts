@@ -21,8 +21,7 @@ const MAX_PREFERRED_LATENCY_MS = 300
 const RECENT_UDP_PING_MAX_AGE_MS = 15 * 60_000
 const FALLBACK_NODE_DISCOVERY_ORIGINS = [
   'https://euw.16competitive.papamo.dev',
-  'https://na.16competitive.papamo.dev',
-  'https://sa.16competitive.papamo.dev'
+  'https://na.16competitive.papamo.dev'
 ] as const
 
 const preferencesPath = (): string => join(app.getPath('userData'), 'matchmaking-preferences.json')

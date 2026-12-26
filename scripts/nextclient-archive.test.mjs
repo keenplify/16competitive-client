@@ -66,7 +66,7 @@ const noop = () => {}
 
 test('skips unavailable archives and retries a truncated transfer on another healthy region', async (t) => {
   const selected = 'https://na.16competitive.papamo.dev'
-  const other = 'https://sa.16competitive.papamo.dev'
+  const other = 'https://euw.16competitive.papamo.dev'
   const attempts = []
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     const { origin, pathname } = new URL(url)

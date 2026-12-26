@@ -2,7 +2,6 @@ const mirrorOrigins = [
   'https://16competitive.papamo.dev',
   'https://euw.16competitive.papamo.dev',
   'https://na.16competitive.papamo.dev',
-  'https://sa.16competitive.papamo.dev',
   'https://16competitive.olaguergeyming.com:2280'
 ] as const
 
