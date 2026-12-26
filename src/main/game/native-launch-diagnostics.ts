@@ -3,6 +3,52 @@ import { lstat, open } from 'node:fs/promises'
 import { join } from 'node:path'
 import { projectMatchDiagnostics } from '../../shared/matchmaking-diagnostics'
 
+export async function joinTokenTraceReport(
+  directory: string,
+  owner: string | null,
+  matchId?: string,
+  now = Date.now()
+): Promise<string> {
+  if (!owner) return ''
+  const path = join(directory, 'last-join-token-trace.json')
+  let file: Awaited<ReturnType<typeof open>> | undefined
+  try {
+    const meta = await lstat(path)
+    if (!meta.isFile() || meta.isSymbolicLink() || meta.size > 1024) return ''
+    file = await open(path, 'r')
+    const bytes = Buffer.alloc(1025)
+    const { bytesRead } = await file.read(bytes, 0, bytes.length, 0)
+    if (bytesRead > 1024) return ''
+    const data = JSON.parse(bytes.subarray(0, bytesRead).toString('utf8'))
+    const fingerprint = (value: unknown): value is string =>
+      typeof value === 'string' && /^[0-9a-f]{12}$/.test(value)
+    if (
+      data?.ownerHash !== createHash('sha256').update(owner).digest('hex') ||
+      !Number.isSafeInteger(data.at) ||
+      data.at > now ||
+      now - data.at > 6 * 60 * 60_000 ||
+      typeof data.matchId !== 'string' ||
+      !/^[a-f0-9-]{36}$/i.test(data.matchId) ||
+      (matchId !== undefined && data.matchId !== matchId) ||
+      !fingerprint(data.prepared)
+    )
+      return ''
+    const initial = data.readback?.initial
+    const verified = data.readback?.verified
+    return `[Join token trace]\n${JSON.stringify({
+      at: data.at,
+      matchId: data.matchId,
+      prepared: data.prepared,
+      initial: initial === 'none' || fingerprint(initial) ? initial : undefined,
+      verified: verified === data.prepared ? verified : undefined
+    })}`
+  } catch {
+    return ''
+  } finally {
+    await file?.close()
+  }
+}
+
 /** Rust browser sessions run outside Electron's in-memory diagnostic capture. */
 export async function nativeLaunchReport(
   directory: string,

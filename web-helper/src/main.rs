@@ -1410,6 +1410,9 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
             cs13_video::prepare(&exe, preferences.current_display_resolution.width, preferences.current_display_resolution.height);
         }
         game_startup.recheck().map_err(|e| desktop_session::preparation_error(&e, "GAME_STARTUP_FAILED"))?;
+        if connection.game() == "cs16" {
+            launch_diagnostics::record_join_prepared(connection);
+        }
         if let Ok(directory) = user_config_dir() {
             if let Err(error) = launch_diagnostics::record_console(&directory, connection, &root, &mod_dir) {
                 eprintln!("Could not mark game console for issue reports: {error}");
@@ -1531,6 +1534,9 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     let bridge_cleanup = startup_bridge.restore().map_err(|_| "STARTUP_CONFIG_FAILED");
     let native_cleanup = if let Some((_, mut session)) = native {
         session.stop();
+        if connection.game() == "cs16" {
+            launch_diagnostics::record_game_join_readback(&session.directory, connection);
+        }
         #[cfg(windows)]
         let _installation = windows_install; // DLLs persist; only session state is removed.
         session.cleanup()

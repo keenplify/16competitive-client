@@ -17,7 +17,7 @@ await build({
   platform: 'node',
   logLevel: 'silent'
 })
-const { nativeLaunchReport } = await import(pathToFileURL(output))
+const { joinTokenTraceReport, nativeLaunchReport } = await import(pathToFileURL(output))
 const file = join(root, 'native-launch-failure.json')
 const owner = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const match = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -74,4 +74,44 @@ test('modified, oversized and linked diagnostic files cannot expose arbitrary lo
     await symlink(target, file)
     assert.ok((await nativeLaunchReport(root, owner, undefined, now)).includes('Unavailable'))
   }
+})
+test('the join token trace reports fingerprints only for the same account and match', async () => {
+  const trace = join(root, 'last-join-token-trace.json')
+  const prepared = '0123456789ab'
+  const data = {
+    ownerHash: fixture.ownerHash,
+    at: now,
+    matchId: match,
+    prepared,
+    readback: { initial: 'none', verified: prepared },
+    token: 'secret-token'
+  }
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+  const read = async (value, args = [root, owner, match, now]) => {
+    await writeFile(trace, typeof value === 'string' ? value : JSON.stringify(value))
+    return joinTokenTraceReport(...args)
+  }
+  const report = await read(data)
+  assert.deepEqual(JSON.parse(report.split('\n')[1]), {
+    at: now,
+    matchId: match,
+    prepared,
+    initial: 'none',
+    verified: prepared
+  })
+  for (const args of [
+    [root, null, match, now],
+    [root, 'another-account', match, now],
+    [root, owner, owner, now],
+    [root, owner, match, now + 6 * 60 * 60_000 + 1]
+  ])
+    assert.equal(await read(data, args), '')
+  // A raw value in the file never reaches the report.
+  assert.equal(await read({ ...data, prepared: 'secret-token' }), '')
+  assert.equal(await read('x'.repeat(1025)), '')
+  const altered = await read({
+    ...data,
+    readback: { initial: 'secret-token', verified: 'secret-token' }
+  })
+  assert.ok(altered.includes(prepared) && !altered.includes('secret-token'))
 })

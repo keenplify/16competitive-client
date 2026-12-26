@@ -47,6 +47,7 @@ await build({
    export const collectHelperConsoleLogs=async()=>'';
    export const musicDeliveryReport=async()=>'';
    export const nativeLaunchReport=async()=> '[Native helper launch failure] GAME_SPAWN_FAILED osError=740';
+   export const joinTokenTraceReport=async()=>'[Join token trace] prepared=0123456789ab';
    export const matchmakingDiagnostics={
     setOwner:owner=>globalThis.reportOwner=owner,
     report:()=>JSON.stringify({snapshot:{matchId:null},timeline:[]}),

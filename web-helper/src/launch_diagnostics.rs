@@ -20,6 +20,58 @@ pub fn set_install_root(root: &Path) { INSTALL_ROOT.with(|slot| *slot.borrow_mut
 pub fn set_executable(name: Option<&str>) {
     EXECUTABLE.with(|slot| *slot.borrow_mut() = name.filter(|name| matches!(*name, "hl.exe" | "cstrike.exe" | "hl_linux")).map(str::to_owned));
 }
+
+pub fn record_join_prepared(connection: &Connection) {
+    let digest = format!("{:x}", Sha256::digest(connection.join_token.as_bytes()));
+    crate::network_log::record("join_token_prepared", json!({
+        "matchId": connection.match_id, "fingerprint": &digest[..12],
+    }));
+    record_join_trace(connection, serde_json::Map::new());
+}
+
+fn record_join_trace(connection: &Connection, readback: serde_json::Map<String, Value>) {
+    let Some(owner) = OWNER.with(|slot| slot.borrow().clone()) else { return };
+    let Ok(directory) = crate::user_config_dir() else { return };
+    let Ok(at) = SystemTime::now().duration_since(UNIX_EPOCH) else { return };
+    let digest = format!("{:x}", Sha256::digest(connection.join_token.as_bytes()));
+    let value = json!({
+        "ownerHash": owner, "at": at.as_millis(), "matchId": connection.match_id,
+        "prepared": &digest[..12], "readback": readback,
+    });
+    let _ = crate::native_session::owned_write(
+        &directory.join("last-join-token-trace.json"), value.to_string().as_bytes()
+    );
+}
+
+fn read_game_fingerprints(directory: &Path) -> serde_json::Map<String, Value> {
+    use std::io::Read;
+    let mut fingerprints = serde_json::Map::new();
+    for (stage, filename) in [
+        ("initial", "join-token-initial.fp"),
+        ("verified", "join-token-verified.fp"),
+    ] {
+        let path = directory.join(filename);
+        if !fs::symlink_metadata(&path).is_ok_and(|meta| meta.is_file() && meta.len() <= 12) {
+            continue;
+        }
+        let mut value = String::new();
+        if fs::File::open(path).and_then(|file| file.take(13).read_to_string(&mut value)).is_ok()
+            && (value == "none" || (value.len() == 12 && value.bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))))
+        {
+            fingerprints.insert(stage.into(), json!(value));
+        }
+    }
+    fingerprints
+}
+
+pub fn record_game_join_readback(directory: &Path, connection: &Connection) {
+    let fingerprints = read_game_fingerprints(directory);
+    crate::network_log::record("join_token_game_readback", json!({
+        "matchId": connection.match_id, "fingerprints": fingerprints,
+    }));
+    record_join_trace(connection, fingerprints);
+}
 /// Only remember fixed console locations and their pre-launch lengths.
 pub fn record_console(directory: &Path, connection: &Connection, root: &Path, game_mod: &str) -> Result<(), String> {
     let Some(owner) = OWNER.with(|slot| slot.borrow().clone()) else { return Ok(()); };
@@ -54,6 +106,20 @@ pub fn record(directory: &Path, connection: &Connection, failure: &Value) -> Res
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn game_readback_accepts_fingerprints_only() {
+        let dir = std::env::temp_dir().join(format!("16c-join-readback-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        assert!(read_game_fingerprints(&dir).is_empty());
+        fs::write(dir.join("join-token-initial.fp"), "none").unwrap();
+        fs::write(dir.join("join-token-verified.fp"), "0123456789ab").unwrap();
+        assert_eq!(Value::Object(read_game_fingerprints(&dir)), json!({"initial":"none","verified":"0123456789ab"}));
+        for invalid in ["secret-token", "0123456789AB", "0123456789abc", ""] {
+            fs::write(dir.join("join-token-verified.fp"), invalid).unwrap();
+            assert!(!read_game_fingerprints(&dir).contains_key("verified"));
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[test]
     fn web_failure_is_scoped_and_contains_no_connection_secrets() {
         let dir = std::env::temp_dir().join(format!("16c-web-diagnostics-{}", uuid::Uuid::new_v4()));

@@ -16,7 +16,7 @@ import { readMatchLaunchDiagnostics } from './game/match-launch-diagnostics'
 import { postDiagnosticReport } from './diagnostic-report-request'
 import { matchmakingDiagnostics } from './matchmaking-diagnostics'
 import { musicDeliveryReport } from './game/music-diagnostics'
-import { nativeLaunchReport } from './game/native-launch-diagnostics'
+import { joinTokenTraceReport, nativeLaunchReport } from './game/native-launch-diagnostics'
 import {
   prepareCompatibilityFiles,
   getCompatibilityFiles,
@@ -160,7 +160,8 @@ export async function collectDiagnosticIssueLogs(
       : join(app.getPath('appData'), '16competitive')
   const music = await musicDeliveryReport(musicDirectory, matchId)
   const nativeLaunch = await nativeLaunchReport(musicDirectory, getSessionPlayerId(), matchId)
-  return `${redactReportLogs(environment)}\n\n${gameLogs}\n\n${nativeLaunch}\n\n${matchmaking}\n\n${launchHistory}\n\n${performance}\n\n${music}\n\n${launchContext}\n\n${launcherLogs}`.slice(
+  const joinTrace = await joinTokenTraceReport(musicDirectory, getSessionPlayerId(), matchId)
+  return `${redactReportLogs(environment)}\n\n${gameLogs}\n\n${nativeLaunch}\n\n${joinTrace}\n\n${matchmaking}\n\n${launchHistory}\n\n${performance}\n\n${music}\n\n${launchContext}\n\n${launcherLogs}`.slice(
     0,
     500_000
   )

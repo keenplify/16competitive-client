@@ -398,6 +398,7 @@ export interface SkinAssetSyncProgress {
   totalFiles: number
   currentFile?: string
   message?: string
+  downloaded?: boolean
 }
 
 interface CatalogAsset {
