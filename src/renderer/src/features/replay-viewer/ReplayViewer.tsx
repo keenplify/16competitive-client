@@ -22,6 +22,7 @@ import { twMerge } from 'tailwind-merge'
 import { Button } from '../../components/ui/Button'
 import { ModalDialog } from '../../components/ui/ModalDialog'
 import { useLanguageStore, useTranslation } from '../i18n/i18n'
+import { launcherAudio } from '../audio/audio.manager'
 import { useMatchDemoStore } from '../profile/match-demo.store'
 import { useAdminDemosStore } from '../admin-demos/admin-demos.store'
 import { IssueReportForm } from '../issue-report/IssueReportForm'
@@ -172,6 +173,11 @@ export function ReplayViewer(): JSX.Element | null {
   const frame = useRef<HTMLDivElement>(null)
   const picture = useRef<HTMLDivElement>(null)
   const [fullscreen, setFullscreen] = useState(false)
+
+  // The launcher's music stays silent while a replay or live match is open,
+  // also in the corner window; the player's music volume is left as it was.
+  const isOpen = state.status !== 'closed'
+  useEffect(() => (isOpen ? launcherAudio.muteBgmForPreview() : undefined), [isOpen])
 
   // Mount the reel's canvas and timeline whenever a new reel is ready.
   useEffect(() => {
