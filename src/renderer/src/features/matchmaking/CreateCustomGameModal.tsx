@@ -34,6 +34,7 @@ import { useTranslation } from '../i18n/i18n'
 import { LockKeyhole } from 'lucide-react'
 
 interface CreateCustomGameModalProps {
+  onDownloadClick?: () => void
   maps: MatchmakingMap[]
   selectedNodeId: string | null
   disabled?: boolean
@@ -42,7 +43,7 @@ interface CreateCustomGameModalProps {
 const fieldClass =
   'h-11 w-full border border-white/15 bg-black/45 px-3 text-sm text-white outline-none transition focus:border-sky-400'
 
-export function CreateCustomGameModal({
+export function CreateCustomGameModal({ onDownloadClick,
   maps,
   selectedNodeId,
   disabled = false
@@ -123,6 +124,7 @@ export function CreateCustomGameModal({
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
+    if (onDownloadClick) return onDownloadClick()
     if (disabled || !modeAvailable || !mapAvailable || submitting) return
     setSubmitting(true)
     void createRoom({
@@ -340,7 +342,7 @@ export function CreateCustomGameModal({
               className="h-11 min-w-36 px-4 text-sm font-semibold tracking-normal normal-case"
               aria-busy={submitting}
               type="submit"
-              disabled={disabled || submitting || vipLocked || !modeAvailable || !mapAvailable}
+              disabled={disabled || (submitting && !onDownloadClick) || vipLocked || !modeAvailable || !mapAvailable}
             >
               <span className="absolute left-2 flex size-4 shrink-0 items-center justify-center">
                 {submitting && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}

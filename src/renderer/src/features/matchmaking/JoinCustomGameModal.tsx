@@ -13,11 +13,12 @@ import { Button } from '../../components/ui/Button'
 import { useCustomGamesStore } from './custom-games.store'
 
 interface JoinCustomGameModalProps {
+  onDownloadClick?: () => void
   room: CustomGameRoom
   onClose: () => void
 }
 
-export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps): JSX.Element {
+export function JoinCustomGameModal({ onDownloadClick, room, onClose }: JoinCustomGameModalProps): JSX.Element {
   const { t } = useTranslation()
   const nativeReady = useWebHelperPromptStore(state => state.nativeReady)
   const cs13 = room.mode.startsWith('cs13_')
@@ -30,6 +31,7 @@ export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps)
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
+    if (onDownloadClick) return onDownloadClick()
     if ((room.hasPassword && !password) || needsSetup || submitting) return
     setSubmitting(true)
     void joinRoom(room.id, password, room.hostApiUrl).then((joined) => {
@@ -97,7 +99,7 @@ export function JoinCustomGameModal({ room, onClose }: JoinCustomGameModalProps)
             {error && customRoomErrorOffersTopUp(error, t) ? (
               <TopUpNow onOpen={onClose} />
             ) : (
-              <Button type="submit" disabled={(room.hasPassword && !password) || Boolean(needsSetup) || submitting}>
+              <Button type="submit" disabled={(room.hasPassword && !password) || Boolean(needsSetup) || (submitting && !onDownloadClick)}>
                 {t('pguard.join')}
               </Button>
             )}

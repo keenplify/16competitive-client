@@ -1,4 +1,4 @@
-import { useCheckingGameFiles } from '../skins/asset-download-gate'
+import { highlightDownload, useCheckingGameFiles } from '../skins/asset-download-gate'
 import { isWebRuntime } from '../../web-runtime'
 import { PguardBadge } from './PguardBadge'
 import { TopUpNow } from '../skins/TopUpNow'
@@ -563,8 +563,8 @@ export function CustomGamesPanel({
               <div className="flex items-center gap-2">
                 <FindMatchButton
                   className="h-8 min-w-0 gap-1.5 px-3 text-xs font-semibold tracking-normal normal-case"
-                  disabled={checkingFiles || disabled || !vipResolved || vipLocked || !membershipKnown}
-                  onClick={openCreateModal}
+                  disabled={disabled || !vipResolved || vipLocked || !membershipKnown}
+                  onClick={checkingFiles ? highlightDownload : openCreateModal}
                 >
                   <Plus className="size-4" aria-hidden="true" />
                   <span className="relative z-10">{t('customGames.create')}</span>
@@ -728,8 +728,9 @@ export function CustomGamesPanel({
                         <Button
                           className="h-8 px-3 text-xs"
                           variant="secondary"
-                          disabled={checkingFiles || unavailable}
+                          disabled={unavailable}
                           onClick={() => {
+                            if (checkingFiles) return highlightDownload()
                             if (
                               candidate.hasPassword ||
                               candidate.requirePguard ||
@@ -797,10 +798,10 @@ export function CustomGamesPanel({
         <RoomSettingsModal key={room.id} room={room} maps={maps} disabled={disabled} />
       )}
       {!room && membershipKnown && createModalOpen && vipResolved && !vipLocked && (
-        <CreateCustomGameModal maps={maps} selectedNodeId={selectedNodeId} disabled={disabled} />
+        <CreateCustomGameModal onDownloadClick={checkingFiles ? highlightDownload : undefined} maps={maps} selectedNodeId={selectedNodeId} disabled={disabled} />
       )}
       {passwordRoom && (
-        <JoinCustomGameModal room={passwordRoom} onClose={() => setPasswordRoom(null)} />
+        <JoinCustomGameModal onDownloadClick={checkingFiles ? highlightDownload : undefined} room={passwordRoom} onClose={() => setPasswordRoom(null)} />
       )}
     </section>
   )

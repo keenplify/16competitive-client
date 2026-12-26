@@ -8,13 +8,45 @@ import { useTranslation } from '../i18n/i18n'
 export const useCheckingGameFiles = create<boolean>(() => false)
 export const checkingGameFiles = (): boolean => useCheckingGameFiles.getState()
 
+let current: ReturnType<typeof downloadNotice> | undefined
+
+// Reuse the live toast, including when a background download becomes a join check.
+export function highlightDownload(): void {
+  if (typeof document === 'undefined') return
+  const panel = document.getElementById('game-file-progress')
+  if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  panel.getAnimations().forEach((animation) => animation.cancel())
+  panel.animate(
+    [{ backgroundColor: 'rgba(103,232,249,.24)' }, { backgroundColor: 'transparent' }],
+    { duration: 550 }
+  )
+}
+
+export function showResourceProgress(
+  progress: SkinAssetSyncProgress,
+  retryLaunch?: () => void
+): void {
+  if (checkingGameFiles()) return
+  if (progress.status === 'syncing' || progress.status === 'error') {
+    current ??= downloadNotice()
+    current.update(progress, retryLaunch)
+  } else {
+    current?.close()
+  }
+}
+
 function downloadNotice(): {
-  update: (progress: SkinAssetSyncProgress) => void
+  update: (progress: SkinAssetSyncProgress, retryLaunch?: () => void) => void
+  beginCheck: () => void
   close: () => void
   retry: () => Promise<boolean>
   cancelled: Promise<false>
 } {
-  const useStatus = create<{ progress?: SkinAssetSyncProgress; failed: boolean }>(() => ({
+  const useStatus = create<{
+    progress?: SkinAssetSyncProgress
+    failed: boolean
+    retryLaunch?: () => void
+  }>(() => ({
     failed: false
   }))
   let answer: ((retry: boolean) => void) | undefined
@@ -23,13 +55,18 @@ function downloadNotice(): {
     cancel = () => resolve(false)
   })
   function Notice(): React.JSX.Element {
-    const { progress, failed } = useStatus()
+    const { progress, failed, retryLaunch } = useStatus()
+    const blocking = useCheckingGameFiles()
     const { t } = useTranslation()
     const count = progress?.completedFiles ?? 0
     const total = progress?.totalFiles ?? 0
     const percent = total ? Math.floor((count * 100) / total) : 0
     return (
-      <div className="w-full min-w-0 text-sm" role="status">
+      <div
+        id="game-file-progress"
+        className="w-full min-w-0 border-l-2 border-cyan-300 px-3 py-1 text-sm"
+        role="status"
+      >
         <strong>
           {failed
             ? 'Game files aren’t ready'
@@ -39,7 +76,7 @@ function downloadNotice(): {
         </strong>
         <progress
           aria-label="Game files"
-          className="my-2 block h-2 w-full accent-emerald-400"
+          className="my-2 block h-1.5 w-full appearance-none accent-cyan-300 [&::-webkit-progress-bar]:bg-neutral-700 [&::-webkit-progress-value]:bg-cyan-300 [&::-webkit-progress-value]:transition-[width]"
           max={total || 1}
           value={total ? count : undefined}
         />
@@ -48,29 +85,45 @@ function downloadNotice(): {
             {t('assets.sync.files', { completed: count, total })}
           </div>
         )}
+        {progress?.currentFile && (
+          <p
+            className="mt-1 truncate font-mono text-[11px] text-neutral-400"
+            title={progress.currentFile}
+          >
+            {progress.currentFile}
+          </p>
+        )}
         {failed && (
           <p className="mt-1 text-xs">
             {progress?.errorCode === 'ASSET_STORAGE_FAILED'
               ? t('match.assets.storageDenied')
               : progress?.errorCode === 'ASSET_AUTH_FAILED'
                 ? t('assets.sync.authFailed')
-                : 'Check your connection and make sure the Helper is running.'}
+                : progress?.errorCode === 'ASSET_NETWORK_FAILED'
+                  ? t('assets.sync.networkFailed')
+                  : (progress?.message ?? t('assets.sync.serviceFailed'))}
           </p>
         )}
-        <div className="mt-2 flex gap-4">
-          {failed && (
+        {(blocking || failed) && (
+          <div className="mt-2 flex gap-4">
+            {failed && (blocking || retryLaunch) && (
+              <button
+                type="button"
+                className="font-semibold underline"
+                onClick={() => (blocking ? answer?.(true) : retryLaunch?.())}
+              >
+                {t('webHelper.retry')}
+              </button>
+            )}
             <button
               type="button"
-              className="font-semibold underline"
-              onClick={() => answer?.(true)}
+              className="underline"
+              onClick={() => (blocking ? cancel() : current?.close())}
             >
-              {t('webHelper.retry')}
+              {blocking ? t('customRoom.cancel') : 'Dismiss'}
             </button>
-          )}
-          <button type="button" className="underline" onClick={cancel}>
-            {t('customRoom.cancel')}
-          </button>
-        </div>
+          </div>
+        )}
       </div>
     )
   }
@@ -80,12 +133,28 @@ function downloadNotice(): {
     closeButton: false,
     draggable: false,
     hideProgressBar: true,
-    onClose: cancel
+    onClose: () => {
+      if (current === notice) current = undefined
+      cancel()
+    }
   })
-  return {
+  const notice = {
     cancelled,
-    close: () => toast.dismiss(id),
-    update: (progress) => useStatus.setState({ progress }),
+    close: () => {
+      if (current !== notice) return
+      current = undefined
+      toast.dismiss(id)
+    },
+    beginCheck: () => {
+      if (useStatus.getState().failed)
+        useStatus.setState({ progress: undefined, failed: false, retryLaunch: undefined })
+    },
+    update: (progress: SkinAssetSyncProgress, retryLaunch?: () => void) =>
+      useStatus.setState({
+        progress,
+        retryLaunch,
+        failed: !checkingGameFiles() && progress.status === 'error'
+      }),
     retry: () =>
       new Promise<boolean>((resolve) => {
         answer = resolve
@@ -95,12 +164,16 @@ function downloadNotice(): {
         return retry
       })
   }
+  return notice
 }
 
 // A completed check belongs to this action, installation and account only.
 // Never unlock from a cached 'ready' event or a different game's background sync.
 export async function waitForGameFiles(mode: string): Promise<boolean> {
-  if (checkingGameFiles()) return false
+  if (checkingGameFiles()) {
+    highlightDownload()
+    return false
+  }
   const api = window.api.gameSettings
   // Steam-only web play has no local file bridge. CS 1.3 always needs one.
   const game = gameForMode(mode)
@@ -109,7 +182,8 @@ export async function waitForGameFiles(mode: string): Promise<boolean> {
   const player = owner()
   if (!player) return false
   useCheckingGameFiles.setState(true)
-  const notice = downloadNotice()
+  const notice = (current ??= downloadNotice())
+  notice.beginCheck()
   const unsubscribe = api.onAssetSyncProgress(notice.update)
   try {
     while (owner() === player) {

@@ -26,9 +26,11 @@ function harness() {
   const checks = []
   const api = {}
   let view, listener
+  let toastCount = 0
   const player = { id: 'one' }
   const toast = Object.assign(
     (element) => {
+      toastCount++
       view = element.type
       return 1
     },
@@ -80,6 +82,7 @@ function harness() {
   }
   return {
     ...api,
+    toastCount: () => toastCount,
     checks,
     player,
     find,
@@ -127,5 +130,21 @@ test('cancel and account switches never continue the pending join', async () => 
   h.player.id = 'two'
   h.checks[1].resolve()
   assert.equal(await second, false)
+  assert.ok(h.closed())
+})
+
+test('background resource downloads and repeated lobby clicks use a single live toast', async () => {
+  const h = harness()
+  h.showResourceProgress({ status: 'syncing', completedFiles: 1, totalFiles: 9 })
+  h.showResourceProgress({ status: 'syncing', completedFiles: 3, totalFiles: 9 })
+  const join = h.waitForGameFiles('unrated')
+  assert.equal(h.find('progress').value, 3)
+  for (let i = 0; i < 5; i++) assert.equal(await h.waitForGameFiles('unrated'), false)
+  h.progress({ status: 'syncing', completedFiles: 7, totalFiles: 9 })
+  assert.equal(h.find('progress').value, 7)
+  assert.equal(h.toastCount(), 1)
+  assert.equal(h.checks.length, 1)
+  h.checks[0].resolve()
+  assert.equal(await join, true)
   assert.ok(h.closed())
 })

@@ -1,7 +1,6 @@
 import { LoadoutGameSwitch } from '../skins/LoadoutGameSwitch'
 import { useLoadoutGameStore } from '../skins/loadout-game.store'
-import { useTranslation } from '../i18n/i18n'
-import { toast } from 'react-toastify'
+import { showResourceProgress } from '../skins/asset-download-gate'
 import { CheckCircle2, Download, LoaderCircle, RefreshCcw, TriangleAlert } from 'lucide-react'
 import { useEffect, useState, type JSX } from 'react'
 import type { SkinAssetSyncMode, SkinAssetSyncProgress } from '../../../../shared/game-settings'
@@ -26,7 +25,6 @@ const readableError = (error: unknown): string =>
 export function AssetDownloadSettings(): JSX.Element {
   const nativeReady = useWebHelperPromptStore((state) => state.nativeReady)
   const webRuntime = isWebRuntime() && !nativeReady
-  const { t } = useTranslation()
   const { game, available } = useLoadoutGameStore()
   const installationPath = available.includes(game)
   const queueStatus = useMatchmakingStore((state) => state.queueStatus)
@@ -82,7 +80,7 @@ export function AssetDownloadSettings(): JSX.Element {
 
   const syncAssets = async (mode: SkinAssetSyncMode): Promise<void> => {
     if (!installationPath || syncing || maintenanceLocked) return
-    const toastId = toast.loading(t('assets.sync.checking'))
+    showResourceProgress({ status: 'syncing', completedFiles: 0, totalFiles: 0 })
     setRequestedMode(mode)
     setProgress((current) => ({
       status: 'syncing',
@@ -100,20 +98,10 @@ export function AssetDownloadSettings(): JSX.Element {
       }
       if (mode === 'repair') clearCachedSkinModels()
       await window.api.gameSettings.syncAssets(mode, game)
-      toast.update(toastId, {
-        render: t('gameSetup.assetsReady'),
-        type: 'success',
-        isLoading: false,
-        autoClose: 4000
-      })
+      showResourceProgress({ status: 'ready', completedFiles: 0, totalFiles: 0 })
       if (mode === 'repair') clearCachedSkinModels()
     } catch (error) {
-      toast.update(toastId, {
-        render: readableError(error),
-        type: 'error',
-        isLoading: false,
-        autoClose: 5000
-      })
+      showResourceProgress({ status: 'error', completedFiles: 0, totalFiles: 0, message: readableError(error) })
       setProgress((current) =>
         current.status === 'error'
           ? current

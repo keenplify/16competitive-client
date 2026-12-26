@@ -1,14 +1,14 @@
 import { useMatchmakingStore } from '../matchmaking/matchmaking.store'
-import { checkingGameFiles } from './asset-download-gate'
+import { checkingGameFiles, showResourceProgress } from './asset-download-gate'
 import { IssueReportForm } from '../issue-report/IssueReportForm'
 import { useIssueReport } from '../issue-report/issue-report.store'
 import { useReplayViewerStore } from '../replay-viewer/replay-viewer.store'
-import { Clipboard, Download, LoaderCircle } from 'lucide-react'
+import { Clipboard } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useEffectiveLauncherTheme } from '../settings/use-effective-launcher-theme'
 import type { SkinAssetSyncProgress } from '../../../../shared/game-settings'
-import { isLegacyRuntimeLanguage, useLanguageStore, useTranslation } from '../i18n/i18n'
+import { isLegacyRuntimeLanguage, useLanguageStore } from '../i18n/i18n'
 import { translateRuntimePortuguese } from '../i18n/ui-translations-portuguese'
 import { translateRuntimeHindi } from '../i18n/ui-translations-hindi'
 import { translateRuntimeSea } from '../i18n/ui-translations-sea'
@@ -19,21 +19,7 @@ import reportLabels from '../../../../shared/issue-report-translations.json'
 
 type RailMode = 'expanded' | 'collapsed' | 'absent'
 
-function assetErrorKey(
-  code: string
-):
-  | 'assets.sync.authFailed'
-  | 'match.assets.storageDenied'
-  | 'assets.sync.networkFailed'
-  | 'assets.sync.serviceFailed' {
-  if (code === 'ASSET_AUTH_FAILED') return 'assets.sync.authFailed'
-  if (code === 'ASSET_STORAGE_FAILED') return 'match.assets.storageDenied'
-  if (code === 'ASSET_NETWORK_FAILED') return 'assets.sync.networkFailed'
-  return 'assets.sync.serviceFailed'
-}
-
 export function SkinAssetSyncIndicator(): React.JSX.Element | null {
-  const { t } = useTranslation()
   const theme = useEffectiveLauncherTheme()
   const language = useLanguageStore((state) => state.language)
   const page = useNavigationStore((state) => state.page)
@@ -46,7 +32,9 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
 
   useEffect(() => {
     let active = true
+    let receivedEvent = false
     const applyProgress = (nextProgress: SkinAssetSyncProgress): void => {
+      receivedEvent = true
       if (active) setProgress(checkingGameFiles() ? null : nextProgress)
     }
     const unsubscribeSettings = window.api.gameSettings.onAssetSyncProgress(applyProgress)
@@ -57,7 +45,7 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
     })
     void window.api.gameSettings
       .getAssetSyncStatus()
-      .then(applyProgress)
+      .then((initial) => { if (!receivedEvent) applyProgress(initial) })
       .catch(() => undefined)
     return () => {
       active = false
@@ -65,6 +53,18 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
       unsubscribeMatchmaking()
     }
   }, [])
+
+  useEffect(() => {
+    if (!progress) return
+    if (progress.matchId && progress.matchId !== matchId) {
+      showResourceProgress({ status: 'idle', completedFiles: 0, totalFiles: 0 })
+      return
+    }
+    showResourceProgress(progress, progress.matchId ? () => {
+      const state = useMatchmakingStore.getState()
+      if (state.match?.matchId === progress.matchId) void state.reconnectGame()
+    } : undefined)
+  }, [matchId, progress])
 
   useEffect(() => {
     const translateFriendsLabel = (source: string): string => {
@@ -106,11 +106,6 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
     }
   }, [language])
 
-  const percentage =
-    progress && progress.totalFiles > 0
-      ? Math.round((progress.completedFiles / progress.totalFiles) * 100)
-      : 0
-  const failed = progress?.status === 'error'
   const reportPosition =
     railMode === 'expanded'
       ? 'right-4 bottom-[calc(55vh+1rem)] md:right-[19rem] md:bottom-4'
@@ -154,44 +149,6 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
         <>
           {/* The replay viewer covers this corner and shows the form itself. */}
           {reportOpen && !replayOpen && <IssueReportForm />}
-          {progress && (!progress.matchId || progress.matchId === matchId) && (progress.status === 'syncing' || progress.status === 'error') && (
-            <aside
-              className={`flex w-96 max-w-[calc(100vw-2rem)] items-start gap-2 rounded-none border px-3 py-2 shadow-xl backdrop-blur ${failed ? 'border-red-300/30 bg-red-950/90 text-red-100' : 'border-cyan-300/30 bg-slate-950/90 text-cyan-100'}`}
-              role="status"
-              aria-live="polite"
-            >
-              {failed ? (
-                <Download className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              ) : (
-                <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin" aria-hidden="true" />
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex h-5 items-center justify-between gap-2">
-                  <span className="truncate">
-                    {failed
-                      ? progress.errorCode
-                        ? t(assetErrorKey(progress.errorCode))
-                        : (progress.message ?? 'Could not download skin assets.')
-                      : t('assets.sync.downloading', { percent: percentage })}
-                  </span>
-                  <span className="shrink-0 tabular-nums">
-                    {t('assets.sync.files', {
-                      completed: progress.completedFiles,
-                      total: progress.totalFiles
-                    })}
-                  </span>
-                </div>
-                {!failed && <progress aria-label="Game files" className="my-1 block h-2 w-full accent-emerald-400" max={progress.totalFiles || 1} value={progress.totalFiles ? progress.completedFiles : undefined} />}
-                <div className="h-8 text-[11px] leading-4" title={progress.currentFile}>
-                  <span className="line-clamp-2 break-all font-mono">
-                    {progress.matchId && failed ? (
-                      <button type="button" className="underline" onClick={() => void useMatchmakingStore.getState().reconnectGame()}>Retry launch</button>
-                    ) : progress.currentFile ?? (failed ? '' : t('assets.sync.checking'))}
-                  </span>
-                </div>
-              </div>
-            </aside>
-          )}
         </>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { useCheckingGameFiles } from '../skins/asset-download-gate'
+import { highlightDownload, useCheckingGameFiles } from '../skins/asset-download-gate'
 import { ffaPool, roomModeChoice } from './winter-ffa-label'
 import { customModeName } from './custom-mode-name'
 import { fundsMessage } from '../skins/funds-message'
@@ -289,6 +289,7 @@ export function PlayPage({
   }
 
   const handleFindMatch = async (): Promise<void> => {
+    if (checkingFiles) return highlightDownload()
     if (checkingForUpdates || queueStatus === 'joining') return
     if (useMatchmakingStore.getState().showReadyWarning()) return
     if (!isConnected) {
@@ -1066,7 +1067,6 @@ export function PlayPage({
                   !isLeader ||
                   isSearching ||
                   queueStatus === 'joining' ||
-                  checkingFiles ||
                   checkingForUpdates ||
                   checkingDiscord ||
                   desktopOnlyMode
