@@ -6487,3 +6487,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Regions
 
 - South America is no longer available as a launcher or website region.
+
+## v2026.1227.2 — 2026-12-26
+
+### Reliability
+
+- Improved helper connection handling after reload.
