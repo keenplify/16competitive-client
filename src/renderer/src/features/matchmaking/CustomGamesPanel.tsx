@@ -1,3 +1,4 @@
+import { useCheckingGameFiles } from '../skins/asset-download-gate'
 import { isWebRuntime } from '../../web-runtime'
 import { PguardBadge } from './PguardBadge'
 import { TopUpNow } from '../skins/TopUpNow'
@@ -177,6 +178,7 @@ export function CustomGamesPanel({
   selectedNodeId,
   disabled = false
 }: CustomGamesPanelProps): JSX.Element {
+  const checkingFiles = useCheckingGameFiles()
   const rooms = useCustomGamesStore((state) => state.rooms)
   const room = useCustomGamesStore((state) => state.currentRoom)
   const membershipKnown = useCustomGamesStore(
@@ -561,7 +563,7 @@ export function CustomGamesPanel({
               <div className="flex items-center gap-2">
                 <FindMatchButton
                   className="h-8 min-w-0 gap-1.5 px-3 text-xs font-semibold tracking-normal normal-case"
-                  disabled={disabled || !vipResolved || vipLocked || !membershipKnown}
+                  disabled={checkingFiles || disabled || !vipResolved || vipLocked || !membershipKnown}
                   onClick={openCreateModal}
                 >
                   <Plus className="size-4" aria-hidden="true" />
@@ -726,7 +728,7 @@ export function CustomGamesPanel({
                         <Button
                           className="h-8 px-3 text-xs"
                           variant="secondary"
-                          disabled={unavailable}
+                          disabled={checkingFiles || unavailable}
                           onClick={() => {
                             if (
                               candidate.hasPassword ||

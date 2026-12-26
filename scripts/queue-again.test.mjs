@@ -69,6 +69,7 @@ test('ranked bot admission keeps the queue until a separate ranked invitation ar
 })
 
 async function harness({
+  checkFiles = async () => true,
   party = null,
   fail = false,
   settings,
@@ -162,6 +163,7 @@ async function harness({
             ? 'OFFLINE_EXPIRED'
             : null
     },
+    '../skins/asset-download-gate': { waitForGameFiles: checkFiles },
     './web-helper-required.store': {
       ensureRequiredWebHelper: async () => true,
       webHelperRequiredByCommunity: () => false,
@@ -749,3 +751,18 @@ test('repeated Find a Game clicks send one queue request and allow a later retry
   await retry
   assert.equal(h.requests.length, 2)
 })
+
+for (const ready of [false, true]) {
+  test('matchmaking waits for game files, ready=' + ready, async () => {
+    const gate = Promise.withResolvers()
+    const modes = []
+    const h = await harness({ checkFiles: (mode) => { modes.push(mode); return gate.promise } })
+    const request = h.store.getState().joinQueue()
+    await new Promise((resolve) => setImmediate(resolve))
+    assert.deepEqual(modes, [h.store.getState().selectedMode])
+    assert.equal(h.requests.length, 0)
+    gate.resolve(ready)
+    await request
+    assert.equal(h.requests.length, Number(ready))
+  })
+}

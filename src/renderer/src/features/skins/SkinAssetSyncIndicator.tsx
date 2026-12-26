@@ -1,3 +1,5 @@
+import { useMatchmakingStore } from '../matchmaking/matchmaking.store'
+import { checkingGameFiles } from './asset-download-gate'
 import { IssueReportForm } from '../issue-report/IssueReportForm'
 import { useIssueReport } from '../issue-report/issue-report.store'
 import { useReplayViewerStore } from '../replay-viewer/replay-viewer.store'
@@ -37,6 +39,7 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
   const page = useNavigationStore((state) => state.page)
   const playView = useCustomGamesStore((state) => state.playView)
   const [progress, setProgress] = useState<SkinAssetSyncProgress | null>(null)
+  const matchId = useMatchmakingStore((state) => state.match?.matchId)
   const reportOpen = useIssueReport((s) => s.open)
   const replayOpen = useReplayViewerStore((s) => s.status !== 'closed')
   const [railMode, setRailMode] = useState<RailMode>('absent')
@@ -44,7 +47,7 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
   useEffect(() => {
     let active = true
     const applyProgress = (nextProgress: SkinAssetSyncProgress): void => {
-      if (active) setProgress(nextProgress)
+      if (active) setProgress(checkingGameFiles() ? null : nextProgress)
     }
     const unsubscribeSettings = window.api.gameSettings.onAssetSyncProgress(applyProgress)
     const unsubscribeMatchmaking = window.api.matchmaking.onEvent((event) => {
@@ -151,7 +154,7 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
         <>
           {/* The replay viewer covers this corner and shows the form itself. */}
           {reportOpen && !replayOpen && <IssueReportForm />}
-          {progress && (progress.status === 'syncing' || progress.status === 'error') && (
+          {progress && (!progress.matchId || progress.matchId === matchId) && (progress.status === 'syncing' || progress.status === 'error') && (
             <aside
               className={`flex w-96 max-w-[calc(100vw-2rem)] items-start gap-2 rounded-none border px-3 py-2 shadow-xl backdrop-blur ${failed ? 'border-red-300/30 bg-red-950/90 text-red-100' : 'border-cyan-300/30 bg-slate-950/90 text-cyan-100'}`}
               role="status"
@@ -178,9 +181,12 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
                     })}
                   </span>
                 </div>
+                {!failed && <progress aria-label="Game files" className="my-1 block h-2 w-full accent-emerald-400" max={progress.totalFiles || 1} value={progress.totalFiles ? progress.completedFiles : undefined} />}
                 <div className="h-8 text-[11px] leading-4" title={progress.currentFile}>
                   <span className="line-clamp-2 break-all font-mono">
-                    {progress.currentFile ?? (failed ? '' : t('assets.sync.checking'))}
+                    {progress.matchId && failed ? (
+                      <button type="button" className="underline" onClick={() => void useMatchmakingStore.getState().reconnectGame()}>Retry launch</button>
+                    ) : progress.currentFile ?? (failed ? '' : t('assets.sync.checking'))}
                   </span>
                 </div>
               </div>

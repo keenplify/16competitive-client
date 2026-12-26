@@ -40,6 +40,8 @@ pub fn busy() -> bool {
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Progress {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub match_id: Option<String>,
     pub status: String,
     pub completed_files: usize,
     pub total_files: usize,
@@ -440,6 +442,7 @@ pub fn status() -> Progress {
         serde_json::from_slice(&fs::read(path).ok()?).ok()
     };
     read().unwrap_or(Progress {
+        match_id: None,
         status: "idle".into(),
         completed_files: 0,
         total_files: 0,
@@ -451,6 +454,9 @@ pub(crate) fn api(origin: &str, token: &str) -> Result<ureq::Agent, String> {
     api_with_timeout(origin, token, Duration::from_secs(90))
 }
 pub(crate) fn api_with_timeout(origin: &str, token: &str, timeout: Duration) -> Result<ureq::Agent, String> {
+    Ok(asset_agent(origin, token)?.timeout(timeout).build())
+}
+fn asset_agent(origin: &str, token: &str) -> Result<ureq::AgentBuilder, String> {
     if competitive16_web_helper::allowed_api_origin(origin, cfg!(debug_assertions)).as_deref()
         != Some(origin)
         || token.len() > 8192
@@ -459,10 +465,7 @@ pub(crate) fn api_with_timeout(origin: &str, token: &str, timeout: Duration) -> 
     {
         return Err("Invalid asset session".into());
     }
-    Ok(crate::tls::agent_builder()
-        .redirects(0)
-        .timeout(timeout)
-        .build())
+    Ok(crate::tls::agent_builder().redirects(0))
 }
 pub(crate) fn request(agent: &ureq::Agent, url: &str, token: &str, max: u64) -> Result<Vec<u8>, String> {
     let reply = agent
@@ -479,11 +482,17 @@ pub(crate) fn request(agent: &ureq::Agent, url: &str, token: &str, max: u64) -> 
             ureq::Error::Transport(_) => "ASSET_NETWORK_FAILED",
         })?;
     let mut bytes = Vec::new();
-    reply
-        .into_reader()
-        .take(max + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|_| "ASSET_NETWORK_FAILED")?;
+    let mut input = reply.into_reader().take(max + 1);
+    let started = std::time::Instant::now();
+    let mut chunk = [0u8; 32 * 1024];
+    loop {
+        let n = input.read(&mut chunk).map_err(|_| "ASSET_NETWORK_FAILED")?;
+        if n == 0 { break; }
+        if started.elapsed() > Duration::from_secs(90) {
+            return Err("ASSET_NETWORK_FAILED".into());
+        }
+        bytes.extend_from_slice(&chunk[..n]);
+    }
     if bytes.len() as u64 > max {
         return Err("Managed asset exceeds its size limit".into());
     }
@@ -531,7 +540,13 @@ fn download_verified(agent: &ureq::Agent, url: &str, token: &str, asset: &Asset,
 }
 
 fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_destination: bool) -> Result<(), String> {
-    let agent = api(origin, token)?;
+    // A total ureq timeout overrides the socket idle timeout. Give slow, active
+    // transfers their full budget, but retry a silent connection much sooner.
+    let agent = asset_agent(origin, token)?
+        .timeout_connect(Duration::from_secs(8))
+        .timeout_read(Duration::from_secs(12))
+        .timeout_write(Duration::from_secs(12))
+        .build();
     let config = user_config_dir()?;
     fs::create_dir_all(&config).map_err(|e| e.to_string())?;
     let lock = OpenOptions::new()
@@ -542,6 +557,7 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
         .map_err(|e| e.to_string())?;
     fs2::FileExt::lock_exclusive(&lock).map_err(|e| e.to_string())?;
     write_progress(&Progress {
+        match_id: match_id.map(str::to_owned),
         status: "syncing".into(),
         completed_files: 0,
         total_files: 0,
@@ -583,6 +599,7 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
             if match_id.is_some() { crate::desktop_session::report_progress("assets", index, total); }
             let expected = hash_for(asset, match_id.is_none())?;
             write_progress(&Progress {
+                match_id: match_id.map(str::to_owned),
                 status: "syncing".into(), completed_files: index, total_files: total,
                 current_file: Some(asset.path.clone()), error_code: None,
             });
@@ -641,6 +658,7 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
                 }
             }
             write_progress(&Progress {
+                match_id: match_id.map(str::to_owned),
                 status: "syncing".into(),
                 completed_files: index + 1,
                 total_files: total,
@@ -649,6 +667,7 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
             });
         }
         write_progress(&Progress {
+            match_id: match_id.map(str::to_owned),
             status: if final_destination { "ready" } else { "syncing" }.into(),
             completed_files: total,
             total_files: total,
@@ -694,6 +713,7 @@ pub fn start_catalog(origin: String, token: String, _repair: bool, game: Option<
         return Err("An asset download is already running. Wait for it to finish, then retry.".into());
     }
     write_progress(&Progress {
+        match_id: None,
         status: "syncing".into(),
         completed_files: 0,
         total_files: 0,
@@ -724,7 +744,7 @@ mod tests {
             let _pending = MatchPending::begin();
             assert!(catalog_must_yield(None));
             assert!(!catalog_must_yield(Some("match")));
-            let paused = paused_progress(Progress { status: "syncing".into(), completed_files: 80, total_files: 100, current_file: Some("a.mdl".into()), error_code: None });
+            let paused = paused_progress(Progress { match_id: None, status: "syncing".into(), completed_files: 80, total_files: 100, current_file: Some("a.mdl".into()), error_code: None });
             assert_eq!((paused.status.as_str(), paused.completed_files, paused.total_files), ("idle", 80, 100));
             assert!(paused.current_file.is_none() && paused.error_code.is_none());
         }
@@ -733,7 +753,7 @@ mod tests {
 
     #[test]
     fn failed_download_keeps_filename_counts_and_only_a_safe_error_code() {
-        let progress = Progress { status: "syncing".into(), completed_files: 7, total_files: 223,
+        let progress = Progress { match_id: None, status: "syncing".into(), completed_files: 7, total_files: 223,
             current_file: Some("models/16competitive/knife/aaaaaaaaaaaaaaaa/v.mdl".into()), error_code: None };
         let failed = failed_progress(progress.clone(), "Permission denied (os error 13)");
         assert_eq!(failed.status, "error");
@@ -744,6 +764,34 @@ mod tests {
         let failed = failed_progress(progress, "ASSET_AUTH_FAILED");
         assert_eq!(failed.error_code.as_deref(), Some("ASSET_AUTH_FAILED"));
         assert!(!serde_json::to_string(&failed).unwrap().contains("Permission denied"));
+    }
+
+    #[test]
+    fn idle_body_is_retried_before_the_server_closes() {
+        use std::net::TcpListener;
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/manifest", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let mut buffer = [0; 4096];
+            let (mut stalled, _) = listener.accept().unwrap();
+            let _ = stalled.read(&mut buffer).unwrap();
+            stalled.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{").unwrap();
+            // Keep the first connection open until the retry succeeds.
+            listener.set_nonblocking(true).unwrap();
+            let start = std::time::Instant::now();
+            while start.elapsed() < Duration::from_secs(4) {
+                if let Ok((mut retry, _)) = listener.accept() {
+                    let _ = retry.read(&mut buffer).unwrap();
+                    retry.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}").unwrap();
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            panic!("no retry during stalled response");
+        });
+        let agent = crate::tls::agent_builder().timeout_read(Duration::from_millis(150)).build();
+        assert_eq!(request_manifest(&agent, &url, "fixture").unwrap(), b"{}");
+        server.join().unwrap();
     }
 
     #[test]

@@ -205,6 +205,7 @@ async function harness() {
             ? 'OFFLINE_EXPIRED'
             : null
     },
+    '../skins/asset-download-gate': { waitForGameFiles: async () => true },
     './web-helper-required.store': {
       ensureRequiredWebHelper: async () => true,
       webHelperRequiredByCommunity: () => false,

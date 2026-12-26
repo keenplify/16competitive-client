@@ -486,6 +486,7 @@ function parseProgress(value: unknown): SkinAssetSyncProgress {
   const p = value as SkinAssetSyncProgress
   if (
     !['idle', 'syncing', 'ready', 'error'].includes(p.status) ||
+    (p.matchId !== undefined && (typeof p.matchId !== 'string' || !/^[a-f0-9-]{36}$/i.test(p.matchId))) ||
     !Number.isInteger(p.completedFiles) ||
     !Number.isInteger(p.totalFiles) ||
     p.completedFiles < 0 ||
@@ -494,19 +495,43 @@ function parseProgress(value: unknown): SkinAssetSyncProgress {
     p.totalFiles > 20000 ||
     (p.errorCode !== undefined &&
       (typeof p.errorCode !== 'string' || !/^ASSET_[A-Z_]{1,48}$/.test(p.errorCode))) ||
-    (p.currentFile !== undefined &&
+    (!p.matchId && p.currentFile !== undefined &&
       (typeof p.currentFile !== 'string' ||
         p.currentFile.length > 256 ||
         p.currentFile.includes('..') ||
         !/^(?:models|sound|sprites|media)\/16competitive\/[a-zA-Z0-9_/.-]+$/.test(p.currentFile)))
   )
     throw new Error('Invalid native asset progress')
-  return p
+  // Match resources also include maps outside the catalog namespace.
+  return p.matchId ? { ...p, currentFile: undefined } : p
 }
 export async function nativeAssetStatus(): Promise<SkinAssetSyncProgress> {
   return parseProgress(await localRequest({ action: 'assetStatus' }))
 }
+let activeSync: { token: string; game?: string; task: Promise<void> } | undefined
+
 export async function syncNativeAssets(
+  mode: 'download' | 'repair' = 'download',
+  game = usePartnerGamePreferenceStore.getState().game ?? undefined
+): Promise<void> {
+  const token = getWebSessionToken()
+  if (!token) throw new Error('Authentication required')
+  while (activeSync) {
+    if (activeSync.token === token && activeSync.game === game && mode === 'download')
+      return activeSync.task
+    await activeSync.task.catch(() => undefined)
+    if (getWebSessionToken() !== token) throw new Error('SESSION_CHANGED')
+  }
+  const task = runNativeSync(mode, game)
+  activeSync = { token, game, task }
+  try {
+    await task
+  } finally {
+    activeSync = undefined
+  }
+}
+
+async function runNativeSync(
   mode: 'download' | 'repair' = 'download',
   game = usePartnerGamePreferenceStore.getState().game ?? undefined
 ): Promise<void> {
@@ -524,8 +549,11 @@ export async function syncNativeAssets(
   const deadline = Date.now() + 60 * 60 * 1000
   while (true) {
     for (const listener of assetSyncListeners) listener(progress)
+    if (getWebSessionToken() !== token) throw new Error('SESSION_CHANGED')
+    if (progress.matchId) throw new Error('A match interrupted the file check')
     if (progress.status === 'ready') return
-    if (progress.status === 'error' || Date.now() >= deadline || getWebSessionToken() !== token) {
+    if (progress.status === 'idle') throw new Error('Asset download interrupted')
+    if (progress.status === 'error' || Date.now() >= deadline) {
       console.warn('[NativeAssets] Asset synchronization failed', {
         errorCode: progress.errorCode ?? 'ASSET_SYNC_FAILED',
         completedFiles: progress.completedFiles,
@@ -816,7 +844,53 @@ export async function launchPartnerWithNativeHelper(
   }
 }
 
+// The protocol navigation returns before the Helper even opens. Keep the
+// dispatch exclusive through handoff and while this match is downloading.
+let dispatch: { matchId: string; until: number } | undefined
+
 export async function launchWithLocalLauncher(
+  matchId: string,
+  launcher: LocalLauncher
+): Promise<void> {
+  if (dispatch?.matchId === matchId && Date.now() < dispatch.until) return
+  const attempt = { matchId, until: Date.now() + 15_000 }
+  dispatch = attempt
+  try {
+    await openMatchLink(matchId, launcher)
+  } catch (error) {
+    if (dispatch === attempt) dispatch = undefined
+    throw error
+  }
+  if (launcher === 'rust') void watchMatchFiles(attempt)
+}
+
+async function watchMatchFiles(attempt: { matchId: string; until: number }): Promise<void> {
+  const session = getWebSessionToken()
+  let downloading = false
+  const deadline = Date.now() + 5 * 60_000
+  while (Date.now() < deadline && dispatch === attempt && getWebSessionToken() === session) {
+    await sleep(750)
+    const progress = await nativeAssetStatus().catch(() => null)
+    if (dispatch !== attempt || getWebSessionToken() !== session) return
+    if (!progress && !downloading) return
+    if (progress?.matchId === attempt.matchId && (downloading || progress.status === 'syncing')) {
+      downloading = true
+      for (const listener of assetSyncListeners) listener(progress)
+      if (progress.status !== 'syncing') {
+        dispatch = undefined
+        return
+      }
+      attempt.until = Date.now() + 5000
+    } else if (Date.now() >= attempt.until) {
+      break
+    }
+  }
+  if (dispatch === attempt && downloading) {
+    for (const listener of assetSyncListeners) listener({ status: 'idle', completedFiles: 0, totalFiles: 0 })
+  }
+}
+
+async function openMatchLink(
   matchId: string,
   launcher: LocalLauncher
 ): Promise<void> {

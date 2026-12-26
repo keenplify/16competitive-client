@@ -1,3 +1,4 @@
+import { useCheckingGameFiles } from '../skins/asset-download-gate'
 import { ffaPool, roomModeChoice } from './winter-ffa-label'
 import { customModeName } from './custom-mode-name'
 import { fundsMessage } from '../skins/funds-message'
@@ -111,6 +112,7 @@ export function PlayPage({
   const botsTab = usePlayBotsTab()
   const connectionStatus = useMatchmakingStore((state) => state.connectionStatus)
   const queueStatus = useMatchmakingStore((state) => state.queueStatus)
+  const checkingFiles = useCheckingGameFiles()
   const checkingForUpdates = useUpdaterStore((state) => state.status.state === 'checking')
   const preferredFfaTab = useMatchmakingStore((state) => state.ffaTab)
   const selectedMode = useMatchmakingStore((state) => state.selectedMode)
@@ -1064,11 +1066,13 @@ export function PlayPage({
                   !isLeader ||
                   isSearching ||
                   queueStatus === 'joining' ||
+                  checkingFiles ||
                   checkingForUpdates ||
                   checkingDiscord ||
                   desktopOnlyMode
                 }
                 aria-busy={
+                  checkingFiles ||
                   checkingForUpdates ||
                   queueStatus === 'joining' ||
                   checkingDiscord ||
@@ -1087,7 +1091,7 @@ export function PlayPage({
                 }
                 onClick={() => void handleFindMatch()}
               >
-                {(checkingForUpdates ||
+                {(checkingFiles || checkingForUpdates ||
                   queueStatus === 'joining' ||
                   checkingDiscord ||
                   (webRuntime && checkingHelper)) && (
@@ -1097,7 +1101,7 @@ export function PlayPage({
                   />
                 )}
                 <span className="relative z-10">
-                  {isSearching
+                  {checkingFiles ? t('assets.sync.checking') : isSearching
                     ? t('play.searching')
                     : queueStatus === 'joining' && !checkingForUpdates
                       ? t('play.joining')

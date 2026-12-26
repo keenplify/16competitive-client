@@ -1483,8 +1483,9 @@ const api: Window['api'] = {
     async getAssetSyncStatus(): Promise<SkinAssetSyncProgress> {
       return nativeAssetStatus()
     },
-    async syncAssets(mode) {
-      await syncNativeAssets(mode)
+    canSyncAssets: () => preferredLocalLauncher() === 'rust',
+    async syncAssets(mode, game) {
+      await syncNativeAssets(mode, game)
     },
     onAssetSyncProgress: onNativeAssetSync
   },

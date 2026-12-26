@@ -139,7 +139,8 @@ test('relaunch checks the live bridge and spends a new handoff only on the game'
     assert.equal(await api.checkLocalLauncher('rust'), 'rust')
     for (const match of ['competitive', 'custom']) {
       assert.equal(await api.checkLocalLauncher('rust'), 'rust')
-      await api.launchWithLocalLauncher(match, 'rust')
+      // Auto-launch and a simultaneous manual click must spend a single handoff.
+      await Promise.all([api.launchWithLocalLauncher(match, 'rust'), api.launchWithLocalLauncher(match, 'rust')])
     }
     assert.deepEqual(navigations, ['check', 'launch-2', 'launch-3'])
     // The helper redeemed each launch handoff, so no blocked-launch notice is shown.

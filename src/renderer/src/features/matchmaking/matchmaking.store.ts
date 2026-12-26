@@ -1,3 +1,4 @@
+import { waitForGameFiles } from '../skins/asset-download-gate'
 import { ffaPool, type FfaPool } from './winter-ffa-label'
 import { configuredGames } from '../settings/game-availability'
 import { requestBotMatch } from '../../../../shared/bot-match-request'
@@ -1010,6 +1011,11 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
       return
     }
 
+    if (!(await waitForGameFiles(selectedMode))) return
+    const current = get()
+    if (current.connectionStatus !== 'ready' || current.queueStatus !== 'idle' ||
+        current.selectedMode !== selectedMode || current.selectedNodeId !== selectedNodeId ||
+        current.selectedMapIds.join(',') !== selectedMapIds.join(',')) return
     set({
       queueStatus: 'joining',
       completedMatch: options?.keepCompletedMatch ? get().completedMatch : null,

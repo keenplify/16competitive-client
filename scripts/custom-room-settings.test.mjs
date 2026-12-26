@@ -53,6 +53,7 @@ async function harness(overrides = {}, region = { selectedNodeId: 'local' }) {
   const mocks = {
     '../../web-runtime': { isWebRuntime: () => false },
     './native-helper-action': { verifyInstalledNativeHelper: async () => false },
+    '../skins/asset-download-gate': { waitForGameFiles: overrides.checkFiles ?? (async () => true) },
     './web-helper-required.store': {
       ensureRequiredWebHelper: async () => true,
       demandWebHelper: () => undefined,
@@ -192,6 +193,7 @@ test('installation rejection is translated and does not enter the room', async (
     }
   })
   h.store.setState({ currentRoom: null })
+  h.store.setState({ rooms: [{ ...room, id: 'legacy-room', mode: 'cs13_3v3' }] })
   assert.equal(await h.state().joinRoom('legacy-room'), false)
   assert.equal(h.state().currentRoom, null)
   assert.equal(h.state().error, 'translated:legacy.error.installationRequired')
@@ -356,3 +358,27 @@ test('a create conflict returns to the room that owns the membership', async () 
   assert.equal(h.state().createModalOpen, false)
   assert.equal(h.state().error, null)
 })
+
+for (const action of ['create', 'join']) {
+  for (const ready of [false, true]) {
+    test(action + ' room waits for game files, ready=' + ready, async () => {
+      const gate = deferred()
+      const modes = []
+      const calls = []
+      const h = await harness({
+        checkFiles: (mode) => { modes.push(mode); return gate.promise },
+        [action]: async (...args) => { calls.push(args); return room }
+      })
+      h.store.setState({ currentRoom: null, rooms: [{ ...room, mode: 'cs13_3v3' }] })
+      const request = action === 'create'
+        ? h.state().createRoom({ ...room, mode: 'cs13_3v3' })
+        : h.state().joinRoom(room.id, 'password', room.hostApiUrl)
+      await new Promise((resolve) => setImmediate(resolve))
+      assert.deepEqual(modes, ['cs13_3v3'])
+      assert.equal(calls.length, 0)
+      gate.resolve(ready)
+      assert.equal(await request, ready)
+      assert.equal(calls.length, Number(ready))
+    })
+  }
+}

@@ -1,3 +1,4 @@
+import { waitForGameFiles } from '../skins/asset-download-gate'
 import { isWebRuntime as pguardWebRuntime } from '../../web-runtime'
 import { verifyInstalledNativeHelper } from './native-helper-action'
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
@@ -327,6 +328,7 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
   },
   createRoom: async (settings) => {
     if (!(await ensureRequiredWebHelper(() => void get().createRoom(settings)))) return false
+    if (!(await waitForGameFiles(settings.mode))) return false
     set({ error: null })
     const feedback = toast.loading(
       translate(useLanguageStore.getState().language, 'customRoom.saving')
@@ -420,6 +422,9 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
   joinRoom: async (roomId, password, hostApiUrl) => {
     if (!(await ensureRequiredWebHelper(() => void get().joinRoom(roomId, password, hostApiUrl))))
       return false
+    const room = get().rooms.find(candidate => candidate.id === roomId)
+    if (!room || !(await waitForGameFiles(room.mode))) return false
+    if (get().rooms.find(candidate => candidate.id === roomId)?.mode !== room.mode) return false
     const t = (key: 'pguard.join' | 'pguard.joined' | 'pguard.roomSetup') => translate(useLanguageStore.getState().language, key)
     const feedback = toast.loading(t('pguard.join'))
     set({ error: null })

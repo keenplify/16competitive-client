@@ -67,6 +67,7 @@ export interface NextClientInstallProgress {
 export type SkinAssetSyncMode = 'download' | 'repair'
 
 export interface SkinAssetSyncProgress {
+  matchId?: string
   status: 'idle' | 'syncing' | 'ready' | 'error'
   completedFiles: number
   totalFiles: number
@@ -97,6 +98,7 @@ export interface GameSettingsApi {
   setLightweightHud(enabled: boolean): Promise<GameSettings>
   setKillCards(enabled: boolean): Promise<GameSettings>
   completeSetup(mode: SetupMode): Promise<GameSettings>
+  canSyncAssets?(): boolean
   getAssetSyncStatus(): Promise<SkinAssetSyncProgress>
   syncAssets(mode: SkinAssetSyncMode, game?: import('./game-version').GameVersion): Promise<void>
   onAssetSyncProgress(listener: (progress: SkinAssetSyncProgress) => void): () => void

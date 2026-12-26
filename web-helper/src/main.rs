@@ -1771,7 +1771,11 @@ fn main() {
         } else if link_for_finished_match() {
             eprintln!("Launch for a finished match ended: {error}");
         } else {
-            if error == "GAME_SPAWN_FAILED" {
+            if error == "MATCH_CONNECTION_REQUEST_FAILED" {
+                notice("Could not get the match connection details. Check your connection, then press Launch again on the match page.");
+            } else if error == "ASSET_NETWORK_FAILED" {
+                notice("A game file download stopped. Check your connection, then press Launch again to retry.");
+            } else if error == "GAME_SPAWN_FAILED" {
                 notice(&desktop_session::failure_notice(&error, &sys_locale::get_locale().unwrap_or_default()));
             } else if matches!(error.as_str(), match_recovery::REQUIRED | "WON_STARTUP_TIMEOUT" | "VOICE_OWNERSHIP_FAILED" | "ADMIN_RESTART_CANCELLED" | "ADMIN_RESTART_FAILED") {
                 notice(&desktop_session::failure_notice(&error, &sys_locale::get_locale().unwrap_or_default()));
