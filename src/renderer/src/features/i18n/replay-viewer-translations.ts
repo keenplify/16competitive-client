@@ -58,6 +58,8 @@ export const replayViewerTranslations = {
     'live.finalScore': 'Final score: {{a}} to {{b}}',
     'live.listFailed': 'Could not load live matches.',
     'replay.exported': 'Video saved.',
+    'replay.exportedSilent':
+      'Video saved without sound. Its sound could not be made on this device.',
     'replay.exportFailed':
       'Could not export the video. This browser may not support video encoding.',
     'replay.openInGame': 'Open in game',
@@ -165,6 +167,8 @@ export const replayViewerTranslations = {
     'live.finalScore': 'Итоговый счёт: {{a}} : {{b}}',
     'live.listFailed': 'Не удалось загрузить матчи в эфире.',
     'replay.exported': 'Видео сохранено.',
+    'replay.exportedSilent':
+      'Видео сохранено без звука. На этом устройстве не удалось создать звук.',
     'replay.exportFailed':
       'Не удалось экспортировать видео. Возможно, браузер не поддерживает кодирование видео.',
     'replay.openInGame': 'Открыть в игре',
@@ -272,6 +276,8 @@ export const replayViewerTranslations = {
     'live.finalScore': 'Huling iskor: {{a}} - {{b}}',
     'live.listFailed': 'Hindi ma-load ang mga live na laban.',
     'replay.exported': 'Na-save ang video.',
+    'replay.exportedSilent':
+      'Na-save ang video nang walang tunog. Hindi nagawa ang tunog nito sa device na ito.',
     'replay.exportFailed':
       'Hindi ma-export ang video. Baka hindi kaya ng browser na ito ang video encoding.',
     'replay.openInGame': 'Buksan sa laro',
@@ -379,6 +385,8 @@ export const replayViewerTranslations = {
     'live.finalScore': 'คะแนนสุดท้าย: {{a}} ต่อ {{b}}',
     'live.listFailed': 'โหลดแมตช์สดไม่ได้',
     'replay.exported': 'บันทึกวิดีโอแล้ว',
+    'replay.exportedSilent':
+      'บันทึกวิดีโอแล้วแต่ไม่มีเสียง อุปกรณ์นี้สร้างเสียงของวิดีโอไม่ได้',
     'replay.exportFailed': 'ส่งออกวิดีโอไม่ได้ เบราว์เซอร์นี้อาจไม่รองรับการเข้ารหัสวิดีโอ',
     'replay.openInGame': 'เปิดในเกม',
     'replay.following': 'กำลังติดตาม {{name}}',
@@ -484,6 +492,8 @@ export const replayViewerTranslations = {
     'live.finalScore': 'Skor akhir: {{a}} - {{b}}',
     'live.listFailed': 'Tidak bisa memuat pertandingan langsung.',
     'replay.exported': 'Video disimpan.',
+    'replay.exportedSilent':
+      'Video disimpan tanpa suara. Suaranya tidak dapat dibuat di perangkat ini.',
     'replay.exportFailed':
       'Tidak dapat mengekspor video. Browser ini mungkin tidak mendukung encoding video.',
     'replay.openInGame': 'Buka di game',
@@ -591,6 +601,8 @@ export const replayViewerTranslations = {
     'live.finalScore': 'अंतिम स्कोर: {{a}} - {{b}}',
     'live.listFailed': 'लाइव मैच लोड नहीं हो सके।',
     'replay.exported': 'वीडियो सेव हो गया।',
+    'replay.exportedSilent':
+      'वीडियो बिना आवाज़ के सेव हुआ। इस डिवाइस पर इसकी आवाज़ नहीं बन सकी।',
     'replay.exportFailed':
       'वीडियो एक्सपोर्ट नहीं हो सका। शायद यह ब्राउज़र वीडियो एन्कोडिंग का समर्थन नहीं करता।',
     'replay.openInGame': 'गेम में खोलें',
@@ -699,6 +711,8 @@ export const replayViewerTranslations = {
     'live.finalScore': 'Placar final: {{a}} a {{b}}',
     'live.listFailed': 'Não foi possível carregar as partidas ao vivo.',
     'replay.exported': 'Vídeo salvo.',
+    'replay.exportedSilent':
+      'Vídeo salvo sem som. Não foi possível gerar o som neste dispositivo.',
     'replay.exportFailed':
       'Não foi possível exportar o vídeo. Este navegador pode não suportar codificação de vídeo.',
     'replay.openInGame': 'Abrir no jogo',
@@ -808,6 +822,8 @@ export const replayViewerTranslations = {
     'live.finalScore': '最終スコア: {{a}} 対 {{b}}',
     'live.listFailed': 'ライブ試合を読み込めませんでした。',
     'replay.exported': '動画を保存しました。',
+    'replay.exportedSilent':
+      '動画を音声なしで保存しました。この端末では音声を作成できませんでした。',
     'replay.exportFailed':
       '動画を書き出せませんでした。このブラウザーは動画のエンコードに対応していない可能性があります。',
     'replay.openInGame': 'ゲームで開く',

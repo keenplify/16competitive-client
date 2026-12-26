@@ -821,12 +821,14 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
         // The export button is the progress bar; a toast only reports the end.
         set({ exporting: fraction, exportLeft })
       })
+      const sound = current.reel.exportedSound
       if (videoSeconds > 1) {
         const exportRate = (performance.now() - started) / 1000 / videoSeconds
         // For issue reports: how long the export took against the video's length.
         console.info('[ReplayViewer] Export finished', {
           videoSeconds: Math.round(videoSeconds),
           tookSeconds: Math.round((performance.now() - started) / 1000),
+          sound,
           hidden: document.visibilityState === 'hidden'
         })
         set({ exportRate })
@@ -841,7 +843,14 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       link.download = section ? `${name}-section.mp4` : `highlights-${name}.mp4`
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
-      toast.success(translate(language, 'replay.exported'), { ...toastOptions, autoClose: 4000 })
+      // The library could not make the sound: say so instead of leaving a silent video to be found later.
+      if (sound === 'failed')
+        toast.warn(translate(language, 'replay.exportedSilent'), {
+          ...toastOptions,
+          autoClose: 10000
+        })
+      else
+        toast.success(translate(language, 'replay.exported'), { ...toastOptions, autoClose: 4000 })
     } catch (error) {
       console.warn('[ReplayViewer] Export failed', error)
       toast.error(translate(language, 'replay.exportFailed'), { ...toastOptions, autoClose: 10000 })
