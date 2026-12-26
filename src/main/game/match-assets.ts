@@ -526,11 +526,13 @@ const syncSkinAssets = async (
     totalFiles
   })
   const activeDownloads = new Set<string>()
+  let transferredFiles = false
   const publish = (): void =>
     onProgress({
       status: 'syncing',
       completedFiles,
       totalFiles,
+      downloaded: transferredFiles || activeDownloads.size > 0,
       currentFile: activeDownloads.values().next().value
     })
   publish()
@@ -580,6 +582,7 @@ const syncSkinAssets = async (
             throw new Error(`Skin asset failed on-disk hash validation: ${asset.path}`)
           }
           await rename(temporary, destination)
+          transferredFiles = true
           console.info('[MatchAssets] catalog asset installed', {
             path: asset.path,
             destination,
@@ -601,14 +604,23 @@ const syncSkinAssets = async (
   for (const asset of stickerAssets as CatalogAsset[]) {
     await catalogHold.whenFree()
     await cachedStickerImage(asset.path, apiUrl, (active) => {
-      if (active) activeDownloads.add(asset.path)
-      else activeDownloads.delete(asset.path)
+      if (active) {
+        transferredFiles = true
+        activeDownloads.add(asset.path)
+      } else {
+        activeDownloads.delete(asset.path)
+      }
       publish()
     })
     completedFiles += 1
     publish()
   }
-  onProgress({ status: 'ready', completedFiles: totalFiles, totalFiles })
+  onProgress({
+    status: 'ready',
+    completedFiles: totalFiles,
+    totalFiles,
+    downloaded: transferredFiles
+  })
   console.info('[MatchAssets] catalog sync ready', { count: totalFiles })
 }
 

@@ -123,9 +123,7 @@ test('a failed verification waits for Retry and a second successful check', asyn
   await new Promise(setImmediate)
   assert.equal(h.checks[1].game, 'cs16')
   h.checks[1].resolve()
-  assert.equal(await first, false)
-  assert.equal(h.find('strong').children, 'Download complete')
-  h.find('button', 'Dismiss').onClick()
+  assert.equal(await first, true)
   assert.ok(h.closed())
 })
 
@@ -142,7 +140,7 @@ test('the download has no buttons and an account switch stops the pending join',
 test('background resource downloads and repeated lobby clicks use a single live toast', async () => {
   const h = harness()
   h.showResourceProgress({ status: 'syncing', completedFiles: 1, totalFiles: 9 })
-  h.showResourceProgress({ status: 'syncing', completedFiles: 3, totalFiles: 9 })
+  h.showResourceProgress({ status: 'syncing', completedFiles: 3, totalFiles: 9, downloaded: true })
   const join = h.waitForGameFiles('unrated')
   assert.equal(h.find('progress').value, 3)
   for (let i = 0; i < 5; i++) assert.equal(await h.waitForGameFiles('unrated'), false)
@@ -177,25 +175,38 @@ test('a player away during a download sees completion until their next click', a
   assert.ok(h.closed())
 })
 
-test('even a slow check without a filename requires another click', async () => {
+test('a slow cache check proceeds without announcing a download', async () => {
   const h = harness()
   const join = h.waitForGameFiles('unrated')
   h.advance(60_000)
   h.checks[0].resolve()
-  assert.equal(await join, false)
-  assert.equal(h.find('strong').children, 'Download complete')
+  assert.equal(await join, true)
+  assert.ok(h.closed())
 })
 
 test('a background download finishes in place and stays dismissible', () => {
   const h = harness()
-  h.showResourceProgress({ status: 'ready', completedFiles: 3, totalFiles: 3 })
+  const ready = { status: 'ready', downloaded: true, completedFiles: 3, totalFiles: 3 }
+  h.showResourceProgress(ready)
   assert.equal(h.toastCount(), 0)
   h.showResourceProgress({ status: 'syncing', completedFiles: 2, totalFiles: 3 })
-  h.showResourceProgress({ status: 'ready', completedFiles: 3, totalFiles: 3 })
+  h.showResourceProgress(ready)
   assert.equal(h.toastCount(), 1)
   assert.equal(h.find('strong').children, 'Download complete')
   h.find('button', 'Dismiss').onClick()
   assert.ok(h.closed())
+  h.showResourceProgress(ready)
+  assert.equal(h.toastCount(), 1)
+  assert.ok(h.closed())
+})
+
+test('repeated background cache checks never produce a completion toast', () => {
+  const h = harness()
+  for (let i = 0; i < 3; i++) {
+    h.showResourceProgress({ status: 'syncing', completedFiles: 0, totalFiles: 2138 })
+    h.showResourceProgress({ status: 'ready', completedFiles: 2138, totalFiles: 2138 })
+    assert.ok(h.closed())
+  }
 })
 
 test('a transfer between Helper polls still asks for a fresh click', async () => {

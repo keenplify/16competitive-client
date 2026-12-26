@@ -28,19 +28,24 @@ export function showResourceProgress(
 ): void {
   if (checkingGameFiles()) return
   if (progress.status === 'syncing' || progress.status === 'error') {
+    if (current?.isComplete() && progress.status === 'syncing' && !hasTransfer(progress)) return
     current ??= downloadNotice()
     current.update(progress, retryLaunch)
   } else if (progress.status === 'ready') {
-    current?.complete(progress)
+    if (current && !current.isComplete() && !current.complete(progress)) current.close()
   } else if (!current?.isComplete()) {
     current?.close()
   }
 }
 
+function hasTransfer(progress: SkinAssetSyncProgress): boolean {
+  return progress.downloaded ?? Boolean(progress.currentFile)
+}
+
 function downloadNotice(): {
   update: (progress: SkinAssetSyncProgress, retryLaunch?: () => void) => void
   beginCheck: () => void
-  complete: (progress?: SkinAssetSyncProgress) => void
+  complete: (progress?: SkinAssetSyncProgress) => boolean
   isComplete: () => boolean
   close: () => void
   retry: () => Promise<boolean>
@@ -55,6 +60,7 @@ function downloadNotice(): {
     failed: false
   }))
   let answer: ((retry: boolean) => void) | undefined
+  let sawTransfer = false
   let cancel!: () => void
   const cancelled = new Promise<false>((resolve) => {
     cancel = () => resolve(false)
@@ -117,7 +123,7 @@ function downloadNotice(): {
         <strong>
           {failed
             ? 'Game files aren’t ready'
-            : total
+            : total && progress && hasTransfer(progress)
               ? t('assets.sync.downloading', { percent })
               : t('assets.sync.checking')}
         </strong>
@@ -193,34 +199,41 @@ function downloadNotice(): {
     isComplete: () => useStatus.getState().complete === true,
     complete: (progress?: SkinAssetSyncProgress) => {
       const previous = useStatus.getState().progress
+      if (!(progress?.downloaded ?? sawTransfer)) return false
       useStatus.setState({
         complete: true,
         failed: false,
         progress: progress?.totalFiles ? progress : previous,
         retryLaunch: undefined
       })
+      return true
     },
     beginCheck: () => {
-      if (useStatus.getState().failed || useStatus.getState().complete)
+      if (useStatus.getState().failed || useStatus.getState().complete) {
+        sawTransfer = false
         useStatus.setState({
           progress: undefined,
           complete: false,
           failed: false,
           retryLaunch: undefined
         })
+      }
     },
-    update: (progress: SkinAssetSyncProgress, retryLaunch?: () => void) =>
+    update: (progress: SkinAssetSyncProgress, retryLaunch?: () => void) => {
+      sawTransfer ||= hasTransfer(progress)
       useStatus.setState({
         progress,
         complete: false,
         retryLaunch,
         failed: !checkingGameFiles() && progress.status === 'error'
-      }),
+      })
+    },
     retry: () =>
       new Promise<boolean>((resolve) => {
         answer = resolve
         useStatus.setState({ failed: true })
       }).then((retry) => {
+        sawTransfer = false
         useStatus.setState({ failed: false, progress: undefined })
         return retry
       })
@@ -242,18 +255,12 @@ export async function waitForGameFiles(mode: string): Promise<boolean> {
   const owner = (): string | undefined => useAuthStore.getState().session?.player.id
   const player = owner()
   if (!player) return false
-  // Only a quick cached check may continue the original click. A download,
-  // retry or long wait always needs a fresh click from the returning player.
-  let waited = !!current && !current.isComplete()
-  const started = Date.now()
+  // A transfer needs a fresh click. Verifying cached files can continue the original action.
   let keepNotice = false
   useCheckingGameFiles.setState(true)
   const notice = (current ??= downloadNotice())
   notice.beginCheck()
-  const unsubscribe = api.onAssetSyncProgress((progress) => {
-    if (progress.downloaded || progress.currentFile) waited = true
-    notice.update(progress)
-  })
+  const unsubscribe = api.onAssetSyncProgress((progress) => notice.update(progress))
   try {
     while (owner() === player) {
       try {
@@ -262,12 +269,9 @@ export async function waitForGameFiles(mode: string): Promise<boolean> {
           notice.cancelled
         ])
         if (!done || owner() !== player) return false
-        if (!waited && Date.now() - started < 10_000) return true
-        notice.complete()
-        keepNotice = true
-        return false
+        keepNotice = notice.complete()
+        return !keepNotice
       } catch {
-        waited = true
         if (owner() !== player || !(await Promise.race([notice.retry(), notice.cancelled])))
           return false
       }
