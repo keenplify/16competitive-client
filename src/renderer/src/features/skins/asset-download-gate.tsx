@@ -66,13 +66,24 @@ function downloadNotice(): {
     const count = progress?.completedFiles ?? 0
     const total = progress?.totalFiles ?? 0
     const percent = total ? Math.floor((count * 100) / total) : 0
+    const closeButton = (
+      <button
+        type="button"
+        aria-label="Dismiss notification"
+        className="absolute top-0 right-0 flex size-7 cursor-pointer items-center justify-center text-xl leading-none text-neutral-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300"
+        onClick={() => notice.close()}
+      >
+        ×
+      </button>
+    )
     if (complete) {
       return (
         <div
           id="game-file-progress"
-          className="w-full min-w-0 border-l-2 border-emerald-300 px-3 py-1 text-sm"
+          className="relative w-full min-w-0 border-l-2 border-emerald-300 py-1 pr-8 pl-3 text-sm"
           role="status"
         >
+          {closeButton}
           <strong className="text-emerald-300">Download complete</strong>
           <progress
             aria-label="Game files"
@@ -99,9 +110,10 @@ function downloadNotice(): {
     return (
       <div
         id="game-file-progress"
-        className="w-full min-w-0 border-l-2 border-cyan-300 px-3 py-1 text-sm"
+        className={`relative w-full min-w-0 border-l-2 border-cyan-300 py-1 pl-3 text-sm ${failed && !blocking ? 'pr-8' : 'pr-3'}`}
         role="status"
       >
+        {failed && !blocking && closeButton}
         <strong>
           {failed
             ? 'Game files aren’t ready'
