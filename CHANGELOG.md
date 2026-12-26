@@ -6471,3 +6471,19 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Record join token fingerprints in the helper and issue reports
 - Show download completion only after a game file transfer
 - Add a close button to dismissible game file toasts
+
+## v2026.1227.1 — 2026-12-26
+
+### Replays
+
+- Replay videos now export with sound in browsers without an AAC encoder, including Safari.
+- Replays support rounds through the restart and bomb light.
+- You’ll see a warning when a replay has no sound.
+
+### Audio
+
+- Launcher music now mutes while a replay or live match is open.
+
+### Regions
+
+- South America is no longer available as a launcher or website region.
