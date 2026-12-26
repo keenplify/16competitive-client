@@ -6465,3 +6465,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - The launcher checks game files when you queue, create a room, or join one. The buttons stay clickable, and repeated clicks show the same download toast.
 - Stalled downloads retry automatically. When files are ready, the toast stays up so you can continue when you get back.
 - Web Play can open Counter-Strike after you reload the match page.
+
+## v2026.1226.2 — 2026-12-26
+
+- Record join token fingerprints in the helper and issue reports
+- Show download completion only after a game file transfer
+- Add a close button to dismissible game file toasts
