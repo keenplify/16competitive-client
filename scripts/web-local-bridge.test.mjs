@@ -333,7 +333,12 @@ test('a reloaded page reuses its helper connection, so the game link is the only
     })
     return page
   }
-  const settle = async () => {
+  // The page hashes its session on another thread, so wait for the result itself:
+  // a busy machine needs longer than any fixed number of turns.
+  const settle = async (ready) => {
+    const deadline = Date.now() + 5_000
+    while (!ready() && Date.now() < deadline)
+      await new Promise((resolve) => setTimeout(resolve, 5))
     for (let i = 0; i < 50; i++) await new Promise((resolve) => setImmediate(resolve))
   }
   const requests = []
@@ -348,7 +353,7 @@ test('a reloaded page reuses its helper connection, so the game link is the only
     const first = loadPage()
     assert.equal(await first.api.checkLocalLauncher('rust'), 'rust')
     assert.deepEqual(first.navigations, ['check'])
-    await settle()
+    await settle(() => tab.size === 1)
     assert.equal(tab.size, 1, 'the verified connection is kept for the tab')
     assert.ok(![...tab.values()].some((value) => value.includes('player-one')))
 
@@ -367,10 +372,11 @@ test('a reloaded page reuses its helper connection, so the game link is the only
 
     // Another account in the same tab must check the helper itself.
     session = 'player-two'
+    const kept = [...tab.values()][0]
     const other = loadPage()
     assert.equal(await other.api.checkLocalLauncher('rust'), 'rust')
     assert.deepEqual(other.navigations, ['check'])
-    await settle()
+    await settle(() => tab.size === 1 && [...tab.values()][0] !== kept)
 
     // The helper has exited: the reload falls back to a check link, and the game
     // link that follows without a click is offered as a retry early.
@@ -378,11 +384,11 @@ test('a reloaded page reuses its helper connection, so the game link is the only
     const stale = loadPage()
     stale.redeem = false
     void stale.api.checkLocalLauncher('rust')
-    await settle()
+    await settle(() => stale.navigations.length > 0)
     assert.deepEqual(stale.navigations, ['check'])
     const before = clock
     await stale.api.launchWithLocalLauncher('match-2', 'rust')
-    await settle()
+    await settle(() => stale.shows.length > 0)
     assert.equal(stale.navigations.at(-1), 'launch')
     assert.equal(stale.shows.length, 1)
     const shownAfter = stale.shows[0] - before
