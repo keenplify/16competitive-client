@@ -112,6 +112,7 @@ test('a failed verification waits for Retry and a second successful check', asyn
   h.checks[0].reject(new Error('network'))
   await new Promise(setImmediate)
   assert.ok(h.checkingGameFiles())
+  assert.equal(h.find('button', 'customRoom.cancel'), undefined)
   h.find('button', 'webHelper.retry').onClick()
   await new Promise(setImmediate)
   assert.equal(h.checks[1].game, 'cs16')
@@ -120,16 +121,13 @@ test('a failed verification waits for Retry and a second successful check', asyn
   assert.ok(h.closed())
 })
 
-test('cancel and account switches never continue the pending join', async () => {
+test('the download has no buttons and an account switch stops the pending join', async () => {
   const h = harness()
   const first = h.waitForGameFiles('unrated')
-  h.find('button', 'customRoom.cancel').onClick()
-  assert.equal(await first, false)
-  h.checks[0].resolve()
-  const second = h.waitForGameFiles('unrated')
+  assert.equal(h.find('button'), undefined)
   h.player.id = 'two'
-  h.checks[1].resolve()
-  assert.equal(await second, false)
+  h.checks[0].resolve()
+  assert.equal(await first, false)
   assert.ok(h.closed())
 })
 

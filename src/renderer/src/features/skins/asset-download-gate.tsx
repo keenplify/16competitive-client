@@ -104,9 +104,9 @@ function downloadNotice(): {
                   : (progress?.message ?? t('assets.sync.serviceFailed'))}
           </p>
         )}
-        {(blocking || failed) && (
+        {failed && (
           <div className="mt-2 flex gap-4">
-            {failed && (blocking || retryLaunch) && (
+            {(blocking || retryLaunch) && (
               <button
                 type="button"
                 className="font-semibold underline"
@@ -115,13 +115,11 @@ function downloadNotice(): {
                 {t('webHelper.retry')}
               </button>
             )}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => (blocking ? cancel() : current?.close())}
-            >
-              {blocking ? t('customRoom.cancel') : 'Dismiss'}
-            </button>
+            {!blocking && (
+              <button type="button" className="underline" onClick={() => current?.close()}>
+                Dismiss
+              </button>
+            )}
           </div>
         )}
       </div>
