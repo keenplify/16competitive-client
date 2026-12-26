@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
+import * as helperBridgeMemory from '../src/web/helper-bridge-memory.ts'
 import { NativeReadinessRequests } from '../src/web/native-readiness-requests.ts'
 
 function harness(connected = false) {
@@ -80,7 +81,9 @@ function harness(connected = false) {
         ? { NativeReadinessRequests }
         : name === './local-bridge'
           ? { LocalBridge: Bridge }
-          : name === './browser-session'
+          : name === './helper-bridge-memory'
+            ? helperBridgeMemory
+            : name === './browser-session'
             ? {
                 currentApiOrigin: () => 'https://regional.test',
                 getWebSessionToken: () => 'account-token'

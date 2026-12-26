@@ -13,6 +13,17 @@ export class LocalBridge {
     this.enabled = true
   }
 
+  /**
+   * After a page reload: reuse the connection a check in this tab already verified,
+   * if the helper still answers on it. A miss leaves the bridge closed.
+   */
+  async resume(channel: { port: number; token: string }): Promise<boolean> {
+    this.enabled = true
+    if (await this.isRunning(channel)) return true
+    this.enabled = false
+    return false
+  }
+
   async isRunning(channel: { port: number; token: string }): Promise<boolean> {
     if (!this.enabled) return false
     try {

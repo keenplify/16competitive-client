@@ -2,6 +2,13 @@ import { readCustomScoreboard } from './browser-scoreboard'
 import { getPttKeys } from './browser-ptt-keys'
 import type { CompatibilityPreview } from '../shared/diagnostic-logs'
 import { usePartnerGamePreferenceStore } from '../renderer/src/features/settings/partner-game-preference.store'
+import {
+  AppLinkBudget,
+  forgetHelper,
+  recallHelper,
+  rememberHelper,
+  sessionFingerprint
+} from './helper-bridge-memory'
 import { useHelperLaunchBlockedStore } from '../renderer/src/features/matchmaking/helper-launch-blocked.store'
 import type {
   NativeHelperReadiness,
@@ -42,7 +49,62 @@ let verifiedHelper: { session: string; version: string; until: number } | null =
 
 function authorizeHelper(session: string, version: string): void {
   localBridge.authorize()
-  verifiedHelper = { session, version, until: Date.now() + 6 * 60 * 60_000 }
+  const verified = { session, version, until: Date.now() + 6 * 60 * 60_000 }
+  verifiedHelper = verified
+  const channel = localChannel
+  if (!channel) return
+  // Kept for a reload of this tab, so it need not spend an app link on a new check.
+  void sessionFingerprint(session)
+    .then((fingerprint) => {
+      if (verifiedHelper === verified && localChannel === channel)
+        rememberHelper(tabStore(), { fingerprint, version, until: verified.until, channel })
+    })
+    .catch(() => undefined)
+}
+
+/**
+ * A reloaded page picks up the helper connection its tab verified before the reload,
+ * when the same account is signed in and the helper still answers on it.
+ */
+async function resumeVerifiedHelper(): Promise<void> {
+  const session = getWebSessionToken()
+  if (!session || verifiedHelper || localBridge.isAuthorized()) return
+  const remembered = recallHelper(tabStore(), window.location.origin, Date.now())
+  if (!remembered) return
+  const channel = settingsChannel()
+  if (channel.port !== remembered.channel.port || channel.token !== remembered.channel.token) return
+  let resumed = false
+  try {
+    resumed =
+      (await sessionFingerprint(session)) === remembered.fingerprint &&
+      (await localBridge.resume(channel))
+  } catch {
+    resumed = false
+  }
+  if (!resumed) {
+    forgetHelper(tabStore())
+    return
+  }
+  if (getWebSessionToken() !== session || verifiedHelper || localChannel !== channel) return
+  verifiedHelper = { session, version: remembered.version, until: remembered.until }
+  console.info('[HelperLaunch] reused the helper connection from before the reload')
+}
+
+/** This tab's storage; reading it throws where the browser blocks site data. */
+function tabStore(): Storage | null {
+  try {
+    return window.sessionStorage ?? null
+  } catch {
+    return null
+  }
+}
+
+// Browsers open one app link without a click. Any later click or key press allows another.
+const appLinks = new AppLinkBudget()
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  const noteInput = (): void => appLinks.noteInput(Date.now())
+  window.addEventListener('pointerdown', noteInput, { capture: true, passive: true })
+  window.addEventListener('keydown', noteInput, { capture: true, passive: true })
 }
 
 export type LocalLauncher = 'electron' | 'rust'
@@ -137,6 +199,7 @@ export async function logoutNativeHelper(accountId: string | null): Promise<void
   const { useNativeVoiceStore } = await import('../renderer/src/features/voice/native-voice.store')
   useNativeVoiceStore.setState({ requestedPartnerId: null })
   verifiedHelper = null
+  forgetHelper(tabStore())
   readiness = null
   for (const listener of readinessListeners) listener()
   if (localChannel && accountId)
@@ -578,8 +641,9 @@ export function onNativeDiscordJoin(
   }
 }
 function settingsChannel(): { port: number; token: string; origin: string } {
+  // A reload keeps the channel its tab's helper already listens on.
   if (!localChannel)
-    localChannel = {
+    localChannel = recallHelper(tabStore(), window.location.origin, Date.now())?.channel ?? {
       port: 49152 + (crypto.getRandomValues(new Uint16Array(1))[0] % 16384),
       token: [...crypto.getRandomValues(new Uint8Array(32))]
         .map((byte) => byte.toString(16).padStart(2, '0'))
@@ -701,6 +765,7 @@ async function probe(
   if (!session) return 'unavailable'
   const handoff = await challenge(apiOrigin)
   if (getWebSessionToken() !== session) return 'unavailable'
+  appLinks.open(Date.now())
   window.location.href = webHelperCheckUrl(
     { apiOrigin, handoff, ...(target === 'rust' ? { localSettings: settingsChannel() } : {}) },
     import.meta.env.DEV,
@@ -758,6 +823,7 @@ export async function checkLocalLauncher(
   const standalone = mac && (requested ? requested === 'rust' : usesStandaloneMacHelper() || !localStorage.getItem(PREFERENCE_KEY))
   const target = mac ? 'electron' : requested ?? 'rust'
   const protocol = target === 'rust' || standalone ? WEB_NATIVE_HELPER_PROTOCOL : WEB_HELPER_PROTOCOL
+  if (target === 'rust') await resumeVerifiedHelper()
   const verified = verifiedHelper
   // A second protocol navigation for the check can prevent the browser from
   // opening the actual launch link on the same Reconnect click.
@@ -781,6 +847,7 @@ export async function checkLocalLauncher(
     return target
   }
   verifiedHelper = null
+  forgetHelper(tabStore())
   readiness = null
   for (const listener of readinessListeners) listener()
   if (result === 'outdated') {
@@ -902,16 +969,26 @@ async function openMatchLink(
   if (getWebSessionToken() !== launchToken || currentApiOrigin() !== apiOrigin)
     throw new Error('SESSION_CHANGED')
   const protocol = launcher === 'rust' || usesStandaloneMacHelper() ? WEB_NATIVE_HELPER_PROTOCOL : WEB_HELPER_PROTOCOL
+  // No click since the last app link: the browser most likely drops this one, so
+  // offer the retry click sooner instead of leaving the player waiting.
+  const likelyDropped = appLinks.open(Date.now())
   window.location.href = webHelperLaunchUrl(
     { apiOrigin, matchId, handoff, ...(usesStandaloneMacHelper() ? { voicePttKeys: getPttKeys(), customScoreboardEnabled: readCustomScoreboard() } : {}) },
     import.meta.env.DEV,
     protocol
   )
-  void watchHelperLaunch(apiOrigin, handoff, matchId)
+  void watchHelperLaunch(
+    apiOrigin,
+    handoff,
+    matchId,
+    likelyDropped ? HELPER_LAUNCH_DROPPED_NOTICE_MS : HELPER_LAUNCH_NOTICE_MS
+  )
 }
 
 /** Long enough for a player to answer the browser's "Open the Web Helper?" prompt. */
 const HELPER_LAUNCH_NOTICE_MS = 15_000
+/** A working helper redeems within a few seconds; a dropped link never does. */
+const HELPER_LAUNCH_DROPPED_NOTICE_MS = 6_000
 /** The one-time handoff lasts a few minutes; stop watching well before that. */
 const HELPER_LAUNCH_WATCH_MS = 120_000
 let launchWatch = 0
@@ -924,7 +1001,8 @@ let launchWatch = 0
 async function watchHelperLaunch(
   apiOrigin: string,
   handoff: string,
-  matchId: string
+  matchId: string,
+  noticeMs: number
 ): Promise<void> {
   const watch = ++launchWatch
   const session = getWebSessionToken()
@@ -968,7 +1046,7 @@ async function watchHelperLaunch(
         })
     }
     // Shown once per launch: a player who closes the notice must not get it back every second.
-    if (!noticeLogged && Date.now() - started >= HELPER_LAUNCH_NOTICE_MS) {
+    if (!noticeLogged && Date.now() - started >= noticeMs) {
       noticeLogged = true
       console.warn('[HelperLaunch] helper has not redeemed the launch link', {
         matchId,
