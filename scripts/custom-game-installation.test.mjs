@@ -40,6 +40,7 @@ test('browser create, join, update and polling send fresh installation readiness
     (name) => {
       if (name === './diagnostic-reports') return { createWebDiagnosticReports: () => ({}) }
       if (name === '../shared/early-asset-sync') return { createEarlyAssetSync }
+      if (name === '../shared/saved-games') return { createSavedGames: () => ({}) }
       if (name === './custom-game-installation') return { customGameInstallationHeaders }
       if (name === './local-play')
         return { preferredLocalLauncher: () => optedIn ? 'rust' : null,

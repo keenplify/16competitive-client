@@ -2,11 +2,15 @@
 // API: the recording comes from the service, and game files come from the
 // player's own game folder first, then from the service.
 
+import type { RecentGame } from './live-watch'
+
 export const REPLAY_VIEWER_CHANNELS = {
   demo: 'replay-viewer:demo',
   localGameFile: 'replay-viewer:local-game-file',
   serverGameFile: 'replay-viewer:server-game-file',
   savedMatches: 'replay-viewer:saved-matches',
+  savedGames: 'replay-viewer:saved-games',
+  savedPicture: 'replay-viewer:saved-picture',
   storage: 'replay-viewer:storage',
   setStorage: 'replay-viewer:set-storage',
   exporting: 'replay-viewer:exporting'
@@ -47,6 +51,13 @@ export interface ReplayViewerApi {
   demo(matchId: string): Promise<ReplayDemo>
   /** Match IDs of the replays saved on this device for the signed-in account. */
   savedMatches(): Promise<string[]>
+  /**
+   * The saved replays as the Watch list shows them, newest first, so a match
+   * stays there after the service deleted its copy.
+   */
+  savedGames(): Promise<RecentGame[]>
+  /** A picture of a saved replay's match kept on this device (WebP), or null. */
+  savedPicture(matchId: string): Promise<ArrayBuffer | null>
   /** How long saved replays are kept on this device, and how full its storage is. */
   storage(): Promise<ReplayStorageStatus>
   /** Changes how long saved replays are kept, then deletes the ones that no longer fit. */

@@ -10,6 +10,8 @@ import {
   type ReplayStoragePreference,
   type ReplayStorageStatus
 } from '../shared/replay-viewer'
+import { MAX_LIVE_SHOT_BYTES } from '../shared/live-watch'
+import { MAX_SAVED_PICTURES, type SavedGameStorage } from '../shared/saved-games'
 
 // Replays watched on the website, kept in the browser's cache storage so they
 // still open after the service deletes its copy. The launcher keeps its own in
@@ -19,7 +21,17 @@ const CACHE = '16c-saved-replays-v1'
 const MAX_SAVED_WEB_REPLAYS = 8
 const id = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 
-const key = (accountId: string, matchId: string, part: 'demo' | 'hud' | 'used'): string =>
+type Part = 'demo' | 'hud' | 'used' | 'game' | `shot-${number}`
+/** Everything kept of one match; the recording goes first, as it is what makes it a saved one. */
+const PARTS: Part[] = [
+  'demo',
+  'hud',
+  'used',
+  'game',
+  ...Array.from({ length: MAX_SAVED_PICTURES }, (_, slot): Part => `shot-${slot}`)
+]
+
+const key = (accountId: string, matchId: string, part: Part): string =>
   `${location.origin}/__saved-replays/${accountId.toLowerCase()}/${matchId.toLowerCase()}/${part}`
 
 const open = async (accountId: string | null): Promise<Cache | null> => {
@@ -84,8 +96,7 @@ const prune = async (cache: Cache, accountId: string): Promise<string[]> => {
     })
   )
   for (const matchId of drop)
-    for (const part of ['demo', 'hud', 'used'] as const)
-      await cache.delete(key(accountId, matchId, part))
+    for (const part of PARTS) await cache.delete(key(accountId, matchId, part))
   return saved.map((entry) => entry.matchId).filter((matchId) => !drop.has(matchId))
 }
 
@@ -153,4 +164,30 @@ export async function saveWebReplay(
   else await cache.delete(key(accountId, matchId, 'hud'))
   await cache.put(key(accountId, matchId, 'used'), new Response(String(Date.now())))
   await prune(cache, accountId)
+}
+
+/** Where a saved replay's match details and card pictures are kept: beside its recording. */
+export const savedWebGameStorage: SavedGameStorage = {
+  ids: savedWebReplayIds,
+  readDetails: async (accountId, matchId) =>
+    (await (await open(accountId))?.match(key(accountId, matchId, 'game')))?.json() ?? null,
+  writeDetails: async (accountId, matchId, game) => {
+    const cache = await open(accountId)
+    await cache?.put(key(accountId, matchId, 'game'), new Response(JSON.stringify(game)))
+  },
+  readPictures: async (accountId, matchId) => {
+    const cache = await open(accountId)
+    const pictures: ArrayBuffer[] = []
+    for (let slot = 0; cache && slot < MAX_SAVED_PICTURES; slot++) {
+      const stored = await cache.match(key(accountId, matchId, `shot-${slot}`))
+      const bytes = await stored?.arrayBuffer()
+      if (!bytes || bytes.byteLength === 0 || bytes.byteLength > MAX_LIVE_SHOT_BYTES) break
+      pictures.push(bytes)
+    }
+    return pictures
+  },
+  writePicture: async (accountId, matchId, slot, bytes) => {
+    const cache = await open(accountId)
+    await cache?.put(key(accountId, matchId, `shot-${slot}`), new Response(bytes))
+  }
 }

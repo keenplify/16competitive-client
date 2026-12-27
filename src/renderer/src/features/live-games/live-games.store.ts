@@ -5,6 +5,7 @@ import {
   type LiveGameStatus,
   type RecentGame
 } from '../../../../shared/live-watch'
+import { withSavedGames } from '../../../../shared/saved-games'
 
 /** How often the list of live matches is asked for while someone looks at it. */
 const REFRESH_MS = 30_000
@@ -26,6 +27,8 @@ interface LiveGamesState {
   cards: Record<string, LiveGameCard>
   /** Finished matches that can be replayed, newest first, as far as they were asked for. */
   recent: RecentGame[]
+  /** Matches whose replay is saved on this device; they stay after the service deleted its copy. */
+  saved: RecentGame[]
   /** A picture of each finished match, from a random point of it; without one the map shows. */
   recentPictures: Record<string, string>
   /** What to ask the next row with; null when there is nothing older, undefined before the first row. */
@@ -51,6 +54,11 @@ const release = (picture: string | null | undefined): void => {
   if (picture?.startsWith('blob:')) URL.revokeObjectURL(picture)
 }
 
+/** The finished matches the list shows: the service's and those saved on this device. */
+export const shownRecentGames = (
+  state: Pick<LiveGamesState, 'recent' | 'recentNext' | 'saved'>
+): RecentGame[] => withSavedGames(state.recent, state.recentNext, state.saved)
+
 export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
   const patch = (matchId: string, change: Partial<LiveGameCard>): void =>
     set((state) => {
@@ -73,18 +81,30 @@ export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
     fetchedShots.set(game.id, status.shotAt)
     patch(game.id, { picture: URL.createObjectURL(new Blob([bytes], { type: 'image/webp' })) })
   }
-  /** Each finished match is asked for its picture once; one nobody watched live has none. */
+  /**
+   * Each finished match is asked for its picture once; one nobody watched live
+   * has none. A saved replay's picture comes from this device when the service
+   * no longer has any.
+   */
   const loadPictures = async (): Promise<void> => {
     await Promise.all(
-      get().recent.map(async ({ id, feedUrl }) => {
-        if (!feedUrl || askedPictures.has(id)) return
+      shownRecentGames(get()).map(async ({ id, feedUrl }) => {
+        if (askedPictures.has(id)) return
         askedPictures.add(id)
-        const bytes = await window.api.liveWatch.shot({ id, feedUrl }).catch(() => null)
+        const bytes =
+          (feedUrl && (await window.api.liveWatch.shot({ id, feedUrl }).catch(() => null))) ||
+          (await window.api.replayViewer.savedPicture(id).catch(() => null))
         if (!bytes) return
         const picture = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }))
         set((state) => ({ recentPictures: { ...state.recentPictures, [id]: picture } }))
       })
     )
+  }
+  const loadSaved = async (): Promise<void> => {
+    const saved = await window.api.replayViewer.savedGames()
+    // Unchanged lists keep their identity, so nothing is drawn again.
+    if (JSON.stringify(saved) !== JSON.stringify(get().saved)) set({ saved })
+    void loadPictures()
   }
   /** A match that ended leaves the live list; its replay joins the recent ones once it is stored. */
   const loadNewest = async (): Promise<void> => {
@@ -112,6 +132,7 @@ export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
     checkedAt: 0,
     cards: {},
     recent: [],
+    saved: [],
     recentPictures: {},
     recentNext: undefined,
     recentLoading: false,
@@ -135,6 +156,7 @@ export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
         console.warn('[LiveGames] Could not load recent games', error)
         // Asking again would fail the same way; the rows already shown stay.
         set({ recentLoading: false, recentNext: null })
+        void loadPictures()
       }
     },
     setShot: (matchId, picture) => patch(matchId, { picture }),
@@ -153,6 +175,9 @@ export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
     },
     refresh: async () => {
       if (get().status === 'idle') set({ status: 'loading' })
+      void loadSaved().catch((error) =>
+        console.warn('[LiveGames] Could not read the saved replays', error)
+      )
       try {
         const list = await window.api.liveWatch.games()
         set((state) => {

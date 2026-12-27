@@ -218,6 +218,7 @@ test('partner PWA music follows joined membership independently of the linked pr
     (name) => {
       if (name === './diagnostic-reports') return { createWebDiagnosticReports: () => ({}) }
       if (name === '../shared/early-asset-sync') return { createEarlyAssetSync }
+      if (name === '../shared/saved-games') return { createSavedGames: () => ({}) }
       if (name === './partner-attribution') return { getBrowserPartnerId: () => 'linked-community' }
       if (name === '../shared/partner-branding') return { parsePartnerBranding: (value) => value }
       if (name === './browser-matchmaking')

@@ -5,6 +5,7 @@ import {
   liveFeedUrl,
   parseLiveGameStatus,
   type PicturedGame,
+  type RecentGameList,
   parseLiveGame,
   parsePicturedGame,
   parseLiveGames,
@@ -197,10 +198,12 @@ import { browserAuthApi, readCachedSession } from './browser-auth'
 import {
   readSavedWebReplay,
   saveWebReplay,
+  savedWebGameStorage,
   savedWebReplayIds,
   setWebReplayStorage,
   webReplayStorageStatus
 } from './replay-store'
+import { createSavedGames } from '../shared/saved-games'
 import { browserMatchmakingApi, browserPartyRealtime, navigateToNode } from './browser-matchmaking'
 import {
   authenticatedHeaders,
@@ -276,6 +279,15 @@ const browserSettings = (): GameSettings => {
     platform: 'other'
   }
 }
+
+/** The account whose saved replays are read and written. */
+const savedFor = (): string | null => readCachedSession()?.player.id ?? null
+const recentPage = async (before: string | null, limit?: number): Promise<RecentGameList> =>
+  parseRecentGames(await authenticatedGet<unknown>(recentGamesPath(before, limit)))
+/** The Watch list's record of the replays saved in this browser. */
+const savedGames = createSavedGames(savedWebGameStorage, recentPage)
+const notKept = (error: unknown): void =>
+  console.warn('[LiveWatch] Could not keep a saved match for the Watch list', error)
 
 /** A request to the node that records a live game, about its card. */
 const liveCardRequest = (
@@ -1547,8 +1559,11 @@ const api: Window['api'] = {
 
   liveWatch: {
     games: async () => parseLiveGames(await authenticatedGet<unknown>('/live-watch')),
-    recent: async (before) =>
-      parseRecentGames(await authenticatedGet<unknown>(recentGamesPath(before))),
+    recent: async (before) => {
+      const list = await recentPage(before)
+      void savedGames.seen(savedFor(), list.games).catch(notKept)
+      return list
+    },
     async part(game, kind, from) {
       const parsed = parseLiveGame(game)
       if (!parsed) throw new Error('LIVE_WATCH_UNAVAILABLE')
@@ -1573,7 +1588,9 @@ const api: Window['api'] = {
       const response = await liveCardRequest(game, 'shot')
       if (!response.ok) return null
       const bytes = await response.arrayBuffer()
-      return bytes.byteLength > 0 && bytes.byteLength <= MAX_LIVE_SHOT_BYTES ? bytes : null
+      if (bytes.byteLength === 0 || bytes.byteLength > MAX_LIVE_SHOT_BYTES) return null
+      void savedGames.seenPicture(savedFor(), game.id, bytes).catch(notKept)
+      return bytes
     },
     async sendShot(game, picture) {
       if (picture.byteLength === 0 || picture.byteLength > MAX_LIVE_SHOT_BYTES) return
@@ -1620,12 +1637,16 @@ const api: Window['api'] = {
             .catch(() => null)
         : null
       const replay = { demo: bytes.buffer, hud }
-      await saveWebReplay(accountId, matchId, replay).catch((error) =>
-        console.warn('[ReplayViewer] Could not save the replay in this browser', error)
-      )
+      await saveWebReplay(accountId, matchId, replay)
+        .then(() => savedGames.saved(accountId, matchId))
+        .catch((error) =>
+          console.warn('[ReplayViewer] Could not save the replay in this browser', error)
+        )
       return replay
     },
-    savedMatches: () => savedWebReplayIds(readCachedSession()?.player.id ?? null),
+    savedMatches: () => savedWebReplayIds(savedFor()),
+    savedGames: () => savedGames.games(savedFor()),
+    savedPicture: (matchId) => savedGames.picture(savedFor(), matchId),
     storage: webReplayStorageStatus,
     setStorage: (preference) =>
       setWebReplayStorage(readCachedSession()?.player.id ?? null, preference),

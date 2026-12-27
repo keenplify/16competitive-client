@@ -1,6 +1,6 @@
 // The launcher side of watching a live match: the list of games and the
 // parts of a game's delayed feed, fetched with the signed-in account.
-import { getSessionToken } from './auth'
+import { getSessionPlayerId, getSessionToken } from './auth'
 import { API_BASE_URL } from './config'
 import { getMatchmakingNodes } from './matchmaking-regions'
 import {
@@ -20,6 +20,8 @@ import {
   type LiveGameList,
   type RecentGameList
 } from '../shared/live-watch'
+import { createSavedGames } from '../shared/saved-games'
+import { savedGameStorage } from './replay-store'
 
 const bearer = (): string => {
   const token = getSessionToken()
@@ -40,8 +42,8 @@ export async function liveWatchGames(): Promise<LiveGameList> {
   return parseLiveGames(await response.json())
 }
 
-export async function liveWatchRecent(before: unknown): Promise<RecentGameList> {
-  const response = await fetch(new URL(recentGamesPath(before), API_BASE_URL), {
+async function recentPage(before: unknown, limit?: number): Promise<RecentGameList> {
+  const response = await fetch(new URL(recentGamesPath(before, limit), API_BASE_URL), {
     headers: { authorization: `Bearer ${bearer()}` },
     redirect: 'error',
     signal: AbortSignal.timeout(15000)
@@ -51,6 +53,18 @@ export async function liveWatchRecent(before: unknown): Promise<RecentGameList> 
     throw new Error('LIVE_WATCH_UNAVAILABLE')
   }
   return parseRecentGames(await response.json())
+}
+
+/** The Watch list's record of the replays saved on this device. */
+export const savedGames = createSavedGames(savedGameStorage, recentPage)
+
+const notKept = (error: unknown): void =>
+  console.warn('[LiveWatch] Could not keep a saved match for the Watch list', error)
+
+export async function liveWatchRecent(before: unknown): Promise<RecentGameList> {
+  const list = await recentPage(before)
+  void savedGames.seen(getSessionPlayerId(), list.games).catch(notKept)
+  return list
 }
 
 export async function liveWatchPart(
@@ -113,7 +127,10 @@ export async function liveWatchShot(game: unknown): Promise<ArrayBuffer | null> 
     return null
   }
   const bytes = await response.arrayBuffer()
-  return bytes.byteLength > 0 && bytes.byteLength <= MAX_LIVE_SHOT_BYTES ? bytes : null
+  if (bytes.byteLength === 0 || bytes.byteLength > MAX_LIVE_SHOT_BYTES) return null
+  const matchId = parsePicturedGame(game)?.id
+  if (matchId) void savedGames.seenPicture(getSessionPlayerId(), matchId, bytes).catch(notKept)
+  return bytes
 }
 
 export async function liveWatchSendShot(game: unknown, picture: unknown): Promise<void> {

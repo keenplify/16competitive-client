@@ -56,6 +56,8 @@ export interface RecentGameList {
 
 /** How many recent games one request asks for: one row of the list. */
 export const RECENT_PAGE = 3
+/** The most one request may ask for. */
+export const MAX_RECENT_PAGE = 12
 
 export type LiveFeedKind = 'demo' | 'hud'
 
@@ -172,7 +174,7 @@ export function parseRecentGames(value: unknown): RecentGameList {
   if (!object(value) || !Array.isArray(value.games)) throw new Error('LIVE_WATCH_UNAVAILABLE')
   const whole = (entry: unknown): entry is number =>
     typeof entry === 'number' && Number.isInteger(entry) && entry >= 0 && entry <= 999
-  const games = value.games.slice(0, 12).flatMap((entry): RecentGame[] => {
+  const games = value.games.slice(0, MAX_RECENT_PAGE).flatMap((entry): RecentGame[] => {
     // The same checks as a live game; a finished one has no feed to read.
     const game = object(entry)
       ? parseLiveGame({ ...entry, feedUrl: 'none', startedAt: null })
@@ -200,12 +202,12 @@ export function parseRecentGames(value: unknown): RecentGameList {
   return { games, next: isoTime(value.next) }
 }
 
-/** The path that lists one row of recent games; throws when `before` is not a time. */
-export function recentGamesPath(before: unknown): string {
-  if (before === null) return `/live-watch/recent?limit=${RECENT_PAGE}`
+/** The path that lists recent games, one row by default; throws when `before` is not a time. */
+export function recentGamesPath(before: unknown, limit = RECENT_PAGE): string {
+  if (before === null) return `/live-watch/recent?limit=${limit}`
   const time = isoTime(before)
   if (!time) throw new Error('LIVE_WATCH_UNAVAILABLE')
-  return `/live-watch/recent?limit=${RECENT_PAGE}&before=${encodeURIComponent(new Date(time).toISOString())}`
+  return `/live-watch/recent?limit=${limit}&before=${encodeURIComponent(new Date(time).toISOString())}`
 }
 
 export function parseLiveGames(value: unknown): LiveGameList {

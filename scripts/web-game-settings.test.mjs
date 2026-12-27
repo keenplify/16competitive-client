@@ -19,6 +19,7 @@ function harness() {
     (name) => {
       if (name === './diagnostic-reports') return { createWebDiagnosticReports: () => ({}) }
       if (name === '../shared/early-asset-sync') return { createEarlyAssetSync }
+      if (name === '../shared/saved-games') return { createSavedGames: () => ({}) }
       if (name === './browser-ptt-keys') return { getPttKeys: () => ['K', 'V'] }
       if (name === '../shared/web-helper-link') return { isMacWebPlay: () => false }
       if (name === './local-play')

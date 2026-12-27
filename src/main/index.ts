@@ -97,7 +97,9 @@ import {
   replayViewerAdminDemo,
   replayViewerDemo,
   replayViewerLocalFile,
+  replayViewerSavedGames,
   replayViewerSavedMatches,
+  replayViewerSavedPicture,
   replayViewerSetStorage,
   replayViewerStorage,
   replayViewerServerFile
@@ -1236,6 +1238,10 @@ app.whenReady().then(async () => {
   ipcMain.handle(MATCH_HISTORY_CHANNELS.watchDemo, (_, matchId: unknown) => watchMatchDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.demo, (_, matchId: unknown) => replayViewerDemo(matchId))
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.savedMatches, () => replayViewerSavedMatches())
+  ipcMain.handle(REPLAY_VIEWER_CHANNELS.savedGames, () => replayViewerSavedGames())
+  ipcMain.handle(REPLAY_VIEWER_CHANNELS.savedPicture, (_, matchId: unknown) =>
+    replayViewerSavedPicture(matchId)
+  )
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.storage, () => replayViewerStorage())
   ipcMain.handle(REPLAY_VIEWER_CHANNELS.setStorage, (_, value: unknown) =>
     replayViewerSetStorage(value)
@@ -1517,7 +1523,8 @@ app.whenReady().then(async () => {
   ipcMain.handle(GAME_SETTINGS_CHANNELS.get, async (event) => {
     const settings = await getGameSettings()
     void earlyAssetSync(settings.cs16ExecutablePath, getSessionToken(), async () => {
-      if (!(await classicMode(undefined).catch(() => false))) await runSkinAssetSync(event.sender, 'download')
+      if (!(await classicMode(undefined).catch(() => false)))
+        await runSkinAssetSync(event.sender, 'download')
     }).catch((error: unknown) => console.warn('[GameSettings] early asset sync failed', error))
     return settings
   })
@@ -1593,7 +1600,8 @@ app.whenReady().then(async () => {
   ): Promise<GameSettings> {
     const settings = await saveGameSettings(folderPath)
     void earlyAssetSync(settings.cs16ExecutablePath, getSessionToken(), async () => {
-      if (!(await classicMode(undefined).catch(() => false))) await runSkinAssetSync(sender, 'download')
+      if (!(await classicMode(undefined).catch(() => false)))
+        await runSkinAssetSync(sender, 'download')
     }).catch((error: unknown) => {
       console.warn(
         '[GameSettings] skin asset sync retry failed',

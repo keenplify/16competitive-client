@@ -10,6 +10,8 @@ import {
   setReplayStorage
 } from './replay-store'
 import { API_BASE_URL } from './config'
+import { savedGames } from './live-watch'
+import type { RecentGame } from '../shared/live-watch'
 import { getGameSettings, getSavedCs16Executable } from './game/game-settings'
 import { macGameDataRoot } from './game/mac-xash'
 import { usesWindowsXash, windowsXashRoot } from './game/windows-xash'
@@ -126,9 +128,11 @@ export async function replayViewerDemo(matchId: unknown): Promise<ReplayDemo> {
   if (protocol === null) throw new Error('MATCH_DEMO_UNAVAILABLE')
   if (!VIEWER_DEMO_PROTOCOLS.includes(protocol)) throw new Error('MATCH_DEMO_VIEWER_UNSUPPORTED')
   const replay = { demo: toArrayBuffer(bytes), hud: await replayHud(url, token) }
-  await saveReplay(accountId, matchId, replay).catch((error) =>
-    console.warn('[ReplayViewer] Could not save the replay on this device', error)
-  )
+  await saveReplay(accountId, matchId, replay)
+    .then(() => savedGames.saved(accountId, matchId))
+    .catch((error) =>
+      console.warn('[ReplayViewer] Could not save the replay on this device', error)
+    )
   return replay
 }
 
@@ -194,6 +198,14 @@ export async function replayViewerAdminDemo(recordingId: unknown): Promise<Repla
 
 export const replayViewerSavedMatches = (): Promise<string[]> =>
   savedReplayIds(getSessionPlayerId())
+
+export const replayViewerSavedGames = (): Promise<RecentGame[]> =>
+  savedGames.games(getSessionPlayerId())
+
+export async function replayViewerSavedPicture(matchId: unknown): Promise<ArrayBuffer | null> {
+  if (typeof matchId !== 'string' || !uuid.test(matchId)) throw new Error('Invalid match')
+  return savedGames.picture(getSessionPlayerId(), matchId)
+}
 
 export const replayViewerStorage = replayStorageStatus
 

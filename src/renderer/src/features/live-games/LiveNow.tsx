@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX } from 'react'
+import { useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import { ChevronDown, Radio } from 'lucide-react'
 import { twMerge } from 'tailwind-merge'
 import { RECENT_PAGE, type LiveGame, type RecentGame } from '../../../../shared/live-watch'
@@ -8,7 +8,7 @@ import { useMatchmakingStore } from '../matchmaking/matchmaking.store'
 import { regionLabel } from '../matchmaking/region-label'
 import { useProfileModeLabel } from '../profile/useProfileModeLabel'
 import { useReplayViewerStore } from '../replay-viewer/replay-viewer.store'
-import { useLiveGamesStore } from './live-games.store'
+import { shownRecentGames, useLiveGamesStore } from './live-games.store'
 
 const SECTION_ID = 'live-now'
 /** The wait between two rows of recent games, so they arrive one after another. */
@@ -215,7 +215,7 @@ function CardPlaceholder(): JSX.Element {
 export function LiveNowHint({ className }: { className?: string }): JSX.Element | null {
   const { t } = useTranslation()
   const live = useLiveGamesStore((state) => state.games.length)
-  const count = useLiveGamesStore((state) => state.games.length + state.recent.length)
+  const count = useLiveGamesStore((state) => state.games.length + shownRecentGames(state).length)
   const start = useLiveGamesStore((state) => state.start)
   const stop = useLiveGamesStore((state) => state.stop)
   const [scrolled, setScrolled] = useState(false)
@@ -255,14 +255,20 @@ export function LiveNowHint({ className }: { className?: string }): JSX.Element 
 
 /**
  * Games to watch, below the home view, three to a row: the matches being
- * played now first, then finished ones the service still holds. Older rows
+ * played now first, then finished ones the service still holds or whose replay
+ * is saved on this device. Older rows
  * are asked for one at a time as the end of the list scrolls into view.
  */
 export function LiveNowSection({ className }: { className?: string }): JSX.Element | null {
   const { t } = useTranslation()
   const games = useLiveGamesStore((state) => state.games)
-  const recent = useLiveGamesStore((state) => state.recent)
+  const listed = useLiveGamesStore((state) => state.recent)
+  const saved = useLiveGamesStore((state) => state.saved)
   const more = useLiveGamesStore((state) => state.recentNext)
+  const recent = useMemo(
+    () => shownRecentGames({ recent: listed, recentNext: more, saved }),
+    [listed, more, saved]
+  )
   const loading = useLiveGamesStore((state) => state.recentLoading)
   const delaySeconds = useLiveGamesStore((state) => state.delaySeconds)
   const end = useRef<HTMLDivElement>(null)
@@ -289,7 +295,7 @@ export function LiveNowSection({ className }: { className?: string }): JSX.Eleme
       window.clearTimeout(timer)
       observer.disconnect()
     }
-  }, [more, recent.length])
+  }, [more, listed.length])
   // The map list holds the pictures; the home view may be open before the Play page asked for it.
   useEffect(() => {
     const matchmaking = useMatchmakingStore.getState()

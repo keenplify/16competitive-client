@@ -27,6 +27,8 @@ import {
   type ReplayStoragePreference,
   type ReplayStorageStatus
 } from '../shared/replay-viewer'
+import { MAX_LIVE_SHOT_BYTES } from '../shared/live-watch'
+import { MAX_SAVED_PICTURES, type SavedGameStorage } from '../shared/saved-games'
 
 // Replays the player watched in the app, kept in the launcher's own data
 // folder so they still open after the service deletes its copy. One folder
@@ -34,6 +36,15 @@ import {
 const id = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 const DEMO = '.dem.gz'
 const HUD = '.hud.tsv'
+const DETAILS = '.game.json'
+const pictureName = (slot: number): string => `.shot-${slot}.webp`
+/** Everything kept of one match; the recording goes first, as it is what makes it a saved one. */
+const PARTS = [
+  DEMO,
+  HUD,
+  DETAILS,
+  ...Array.from({ length: MAX_SAVED_PICTURES }, (_, slot) => pictureName(slot))
+]
 const pack = promisify(gzip)
 const unpack = promisify(gunzip)
 
@@ -97,8 +108,7 @@ const prune = async (root: string): Promise<string[]> => {
     })
   )
   for (const matchId of drop) {
-    await rm(join(root, `${matchId}${DEMO}`), { force: true })
-    await rm(join(root, `${matchId}${HUD}`), { force: true })
+    for (const part of PARTS) await rm(join(root, `${matchId}${part}`), { force: true })
   }
   return saved.map((entry) => entry.matchId).filter((matchId) => !drop.has(matchId))
 }
@@ -173,4 +183,37 @@ export async function saveReplay(
   if (replay.hud) await writeFile(join(root, `${name}${HUD}`), replay.hud, 'utf8')
   else await rm(join(root, `${name}${HUD}`), { force: true })
   await prune(root)
+}
+
+const savedFile = (accountId: string, matchId: string, part: string): string | null => {
+  const root = folder(accountId)
+  return root && id.test(matchId) ? join(root, `${matchId.toLowerCase()}${part}`) : null
+}
+
+/** Where a saved replay's match details and card pictures are kept: beside its recording. */
+export const savedGameStorage: SavedGameStorage = {
+  ids: savedReplayIds,
+  readDetails: async (accountId, matchId) => {
+    const path = savedFile(accountId, matchId, DETAILS)
+    const bytes = path && (await readFile(path).catch(() => null))
+    return bytes && bytes.length <= 4096 ? JSON.parse(bytes.toString('utf8')) : null
+  },
+  writeDetails: async (accountId, matchId, game) => {
+    const path = savedFile(accountId, matchId, DETAILS)
+    if (path) await writeFile(path, JSON.stringify(game), 'utf8')
+  },
+  readPictures: async (accountId, matchId) => {
+    const pictures: ArrayBuffer[] = []
+    for (let slot = 0; slot < MAX_SAVED_PICTURES; slot++) {
+      const path = savedFile(accountId, matchId, pictureName(slot))
+      const bytes = path && (await readFile(path).catch(() => null))
+      if (!bytes || bytes.length === 0 || bytes.length > MAX_LIVE_SHOT_BYTES) break
+      pictures.push(toArrayBuffer(bytes))
+    }
+    return pictures
+  },
+  writePicture: async (accountId, matchId, slot, bytes) => {
+    const path = savedFile(accountId, matchId, pictureName(slot))
+    if (path) await writeFile(path, new Uint8Array(bytes))
+  }
 }
