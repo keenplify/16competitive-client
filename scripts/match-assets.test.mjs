@@ -61,7 +61,7 @@ async function harness(
       if (target.pathname.endsWith('/manifest') || target.pathname.endsWith('/assets'))
         return Response.json({ assets, stickerAssets })
       // Deliberately omit Content-Length, as valid streamed regional responses may do.
-      return new Response(bytes, { headers: { 'content-type': 'application/octet-stream' } })
+      return new Response(typeof bytes === 'function' ? bytes(target) : bytes, { headers: { 'content-type': 'application/octet-stream' } })
     }
   })
   const dependencies = {
@@ -227,6 +227,49 @@ test('Match Found preload completes without preparing stickers', async () => {
     assert.equal(h.progress.at(-1).status, 'ready')
     assert.equal(h.progress.at(-1).completedFiles, 0)
     assert.equal(h.progress.at(-1).totalFiles, 0)
+  } finally {
+    await h.cleanup()
+  }
+})
+
+test('the in-game download fallback opens once the map is verified, before the skins finish', async () => {
+  const map = Buffer.alloc(200)
+  map.writeInt32LE(30)
+  const mapPath = 'maps/de_tuscan.bsp'
+  const spritePath = 'sprites/16competitive/finish/v1/awardplate.spr'
+  const digest = (value) => crypto.createHash('sha256').update(value).digest('hex')
+  const states = []
+  const h = await harness(
+    [
+      { path: mapPath, sha256: digest(map) },
+      { path: spritePath, sha256: digest(sprite) }
+    ],
+    (target) => {
+      const isMap = target.searchParams.get('path') === mapPath
+      states.push([isMap ? 'map' : 'skin', h.api.isPreloadingMatchMap(matchId)])
+      return isMap ? map : sprite
+    }
+  )
+  try {
+    await h.api.startMatchAssetPreload(matchId, 'https://backend.example.test')
+    assert.deepEqual(states, [
+      ['map', true],
+      ['skin', false]
+    ])
+    assert.equal(h.api.canUseMatchFastDlFallback(matchId), true)
+  } finally {
+    await h.cleanup()
+  }
+})
+
+test('a map that fails to download keeps the in-game fallback closed', async () => {
+  const h = await harness(
+    [{ path: 'maps/de_tuscan.bsp', sha256: 'a'.repeat(64) }],
+    Buffer.from('not a map, but long enough to be read')
+  )
+  try {
+    await assert.rejects(h.api.startMatchAssetPreload(matchId, 'https://backend.example.test'))
+    assert.equal(h.api.isPreloadingMatchMap(matchId), true)
   } finally {
     await h.cleanup()
   }

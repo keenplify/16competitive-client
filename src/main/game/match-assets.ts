@@ -804,9 +804,8 @@ const preload = async (
       throw new Error(`Match manifest has a duplicate asset: ${asset.path}`)
     uniqueAssets.set(asset.path, asset)
   }
-  if ([...uniqueAssets.keys()].some((path) => MAP_BSP_PATH.test(path))) {
-    mapPreloadMatches.add(matchId)
-  }
+  const pendingMaps = new Set([...uniqueAssets.keys()].filter((path) => MAP_BSP_PATH.test(path)))
+  if (pendingMaps.size) mapPreloadMatches.add(matchId)
   // GoldSrc only requests missing resources. Remove any invalid launcher-managed
   // copy before allowing an in-game download fallback.
   for (const asset of uniqueAssets.values()) {
@@ -898,6 +897,9 @@ const preload = async (
   await runWithConcurrency(
     [...uniqueAssets.values()].map((asset) => async () => {
       await downloadAsset(apiUrl, matchId, asset, token, storage, signal, onTransfer)
+      // Only the map must come from the launcher. Once it is verified, the game can
+      // download the remaining files itself, so launch and copy stop waiting for them.
+      if (pendingMaps.delete(asset.path) && !pendingMaps.size) mapPreloadMatches.delete(matchId)
       completedFiles += 1
       console.info('[MatchAssets] match asset progress', {
         matchId,
