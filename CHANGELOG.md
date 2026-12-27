@@ -6493,3 +6493,14 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Reliability
 
 - Improved helper connection handling after reload.
+
+## v2026.1227.3 — 2026-12-27
+
+### Languages
+
+- Added Spanish support to the launcher, website, installer, and web helper.
+
+### Replay Viewer
+
+- Lists all ten players once on the right side.
+- Shows which guns are missing.
