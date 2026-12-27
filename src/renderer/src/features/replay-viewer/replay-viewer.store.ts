@@ -199,6 +199,8 @@ let reel: HighlightReel | null = null
 let player: ReelPlayer | null = null
 let timeline: TimelineView | null = null
 let loadRun = 0
+/** The second of the match the player list was last read at. */
+let rosterSecond: number | null = null
 // The downloaded replay, kept so following another player does not download it again.
 let loaded: {
   demo: ArrayBuffer
@@ -380,9 +382,11 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   created.camera = useReplayViewerStore.getState().camera
   created.spectator = useReplayViewerStore.getState().spectator
   reel = created
+  rosterSecond = null
   player = new ReelPlayer(created, (playback) => {
     if (run !== loadRun) return
     set({ playback })
+    syncPlayers(created, playback.demoTime, set)
     // The marker on the timeline follows the frame on screen.
     timeline?.setPosition(playback.demoTime)
   })
@@ -406,6 +410,25 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
   }))
   await current.draw()
   return true
+}
+
+/**
+ * Keeps the player list on the sides of the moment on screen: teams switch at
+ * halftime, and in a live match people join. Asked again once per second of
+ * the match, since the picture moves many times a second.
+ */
+const syncPlayers = (source: HighlightReel, demoTime: number, set: SetState): void => {
+  const second = Math.floor(demoTime)
+  if (second === rosterSecond) return
+  rosterSecond = second
+  const players = source.roster
+  const key = (list: readonly ReelRosterPlayer[]): string =>
+    list.map((entry) => `${entry.ref}:${entry.team}:${entry.name}`).join('\n')
+  set((state) =>
+    state.playerRef === source.player && key(state.players) === key(players)
+      ? state
+      : { players, playerRef: source.player }
+  )
 }
 
 const fail = (error: unknown, set: SetState, settle: Settle): void => {
@@ -606,7 +629,7 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       if (result === 'grew' && reel && player) {
         reel.refresh(liveHudRows(feed))
         timeline?.setData(timelineWithFlags(reel, useLanguageStore.getState().language))
-        set({ players: reel.roster })
+        set({ players: reel.roster, playerRef: reel.player })
         player.grew()
       }
       timeline?.setPending(livePending(feed))
@@ -717,6 +740,7 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
       const next = new ReelPlayer(current, (playback) => {
         if (run !== loadRun) return
         set({ playback })
+        syncPlayers(current, playback.demoTime, set)
         // The marker on the timeline follows the frame on screen.
         timeline?.setPosition(playback.demoTime)
       })
