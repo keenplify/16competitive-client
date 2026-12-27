@@ -418,6 +418,7 @@ export function CustomGamesPanel({
                     title={ffa ? t('profile.players') : t('roomLobby.team', { n: team })}
                     tone={team === 2 ? 'red' : 'blue'}
                     host={room.ownerId}
+                    currentPlayerId={currentPlayerId}
                     members={members}
                     capacity={capacity}
                     maximum={ffa ? 16 : 8}
@@ -501,6 +502,7 @@ export function CustomGamesPanel({
                 capacity={2}
                 maximum={2}
                 host={room.ownerId}
+                currentPlayerId={currentPlayerId}
                 busy={busy}
                 onMenu={showMemberMenu}
                 onJoin={

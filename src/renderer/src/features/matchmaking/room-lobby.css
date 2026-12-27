@@ -78,25 +78,17 @@
   display: flex;
   flex-direction: column;
 }
-/* Blocked seats fill only spare height. They are laid over this box so they never make the
-   roster taller, and a row that does not fit whole wraps out of view instead of being cut. */
+/* Every blocked seat is listed, so the rows always match the count in the header. They shrink
+   when height is short; past that the grid scrolls. */
 .room-blocked-seats {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  overflow: hidden;
-}
-.room-blocked-seats > div {
-  position: absolute;
-  inset: 0;
   display: flex;
-  flex-flow: column wrap;
-  align-content: flex-start;
+  flex: 1 0 auto;
+  flex-direction: column;
 }
 .room-blocked-seat {
-  flex: none;
+  flex: 1 0 24px;
   width: 100%;
-  height: var(--room-seat-height);
+  max-height: var(--room-seat-height);
   border-top: 1px solid #ffffff14;
   font-size: 13px;
   color: #ffffff59;
@@ -122,7 +114,7 @@ button.room-blocked-seat:not(:disabled):hover {
   border-color: #82aea5;
   background: linear-gradient(105deg, #314b4b, #202e38);
 }
-.room-roster:not([data-tone='spectators']) .room-seats {
+.room-roster:not([data-tone='spectators']) .room-seats:last-child {
   min-height: calc(5 * var(--room-seat-height));
   align-content: start;
 }
@@ -133,6 +125,14 @@ button.room-blocked-seat:not(:disabled):hover {
 }
 .room-seat:nth-child(even) {
   background: #ffffff04;
+}
+.room-roster[data-tone] .room-seats .room-seat[data-own] {
+  background: linear-gradient(90deg, #ffc76138, #ffc7610f);
+  box-shadow: inset 3px 0 #ffc761;
+}
+.room-seat[data-own] .room-seat-name {
+  color: #ffe0a3;
+  font-weight: 800;
 }
 .room-join {
   border: 1px solid #ffffff26;

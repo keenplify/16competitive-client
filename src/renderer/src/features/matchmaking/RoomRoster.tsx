@@ -12,6 +12,7 @@ interface RoomRosterProps {
   capacity: number
   maximum: number
   host: string
+  currentPlayerId: string
   busy: boolean
   onReset?: () => void
   onDecrease?: () => void
@@ -30,6 +31,7 @@ export function RoomRoster({
   capacity,
   maximum,
   host,
+  currentPlayerId,
   busy,
   onReset,
   onDecrease,
@@ -123,6 +125,7 @@ export function RoomRoster({
             <div
               key={member.id}
               className="room-seat flex items-center gap-2 px-3"
+              data-own={member.id === currentPlayerId || undefined}
               onContextMenu={(e) => onMenu(e, member)}
             >
               <CustomGamePlayerRank
@@ -130,8 +133,10 @@ export function RoomRoster({
                 isBot={member.isBot}
                 className="size-7 shrink-0"
               />
-              <span className="truncate font-semibold">
-                {member.isBot && !member.username.startsWith('BOT ') ? `BOT ${member.username}` : member.username}
+              <span className="room-seat-name truncate font-semibold">
+                {member.isBot && !member.username.startsWith('BOT ')
+                  ? `BOT ${member.username}`
+                  : member.username}
               </span>
               {member.id === host && (
                 <span title={t('roomLobby.host')}>
@@ -165,27 +170,25 @@ export function RoomRoster({
       </div>
       {tone !== 'spectators' && maximum !== 16 && maximum > capacity && (
         <div className="room-blocked-seats">
-          <div>
-            {Array.from({ length: maximum - capacity }, (_, index) =>
-              onIncrease ? (
-                <button
-                  key={index}
-                  type="button"
-                  className="room-blocked-seat flex items-center gap-2 px-3"
-                  disabled={busy}
-                  title={t('roomLobby.increase')}
-                  onClick={onIncrease}
-                >
-                  {t('roomLobby.blockedSlot')}
-                  <Plus size={13} className="ml-auto" aria-hidden="true" />
-                </button>
-              ) : (
-                <div key={index} className="room-blocked-seat flex items-center gap-2 px-3">
-                  {t('roomLobby.blockedSlot')}
-                </div>
-              )
-            )}
-          </div>
+          {Array.from({ length: maximum - capacity }, (_, index) =>
+            onIncrease ? (
+              <button
+                key={index}
+                type="button"
+                className="room-blocked-seat flex items-center gap-2 px-3"
+                disabled={busy}
+                title={t('roomLobby.increase')}
+                onClick={onIncrease}
+              >
+                {t('roomLobby.blockedSlot')}
+                <Plus size={13} className="ml-auto" aria-hidden="true" />
+              </button>
+            ) : (
+              <div key={index} className="room-blocked-seat flex items-center gap-2 px-3">
+                {t('roomLobby.blockedSlot')}
+              </div>
+            )
+          )}
         </div>
       )}
     </section>
