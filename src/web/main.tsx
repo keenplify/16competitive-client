@@ -11,7 +11,8 @@ const duplicateMessage = {
   id: 'Anda hanya dapat membuka satu 1.6 Competitive dalam satu waktu.',
   hi: 'आप एक समय में 1.6 Competitive की केवल एक विंडो खोल सकते हैं।',
   pt: 'Você só pode abrir uma instância do 1.6 Competitive por vez.',
-  ja: '1.6 Competitive は同時に1つしか開けません。'
+  ja: '1.6 Competitive は同時に1つしか開けません。',
+  es: 'Solo puedes abrir una instancia de 1.6 Competitive a la vez.'
 }
 
 function showDuplicate(): void {
@@ -30,8 +31,14 @@ function showDuplicate(): void {
   document.body.classList.add('duplicate-instance')
   const root = document.getElementById('root')!
   root.setAttribute('role', 'status')
-  root.textContent =
-    (duplicateMessage[language as keyof typeof duplicateMessage] ?? duplicateMessage.en).replace('1.6 Competitive', () => document.querySelector<HTMLMetaElement>('meta[name="16c-brand-only"]')?.content ?? '1.6 Competitive')
+  root.textContent = (
+    duplicateMessage[language as keyof typeof duplicateMessage] ?? duplicateMessage.en
+  ).replace(
+    '1.6 Competitive',
+    () =>
+      document.querySelector<HTMLMetaElement>('meta[name="16c-brand-only"]')?.content ??
+      '1.6 Competitive'
+  )
 }
 
 if (navigator.locks) {

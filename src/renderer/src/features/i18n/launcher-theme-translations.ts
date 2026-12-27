@@ -149,5 +149,25 @@ export const launcherThemeTranslations = {
     'theme.vguiDescription':
       'GoldSrcをイメージしたオリーブ色のパネル、立体的なボタン、温かみのある文字。',
     'theme.help': 'すぐに適用され、この端末に保存されます。設定でいつでも変更できます。'
+  },
+  es: {
+    'theme.matchResults': 'Resultados de la partida',
+    'theme.scrollUp': 'Desplazar hacia arriba',
+    'theme.scrollDown': 'Desplazar hacia abajo',
+    'theme.scroll': 'Posición de desplazamiento de la ventana',
+
+    'theme.moveWindow':
+      'Mover la ventana {{title}}. Arrástrala o usa las teclas de flecha; Inicio la centra.',
+    'theme.community': 'Diseño de la comunidad',
+    'theme.communityDescription': 'Colores y fondo de {{community}}.',
+
+    'theme.title': 'Apariencia del launcher',
+    'theme.description': 'Elige el diseño que usa tu launcher.',
+    'theme.latest': 'Diseño más reciente',
+    'theme.latestDescription': 'El diseño actual de 1.6 Competitive.',
+    'theme.vguiDescription':
+      'Paneles clásicos color oliva, botones biselados y texto cálido inspirados en GoldSrc.',
+    'theme.help':
+      'Se aplica de inmediato y se guarda en este dispositivo. Cámbialo cuando quieras en Configuración.'
   }
 } as const

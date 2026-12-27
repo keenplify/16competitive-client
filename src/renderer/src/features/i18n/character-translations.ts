@@ -126,5 +126,21 @@ export const characterTranslations = {
     'character.stock': 'मुफ़्त · मानक मॉडल',
     'character.select': 'पात्र चुनें',
     'character.error': 'पात्र अपडेट नहीं हो सका। फिर से प्रयास करें।'
+  },
+  es: {
+    'character.partyChanged': 'Se cambió el modelo de jugador en el lobby.',
+    'character.partyWeaponChanged': 'Se cambió el modelo de arma en el lobby.',
+    'character.filterCt': 'Mostrar armas de Antiterroristas',
+    'character.filterT': 'Mostrar armas de Terroristas',
+    'character.party': 'Mostrar en el grupo',
+    'character.partySelected': 'Se muestra en el grupo',
+    'character.ffaHelp':
+      'Elige aquí tu personaje del lobby. También lo usarás en FFA y Winter FFA, donde entras sin elegir equipo.',
+    'character.all': 'Todos',
+    'character.ct': 'Antiterrorista',
+    'character.t': 'Terrorista',
+    'character.stock': 'Gratis · Modelo estándar',
+    'character.select': 'Seleccionar personaje',
+    'character.error': 'No se pudo actualizar tu personaje. Inténtalo de nuevo.'
   }
 } as const

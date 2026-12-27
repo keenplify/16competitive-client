@@ -97,5 +97,18 @@ export const goldsrcTranslations = {
     'settings.cvars.retry': '再試行',
     'settings.cvars.loading': '読み込み中…',
     'settings.cvars.loaded': '読み込み完了'
+  },
+  es: {
+    'settings.cvars.title': 'Configuración de inicio de CS 1.3 / 1.6',
+    'settings.cvars.help': 'Elige una cvar y guarda un valor que se aplicará al iniciar el juego.',
+    'settings.cvars.name': 'Cvar',
+    'settings.cvars.value': 'Valor',
+    'settings.cvars.save': 'Guardar',
+    'settings.cvars.remove': 'Quitar',
+    'settings.cvars.error':
+      'No se pudo sincronizar la configuración. Revisa tu conexión y reintenta.',
+    'settings.cvars.retry': 'Reintentar',
+    'settings.cvars.loading': 'Cargando…',
+    'settings.cvars.loaded': 'Cargado'
   }
 } as const

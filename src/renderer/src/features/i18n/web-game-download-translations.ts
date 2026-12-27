@@ -71,5 +71,14 @@ export const webGameDownloadTranslations = {
 
     'web.nextClientDownload': 'pNextClient डाउनलोड करें',
     'web.nextClientDownloadHelp': 'Windows के लिए। pNextClient का इंस्टॉलर डाउनलोड करें और चलाएँ।'
+  },
+  es: {
+    'web.nextClientHelperHelp':
+      'El helper nativo descarga pNextClient para Windows y detecta tu instalación.',
+    'web.nextClientCancel': 'Cancelar',
+    'web.nextClientInstalling': 'Preparando pNextClient…',
+
+    'web.nextClientDownload': 'Descargar pNextClient',
+    'web.nextClientDownloadHelp': 'Para Windows. Descarga el instalador de pNextClient y ejecútalo.'
   }
 } as const

@@ -111,5 +111,20 @@ export const lightweightHudTranslations = {
     'settings.lightweightHudNextMatch': 'अगला मैच शुरू करते समय लागू होगा।',
     'settings.lightweightHudSaving': 'सहेजा जा रहा है…',
     'settings.lightweightHudError': 'सहेजा नहीं जा सका। फिर कोशिश करें।'
+  },
+  es: {
+    'settings.killCards': 'Tarjetas de baja',
+    'settings.killCardsSaving': 'Guardando la configuración de tarjetas de baja…',
+    'settings.killCardsSaved': 'Configuración de tarjetas de baja guardada.',
+    'settings.killCardsError':
+      'No se pudo guardar la configuración de tarjetas de baja. Inténtalo de nuevo.',
+    'settings.enhancementsDescription':
+      'Muestra el marcador, la mira y las etiquetas de compañeros en clientes compatibles de CS 1.6. El módulo verificado de Windows queda instalado después de jugar; sus funciones requieren una sesión autorizada. Esto no controla la revisión de capturas de pantalla de la partida.',
+    'settings.lightweightHud': 'Cerrar el launcher al jugar',
+    'settings.lightweightHudDescription':
+      'Cierra el launcher durante las partidas de Counter-Strike. El helper nativo mantiene activos la voz, los cosméticos y la mira, y vuelve a abrir el launcher cuando el juego se cierra. Las partidas de socios usan el HUD nativo. El helper nativo administra las partidas con cualquiera de las dos opciones.',
+    'settings.lightweightHudNextMatch': 'Se aplica al iniciar tu próxima partida.',
+    'settings.lightweightHudSaving': 'Guardando…',
+    'settings.lightweightHudError': 'No se pudo guardar. Inténtalo de nuevo.'
   }
 } as const

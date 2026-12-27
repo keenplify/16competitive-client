@@ -206,5 +206,32 @@ export const leaderboardHistoryTranslations = {
     'leaderboard.history.failure':
       'MMR इतिहास डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और एक मिनट बाद फिर कोशिश करें।',
     'leaderboard.history.close': 'बंद करें'
+  },
+  es: {
+    'leaderboard.history.view': 'Vista de la tabla de posiciones',
+    'leaderboard.history.summary': 'Resumen',
+    'leaderboard.history.detailed': 'Detallada',
+    'leaderboard.history.download': 'Descargar',
+    'leaderboard.history.old': 'Hace 30 días',
+    'leaderboard.history.change': 'Cambio',
+    'leaderboard.history.note': 'Cambio de MMR en los últimos 30 días.',
+    'leaderboard.history.loading': 'Cargando cambios de MMR…',
+    'leaderboard.history.loadError': 'No se pudieron cargar los cambios de MMR.',
+    'leaderboard.history.retry': 'Reintentar',
+    'leaderboard.history.dialogTitle': 'Descargar historial de MMR',
+    'leaderboard.history.dialogDescription':
+      'Archivo de Excel con una fila por jugador: MMR al inicio y al final del período, y el cambio. Las fechas están en UTC y ambos días se incluyen.',
+    'leaderboard.history.from': 'Desde',
+    'leaderboard.history.to': 'Hasta',
+    'leaderboard.history.rangeInvalid': 'Elige una fecha de inicio y una de fin.',
+    'leaderboard.history.rangeOrder':
+      'Elige una fecha de inicio igual o anterior a la fecha de fin.',
+    'leaderboard.history.rangeLength': 'Elige un período de 366 días o menos.',
+    'leaderboard.history.downloadExcel': 'Descargar Excel',
+    'leaderboard.history.pending': 'Preparando el historial de MMR…',
+    'leaderboard.history.success': 'Historial de MMR descargado.',
+    'leaderboard.history.failure':
+      'No se pudo descargar el historial de MMR. Revisa tu conexión e inténtalo de nuevo en un minuto.',
+    'leaderboard.history.close': 'Cerrar'
   }
 } as const

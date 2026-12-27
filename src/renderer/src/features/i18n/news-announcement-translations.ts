@@ -38,5 +38,10 @@ export const newsAnnouncementTranslations = {
     'news.announcement.title': '1.6 Competitive の最新情報',
     'news.announcement.close': '閉じる',
     'news.announcement.view': 'Mastodon で見る'
+  },
+  es: {
+    'news.announcement.title': 'Novedades de 1.6 Competitive',
+    'news.announcement.close': 'Cerrar',
+    'news.announcement.view': 'Ver en Mastodon'
   }
 } as const

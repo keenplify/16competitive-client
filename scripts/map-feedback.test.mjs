@@ -99,7 +99,7 @@ test('every supported language covers the written feedback field', async () => {
   })
   await module.evaluate()
   const translations = module.namespace.mapFeedbackTranslations
-  for (const language of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja']) {
+  for (const language of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja', 'es']) {
     assert.deepEqual(
       Object.keys(translations[language]).sort(),
       Object.keys(translations.en).sort()

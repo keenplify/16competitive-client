@@ -21,7 +21,8 @@ export const windowsCompatibilityMessages = {
   id: 'Memerlukan Windows 10 atau yang lebih baru. Windows 7, Windows 8, dan Windows 8.1 tidak didukung. Tingkatkan Windows untuk menggunakan 1.6 Competitive.',
   pt: 'É necessário Windows 10 ou posterior. Windows 7, Windows 8 e Windows 8.1 não são compatíveis. Atualize o Windows para usar o 1.6 Competitive.',
   ja: 'Windows 10 以降が必要です。Windows 7、Windows 8、Windows 8.1 はサポートされていません。1.6 Competitive を使用するには Windows をアップグレードしてください。',
-  hi: 'Windows 10 या उसके बाद का संस्करण आवश्यक है। Windows 7, Windows 8 और Windows 8.1 समर्थित नहीं हैं। 1.6 Competitive का उपयोग करने के लिए Windows अपग्रेड करें।'
+  hi: 'Windows 10 या उसके बाद का संस्करण आवश्यक है। Windows 7, Windows 8 और Windows 8.1 समर्थित नहीं हैं। 1.6 Competitive का उपयोग करने के लिए Windows अपग्रेड करें।',
+  es: 'Se requiere Windows 10 o posterior. Windows 7, Windows 8 y Windows 8.1 no son compatibles. Actualiza Windows para usar 1.6 Competitive.'
 } as const
 
 const windowsCompatibilityDiagnosticLabels = {
@@ -32,7 +33,8 @@ const windowsCompatibilityDiagnosticLabels = {
   id: ['Versi OS yang terdeteksi', 'Versi peluncur'],
   pt: ['Versão do sistema operacional detectada', 'Versão do launcher'],
   ja: ['検出されたOSバージョン', 'ランチャーのバージョン'],
-  hi: ['पहचाना गया OS संस्करण', 'लॉन्चर संस्करण']
+  hi: ['पहचाना गया OS संस्करण', 'लॉन्चर संस्करण'],
+  es: ['Versión del sistema operativo detectada', 'Versión del launcher']
 } as const satisfies Record<keyof typeof windowsCompatibilityMessages, readonly [string, string]>
 
 export const formatWindowsCompatibilityError = (

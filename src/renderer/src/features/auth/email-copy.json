@@ -198,5 +198,30 @@
     "question": "無料のプロモコードをメールで受け取りますか？",
     "yes": "メールを受け取る",
     "no": "受け取らない"
+  },
+  "es": {
+    "title": "Verifica tu correo",
+    "reward": "Gana 200 puntos al verificar tu correo.",
+    "email": "Dirección de correo",
+    "send": "Enviar código",
+    "change": "Cambiar correo",
+    "code": "Código de seis dígitos",
+    "verify": "Verificar código",
+    "later": "Ahora no",
+    "marketing": "Quiero recibir por correo ofertas y códigos gratis de PCoins, puntos, skins y otros cosméticos. Puedes cancelar la suscripción cuando quieras.",
+    "saved": "Preferencia guardada",
+    "sent": "Código enviado. Revisa tu bandeja de entrada.",
+    "verified": "Correo verificado. Ganaste 200 puntos.",
+    "error": "No se pudo completar la solicitud. Inténtalo de nuevo.",
+    "wait": "Espera un minuto antes de pedir otro código.",
+    "invalid": "Revisa el código o pide uno nuevo.",
+    "used": "Prueba con otra dirección de correo.",
+    "delivery": "No se pudo entregar el correo. Inténtalo de nuevo.",
+    "prefs": "Preferencias de correo",
+    "working": "Procesando…",
+    "googleReward": "Recibiste 200 puntos por iniciar sesión con Google.",
+    "question": "¿Quieres recibir correos con códigos promocionales gratis?",
+    "yes": "Sí, quiero recibir correos",
+    "no": "No, gracias"
   }
 }

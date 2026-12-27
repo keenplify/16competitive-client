@@ -8,8 +8,7 @@ export const scoreboardPreferenceTranslations = {
     'settings.scoreboardError':
       'Could not save. Check your helper connection, update the helper if needed, and retry.',
     'partner.scoreboard': 'Use custom scoreboard by default',
-    'partner.scoreboardHelp':
-      'Players can choose either scoreboard in Settings.'
+    'partner.scoreboardHelp': 'Players can choose either scoreboard in Settings.'
   },
   ru: {
     'settings.scoreboard': 'Собственная таблица счёта',
@@ -20,8 +19,7 @@ export const scoreboardPreferenceTranslations = {
     'settings.scoreboardError':
       'Не удалось сохранить. Проверьте соединение с помощником, обновите его при необходимости и повторите.',
     'partner.scoreboard': 'Собственная таблица счёта по умолчанию',
-    'partner.scoreboardHelp':
-      'Игроки могут выбрать любую таблицу в настройках.'
+    'partner.scoreboardHelp': 'Игроки могут выбрать любую таблицу в настройках.'
   },
   tl: {
     'settings.scoreboard': 'Custom scoreboard',
@@ -32,8 +30,7 @@ export const scoreboardPreferenceTranslations = {
     'settings.scoreboardError':
       'Hindi ma-save. Suriin ang helper connection, i-update kung kailangan, at subukan muli.',
     'partner.scoreboard': 'Custom scoreboard bilang default',
-    'partner.scoreboardHelp':
-      'Puwedeng pumili ang players ng alinmang scoreboard sa Settings.'
+    'partner.scoreboardHelp': 'Puwedeng pumili ang players ng alinmang scoreboard sa Settings.'
   },
   th: {
     'settings.scoreboard': 'ตารางคะแนนแบบกำหนดเอง',
@@ -44,8 +41,7 @@ export const scoreboardPreferenceTranslations = {
     'settings.scoreboardError':
       'บันทึกไม่ได้ ตรวจสอบการเชื่อมต่อ helper อัปเดตหากจำเป็นแล้วลองใหม่',
     'partner.scoreboard': 'ใช้ตารางคะแนนแบบกำหนดเองเป็นค่าเริ่มต้น',
-    'partner.scoreboardHelp':
-      'ผู้เล่นเลือกตารางคะแนนได้ทั้งสองแบบในการตั้งค่า'
+    'partner.scoreboardHelp': 'ผู้เล่นเลือกตารางคะแนนได้ทั้งสองแบบในการตั้งค่า'
   },
   id: {
     'settings.scoreboard': 'Papan skor kustom',
@@ -56,8 +52,7 @@ export const scoreboardPreferenceTranslations = {
     'settings.scoreboardError':
       'Gagal menyimpan. Periksa koneksi helper, perbarui bila perlu, lalu coba lagi.',
     'partner.scoreboard': 'Gunakan papan skor kustom secara default',
-    'partner.scoreboardHelp':
-      'Pemain dapat memilih salah satu papan skor di Pengaturan.'
+    'partner.scoreboardHelp': 'Pemain dapat memilih salah satu papan skor di Pengaturan.'
   },
   hi: {
     'settings.scoreboard': 'कस्टम स्कोरबोर्ड',
@@ -68,8 +63,7 @@ export const scoreboardPreferenceTranslations = {
     'settings.scoreboardError':
       'सहेज नहीं सके। हेल्पर कनेक्शन जाँचें, ज़रूरत हो तो अपडेट करके फिर प्रयास करें।',
     'partner.scoreboard': 'डिफ़ॉल्ट रूप से कस्टम स्कोरबोर्ड इस्तेमाल करें',
-    'partner.scoreboardHelp':
-      'खिलाड़ी सेटिंग्स में कोई भी स्कोरबोर्ड चुन सकते हैं।'
+    'partner.scoreboardHelp': 'खिलाड़ी सेटिंग्स में कोई भी स्कोरबोर्ड चुन सकते हैं।'
   },
   pt: {
     'settings.scoreboard': 'Placar personalizado',
@@ -92,7 +86,18 @@ export const scoreboardPreferenceTranslations = {
     'settings.scoreboardError':
       '保存できません。ヘルパーの接続を確認し、必要に応じて更新して再試行してください。',
     'partner.scoreboard': 'カスタムスコアボードを初期設定にする',
+    'partner.scoreboardHelp': 'プレイヤーは設定でどちらのスコアボードも選べます。'
+  },
+  es: {
+    'settings.scoreboard': 'Marcador personalizado',
+    'settings.scoreboardDescription':
+      'Tu comunidad define el valor predeterminado. Actívalo para usar el marcador personalizado o desactívalo para usar el original.',
+    'settings.scoreboardSaving': 'Guardando la preferencia de marcador…',
+    'settings.scoreboardNextMatch': 'Guardado.',
+    'settings.scoreboardError':
+      'No se pudo guardar. Revisa la conexión del helper, actualízalo si es necesario y reintenta.',
+    'partner.scoreboard': 'Usar el marcador personalizado por defecto',
     'partner.scoreboardHelp':
-      'プレイヤーは設定でどちらのスコアボードも選べます。'
+      'Los jugadores pueden elegir cualquiera de los dos marcadores en Configuración.'
   }
 } as const

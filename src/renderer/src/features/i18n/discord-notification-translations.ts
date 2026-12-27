@@ -1,11 +1,11 @@
 export const discordNotificationTranslations = {
   en: {
-    'discord.link.question': "Link Discord to {name}?",
-    'discord.link.confirm': "Link Discord",
-    'discord.link.cancel': "Cancel",
-    'discord.link.pending': "Connecting to Discord…",
-    'discord.link.done': "Discord is linked. Return to Discord and press Queue or Unqueue.",
-    'discord.link.error': "Couldn’t link Discord. Check the account and try again.",
+    'discord.link.question': 'Link Discord to {name}?',
+    'discord.link.confirm': 'Link Discord',
+    'discord.link.cancel': 'Cancel',
+    'discord.link.pending': 'Connecting to Discord…',
+    'discord.link.done': 'Discord is linked. Return to Discord and press Queue or Unqueue.',
+    'discord.link.error': 'Couldn’t link Discord. Check the account and try again.',
     'queue.discord.eyebrow': 'Keep your place in queue',
     'queue.discord.title': 'Get a Discord alert when your match is ready',
     'queue.discord.description':
@@ -32,12 +32,12 @@ export const discordNotificationTranslations = {
     'settings.discord.testSent': 'Test message sent. Check your Discord DMs.'
   },
   ru: {
-    'discord.link.question': "Привязать Discord к {name}?",
-    'discord.link.confirm': "Привязать Discord",
-    'discord.link.cancel': "Отмена",
-    'discord.link.pending': "Подключение к Discord…",
-    'discord.link.done': "Discord привязан. Вернитесь в Discord и выберите очередь.",
-    'discord.link.error': "Не удалось привязать Discord. Проверьте аккаунт и повторите попытку.",
+    'discord.link.question': 'Привязать Discord к {name}?',
+    'discord.link.confirm': 'Привязать Discord',
+    'discord.link.cancel': 'Отмена',
+    'discord.link.pending': 'Подключение к Discord…',
+    'discord.link.done': 'Discord привязан. Вернитесь в Discord и выберите очередь.',
+    'discord.link.error': 'Не удалось привязать Discord. Проверьте аккаунт и повторите попытку.',
     'queue.discord.eyebrow': 'Сохраните место в очереди',
     'queue.discord.title': 'Узнайте в Discord, когда матч будет готов',
     'queue.discord.description':
@@ -65,12 +65,13 @@ export const discordNotificationTranslations = {
       'Тестовое сообщение отправлено. Проверьте личные сообщения Discord.'
   },
   tl: {
-    'discord.link.question': "I-link ang Discord kay {name}?",
-    'discord.link.confirm': "I-link ang Discord",
-    'discord.link.cancel': "Kanselahin",
-    'discord.link.pending': "Kumokonekta sa Discord…",
-    'discord.link.done': "Naka-link na ang Discord. Bumalik sa Discord at piliin ang Queue o Unqueue.",
-    'discord.link.error': "Hindi na-link ang Discord. Suriin ang account at subukan ulit.",
+    'discord.link.question': 'I-link ang Discord kay {name}?',
+    'discord.link.confirm': 'I-link ang Discord',
+    'discord.link.cancel': 'Kanselahin',
+    'discord.link.pending': 'Kumokonekta sa Discord…',
+    'discord.link.done':
+      'Naka-link na ang Discord. Bumalik sa Discord at piliin ang Queue o Unqueue.',
+    'discord.link.error': 'Hindi na-link ang Discord. Suriin ang account at subukan ulit.',
     'queue.discord.eyebrow': 'Manatili sa pila',
     'queue.discord.title': 'Maabisuhan sa Discord kapag handa na ang match',
     'queue.discord.description':
@@ -98,12 +99,12 @@ export const discordNotificationTranslations = {
     'settings.discord.testSent': 'Naipadala ang test message. Tingnan ang Discord DMs mo.'
   },
   th: {
-    'discord.link.question': "เชื่อม Discord กับ {name} ไหม",
-    'discord.link.confirm': "เชื่อม Discord",
-    'discord.link.cancel': "ยกเลิก",
-    'discord.link.pending': "กำลังเชื่อม Discord…",
-    'discord.link.done': "เชื่อมแล้ว กลับไปที่ Discord เพื่อเข้าหรือออกจากคิว",
-    'discord.link.error': "เชื่อมไม่สำเร็จ ตรวจสอบบัญชีแล้วลองอีกครั้ง",
+    'discord.link.question': 'เชื่อม Discord กับ {name} ไหม',
+    'discord.link.confirm': 'เชื่อม Discord',
+    'discord.link.cancel': 'ยกเลิก',
+    'discord.link.pending': 'กำลังเชื่อม Discord…',
+    'discord.link.done': 'เชื่อมแล้ว กลับไปที่ Discord เพื่อเข้าหรือออกจากคิว',
+    'discord.link.error': 'เชื่อมไม่สำเร็จ ตรวจสอบบัญชีแล้วลองอีกครั้ง',
     'queue.discord.eyebrow': 'รักษาตำแหน่งในคิว',
     'queue.discord.title': 'รับการแจ้งเตือนทาง Discord เมื่อแมตช์พร้อม',
     'queue.discord.description':
@@ -130,12 +131,12 @@ export const discordNotificationTranslations = {
     'settings.discord.testSent': 'ส่งข้อความทดสอบแล้ว ตรวจสอบ DM ใน Discord'
   },
   id: {
-    'discord.link.question': "Hubungkan Discord ke {name}?",
-    'discord.link.confirm': "Hubungkan Discord",
-    'discord.link.cancel': "Batal",
-    'discord.link.pending': "Menghubungkan Discord…",
-    'discord.link.done': "Discord terhubung. Kembali ke Discord untuk masuk atau keluar antrean.",
-    'discord.link.error': "Gagal menghubungkan Discord. Periksa akun dan coba lagi.",
+    'discord.link.question': 'Hubungkan Discord ke {name}?',
+    'discord.link.confirm': 'Hubungkan Discord',
+    'discord.link.cancel': 'Batal',
+    'discord.link.pending': 'Menghubungkan Discord…',
+    'discord.link.done': 'Discord terhubung. Kembali ke Discord untuk masuk atau keluar antrean.',
+    'discord.link.error': 'Gagal menghubungkan Discord. Periksa akun dan coba lagi.',
     'queue.discord.eyebrow': 'Tetap dalam antrean',
     'queue.discord.title': 'Dapatkan pemberitahuan Discord saat pertandingan siap',
     'queue.discord.description':
@@ -162,12 +163,12 @@ export const discordNotificationTranslations = {
     'settings.discord.testSent': 'Pesan uji terkirim. Periksa DM Discord Anda.'
   },
   pt: {
-    'discord.link.question': "Vincular o Discord a {name}?",
-    'discord.link.confirm': "Vincular Discord",
-    'discord.link.cancel': "Cancelar",
-    'discord.link.pending': "Conectando ao Discord…",
-    'discord.link.done': "Discord vinculado. Volte ao Discord para entrar ou sair da fila.",
-    'discord.link.error': "Não foi possível vincular o Discord. Confira a conta e tente novamente.",
+    'discord.link.question': 'Vincular o Discord a {name}?',
+    'discord.link.confirm': 'Vincular Discord',
+    'discord.link.cancel': 'Cancelar',
+    'discord.link.pending': 'Conectando ao Discord…',
+    'discord.link.done': 'Discord vinculado. Volte ao Discord para entrar ou sair da fila.',
+    'discord.link.error': 'Não foi possível vincular o Discord. Confira a conta e tente novamente.',
     'queue.discord.eyebrow': 'Mantenha seu lugar na fila',
     'queue.discord.title': 'Receba um aviso no Discord quando a partida estiver pronta',
     'queue.discord.description':
@@ -195,12 +196,12 @@ export const discordNotificationTranslations = {
     'settings.discord.testSent': 'Mensagem de teste enviada. Confira suas DMs no Discord.'
   },
   ja: {
-    'discord.link.question': "{name} に Discord を連携しますか？",
-    'discord.link.confirm': "Discord を連携",
-    'discord.link.cancel': "キャンセル",
-    'discord.link.pending': "Discord に接続中…",
-    'discord.link.done': "連携しました。Discord に戻ってキューに参加または退出してください。",
-    'discord.link.error': "連携できませんでした。アカウントを確認して再試行してください。",
+    'discord.link.question': '{name} に Discord を連携しますか？',
+    'discord.link.confirm': 'Discord を連携',
+    'discord.link.cancel': 'キャンセル',
+    'discord.link.pending': 'Discord に接続中…',
+    'discord.link.done': '連携しました。Discord に戻ってキューに参加または退出してください。',
+    'discord.link.error': '連携できませんでした。アカウントを確認して再試行してください。',
     'queue.discord.eyebrow': 'キューの順番を保持',
     'queue.discord.title': 'マッチの準備ができたら Discord で通知',
     'queue.discord.description':
@@ -228,12 +229,13 @@ export const discordNotificationTranslations = {
       'テストメッセージを送信しました。Discord の DM を確認してください。'
   },
   hi: {
-    'discord.link.question': "Discord को {name} से लिंक करें?",
-    'discord.link.confirm': "Discord लिंक करें",
-    'discord.link.cancel': "रद्द करें",
-    'discord.link.pending': "Discord से कनेक्ट हो रहा है…",
-    'discord.link.done': "Discord लिंक हो गया। कतार में शामिल होने या छोड़ने के लिए Discord पर लौटें।",
-    'discord.link.error': "Discord लिंक नहीं हुआ। खाता जाँचकर फिर प्रयास करें।",
+    'discord.link.question': 'Discord को {name} से लिंक करें?',
+    'discord.link.confirm': 'Discord लिंक करें',
+    'discord.link.cancel': 'रद्द करें',
+    'discord.link.pending': 'Discord से कनेक्ट हो रहा है…',
+    'discord.link.done':
+      'Discord लिंक हो गया। कतार में शामिल होने या छोड़ने के लिए Discord पर लौटें।',
+    'discord.link.error': 'Discord लिंक नहीं हुआ। खाता जाँचकर फिर प्रयास करें।',
     'queue.discord.eyebrow': 'कतार में अपनी जगह बनाए रखें',
     'queue.discord.title': 'मैच तैयार होने पर Discord पर सूचना पाएँ',
     'queue.discord.description':
@@ -258,5 +260,39 @@ export const discordNotificationTranslations = {
     'settings.discord.error': 'Discord सूचनाएँ अपडेट नहीं हो सकीं। फिर प्रयास करें।',
     'settings.discord.saved': 'Discord सूचना की पसंद सहेजी गई।',
     'settings.discord.testSent': 'जाँच संदेश भेज दिया गया। अपने Discord DM देखें।'
+  },
+  es: {
+    'discord.link.question': '¿Vincular Discord a {name}?',
+    'discord.link.confirm': 'Vincular Discord',
+    'discord.link.cancel': 'Cancelar',
+    'discord.link.pending': 'Conectando con Discord…',
+    'discord.link.done': 'Discord está vinculado. Vuelve a Discord y presiona Queue o Unqueue.',
+    'discord.link.error': 'No se pudo vincular Discord. Revisa la cuenta e inténtalo de nuevo.',
+    'queue.discord.eyebrow': 'Conserva tu lugar en la cola',
+    'queue.discord.title': 'Recibe un aviso en Discord cuando tu partida esté lista',
+    'queue.discord.description':
+      'Puedes cerrar la app mientras estás en cola. Vincula Discord y activa las notificaciones de 5v5 para recibir un DM cuando haya una partida lista. Vuelve a abrir la app para aceptar la confirmación de partida. Discord es opcional.',
+    'queue.discord.continue': 'Entrar en la cola igualmente',
+    'queue.discord.setup': 'Configurar Discord',
+    'queue.discord.checking': 'Comprobando notificaciones de Discord',
+    'queue.discord.unavailableDescription':
+      'Puedes cerrar la app mientras estás en cola. Los avisos de Discord no están disponibles por el momento, así que vuelve a abrir la app para ver si hay una partida lista.',
+    'settings.discord.title': 'Notificaciones de Discord',
+    'settings.discord.description':
+      'Vincula Discord para probar los mensajes directos y elegir si quieres recibir avisos de partidas 5v5. Abre el launcher para aceptar una confirmación de partida.',
+    'settings.discord.enable5v5': 'Avisarme en Discord de las partidas 5v5',
+    'settings.discord.test': 'Probar integración',
+    'settings.discord.sending': 'Enviando prueba…',
+    'settings.discord.loading': 'Comprobando notificaciones de Discord…',
+    'settings.discord.linkFirst':
+      'Vincula tu cuenta de Discord arriba para usar las notificaciones.',
+    'settings.discord.unavailable': 'Las notificaciones de Discord aún no están disponibles.',
+    'settings.discord.rateLimit': 'Espera un minuto antes de enviar otra prueba.',
+    'settings.discord.dmFailed':
+      'Discord no pudo entregar el mensaje. Revisa la privacidad de tus DM y reintenta en un minuto.',
+    'settings.discord.error':
+      'No se pudieron actualizar las notificaciones de Discord. Inténtalo de nuevo.',
+    'settings.discord.saved': 'Preferencia de notificaciones de Discord guardada.',
+    'settings.discord.testSent': 'Mensaje de prueba enviado. Revisa tus DM de Discord.'
   }
 } as const

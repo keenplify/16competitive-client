@@ -380,7 +380,7 @@ test('Linux setup has separate Back and Close actions with translated Back label
   assert.match(setupSource, /onClick=\{close\}>[\s\S]*?t\('webHelper.close'\)/)
   const { webHelperTranslations } =
     await import('../src/renderer/src/features/i18n/web-helper-translations.ts')
-  for (const language of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja']) {
+  for (const language of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja', 'es']) {
     assert.ok(webHelperTranslations[language]['webHelper.back'], language)
   }
 })

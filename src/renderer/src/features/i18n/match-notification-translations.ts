@@ -380,5 +380,54 @@ export const matchNotificationTranslations = {
     'notify.enabled': 'このブラウザーとアカウントのバックグラウンドマッチ通知が有効です。',
     'notify.disabled': 'バックグラウンドマッチ通知は無効です。',
     'notify.settings': '通知設定'
+  },
+  es: {
+    'lastMatch.summary': 'Última partida: {{result}} · {{mmr}} MMR',
+    'lastMatch.victory': 'Victoria',
+    'lastMatch.defeat': 'Derrota',
+    'lastMatch.draw': 'Empate',
+    'lastMatch.view': 'Ver resultados',
+    'match.gameClosed': 'Counter-Strike se cerró. Reconéctate para continuar la partida.',
+    'activity.playBotsHint':
+      'Llena los espacios vacíos con bots para poder jugar incluso si estás solo. Las partidas en solitario con bots dan o quitan la mitad del MMR normal.',
+    'activity.playBotsPending': 'Solicitando una partida con bots…',
+    'activity.winterBotsQueued': 'Relleno con bots confirmado. Sigues en la cola de Winter FFA.',
+    'activity.playBotsRequested': 'Partida con bots encontrada. Acepta para unirte.',
+    'activity.playBotsError':
+      'No se pudo solicitar una partida con bots. Revisa tu conexión y reintenta desde la cola.',
+    'rankedWarmup.title': 'Calentamiento',
+    'rankedWarmup.botMmr': 'Jugar con bots · Mitad de MMR',
+    'rankedWarmup.botMatch': 'Partida con bots · Mitad de MMR',
+    'rankedWarmup.earlyHint':
+      'Todos en el calentamiento pueden escribir {{command}} para empezar ya.',
+
+    'activity.nearbyHint': 'Busca en {{region}} por debajo de 300 ms.',
+    'activity.nearbyCounts': 'En partida: {{inGame}} · En cola cerca: {{queued}}',
+    'activity.searchNearby': 'Buscar en regiones cercanas (<300 ms)',
+    'activity.noNearby':
+      'Ninguna región disponible tiene un ping menor a 300 ms. Actualiza las regiones e inténtalo de nuevo.',
+    'activity.botUnavailable': 'Entra en una cola antes de elegir Jugar con bots.',
+    'activity.counts': 'En partida: {{inGame}} · En cola en {{region}}: {{queued}}',
+    'activity.playBots': 'Jugar con bots',
+    'notify.title': 'Notificaciones de partidas',
+    'notify.webDescription':
+      'Activa las notificaciones push del navegador para recibir avisos de partidas después de cerrar esta pestaña. Tu navegador debe permitir notificaciones en segundo plano. Discord es opcional.',
+    'notify.trayDescription':
+      'Si cierras la ventana mientras estás en cola, el launcher sigue activo en la bandeja del sistema, incluso sin Discord. Haz clic derecho en el ícono de la bandeja para abrir la app o salir.',
+    'notify.enable': 'Activar notificaciones',
+    'notify.disable': 'Desactivar notificaciones',
+    'notify.retry': 'Reintentar',
+    'notify.loading': 'Comprobando notificaciones…',
+    'notify.blocked':
+      'Las notificaciones están bloqueadas. Permítelas en la configuración del sitio de tu navegador y reintenta.',
+    'notify.error': 'No se pudieron actualizar las notificaciones. Revisa tu conexión y reintenta.',
+    'notify.unsupported':
+      'Este navegador no admite notificaciones push en segundo plano. Usa el launcher de escritorio o Discord.',
+    'notify.unavailable':
+      'Las notificaciones push del navegador aún no están configuradas en este servidor. Usa el launcher o Discord.',
+    'notify.enabled':
+      'Las notificaciones de partidas en segundo plano están activadas para este navegador y esta cuenta.',
+    'notify.disabled': 'Las notificaciones de partidas en segundo plano están desactivadas.',
+    'notify.settings': 'Configuración de notificaciones'
   }
 } as const

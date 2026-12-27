@@ -42,6 +42,11 @@ const copy: Record<SupportedLanguageCode, { label: string; description: string }
     label: 'パートナーテーマ',
     description:
       'ランチャー全体にパートナーの色と背景を表示します。標準のランチャー表示に戻すにはオフにしてください。'
+  },
+  es: {
+    label: 'Tema del socio',
+    description:
+      'Muestra los colores y el fondo de tu socio en todo el launcher. Desactívalo para usar la apariencia estándar del launcher.'
   }
 }
 

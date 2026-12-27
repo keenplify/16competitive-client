@@ -238,5 +238,36 @@ export const matchAssetTranslations = {
     'match.assets.fastdl': '不足しているスキンはCounter-Strikeがゲーム内でダウンロードします',
     'match.launch.processing': 'Counter-Strikeを準備中…',
     'match.launch.requested': 'Counter-Strikeの起動を要求しました。'
+  },
+  es: {
+    'assets.sync.authFailed':
+      'Vuelve a iniciar sesión y luego reintenta descargar los recursos del juego.',
+    'assets.sync.networkFailed':
+      'No se pudo contactar al servidor de recursos. Revisa tu conexión y reintenta.',
+    'assets.sync.serviceFailed':
+      'No se pudieron descargar o verificar los recursos del juego. Reintenta o envía un reporte de problema con el nombre del archivo que falló.',
+
+    'match.launch.adminRequired':
+      'Windows requiere aprobación de administrador para iniciar Half-Life. Reintenta desde el launcher instalado y aprueba el aviso de Windows, o desactiva “Ejecutar este programa como administrador” en hl.exe Propiedades → Compatibilidad.',
+    'match.launch.adminCancelled':
+      'Se canceló la aprobación de administrador. El juego no se inició. Reintenta y aprueba el aviso de Windows.',
+    'match.launch.adminFailed':
+      'No se pudo reiniciar el launcher como administrador. Ciérralo, usa “Ejecutar como administrador” y luego reintenta unirte.',
+    'match.launch.adminRestarting':
+      'Reiniciando el launcher como administrador. Presiona Unirse otra vez cuando se abra.',
+    'match.launch.closeFailed':
+      'No se pudo cerrar el proceso de Counter-Strike existente. Ciérralo en el Administrador de tareas (o en el monitor de tu sistema) y luego reconéctate.',
+    'match.launch.alreadyRunning':
+      'Counter-Strike se volvió a iniciar mientras el launcher se preparaba. Cierra el juego y luego reconéctate.',
+    'assets.sync.downloading': 'Descargando recursos — {{percent}}%',
+    'assets.sync.files': '{{completed}} / {{total}} archivos',
+    'assets.sync.checking': 'Comprobando archivos en caché…',
+    'match.assets.storageDenied':
+      'No se pueden escribir archivos requeridos del juego. En Windows, haz clic en Reconectar en el launcher instalado para pedir aprobación de administrador, o elige en Configuración una instalación con permiso de escritura. En Linux, revisa los permisos de la carpeta y que la unidad esté montada con lectura y escritura.',
+    'match.assets.checking': 'Comprobando recursos…',
+    'match.assets.downloading': 'Descargando skins requeridas · {{completed}} / {{total}}',
+    'match.assets.fastdl': 'Counter-Strike descargará las skins que falten dentro del juego',
+    'match.launch.processing': 'Preparando Counter-Strike…',
+    'match.launch.requested': 'Se solicitó iniciar Counter-Strike.'
   }
 } as const

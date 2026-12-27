@@ -55,5 +55,11 @@ export const outdatedTranslations: Record<GuardLanguage, OutdatedCopy> = {
     web: 'お使いのバージョンは古くなっています。新しいバージョンがあります。',
     updateNow: '今すぐ更新',
     refresh: '再読み込み'
+  },
+  es: {
+    app: 'Tu cliente está desactualizado. Hay una nueva versión disponible.',
+    web: 'Tu versión está desactualizada. Hay una nueva versión disponible.',
+    updateNow: 'Actualizar ahora',
+    refresh: 'Actualizar'
   }
 }

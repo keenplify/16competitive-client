@@ -151,5 +151,25 @@ export const dailyMissionTranslations = {
     'mission.weekendObjective': 'इस सप्ताहांत 3 मैच जीतें',
     'mission.viewReward': 'दुकान में {{reward}} देखें',
     'mission.activeCount': '{{count}} सक्रिय'
+  },
+  es: {
+    'mission.title': 'Misiones diarias',
+    'mission.progress': 'Progreso',
+    'mission.randomCapsule': 'Cápsula de stickers aleatoria',
+    'mission.points': 'Puntos',
+    'mission.pcash': 'P Cash',
+    'mission.complete': 'Completado',
+    'mission.completed': 'Misión completada',
+    'mission.reset': 'Reinicio diario {{time}}',
+    'mission.loading': 'Cargando misiones diarias…',
+    'mission.error':
+      'No se pudieron cargar las misiones. Revisa tu conexión y vuelve a abrir este panel.',
+    'mission.matchPoints': 'Puntos de esta partida',
+    'mission.increment': '+{{amount}} de progreso',
+    'mission.scheduled': 'Misión de fin de semana',
+    'mission.ends': 'Termina {{time}}',
+    'mission.weekendObjective': 'Gana 3 partidas este fin de semana',
+    'mission.viewReward': 'Ver {{reward}} en la tienda',
+    'mission.activeCount': '{{count}} activas'
   }
 } as const

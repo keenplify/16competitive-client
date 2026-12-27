@@ -147,7 +147,7 @@ test('all supported languages cover the entire appearance picker', async () => {
   await module.evaluate()
   const translations = module.namespace.launcherThemeTranslations
   const keys = Object.keys(translations.en).sort()
-  for (const code of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja']) {
+  for (const code of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja', 'es']) {
     assert.deepEqual(Object.keys(translations[code]).sort(), keys)
     assert.ok(
       Object.values(translations[code]).every(

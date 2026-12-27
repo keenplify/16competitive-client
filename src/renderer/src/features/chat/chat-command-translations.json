@@ -102,5 +102,18 @@
     "noTarget": "返信できる受信DMがありません。",
     "friendRequired": "承認済みのフレンドを選択してください。",
     "usage": "コマンドの後にメッセージを入力してください。"
+  },
+  "es": {
+    "whisper": "Susurrar",
+    "reply": "Responder",
+    "announce": "Anunciar",
+    "message": "mensaje",
+    "username": "nombre de usuario",
+    "pending": "Enviando…",
+    "sent": "Mensaje enviado.",
+    "failed": "No se pudo enviar. Revisa tus permisos e inténtalo de nuevo.",
+    "noTarget": "No hay ningún mensaje directo recibido que responder.",
+    "friendRequired": "Elige a un amigo aceptado para susurrarle.",
+    "usage": "Escribe un mensaje después del comando."
   }
 }

@@ -151,5 +151,25 @@ export const steamTranslations = {
       'Steamへのログインを完了できませんでした。再試行するか、既存のアカウントにログインして設定からSteamを連携してください。',
     'auth.steam.linkError':
       'Steamを連携できませんでした。再試行してください。他のプレイヤーに連携済みのSteamアカウントはここでは連携できません。'
+  },
+  es: {
+    'auth.username.saving': 'Guardando nombre de usuario…',
+    'auth.username.saved': 'Nombre de usuario guardado.',
+    'auth.steam.link': 'Vincular Steam',
+    'auth.steam.signIn': 'Iniciar sesión con Steam',
+    'auth.steam.waiting':
+      'Termina de iniciar sesión con Steam en tu navegador. Haz clic en Steam otra vez para volver a abrirlo.',
+    'auth.steam.email':
+      'Steam no comparte tu correo. Agrega uno para crear tu cuenta y luego elige tu nombre de usuario.',
+    'auth.steam.confirm':
+      'Ya hay una cuenta con este correo. Escribe su contraseña para vincular Steam e iniciar sesión.',
+    'auth.steam.connect': 'Vincula Steam como otra forma de iniciar sesión.',
+    'auth.steam.connected': 'Steam conectado.',
+    'auth.steam.accounts':
+      'Vincula un proveedor para iniciar sesión en esta misma cuenta de jugador.',
+    'auth.steam.error':
+      'No se pudo completar el inicio de sesión con Steam. Inténtalo de nuevo, o inicia sesión en tu cuenta y vincula Steam en Configuración.',
+    'auth.steam.linkError':
+      'No se pudo vincular Steam. Inténtalo de nuevo. Una cuenta de Steam vinculada a otro jugador no se puede vincular aquí.'
   }
 } as const

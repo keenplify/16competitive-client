@@ -14,7 +14,7 @@ test('a top-up refusal is translated and offers the Top up button', async () => 
       roomSettingsTranslations[language][key]
     )
   const refusal = 'Top up at least PHP 30.00 to play custom games in your community'
-  for (const language of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja']) {
+  for (const language of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja', 'es']) {
     const text = topUpRequiredText(refusal, language, lookup(language))
     assert.ok(text && !text.includes('{{'), language)
     assert.match(text, /30/)

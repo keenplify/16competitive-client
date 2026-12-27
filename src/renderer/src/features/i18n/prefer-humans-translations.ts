@@ -46,5 +46,11 @@ export const preferHumansTranslations = {
       '5v5 में बॉट अपने-आप जोड़ने से पहले सर्वर क्षेत्र के व्यस्त समय में कुल कम से कम 3 मानव खिलाड़ियों और अन्य समय में 2 का इंतज़ार करता है। सामान्य प्रतीक्षा समय लागू रहता है। बॉट के साथ खेलें चुनकर इस न्यूनतम संख्या को छोड़ सकते हैं।',
     'matchmaking.preferHumans3v3Tooltip':
       '3v3 में बॉट अपने-आप जोड़ने से पहले कुल कम से कम 2 मानव खिलाड़ियों का इंतज़ार करता है। सामान्य प्रतीक्षा समय लागू रहता है। बॉट के साथ खेलें चुनकर इस न्यूनतम संख्या को छोड़ सकते हैं।'
+  },
+  es: {
+    'matchmaking.preferHumans5v5Tooltip':
+      'En 5v5, espera al menos a 3 jugadores humanos en total durante las horas pico de la región anfitriona, o a 2 fuera de ellas, antes del relleno automático con bots. La espera habitual se mantiene. Jugar con bots puede omitir este mínimo.',
+    'matchmaking.preferHumans3v3Tooltip':
+      'Espera al menos a 2 jugadores humanos en total antes del relleno automático con bots en 3v3. La espera habitual se mantiene. Jugar con bots puede omitir este mínimo.'
   }
 } as const

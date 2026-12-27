@@ -142,5 +142,23 @@
     "notResellable": "このスキンには払い戻し可能な金額がありません。",
     "notOwned": "このスキンはインベントリにありません。",
     "unavailable": "払い戻しの可否を確認できませんでした。インベントリを再読み込みしてください。"
+  },
+  "es": {
+    "refund": "Reembolsar",
+    "confirm": "Confirmar reembolso",
+    "title": "¿Reembolsar {{name}}?",
+    "description": "Esta skin se quitará de tu inventario.",
+    "price": "Precio de compra",
+    "receive": "Recibes (65%)",
+    "cancel": "Cancelar",
+    "close": "Cerrar confirmación de reembolso",
+    "pending": "Procesando reembolso…",
+    "success": "Reembolso completado.",
+    "failed": "No se pudo completar el reembolso. Inténtalo de nuevo.",
+    "checking": "Comprobando si se puede reembolsar…",
+    "notPurchased": "Esta skin no se puede reembolsar porque no fue comprada. Los regalos y las recompensas no son reembolsables.",
+    "notResellable": "Esta skin no tiene valor de reembolso.",
+    "notOwned": "Esta skin ya no está en tu inventario.",
+    "unavailable": "No se pudo comprobar si se puede reembolsar. Recarga tu inventario para intentarlo de nuevo."
   }
 }

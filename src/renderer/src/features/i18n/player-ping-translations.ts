@@ -92,5 +92,17 @@ export const playerPingTranslations = {
       'पिंग कुंजी सहेजी नहीं जा सकी। फिर से कोशिश करने के लिए कुंजी दोबारा चुनें।',
     'settings.playerPingNextMatch':
       'अगला मैच शुरू करने पर लागू होगा। लॉन्चर के मैचों में उस कुंजी की गेम बाइंडिंग बदल देता है।'
+  },
+  es: {
+    'settings.playerPing': 'Ping de jugador',
+    'settings.playerPingDescription':
+      'Marca para tu equipo una ubicación, un arma, la bomba o un enemigo visto. Disponible en todos los modos excepto FFA. De forma predeterminada usa el botón central del mouse (MOUSE3).',
+    'settings.playerPingKey': 'Tecla de ping',
+    'settings.playerPingDisabled': 'Desactivado',
+    'settings.playerPingSaving': 'Guardando…',
+    'settings.playerPingSaveFailed':
+      'No se pudo guardar la tecla de ping. Selecciona la tecla de nuevo para reintentar.',
+    'settings.playerPingNextMatch':
+      'Se aplica al iniciar tu próxima partida. Reemplaza la función de esa tecla en el juego durante las partidas del launcher.'
   }
 } as const

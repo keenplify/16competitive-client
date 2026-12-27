@@ -411,5 +411,57 @@ export const queueWarmupTranslations = {
     'release.alpha': 'अल्फ़ा रिलीज़ परीक्षण',
     'release.bugs': 'बग हो सकते हैं',
     'warmup.bots': 'खाली जगहों पर बॉट आएँगे। कतार में आपकी जगह नहीं बदलेगी।'
+  },
+  es: {
+    'matchmaking.offlineExpired':
+      'Tu búsqueda terminó porque estuviste sin conexión mucho tiempo. Vuelve a entrar en la cola cuando quieras.',
+    'matchmaking.offlineExpiredRequeued':
+      'Tu búsqueda anterior terminó mientras estabas sin conexión. Ya estás buscando de nuevo.',
+    'matchmaking.adminRemoved':
+      'Un administrador quitó tu búsqueda anterior de la cola. Puedes volver a entrar.',
+    'warmup.startMatch': 'Iniciar partida',
+    'warmup.rankedMode': 'Competitivo · MR8',
+    'warmup.rankedBotsHelp':
+      'Juega MR8 con bots por el 50% del MMR sin salir de la cola. Cuando haya suficientes jugadores, acepta la partida MR12 dentro del juego para cambiar sin penalización de MR8.',
+    'ffa.empty': 'No hay jugadores conectados.',
+    'ffa.players': 'Jugadores',
+    'ffa.leave': 'Salir de la partida',
+    'ffa.leaving': 'Saliendo de la partida…',
+    'ffa.left': 'Saliste de la partida.',
+    'ffa.leaveError': 'No se pudo salir de la partida. Reconéctate e inténtalo de nuevo.',
+    'dropIn.leave': 'Salir del juego',
+    'dropIn.leaving': 'Saliendo del juego…',
+    'dropIn.left': 'Saliste del juego.',
+    'dropIn.leaveError': 'No se pudo salir del juego. Es posible que la partida ya haya empezado.',
+    'play.competitiveMode': 'Competitivo - {{mode}}',
+    'play.cs13': 'CS 1.3',
+    'play.customGame': 'Partida personalizada',
+    'play.mapPool': 'Selección de mapas',
+    'play.mapsSelected': '{{selected}} / {{total}} seleccionados',
+    'play.searching': 'Buscando…',
+    'play.joining': 'Entrando…',
+    'play.waitingForLeader': 'Esperando al líder',
+    'matchmaking.regularMaps': 'Mapas habituales',
+    'matchmaking.reviewMaps': 'En revisión',
+    'warmup.tab': 'Winter FFA',
+    'warmup.join': 'Buscar un juego',
+    'warmup.noMaps': 'No hay mapas no competitivos disponibles en este momento.',
+    'warmup.mapSelected': 'seleccionado',
+    'warmup.mapNotSelected': 'no seleccionado',
+    'warmup.connect': 'Conectar al calentamiento',
+    'warmup.title': '¿Jugar mientras esperas?',
+    'warmup.description':
+      'Tu búsqueda de 5v5 clasificatorio continúa. Te traeremos de vuelta cuando tu partida esté lista.',
+    'warmup.play': 'Jugar mientras espero',
+    'warmup.wait': 'Seguir esperando',
+    'warmup.active': 'Jugando durante la cola',
+    'warmup.mode': 'Modo',
+    'warmup.map': 'Mapa',
+    'warmup.leave': 'Salir del calentamiento',
+    'warmup.preparing': 'Preparando tu sesión…',
+    'warmup.error': 'No se pudo iniciar la sesión o salir de ella. Inténtalo de nuevo.',
+    'release.alpha': 'Versión alfa en pruebas',
+    'release.bugs': 'Puede haber errores',
+    'warmup.bots': 'Los lugares vacíos se llenan con bots. Tu posición en la cola no cambia.'
   }
 } as const

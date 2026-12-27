@@ -38,7 +38,7 @@ test('report and purchase labels cover every supported language', async () => {
     const labels = JSON.parse(
       await readFile(new URL(`../src/shared/${file}.json`, import.meta.url), 'utf8')
     )
-    for (const lang of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja']) {
+    for (const lang of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja', 'es']) {
       assert.deepEqual(Object.keys(labels[lang]), Object.keys(labels.en))
       assert.ok(
         Object.values(labels[lang]).every((value) => typeof value === 'string' && value.length > 0)

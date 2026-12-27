@@ -309,5 +309,44 @@ export const customGameTranslations = {
     'customGames.errorTitle': 'カスタムゲームを利用できません',
     'customGames.refreshUnavailable':
       'カスタムゲームを更新できませんでした。自動的に再試行します。別のサーバーを選ぶこともできます。'
+  },
+  es: {
+    'customGames.checkingRoom': 'Comprobando tu sala…',
+    'customGames.restored': 'Volviste a tu sala',
+    'roomLobby.setAllBots': 'Poner todos los bots en',
+    'roomLobby.keepDifficulties': 'Mantener dificultades actuales',
+    'roomLobby.botDifficulty': 'Dificultad de {{name}}',
+    'roomLobby.difficulty.easy': 'Fácil',
+    'roomLobby.difficulty.normal': 'Normal',
+    'roomLobby.difficulty.hard': 'Difícil',
+    'roomLobby.difficulty.expert': 'Experto',
+    'roomLobby.readyHint': 'El servidor se inicia cuando todos los jugadores aceptan.',
+    'roomLobby.reset': 'Restablecer espacios bloqueados',
+    'roomLobby.team': 'Equipo {{n}}',
+    'roomLobby.blocked': '{{n}} bloqueados',
+    'roomLobby.blockedSlot': 'Espacio bloqueado',
+    'roomLobby.open': 'Espacio libre',
+    'roomLobby.increase': 'Abrir un espacio',
+    'roomLobby.decrease': 'Bloquear un espacio',
+    'roomLobby.bot': 'Agregar bot',
+    'roomLobby.spectators': 'Espectadores',
+    'roomLobby.kick': 'Expulsar de la sala',
+    'roomLobby.leave': 'Salir',
+    'roomLobby.join': 'Unirse',
+    'roomLobby.waiting': 'En espera',
+    'roomLobby.live': 'En partida',
+    'roomLobby.finished': 'Finalizada',
+    'roomLobby.ready': 'Confirmación de partida',
+    'roomLobby.updating': 'Actualizando sala…',
+    'roomLobby.updated': 'Sala actualizada',
+    'roomLobby.host': 'Anfitrión',
+    'customGames.create': 'Crear sala',
+    'customGames.defaultName': 'Partida personalizada',
+    'customGames.createDescription': 'Configura la sala antes de invitar jugadores.',
+    'customGames.automaticHint':
+      'Automático elige el servidor disponible con menor ping para tu sala.',
+    'customGames.errorTitle': 'Partida personalizada no disponible',
+    'customGames.refreshUnavailable':
+      'No se pudieron actualizar las partidas personalizadas. Se reintentará automáticamente; también puedes elegir otro servidor.'
   }
 } as const

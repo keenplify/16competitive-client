@@ -545,7 +545,7 @@ mod tests {
     use super::*;
     #[test]
     fn actionable_launch_notices_cover_every_supported_language() {
-        for locale in ["en", "tl", "fil-PH", "ru", "th", "id", "pt", "ja", "hi"] {
+        for locale in ["en", "tl", "fil-PH", "ru", "th", "id", "pt", "ja", "hi", "es"] {
             let error = game_spawn_failure(std::io::Error::from_raw_os_error(740));
             let message = failure_notice(&error, locale);
             assert!(message.contains("740"));

@@ -182,5 +182,29 @@ export const partnerLoginTranslations = {
     'partnerLogin.alreadyLinked':
       'このパートナーIDは別のアカウントに連携されています。そのアカウントでログインするかサポートへ連絡してください。',
     'partnerLogin.resume': 'パートナーログインを完了'
+  },
+  es: {
+    'partnerLogin.returnPending': 'Volviendo a tu comunidad…',
+    'partnerLogin.returnReady': 'Usa el enlace de regreso si esta página sigue abierta.',
+    'partnerLogin.returnToPartner': 'Volver a {{partner}}',
+    'partnerLogin.title': 'Inicio de sesión del socio',
+    'partnerLogin.description': '¿Continuar desde {{partner}} como {{username}}?',
+    'partnerLogin.loading': 'Comprobando tu inicio de sesión del socio…',
+    'partnerLogin.confirm': 'Continuar con la cuenta del socio',
+    'partnerLogin.link': 'Vincular a {{username}}',
+    'partnerLogin.cancel': 'Cancelar',
+    'partnerLogin.switch':
+      'Continuar con la cuenta del socio puede cambiar tu sesión actual. Vincula solo si ambas cuentas son tuyas.',
+    'partnerLogin.linkHelp':
+      'También puedes iniciar sesión normalmente primero y luego vincular esta identidad a tu cuenta existente.',
+    'partnerLogin.failed':
+      'No se pudo completar el inicio de sesión. Vuelve a la app del socio y presiona PLAY otra vez.',
+    'partnerLogin.expired':
+      'Este inicio de sesión venció. Vuelve a la app del socio y presiona PLAY otra vez.',
+    'partnerLogin.accountLink':
+      'Ya existe una cuenta con este correo. Inicia sesión normalmente, luego retoma este paso y vincula tu cuenta.',
+    'partnerLogin.alreadyLinked':
+      'Esta identidad del socio ya está vinculada a otra cuenta. Inicia sesión en esa cuenta o contacta a soporte.',
+    'partnerLogin.resume': 'Terminar inicio de sesión del socio'
   }
 } as const

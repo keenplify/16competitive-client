@@ -193,7 +193,7 @@ test('server image uploads accept bounded bytes and safe response URLs', () => {
 })
 test('all supported languages translate directory, categories and news entry point', () => {
   const keys = Object.keys(communityDirectoryTranslations.en).sort()
-  assert.equal(Object.keys(communityDirectoryTranslations).length, 8)
+  assert.equal(Object.keys(communityDirectoryTranslations).length, 9)
   for (const [lang, copy] of Object.entries(communityDirectoryTranslations)) {
     assert.deepEqual(Object.keys(copy).sort(), keys, lang)
     assert.ok(copy['directory.joinTitle'].includes('{{community}}'), lang)

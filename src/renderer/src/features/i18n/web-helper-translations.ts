@@ -36,7 +36,8 @@ const en = {
   'webHelperRequired.openFile': 'Open {{file}} in Downloads.',
   'webHelperRequired.close': 'Close',
   'webHelper.title': 'Optional Web Helper',
-  'webHelper.description': 'Use Web Helper for managed game launch, supported in-game enhancements, and pGuard in CS 1.6.',
+  'webHelper.description':
+    'Use Web Helper for managed game launch, supported in-game enhancements, and pGuard in CS 1.6.',
   'pguard.protected': 'Protected with pGuard',
   'pguard.require': 'Require pGuard',
   'pguard.hostHelper': 'Connect Web Helper to require pGuard.',
@@ -131,7 +132,8 @@ export const webHelperTranslations: Record<
     'webHelperRequired.openFile': 'Откройте {{file}} в загрузках.',
     'webHelperRequired.close': 'Закрыть',
     'webHelper.title': 'Web Helper (необязательно)',
-    'webHelper.description': 'Web Helper запускает игру и включает поддерживаемые улучшения и pGuard в CS 1.6.',
+    'webHelper.description':
+      'Web Helper запускает игру и включает поддерживаемые улучшения и pGuard в CS 1.6.',
     'pguard.protected': 'Под защитой pGuard',
     'pguard.require': 'Требовать pGuard',
     'pguard.hostHelper': 'Подключите Web Helper, чтобы сделать pGuard обязательным.',
@@ -220,14 +222,17 @@ export const webHelperTranslations: Record<
     'webHelperRequired.openFile': 'Buksan ang {{file}} sa Downloads.',
     'webHelperRequired.close': 'Isara',
     'webHelper.title': 'Opsyonal na Web Helper',
-    'webHelper.description': 'Gamitin ang Web Helper para buksan ang laro at gamitin ang mga suportadong enhancement at pGuard sa CS 1.6.',
+    'webHelper.description':
+      'Gamitin ang Web Helper para buksan ang laro at gamitin ang mga suportadong enhancement at pGuard sa CS 1.6.',
     'pguard.protected': 'Protektado ng pGuard',
     'pguard.require': 'Kailangan ang pGuard',
     'pguard.hostHelper': 'Ikonekta ang Web Helper para gawing kailangan ang pGuard.',
-    'pguard.roomSetup': 'Kailangan ng pGuard sa room na ito. Ikonekta o i-install ang Web Helper para makasali.',
+    'pguard.roomSetup':
+      'Kailangan ng pGuard sa room na ito. Ikonekta o i-install ang Web Helper para makasali.',
     'pguard.join': 'Sumali sa room',
     'pguard.joined': 'Nakasali ka na sa room.',
-    'webHelper.cs13Required': 'Kailangan ng CS 1.3 ang Web Helper para i-download ang game files ng server na ito.',
+    'webHelper.cs13Required':
+      'Kailangan ng CS 1.3 ang Web Helper para i-download ang game files ng server na ito.',
     'webHelper.check': 'Suriin ang launcher',
     'webHelper.checking':
       'Sinusuri ang native helper… Kung magtanong ang browser, piliin ang Open at i-check ang Always allow.',
@@ -309,7 +314,8 @@ export const webHelperTranslations: Record<
     'webHelperRequired.openFile': 'เปิด {{file}} ในดาวน์โหลด',
     'webHelperRequired.close': 'ปิด',
     'webHelper.title': 'Web Helper (ตัวเลือกเสริม)',
-    'webHelper.description': 'ใช้ Web Helper เพื่อเปิดเกม ใช้ฟีเจอร์เสริมที่รองรับ และเปิด pGuard ใน CS 1.6',
+    'webHelper.description':
+      'ใช้ Web Helper เพื่อเปิดเกม ใช้ฟีเจอร์เสริมที่รองรับ และเปิด pGuard ใน CS 1.6',
     'pguard.protected': 'ปกป้องด้วย pGuard',
     'pguard.require': 'ต้องใช้ pGuard',
     'pguard.hostHelper': 'เชื่อมต่อ Web Helper เพื่อกำหนดให้ต้องใช้ pGuard',
@@ -396,14 +402,17 @@ export const webHelperTranslations: Record<
     'webHelperRequired.openFile': 'Buka {{file}} di Unduhan.',
     'webHelperRequired.close': 'Tutup',
     'webHelper.title': 'Web Helper opsional',
-    'webHelper.description': 'Gunakan Web Helper untuk menjalankan game, mengaktifkan fitur tambahan yang didukung, dan memakai pGuard di CS 1.6.',
+    'webHelper.description':
+      'Gunakan Web Helper untuk menjalankan game, mengaktifkan fitur tambahan yang didukung, dan memakai pGuard di CS 1.6.',
     'pguard.protected': 'Dilindungi pGuard',
     'pguard.require': 'Wajibkan pGuard',
     'pguard.hostHelper': 'Hubungkan Web Helper untuk mewajibkan pGuard.',
-    'pguard.roomSetup': 'Ruangan ini memerlukan pGuard. Hubungkan atau instal Web Helper untuk bergabung.',
+    'pguard.roomSetup':
+      'Ruangan ini memerlukan pGuard. Hubungkan atau instal Web Helper untuk bergabung.',
     'pguard.join': 'Gabung ruangan',
     'pguard.joined': 'Berhasil bergabung.',
-    'webHelper.cs13Required': 'CS 1.3 memerlukan Web Helper untuk mengunduh berkas game server ini.',
+    'webHelper.cs13Required':
+      'CS 1.3 memerlukan Web Helper untuk mengunduh berkas game server ini.',
     'webHelper.check': 'Periksa peluncur',
     'webHelper.checking':
       'Memeriksa helper native… Jika browser bertanya, pilih Buka dan centang Selalu izinkan.',
@@ -485,14 +494,16 @@ export const webHelperTranslations: Record<
     'webHelperRequired.openFile': 'Abra {{file}} em Downloads.',
     'webHelperRequired.close': 'Fechar',
     'webHelper.title': 'Web Helper opcional',
-    'webHelper.description': 'Use o Web Helper para iniciar o jogo e ativar os recursos extras compatíveis e o pGuard no CS 1.6.',
+    'webHelper.description':
+      'Use o Web Helper para iniciar o jogo e ativar os recursos extras compatíveis e o pGuard no CS 1.6.',
     'pguard.protected': 'Protegida pelo pGuard',
     'pguard.require': 'Exigir pGuard',
     'pguard.hostHelper': 'Conecte o Web Helper para exigir o pGuard.',
     'pguard.roomSetup': 'Esta sala exige pGuard. Conecte ou instale o Web Helper para entrar.',
     'pguard.join': 'Entrar na sala',
     'pguard.joined': 'Você entrou na sala.',
-    'webHelper.cs13Required': 'O CS 1.3 precisa do Web Helper para baixar os arquivos deste servidor.',
+    'webHelper.cs13Required':
+      'O CS 1.3 precisa do Web Helper para baixar os arquivos deste servidor.',
     'webHelper.check': 'Verificar iniciador',
     'webHelper.checking':
       'Verificando o helper nativo… Se o navegador perguntar, escolha Abrir e marque Sempre permitir.',
@@ -574,14 +585,17 @@ export const webHelperTranslations: Record<
     'webHelperRequired.openFile': 'ダウンロードから {{file}} を開いてください。',
     'webHelperRequired.close': '閉じる',
     'webHelper.title': 'Web Helper（任意）',
-    'webHelper.description': 'Web Helper で CS 1.6 を起動し、対応するゲーム内拡張機能と pGuard を利用できます。',
+    'webHelper.description':
+      'Web Helper で CS 1.6 を起動し、対応するゲーム内拡張機能と pGuard を利用できます。',
     'pguard.protected': 'pGuard で保護されています',
     'pguard.require': 'pGuard を必須にする',
     'pguard.hostHelper': 'pGuard を必須にするには Web Helper を接続してください。',
-    'pguard.roomSetup': 'このルームには pGuard が必要です。Web Helper を接続またはインストールして参加してください。',
+    'pguard.roomSetup':
+      'このルームには pGuard が必要です。Web Helper を接続またはインストールして参加してください。',
     'pguard.join': 'ルームに参加',
     'pguard.joined': 'ルームに参加しました。',
-    'webHelper.cs13Required': 'CS 1.3 でこのサーバーのゲームファイルをダウンロードするには Web Helper が必要です。',
+    'webHelper.cs13Required':
+      'CS 1.3 でこのサーバーのゲームファイルをダウンロードするには Web Helper が必要です。',
     'webHelper.check': 'ランチャーを確認',
     'webHelper.checking':
       'ネイティブヘルパーを確認中… ブラウザーに確認されたら「開く」を選び、「常に許可」にチェックしてください。',
@@ -663,14 +677,17 @@ export const webHelperTranslations: Record<
     'webHelperRequired.openFile': 'डाउनलोड में {{file}} खोलें।',
     'webHelperRequired.close': 'बंद करें',
     'webHelper.title': 'वैकल्पिक Web Helper',
-    'webHelper.description': 'CS 1.6 शुरू करने और समर्थित इन-गेम सुविधाएँ और pGuard इस्तेमाल करने के लिए Web Helper चुनें।',
+    'webHelper.description':
+      'CS 1.6 शुरू करने और समर्थित इन-गेम सुविधाएँ और pGuard इस्तेमाल करने के लिए Web Helper चुनें।',
     'pguard.protected': 'pGuard से सुरक्षित',
     'pguard.require': 'pGuard अनिवार्य करें',
     'pguard.hostHelper': 'pGuard अनिवार्य करने के लिए Web Helper कनेक्ट करें।',
-    'pguard.roomSetup': 'इस रूम के लिए pGuard ज़रूरी है। जुड़ने के लिए Web Helper कनेक्ट या इंस्टॉल करें।',
+    'pguard.roomSetup':
+      'इस रूम के लिए pGuard ज़रूरी है। जुड़ने के लिए Web Helper कनेक्ट या इंस्टॉल करें।',
     'pguard.join': 'रूम में शामिल हों',
     'pguard.joined': 'रूम में शामिल हो गए।',
-    'webHelper.cs13Required': 'इस सर्वर की गेम फ़ाइलें डाउनलोड करने के लिए CS 1.3 को Web Helper चाहिए।',
+    'webHelper.cs13Required':
+      'इस सर्वर की गेम फ़ाइलें डाउनलोड करने के लिए CS 1.3 को Web Helper चाहिए।',
     'webHelper.check': 'लॉन्चर जाँचें',
     'webHelper.checking':
       'नेटिव हेल्पर की जाँच हो रही है… अगर ब्राउज़र पूछे, तो Open चुनें और Always allow पर टिक करें।',
@@ -713,5 +730,98 @@ export const webHelperTranslations: Record<
     'webHelper.never': 'फिर कभी न दिखाएँ',
     'webHelper.back': 'वापस',
     'webHelper.close': 'सेटअप बंद करें'
+  },
+  es: {
+    'webHelper.discordJoined': 'Entraste en el grupo desde Discord.',
+    'webHelper.discordInviteFailed': 'La invitación al grupo de Discord ya no está disponible.',
+    'webHelper.perkLaunch': 'Abre tu Counter-Strike 1.3 o 1.6 instalado desde el navegador.',
+    'webHelper.perkSettings':
+      'Elige las carpetas del juego y la configuración de pantalla en este dispositivo.',
+    'webHelper.perkEnhancements':
+      'Usa las mejoras compatibles dentro del juego en Counter-Strike 1.6.',
+    'webHelper.perkUpdates': 'Mantén el helper nativo actualizado automáticamente.',
+    'webHelper.managedInstallations':
+      'Tu socio administra estas carpetas. Reinstala su paquete del juego si falta alguno.',
+    'webHelper.localSettings':
+      'Guardado por el helper nativo en esta computadora. Las rutas de instalación se quedan en tu dispositivo.',
+    'webHelper.folder16': 'Carpeta de instalación de Counter-Strike 1.6',
+    'webHelper.choose16': 'Elegir carpeta de 1.6',
+    'webHelper.enhancements': 'Mejoras dentro del juego',
+    'webHelper.killCards': 'Tarjetas de baja',
+    'webHelper.invalidFolder':
+      'Esa carpeta no contiene una instalación completa de la versión de Counter-Strike seleccionada. Elige la carpeta del juego que tiene el ejecutable y los archivos cstrike o cstrk13. Una instalación de 1.6 no sirve para 1.3.',
+    'webHelper.settingsError':
+      'No se pudo acceder a la configuración del helper o validar la carpeta seleccionada. Reconecta el helper e inténtalo de nuevo.',
+    'webHelper.settingsLoading': 'Cargando la configuración del helper…',
+    'webHelper.settingsSaving': 'Guardando la configuración del helper…',
+    'webHelper.retry': 'Reintentar',
+    'webHelper.steamLaunchHint':
+      'Para abrirlo con Steam, primero cierra Counter-Strike. Si ya está abierto, usa Copiar conexión y pega el comando en la consola del juego.',
+    'webHelper.steamCredentialFallback':
+      'Steam no puede pasar de forma segura las credenciales de esta partida. Usa Copiar conexión y pega el comando en la consola de Counter-Strike.',
+    'webHelperRequired.title': 'Se requiere Web Helper',
+    'webHelperRequired.searching':
+      'Buscando tu Web Helper… Si tu navegador pregunta, elige Abrir y marca Permitir siempre.',
+    'webHelperRequired.missing': 'No se encontró Web Helper en este dispositivo.',
+    'webHelperRequired.check': 'Comprobar de nuevo',
+    'webHelperRequired.howTo': '¿El juego aún no abre?',
+    'webHelperRequired.download': 'Solucionar ahora',
+    'webHelperRequired.openFile': 'Abre {{file}} en Descargas.',
+    'webHelperRequired.close': 'Cerrar',
+    'webHelper.title': 'Web Helper opcional',
+    'webHelper.description':
+      'Usa Web Helper para abrir el juego de forma administrada, las mejoras compatibles dentro del juego y pGuard en CS 1.6.',
+    'pguard.protected': 'Protegido con pGuard',
+    'pguard.require': 'Requerir pGuard',
+    'pguard.hostHelper': 'Conecta Web Helper para requerir pGuard.',
+    'pguard.roomSetup': 'Esta sala requiere pGuard. Conecta o instala Web Helper para entrar.',
+    'pguard.join': 'Entrar en la sala',
+    'pguard.joined': 'Entraste en la sala.',
+    'webHelper.cs13Required':
+      'CS 1.3 necesita Web Helper para descargar los archivos del juego de este servidor.',
+    'webHelper.check': 'Comprobar launcher local (app de escritorio)',
+    'webHelper.checkDesktop': 'Comprobar app de escritorio',
+    'webHelper.checkRust': 'Comprobar helper independiente',
+    'webHelper.linuxTitle': 'Ejecutar el helper en Linux',
+    'webHelper.linuxDescription':
+      'Cuando termine la descarga, abre una terminal y ejecuta estos comandos. Si tu navegador lo guardó en otro lugar, usa esa carpeta en vez de Descargas.',
+    'webHelper.linuxAfter':
+      'Ejecuta el comando completo de abajo. Esta ventana se cierra automáticamente cuando se verifica la instalación.',
+    'webHelper.copyCommand': 'Copiar comando',
+    'webHelper.commandCopied': 'Comando copiado.',
+    'webHelper.copyFailed': 'No se pudo copiar. Inténtalo de nuevo.',
+    'webHelper.download': 'Descargar helper nativo',
+    'webHelper.viewSourceCode': 'Ver código fuente',
+    'webHelper.update': 'Actualizar helper nativo',
+    'webHelper.checking':
+      'Comprobando el helper nativo… Si tu navegador pregunta, elige Abrir y marca Permitir siempre.',
+    'webHelper.success': 'Helper configurado correctamente',
+    'webHelper.electronReady': 'La app de escritorio está lista.',
+    'webHelper.rustReady': 'El helper nativo está listo.',
+    'webHelper.installedVersion': 'Instalada: {{version}}',
+    'webHelper.latestVersion': 'Más reciente: {{version}}',
+    'webHelper.olderVersion': 'Versión anterior',
+    'webHelper.updateAvailable': 'Actualización disponible',
+    'webHelper.upToDate': 'Actualizado',
+    'webHelper.versionUnavailable': 'Versión del helper no disponible',
+    'webHelper.electronOutdated':
+      'Esta app de escritorio está desactualizada. Actualízala o comprueba el helper nativo abajo.',
+    'webHelper.rustOutdated':
+      'Este helper nativo está desactualizado. Descarga y abre el helper actual una vez, y luego comprueba de nuevo.',
+    'webHelper.unavailable':
+      'El helper nativo no respondió. Descárgalo o continúa con Steam donde sea compatible.',
+    'webHelper.launchBlockedTitle': 'El Web Helper no se abrió',
+    'webHelper.launchBlockedBody':
+      'Es posible que tu navegador lo haya bloqueado o que siga preguntando. Presiona Abrir juego, elige Abrir y marca Permitir siempre para que la próxima vez el juego se abra solo.',
+    'webHelper.launchBlockedRetry': 'Abrir juego',
+    'webHelper.launchBlockedClose': 'Cerrar',
+    'webHelper.launchBlockedOpening': 'Abriendo el Web Helper…',
+    'webHelper.launchBlockedOpened': 'Enviado al Web Helper.',
+    'webHelper.launchBlockedFailed':
+      'No se pudo abrir el juego. Actualiza la página y presiona Abrir en la partida.',
+    'webHelper.notNow': 'Ahora no',
+    'webHelper.never': 'No volver a mostrar',
+    'webHelper.back': 'Volver',
+    'webHelper.close': 'Cerrar instalación'
   }
 }

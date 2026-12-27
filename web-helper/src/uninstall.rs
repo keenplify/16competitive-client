@@ -64,6 +64,7 @@ fn active_message() -> &'static str {
         "hi" => "मैच या हेल्पर का काम अभी चल रहा है। इसे पूरा करके फिर से अनइंस्टॉल करें।",
         "pt" => "Uma partida ou tarefa do Helper ainda está em andamento. Conclua-a e tente desinstalar novamente.",
         "ja" => "試合またはヘルパーの処理が実行中です。終了してからアンインストールをやり直してください。",
+        "es" => "Todavía hay una partida o tarea del Helper en curso. Termínala e intenta desinstalar de nuevo.",
         _ => "A match or helper task is still running. Finish it and try uninstalling again.",
     }
 }
@@ -77,6 +78,7 @@ pub fn confirmation() -> &'static str {
         "hi" => "1.6 Competitive Helper अनइंस्टॉल करें? पहले चल रहा मैच पूरा करें। गेम फ़ाइलें और सेटिंग्स सुरक्षित रहेंगी।",
         "pt" => "Desinstalar o 1.6 Competitive Helper? Termine as partidas ativas primeiro. Os arquivos do jogo e as configurações serão mantidos.",
         "ja" => "1.6 Competitive Helper をアンインストールしますか？進行中の試合を先に終了してください。ゲームファイルと設定は保持されます。",
+        "es" => "¿Desinstalar 1.6 Competitive Helper? Primero termina tus partidas activas. Se conservarán los archivos y ajustes del juego.",
         _ => "Uninstall 1.6 Competitive Helper? Finish active matches first. Game files and saved settings will be kept.",
     }
 }

@@ -70,5 +70,14 @@ export const updateRecoveryTranslations = {
     details:
       '更新を再試行してください。失敗する場合は公式ダウンロードを開き、ランチャーを終了して最新のインストーラーを実行してください。WindowsではWindows セキュリティでブロックされたアプリを確認してください。Smart App Controlにはアプリ単位の許可機能がありません。このメッセージだけを理由に保護を無効にしないでください。',
     restarting: '更新の準備ができるとランチャーが再起動します。'
+  },
+  es: {
+    title: 'Actualización del launcher',
+    installFailed: 'La actualización no terminó de instalarse.',
+    help: 'Ayuda para actualizar',
+    download: 'Abrir descargas',
+    details:
+      'Reintenta la actualización. Si sigue fallando, abre las descargas oficiales y ejecuta el instalador más reciente después de cerrar el launcher. En Windows, revisa si Seguridad de Windows bloqueó la app. Si la bloqueó el Control inteligente de aplicaciones, no se puede autorizar una app por separado. No desactives la seguridad solo por este mensaje.',
+    restarting: 'El launcher se reiniciará cuando la actualización esté lista.'
   }
 } as const

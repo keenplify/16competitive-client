@@ -62,5 +62,13 @@
     "voice": "गेम वॉइस का नियंत्रण नहीं मिल सका। कोई दूसरा गेम या हेल्पर कार्य चल रहा हो सकता है। उसे बंद करें, थोड़ी देर रुकें और फिर कोशिश करें। समस्या जारी रहे तो हेल्पर पुनः शुरू करें और समस्या रिपोर्ट भेजें।",
     "cancelled": "प्रशासक अनुमति रद्द कर दी गई। लॉबी से फिर कोशिश करें और गेम शुरू करने के लिए Windows की अनुमति स्वीकार करें।",
     "adminFailed": "प्रशासक अनुमति के साथ गेम हेल्पर फिर शुरू नहीं हो सका। लॉबी से फिर कोशिश करें। फिर भी विफल हो तो समस्या रिपोर्ट भेजें।"
+  },
+  "es": {
+    "wonTimeout": "Counter-Strike 1.3 no terminó de iniciarse. Cierra las ventanas del juego que estén abiertas e inténtalo de nuevo. Si sigue fallando, reporta el problema.",
+    "gameExited": "Counter-Strike se cerró de forma inesperada al iniciar la partida. Vuelve al lobby para reintentar o reportar el problema.",
+    "elevation": "Windows no pudo iniciar el juego con permiso de administrador. Reintenta desde el lobby y acepta la solicitud de permiso de Windows. Si sigue fallando, envía un reporte.",
+    "voice": "No se pudo tomar el control de la voz del juego. Puede que otro juego o tarea del Helper siga en curso. Ciérralo, espera un momento y reintenta. Si continúa, reinicia el Helper y envía un reporte.",
+    "cancelled": "Se canceló el permiso de administrador. Reintenta desde el lobby y acepta la solicitud de permiso de Windows para iniciar el juego.",
+    "adminFailed": "No se pudo reiniciar el Helper del juego con permiso de administrador. Reintenta desde el lobby. Si sigue fallando, envía un reporte."
   }
 }

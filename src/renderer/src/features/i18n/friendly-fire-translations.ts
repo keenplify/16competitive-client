@@ -55,5 +55,12 @@ export const friendlyFireTranslations = {
       'साथियों को नुकसान पहुँचाने के कारण आपको इस मैच से निकाल दिया गया है।',
     'matchmaking.friendlyFireSuspended':
       'साथियों को बार-बार नुकसान पहुँचाने के कारण {{until}} तक रैंक्ड मैचमेकिंग निलंबित है। गैर-रैंक्ड मोड उपलब्ध हैं।'
+  },
+  es: {
+    'matchmaking.friendlyFireWarning':
+      'Deja de dañar a tus compañeros. Si sigues haciéndolo, puedes ser expulsado de la partida.',
+    'matchmaking.friendlyFireKicked': 'Expulsado de esta partida por fuego amigo.',
+    'matchmaking.friendlyFireSuspended':
+      'El emparejamiento clasificatorio está suspendido por fuego amigo reiterado hasta {{until}}. Los modos sin clasificación siguen disponibles.'
   }
 } as const

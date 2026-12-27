@@ -168,5 +168,28 @@ export const gameVersionTranslations = {
     'gameSetup.required': 'पहले सेटिंग्स में आवश्यक गेम संस्करण सेट करें।',
     'gameSetup.back': 'वापस',
     'gameSetup.enter': 'लॉन्चर खोलें'
+  },
+  es: {
+    'gameSetup.assetsReady': 'Los recursos están actualizados.',
+    'gameSetup.cancelled': 'Selección cancelada.',
+    'gameSetup.legacyHelp':
+      'Esta instalación separada se usa para las partidas de Counter-Strike 1.3.',
+
+    'gameSetup.title': '¿Qué Counter-Strike vas a jugar?',
+    'gameSetup.description':
+      'Configura 1.6, 1.3 o ambos. Solo se requieren las versiones que elijas.',
+    'gameSetup.both': 'Ambas versiones',
+    'gameSetup.later': 'Puedes agregar otra versión más tarde en Configuración.',
+    'gameSetup.installation16': 'Elige tu instalación de Counter-Strike 1.6.',
+    'gameSetup.installation13': 'Elige tu instalación de Counter-Strike 1.3.',
+    'gameSetup.loadout': 'Versión del juego',
+    'gameSetup.separate': 'Cada aplicación de un sticker consume una copia solo para este juego.',
+    'gameSetup.pending': 'Guardando configuración…',
+    'gameSetup.done': 'Configuración guardada.',
+    'gameSetup.failed':
+      'No se pudo guardar la configuración. Revisa las instalaciones seleccionadas e inténtalo de nuevo.',
+    'gameSetup.required': 'Primero configura la versión del juego requerida en Configuración.',
+    'gameSetup.back': 'Volver',
+    'gameSetup.enter': 'Entrar al launcher'
   }
 } as const satisfies Record<SupportedLanguageCode, Record<string, string>>

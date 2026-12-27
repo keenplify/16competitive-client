@@ -124,5 +124,22 @@ export const gameDisplayTranslations = {
     'settings.gameDisplayError': 'डिस्प्ले सेटिंग सहेजी नहीं जा सकीं। फिर कोशिश करें।',
     'settings.gameLegacyResolution':
       'Legacy 1.3: {{width}} × {{height}} (सबसे नज़दीकी समर्थित 4:3 मोड)।'
+  },
+  es: {
+    'settings.gameDisplay': 'Pantalla del juego',
+    'settings.gameDisplayDescription':
+      'Usa las mismas preferencias de pantalla para Counter-Strike 1.3 y 1.6.',
+    'settings.gameResolution': 'Resolución',
+    'settings.gameResolutionAuto': 'Automática ({{width}} × {{height}})',
+    'settings.gameWidescreen': 'Pantalla ancha',
+    'settings.gameWidescreenDescription':
+      'Muestra resoluciones de pantalla ancha. Desactívalo para usar una relación de aspecto estándar. Los motores antiguos pueden recurrir a un modo de video compatible.',
+    'settings.gameDisplayNextLaunch':
+      'Se aplica la próxima vez que inicies un juego. Automática usa la pantalla en la que está el launcher.',
+    'settings.gameDisplaySaving': 'Guardando…',
+    'settings.gameDisplayError':
+      'No se pudieron guardar las preferencias de pantalla. Inténtalo de nuevo.',
+    'settings.gameLegacyResolution':
+      'Legacy 1.3: {{width}} × {{height}} (modo 4:3 compatible más cercano).'
   }
 } as const

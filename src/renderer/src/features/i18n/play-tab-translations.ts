@@ -83,5 +83,16 @@ export const playTabTranslations = {
     'play.tabOrder.reset': 'タブの順番をリセット',
     'activity.playBotsDisabled':
       'コミュニティがボットとのプレイをオフにしています。人と遊ぶには検索を続けてください。'
+  },
+  es: {
+    'play.tabOrder.open': 'Organizar pestañas',
+    'play.tabOrder.title': 'Orden de las pestañas',
+    'play.tabOrder.hint':
+      'Arrastra una pestaña sobre otra o usa las flechas. Solo tú ves este orden.',
+    'play.tabOrder.moveEarlier': 'Mover {{tab}} a la izquierda',
+    'play.tabOrder.moveLater': 'Mover {{tab}} a la derecha',
+    'play.tabOrder.reset': 'Restablecer orden de las pestañas',
+    'activity.playBotsDisabled':
+      'Tu comunidad desactivó Jugar con bots. Sigue buscando para jugar con personas.'
   }
 } as const

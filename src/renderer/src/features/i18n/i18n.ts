@@ -59,7 +59,8 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'id', label: 'Bahasa Indonesia' },
   { code: 'hi', label: 'हिन्दी' },
   { code: 'pt', label: 'Português (Brasil)' },
-  { code: 'ja', label: '日本語' }
+  { code: 'ja', label: '日本語' },
+  { code: 'es', label: 'Español' }
 ] as const
 
 // Kept for the original Russian/Taglish runtime catalogs so they do not need
@@ -1689,11 +1690,221 @@ const hindi: Record<TranslationKey, string> = {
   'matchmaking.ffaKillTarget': 'पहले {kills} किल पर जीत',
   'matchmaking.modeHelpFfa': 'हर खिलाड़ी अपने लिए डेथमैच। पहले 50 किल करने वाला खिलाड़ी जीतेगा।',
   'matchmaking.modeHelpArena': 'fy_ और aim_ मैप पर एरीना। पहले 9 राउंड जीतने वाली टीम विजेता होगी।',
-  'matchmaking.modeHelp3v3': 'रैंक्ड 3v3 · MR12: हर हाफ में 12 राउंड, पहले 13 जीतने वाली टीम विजेता।',
+  'matchmaking.modeHelp3v3':
+    'रैंक्ड 3v3 · MR12: हर हाफ में 12 राउंड, पहले 13 जीतने वाली टीम विजेता।',
   'matchmaking.preferHumansTooltip':
     'मानव खिलाड़ियों को प्राथमिकता देता है और अपने आप बॉट जोड़ने में देरी करता है। कोई दूसरा खिलाड़ी सहमति दे या मोड अनुमति दे तो बॉट फिर भी आ सकते हैं।',
   'matchmaking.playWindowTooltip':
     'मैच शुरू होने पर चुना गया नोड बोनस तय करता है। उसके घोषित समय में मैचमेकिंग मैच पूरा करने पर बोनस मिलता है। बॉट वाले मैच पात्र हैं, लेकिन कस्टम गेम नहीं।'
+}
+
+const spanish: Record<TranslationKey, string> = {
+  ...settingsSearchTranslations.es,
+  ...roomSettingsTranslations.es,
+  ...queueAgainTranslations.es,
+  ...leaderboardHistoryTranslations.es,
+  ...playTabTranslations.es,
+  ...pCashBetTranslations.es,
+  ...musicKitTranslations.es,
+  ...launcherThemeTranslations.es,
+  ...communityMusicTranslations.es,
+  ...mapFeedbackTranslations.es,
+  ...queueWarmupTranslations.es,
+  ...webGameDownloadTranslations.es,
+  ...legacyGameTranslations.es,
+  ...nextInstallTranslations.es,
+  ...gameVersionTranslations.es,
+  ...webHelperTranslations.es,
+  ...modeExplainerTranslations.es,
+  ...steamTranslations.es,
+  ...communityMembershipTranslations.es,
+  ...communityDirectoryTranslations.es,
+  ...scoreboardBotTranslations.es,
+  ...matchDemoTranslations.es,
+  ...replayViewerTranslations.es,
+  ...adminReviewTranslations.es,
+  ...customGameTranslations.es,
+  ...newsAnnouncementTranslations.es,
+  ...readyCheckTranslations.es,
+  ...dailyMissionTranslations.es,
+  ...scoreboardPreferenceTranslations.es,
+  ...matchAssetTranslations.es,
+  ...launchProgressTranslations.es,
+  ...friendlyFireTranslations.es,
+  ...anticheatNoticeTranslations.es,
+  ...goldsrcTranslations.es,
+  ...preferHumansTranslations.es,
+  ...lightweightHudTranslations.es,
+  ...lobbySceneTranslations.es,
+  ...gameDisplayTranslations.es,
+  ...fastSwitchTranslations.es,
+  ...discordNotificationTranslations.es,
+  'leaderboard.discordRequirement': 'Únete al Discord de la comunidad para reclamar un premio',
+  ...matchNotificationTranslations.es,
+  ...playerPingTranslations.es,
+  ...paymentTranslations.es,
+  ...withdrawalTranslations.es,
+  ...profileTranslations.es,
+  ...characterTranslations.es,
+  ...passwordResetTranslations.es,
+  ...partnerLoginTranslations.es,
+  'auth.signedInAs': 'Sesión iniciada como {{account}}',
+  'chat.communityAnnouncement': 'Anuncio',
+  'chat.communityVisit': 'Visítanos en {{platform}}',
+  'chat.roomTab': 'Sala',
+  'chat.roomTabsLabel': 'Chat de sala y público',
+  'chat.roomPlaceholder': 'Escribe a la sala',
+  'chat.roomMessageLabel': 'Mensaje de chat de la sala',
+  'chat.roomMessagesLabel': 'Mensajes de chat de la sala',
+  'chat.roomEmpty': 'Los mensajes de la sala aparecen aquí.',
+  'match.proton.runtimeUnavailable':
+    'No se encontró la versión de Proton seleccionada en Steam. Instálala en Steam y luego reconéctate.',
+  'match.proton.gameUnavailable':
+    'Faltan los archivos de Counter-Strike para Windows que requiere Proton. Verifica los archivos del juego en Steam y luego reconéctate.',
+  'match.readyWarning.title': 'Advertencia sobre aceptar partidas',
+  'match.readyWarning.description':
+    'No aceptaste tu última partida. Si no aceptas o rechazas otra, puedes recibir un baneo temporal del emparejamiento. Haz clic en Jugar solo cuando estés listo para aceptar.',
+  'match.readyWarning.acknowledge': 'Entendido',
+  'chat.roomJoined': '{{name}} entró a la sala.',
+  'chat.roomLeft': '{{name}} salió de la sala.',
+  'chat.roomLoadError': 'No se pudieron cargar los mensajes de la sala. Reintentando…',
+  'chat.roomSendError': 'No se pudo enviar tu mensaje. Inténtalo de nuevo.',
+  'app.renderErrorTitle': 'El launcher tuvo un problema',
+  'app.renderErrorDescription':
+    'No se pudo cargar esta pantalla. El launcher reportará el error automáticamente. Recarga para intentarlo de nuevo.',
+  'app.renderErrorRetryReport': 'Reintentar reporte',
+  'app.renderErrorReporting': 'Reportando…',
+  'app.renderErrorReported': 'Problema reportado. ¡Gracias!',
+  'app.renderErrorReportFailed':
+    'No se pudo enviar el reporte. Comparte el error que aparece arriba.',
+  'app.renderErrorReload': 'Recargar launcher',
+  'nav.lobbyNavigation': 'Navegación del lobby',
+  'nav.home': 'Inicio',
+  'nav.settings': 'Configuración',
+  'nav.profile': 'Perfil',
+  'nav.demos': 'Demos',
+  'nav.leaderboard': 'Tabla de posiciones',
+  'nav.play': 'Jugar',
+  'nav.store': 'Tienda',
+  'nav.news': 'Noticias',
+  'settings.language.title': 'Idioma',
+  'settings.language.description': 'Elige el idioma de la interfaz del launcher.',
+  'settings.language.help': 'Los cambios se aplican de inmediato y se guardan en este dispositivo.',
+  'settings.chatTranslation.title': 'Traducción del chat del juego',
+  'settings.chatTranslation.description':
+    'Muestra traducciones etiquetadas del chat de texto de otros jugadores en el idioma que elijas. Los mensajes originales siguen visibles.',
+  'settings.chatTranslation.off': 'Desactivado',
+  'settings.chatTranslation.help':
+    'Desactivada de forma predeterminada. Elige un idioma para activar la traducción. Tu elección se guarda en tu cuenta. La traducción puede llegar después del mensaje original.',
+  'settings.chatTranslation.error':
+    'No se pudo guardar la traducción del chat. Inténtalo de nuevo.',
+  'settings.chatTranslation.languageLabel': 'Idioma de traducción',
+  'settings.chatTranslation.searchPlaceholder': 'Busca idiomas o ingresa un código',
+  'settings.chatTranslation.noLanguages': 'Ningún idioma coincide',
+  'settings.chatTranslation.useCode': 'Usar código de idioma',
+  'settings.chatTranslation.customLabel': 'Otro código de idioma',
+  'settings.chatTranslation.customPlaceholder': 'p. ej., es',
+  'settings.chatTranslation.customHelp': 'Ingresa un código de idioma como es, de o ar.',
+  'settings.chatTranslation.apply': 'Aplicar',
+  'settings.chatTranslation.customActive': 'Usando {{code}} para la traducción del chat.',
+  'settings.chatTranslation.invalidCode': 'Ingresa un código de idioma válido.',
+  'settings.usernameCooldown': 'Podrás volver a cambiar tu nombre de usuario el {{date}}.',
+  'auth.restoring': 'Restaurando tu sesión',
+  'auth.welcomeBack': 'Te damos la bienvenida de nuevo',
+  'auth.createAccount': 'Crea una cuenta',
+  'auth.loginDescription': 'Inicia sesión para continuar al emparejamiento.',
+  'auth.icafeBranch': 'Socio: {{branch}}',
+  'auth.icafeBenefit': 'Gana 20% más XP en partidas elegibles',
+  'icafe.title': 'Sucursal del socio',
+  'icafe.shortcut': 'Ctrl+Alt+I abre esta pantalla',
+  'icafe.close': 'Cerrar',
+  'icafe.cannotVerify': 'Hay una configuración de sucursal instalada, pero no se pudo verificar.',
+  'icafe.notLinked': 'Este launcher no está vinculado a una sucursal de un socio.',
+  'icafe.managedExternally':
+    'Esta sucursal se administra mediante una ruta de configuración compartida. Pide al operador de la sucursal que la cambie o la quite.',
+  'icafe.codeLabel': 'Código de configuración de seis dígitos',
+  'icafe.codeHelp':
+    'Genera un código de configuración para esta sucursal en la página de administración del socio. Vence en cinco minutos y funciona una sola vez.',
+  'icafe.working': 'Procesando…',
+  'icafe.link': 'Vincular sucursal',
+  'icafe.unlink': 'Desvincular sucursal',
+  'icafe.tooManyAttempts': 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.',
+  'icafe.invalidCode': 'El código de configuración no es válido, venció o ya se usó.',
+  'icafe.invalidConfig': 'No se pudo verificar la configuración de la sucursal.',
+  'icafe.unlinkUnavailable':
+    'Se quitó el vínculo local, pero no se pudo contactar al servidor. La bonificación puede seguir activa hasta diez minutos.',
+  'icafe.linkUnavailable': 'No se pudo contactar al servidor. Inténtalo de nuevo.',
+  'icafe.secureStorageUnavailable':
+    'El almacenamiento seguro de tu sistema no está disponible. Actívalo o pide al operador de la sucursal un archivo de configuración compartido.',
+  'auth.registerDescription': 'Elige cómo quieres crear tu cuenta.',
+  'auth.login': 'Iniciar sesión',
+  'auth.register': 'Registrarse',
+  'auth.or': 'o',
+  'auth.username': 'Nombre de usuario',
+  'auth.loginPlaceholder': 'Correo / Nombre de usuario',
+  'auth.partnerLogo': 'Logo de la comunidad asociada',
+  'auth.usernameHint': 'De 3 a 32 caracteres: letras, números y guiones bajos',
+  'auth.email': 'Correo',
+  'auth.password': 'Contraseña',
+  'auth.passwordPlaceholder': 'Al menos 8 caracteres',
+  'auth.signingIn': 'Iniciando sesión…',
+  'auth.signIn': 'Iniciar sesión',
+  'auth.createAccountButton': 'Crear cuenta',
+  'auth.continueFacebook': 'Continuar con Facebook',
+  'auth.exitDesktop': 'Salir al escritorio',
+  'auth.privacyPolicy': 'Política de privacidad',
+  'auth.terms': 'Términos y condiciones',
+  'auth.finishSocial': 'Termina de {{action}} con {{provider}} en tu navegador.',
+  'auth.finishSigningIn': 'iniciar sesión',
+  'auth.finishCreatingAccount': 'crear tu cuenta',
+  'auth.facebookEmailHint':
+    'Facebook no proporcionó una dirección de correo. Agrega una para continuar.',
+  'gift.arrived': 'Llegó un regalo',
+  'gift.welcomeTitle': 'REGALO DE BIENVENIDA',
+  'gift.intro': 'Una de estas recompensas es tuya. Elige bien.',
+  'gift.newPlayerReward': 'Recompensa para jugadores nuevos',
+  'gift.specialReward': 'Recompensa especial',
+  'gift.welcomeMessage':
+    '¡Te agradecemos mucho que juegues la versión alfa inicial de 1.6 Competitive! Como regalo de bienvenida, selecciona una de las recompensas de abajo.',
+  'gift.choose': 'Elegir esta recompensa',
+  'gift.skinReward': 'Skin de arma personalizada.',
+  'gift.currencyReward': 'Recompensa en moneda agregada directamente a tu cuenta.',
+  'gift.owned': 'Ya lo tienes',
+  'gift.claiming': 'Reclamando',
+  'gift.unlocked': 'Desbloqueado',
+  'gift.yours': 'Tuyo',
+  'gift.previewUnavailable': 'Vista previa no disponible',
+  'gift.decideLater': 'Aún no puedo decidir',
+  'matchmaking.playWindow':
+    '+{{points}} puntos por partida elegible completada · {{start}}–{{end}} ({{timeZone}})',
+  'matchmaking.playWindowReward': 'Bonificación por horario de juego',
+  'matchmaking.peakHours': 'Horas pico',
+  'matchmaking.playWindowActive': 'Bonificación activa ahora',
+  'matchmaking.playWindowInactive': 'Fuera del horario de bonificación',
+  'matchmaking.playWindowUnavailable': 'Horario de bonificación no disponible',
+  'matchmaking.playWindowEarned': '+{{points}} puntos de bonificación ganados',
+  'matchmaking.playWindowNotEarned': 'Sin bonificación por horario en esta partida',
+  'matchmaking.playWindowResultUnavailable': 'Resultado de la bonificación no disponible',
+  'matchmaking.preferHumans': 'Preferir humanos',
+  'matchmaking.modeHelp5v5':
+    '5v5 clasificatorio con progresión de MMR. Gana el primer equipo en llegar a 13 rondas.',
+  'matchmaking.modeHelpUnrated':
+    '5v5 sin clasificación. Gana el primer equipo en llegar a 13 rondas; el MMR no cambia.',
+  'matchmaking.modeHelpLegacy':
+    '5v5 sin clasificación con movimiento de CS 1.3. Gana el primer equipo en llegar a 9 rondas.',
+  'matchmaking.modeHelpLegacy3v3':
+    '3v3 sin clasificación con movimiento de CS 1.3. Gana el primer equipo en llegar a 9 rondas.',
+  'matchmaking.ffaKillTarget': 'Primero en llegar a {kills} bajas',
+  'matchmaking.modeHelpFfa':
+    'Deathmatch de todos contra todos. Gana el primer jugador en llegar a 50 bajas.',
+  'matchmaking.modeHelpArena':
+    'Arena en mapas fy_ y aim_. Gana el primer equipo en ganar 9 rondas.',
+  'matchmaking.modeHelp3v3':
+    '3v3 clasificatorio · MR12: 12 rondas por mitad, gana el primero en llegar a 13.',
+  'matchmaking.preferHumansTooltip':
+    'Da prioridad a los jugadores humanos y retrasa el relleno automático con bots. Aún pueden entrar bots si otro jugador lo elige o el modo lo permite.',
+  'matchmaking.playWindowTooltip':
+    'El nodo asignado define la bonificación al inicio de la partida. Termina una partida de emparejamiento durante su horario publicado para ganarla, incluidas las partidas con bots. Las partidas personalizadas no cuentan.'
 }
 
 const translations: Record<SupportedLanguageCode, Record<TranslationKey, string>> = {
@@ -1704,7 +1915,8 @@ const translations: Record<SupportedLanguageCode, Record<TranslationKey, string>
   id: indonesian,
   hi: hindi,
   pt: portuguese,
-  ja: japanese
+  ja: japanese,
+  es: spanish
 }
 
 const STORAGE_KEY = '16competitive.language'

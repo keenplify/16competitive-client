@@ -95,5 +95,17 @@ export const queueAgainTranslations = {
     'queueAgain.error':
       'क्यू में नहीं जुड़ सके। कनेक्शन, गेम फ़ोल्डर और मैप जाँचें, फिर कोशिश करें।',
     'queueAgain.review': 'क्यू सेटिंग जाँचें'
+  },
+  es: {
+    'queueAgain.title': '¿Volver a la cola?',
+    'queueAgain.description': 'Busca otra partida de Arena con tus preferencias de cola guardadas.',
+    'queueAgain.accept': 'Volver a la cola',
+    'queueAgain.decline': 'Ahora no',
+    'queueAgain.pending': 'Entrando en el emparejamiento…',
+    'queueAgain.leader': 'El líder de tu grupo puede volver a poner al grupo en la cola.',
+    'queueAgain.offline': 'Reconéctate al emparejamiento para volver a la cola.',
+    'queueAgain.error':
+      'No se pudo volver a la cola. Revisa tu conexión, la carpeta del juego y los mapas, y reintenta.',
+    'queueAgain.review': 'Revisar la configuración de la cola'
   }
 } as const

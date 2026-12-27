@@ -52,7 +52,7 @@ test('all supported languages include community transfer, link, status and error
   const keys = Object.keys(communityMembershipTranslations.en).sort()
   assert.deepEqual(
     Object.keys(communityMembershipTranslations).sort(),
-    ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja'].sort()
+    ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja', 'es'].sort()
   )
   for (const [language, catalog] of Object.entries(communityMembershipTranslations)) {
     assert.deepEqual(Object.keys(catalog).sort(), keys, language)

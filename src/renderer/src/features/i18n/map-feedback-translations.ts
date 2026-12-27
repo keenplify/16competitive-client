@@ -46,5 +46,11 @@ export const mapFeedbackTranslations = {
     'mapFeedback.commentPlaceholder': '良かった点や改善してほしい点を教えてください',
     'mapFeedback.commentLimit': '2,000文字まで。',
     'mapFeedback.openPending': '保留中のマップ評価報酬を開く'
+  },
+  es: {
+    'mapFeedback.commentLabel': 'Comentarios escritos (opcional)',
+    'mapFeedback.commentPlaceholder': '¿Qué funcionó bien? ¿Qué debería cambiar?',
+    'mapFeedback.commentLimit': 'Hasta 2,000 caracteres.',
+    'mapFeedback.openPending': 'Abrir recompensa pendiente por opinar sobre el mapa'
   }
 } as const

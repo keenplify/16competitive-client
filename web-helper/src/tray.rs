@@ -126,6 +126,7 @@ fn labels(locale: &str) -> [&'static str; 2] {
         "hi" => ["अनइंस्टॉल करें", "बंद करें"],
         "pt" => ["Desinstalar", "Sair"],
         "ja" => ["アンインストール", "終了"],
+        "es" => ["Desinstalar", "Salir"],
         _ => ["Uninstall", "Quit"],
     }
 }
@@ -360,7 +361,7 @@ mod tests {
     fn icon_and_supported_locale_menus_are_complete() {
         assert_eq!(icon().len(), 32 * 32 * 4);
         assert!(icon().chunks_exact(4).any(|p| p[3] == 255));
-        for locale in ["en", "ru-RU", "tl", "th", "id", "hi", "pt-BR", "ja"] {
+        for locale in ["en", "ru-RU", "tl", "th", "id", "hi", "pt-BR", "ja", "es-MX"] {
             assert!(labels(locale).iter().all(|s| !s.is_empty()));
         }
         assert_eq!(labels("en-US"), ["Uninstall", "Quit"]);

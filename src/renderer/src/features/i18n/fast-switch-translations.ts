@@ -54,5 +54,12 @@ export const fastSwitchTranslations = {
       'नंबर कुंजियों से सीधे हथियार चुनें। अगला मैच शुरू करते समय लागू होगा। कस्टम सेटअप इस स्विच को बदलने तक गेम की मौजूदा पसंद बनाए रखता है।',
     'settings.fastSwitchInherited': 'गेम की पसंद का उपयोग हो रहा है',
     'settings.fastSwitchEnable': 'तेज़ हथियार बदलाव चालू करें'
+  },
+  es: {
+    'settings.fastSwitch': 'Cambio rápido de arma',
+    'settings.fastSwitchDescription':
+      'Cambia de arma directamente con las teclas numéricas. Se aplica al iniciar tu próxima partida. La configuración personalizada mantiene la preferencia de tu juego hasta que cambies esta opción.',
+    'settings.fastSwitchInherited': 'Usando la preferencia de tu juego',
+    'settings.fastSwitchEnable': 'Activar cambio rápido de arma'
   }
 } as const

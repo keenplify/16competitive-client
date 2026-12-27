@@ -276,7 +276,7 @@ test('all supported languages cover every editor label and actionable error', as
       'utf8'
     )
   )
-  assert.deepEqual(Object.keys(translations), ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja'])
+  assert.deepEqual(Object.keys(translations), ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja', 'es'])
   for (const values of Object.values(translations))
     assert.deepEqual(Object.keys(values), Object.keys(translations.en))
 })

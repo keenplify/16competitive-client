@@ -89,7 +89,7 @@ async function harness(platform = 'win32', locale = 'en') {
 }
 
 test('GNOME/KDE native menus provide localized Open/Quit without a right-click event', async () => {
-  for (const locale of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja']) {
+  for (const locale of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja', 'es']) {
     const h = await harness('linux', locale)
     h.controller.hideWhileQueued(h.window)
     const tray = h.trays[0]

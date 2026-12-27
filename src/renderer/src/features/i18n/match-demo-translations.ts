@@ -127,5 +127,21 @@ export const matchDemoTranslations = {
     'demo.installation': '設定でCounter-Strikeのインストール先を選択して再試行してください。',
     'demo.downloaded':
       'ゲームでリプレイを開けなかったため、ファイルをダウンロードしました。.dem ファイルを cstrike フォルダーに置き、コンソールで playdemo とファイル名を入力してください。'
+  },
+  es: {
+    'demo.watch': 'Ver demo',
+    'demo.retention': 'Disponible hasta el {{date}}',
+    'demo.savedOnDevice': 'Guardada en este dispositivo',
+    'demo.preparing': 'Preparando repetición…',
+    'demo.opened': 'Repetición abierta en Counter-Strike.',
+    'demo.error':
+      'No se pudo abrir la repetición. Sal del emparejamiento, revisa la instalación del juego en Configuración y reintenta.',
+    'demo.unavailable': 'La repetición no está disponible o venció.',
+    'demo.busy': 'Sal del emparejamiento y termina tu partida antes de ver una repetición.',
+    'demo.adminDeclined':
+      'El juego no se abrió porque elegiste No en el aviso de Windows. Abre la repetición de nuevo y elige Sí.',
+    'demo.installation': 'Elige tu instalación de Counter-Strike en Configuración y reintenta.',
+    'demo.downloaded':
+      'No se pudo abrir la repetición en tu juego, así que se descargó. Pon el archivo .dem en tu carpeta cstrike y escribe playdemo con su nombre en la consola.'
   }
 } as const

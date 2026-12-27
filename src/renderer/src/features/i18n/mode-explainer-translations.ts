@@ -8,8 +8,10 @@ export const modeExplainerTranslations = {
     'modeExplainer.rounds': '{{count}} rounds',
     'modeExplainer.swap': 'Swap sides',
     'modeExplainer.overtime': 'Overtime',
-    'modeExplainer.overtimeRule': '{{count}} more rounds, {{half}} on each side. Win {{needed}} of them to take the match.',
-    'modeExplainer.overtimeRepeat': 'Still tied? Another overtime starts. There is no sudden death.',
+    'modeExplainer.overtimeRule':
+      '{{count}} more rounds, {{half}} on each side. Win {{needed}} of them to take the match.',
+    'modeExplainer.overtimeRepeat':
+      'Still tied? Another overtime starts. There is no sudden death.',
     'modeExplainer.dontShow': "Don't show again",
     'modeExplainer.close': 'Close',
     'modeExplainer.flowRoundEnds': 'Round ends',
@@ -20,7 +22,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.yes': 'Yes',
     'modeExplainer.no': 'No',
     'modeExplainer.decider': 'Deciding round',
-    'modeExplainer.deciderRule': 'One more round. The winner takes the match. There is no overtime.',
+    'modeExplainer.deciderRule':
+      'One more round. The winner takes the match. There is no overtime.',
     'modeExplainer.arenaIntro': 'No buying. Pick up the guns on the map.',
     'modeExplainer.ffaIntro': 'Everyone for themselves. No teams and no rounds.',
     'modeExplainer.ffaTag': 'First to {{target}}',
@@ -44,8 +47,10 @@ export const modeExplainerTranslations = {
     'modeExplainer.rounds': '{{count}} раундов',
     'modeExplainer.swap': 'Смена сторон',
     'modeExplainer.overtime': 'Овертайм',
-    'modeExplainer.overtimeRule': 'Ещё {{count}} раундов, по {{half}} за каждую сторону. Выиграйте {{needed}} из них, чтобы взять матч.',
-    'modeExplainer.overtimeRepeat': 'Снова ничья? Начинается ещё один овертайм. Внезапной смерти нет.',
+    'modeExplainer.overtimeRule':
+      'Ещё {{count}} раундов, по {{half}} за каждую сторону. Выиграйте {{needed}} из них, чтобы взять матч.',
+    'modeExplainer.overtimeRepeat':
+      'Снова ничья? Начинается ещё один овертайм. Внезапной смерти нет.',
     'modeExplainer.dontShow': 'Больше не показывать',
     'modeExplainer.close': 'Закрыть',
     'modeExplainer.flowRoundEnds': 'Раунд окончен',
@@ -80,8 +85,10 @@ export const modeExplainerTranslations = {
     'modeExplainer.rounds': '{{count}} rounds',
     'modeExplainer.swap': 'Palit ng side',
     'modeExplainer.overtime': 'Overtime',
-    'modeExplainer.overtimeRule': '{{count}} pang rounds, {{half}} sa bawat side. Manalo ng {{needed}} dito para makuha ang match.',
-    'modeExplainer.overtimeRepeat': 'Tabla pa rin? Magsisimula ang isa pang overtime. Walang sudden death.',
+    'modeExplainer.overtimeRule':
+      '{{count}} pang rounds, {{half}} sa bawat side. Manalo ng {{needed}} dito para makuha ang match.',
+    'modeExplainer.overtimeRepeat':
+      'Tabla pa rin? Magsisimula ang isa pang overtime. Walang sudden death.',
     'modeExplainer.dontShow': 'Huwag nang ipakita',
     'modeExplainer.close': 'Isara',
     'modeExplainer.flowRoundEnds': 'Tapos ang round',
@@ -92,7 +99,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.yes': 'Oo',
     'modeExplainer.no': 'Hindi',
     'modeExplainer.decider': 'Deciding round',
-    'modeExplainer.deciderRule': 'Isa pang round. Ang mananalo ang kukuha ng match. Walang overtime.',
+    'modeExplainer.deciderRule':
+      'Isa pang round. Ang mananalo ang kukuha ng match. Walang overtime.',
     'modeExplainer.arenaIntro': 'Walang bilihan. Pulutin ang mga baril sa mapa.',
     'modeExplainer.ffaIntro': 'Kanya-kanya. Walang team at walang rounds.',
     'modeExplainer.ffaTag': 'Unang umabot sa {{target}}',
@@ -105,7 +113,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.raceTag': 'Race to {{target}}',
     'modeExplainer.raceSecondHalf': 'Hanggang may team na maka-{{target}}',
     'modeExplainer.flowRaceSwap': 'May unang team na bang naka-{{count}} panalo?',
-    'modeExplainer.raceSwapRule': 'Isang beses lang magpapalit ng side. Tuloy ang score. Walang overtime.'
+    'modeExplainer.raceSwapRule':
+      'Isang beses lang magpapalit ng side. Tuloy ang score. Walang overtime.'
   },
   th: {
     'modeExplainer.firstToIntro':
@@ -116,7 +125,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.rounds': '{{count}} รอบ',
     'modeExplainer.swap': 'สลับฝั่ง',
     'modeExplainer.overtime': 'ต่อเวลา',
-    'modeExplainer.overtimeRule': 'เล่นเพิ่ม {{count}} รอบ ฝั่งละ {{half}} รอบ ชนะ {{needed}} รอบเพื่อคว้าแมตช์',
+    'modeExplainer.overtimeRule':
+      'เล่นเพิ่ม {{count}} รอบ ฝั่งละ {{half}} รอบ ชนะ {{needed}} รอบเพื่อคว้าแมตช์',
     'modeExplainer.overtimeRepeat': 'ยังเสมอ? เริ่มต่อเวลาอีกชุด ไม่มีซัดเดนเดธ',
     'modeExplainer.dontShow': 'ไม่ต้องแสดงอีก',
     'modeExplainer.close': 'ปิด',
@@ -152,8 +162,10 @@ export const modeExplainerTranslations = {
     'modeExplainer.rounds': '{{count}} ronde',
     'modeExplainer.swap': 'Tukar sisi',
     'modeExplainer.overtime': 'Overtime',
-    'modeExplainer.overtimeRule': '{{count}} ronde lagi, {{half}} di tiap sisi. Menangkan {{needed}} untuk merebut pertandingan.',
-    'modeExplainer.overtimeRepeat': 'Masih seri? Overtime berikutnya dimulai. Tidak ada sudden death.',
+    'modeExplainer.overtimeRule':
+      '{{count}} ronde lagi, {{half}} di tiap sisi. Menangkan {{needed}} untuk merebut pertandingan.',
+    'modeExplainer.overtimeRepeat':
+      'Masih seri? Overtime berikutnya dimulai. Tidak ada sudden death.',
     'modeExplainer.dontShow': 'Jangan tampilkan lagi',
     'modeExplainer.close': 'Tutup',
     'modeExplainer.flowRoundEnds': 'Ronde selesai',
@@ -164,7 +176,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.yes': 'Ya',
     'modeExplainer.no': 'Tidak',
     'modeExplainer.decider': 'Ronde penentu',
-    'modeExplainer.deciderRule': 'Satu ronde lagi. Pemenangnya merebut pertandingan. Tidak ada overtime.',
+    'modeExplainer.deciderRule':
+      'Satu ronde lagi. Pemenangnya merebut pertandingan. Tidak ada overtime.',
     'modeExplainer.arenaIntro': 'Tidak ada pembelian. Ambil senjata di peta.',
     'modeExplainer.ffaIntro': 'Semua lawan semua. Tanpa tim dan tanpa ronde.',
     'modeExplainer.ffaTag': 'Pertama mencapai {{target}}',
@@ -188,8 +201,10 @@ export const modeExplainerTranslations = {
     'modeExplainer.rounds': '{{count}} rodadas',
     'modeExplainer.swap': 'Troca de lados',
     'modeExplainer.overtime': 'Prorrogação',
-    'modeExplainer.overtimeRule': 'Mais {{count}} rodadas, {{half}} de cada lado. Vença {{needed}} delas para levar a partida.',
-    'modeExplainer.overtimeRepeat': 'Ainda empatado? Começa outra prorrogação. Não há morte súbita.',
+    'modeExplainer.overtimeRule':
+      'Mais {{count}} rodadas, {{half}} de cada lado. Vença {{needed}} delas para levar a partida.',
+    'modeExplainer.overtimeRepeat':
+      'Ainda empatado? Começa outra prorrogação. Não há morte súbita.',
     'modeExplainer.dontShow': 'Não mostrar novamente',
     'modeExplainer.close': 'Fechar',
     'modeExplainer.flowRoundEnds': 'Fim da rodada',
@@ -224,8 +239,10 @@ export const modeExplainerTranslations = {
     'modeExplainer.rounds': '{{count}} ラウンド',
     'modeExplainer.swap': 'サイド交代',
     'modeExplainer.overtime': '延長戦',
-    'modeExplainer.overtimeRule': 'さらに {{count}} ラウンド、各サイド {{half}} ラウンド。そのうち {{needed}} ラウンド取れば勝ちです。',
-    'modeExplainer.overtimeRepeat': 'まだ同点なら、次の延長戦が始まります。サドンデスはありません。',
+    'modeExplainer.overtimeRule':
+      'さらに {{count}} ラウンド、各サイド {{half}} ラウンド。そのうち {{needed}} ラウンド取れば勝ちです。',
+    'modeExplainer.overtimeRepeat':
+      'まだ同点なら、次の延長戦が始まります。サドンデスはありません。',
     'modeExplainer.dontShow': '今後表示しない',
     'modeExplainer.close': '閉じる',
     'modeExplainer.flowRoundEnds': 'ラウンド終了',
@@ -260,7 +277,8 @@ export const modeExplainerTranslations = {
     'modeExplainer.rounds': '{{count}} राउंड',
     'modeExplainer.swap': 'साइड बदलें',
     'modeExplainer.overtime': 'ओवरटाइम',
-    'modeExplainer.overtimeRule': '{{count}} और राउंड, हर साइड पर {{half}}। मैच जीतने के लिए इनमें से {{needed}} जीतें।',
+    'modeExplainer.overtimeRule':
+      '{{count}} और राउंड, हर साइड पर {{half}}। मैच जीतने के लिए इनमें से {{needed}} जीतें।',
     'modeExplainer.overtimeRepeat': 'फिर भी बराबरी? एक और ओवरटाइम शुरू होता है। सडन डेथ नहीं है।',
     'modeExplainer.dontShow': 'दोबारा न दिखाएँ',
     'modeExplainer.close': 'बंद करें',
@@ -286,5 +304,44 @@ export const modeExplainerTranslations = {
     'modeExplainer.raceSecondHalf': 'जब तक कोई टीम {{target}} तक न पहुँचे',
     'modeExplainer.flowRaceSwap': 'क्या कोई टीम पहले {{count}} राउंड जीत गई?',
     'modeExplainer.raceSwapRule': 'साइड एक बार बदलेगी। स्कोर जारी रहेगा। ओवरटाइम नहीं है।'
+  },
+  es: {
+    'modeExplainer.firstToIntro':
+      'El primer equipo en ganar {{target}} rondas se lleva la partida. Los equipos mantienen su lado toda la partida, sin medio tiempo ni prórroga.',
+    'modeExplainer.title': 'Cómo funciona esta partida',
+    'modeExplainer.firstHalf': 'Primera mitad',
+    'modeExplainer.secondHalf': 'Segunda mitad',
+    'modeExplainer.rounds': '{{count}} rondas',
+    'modeExplainer.swap': 'Cambio de lado',
+    'modeExplainer.overtime': 'Prórroga',
+    'modeExplainer.overtimeRule':
+      '{{count}} rondas más, {{half}} en cada lado. Gana {{needed}} de ellas para llevarte la partida.',
+    'modeExplainer.overtimeRepeat':
+      '¿Siguen empatados? Empieza otra prórroga. No hay muerte súbita.',
+    'modeExplainer.dontShow': 'No volver a mostrar',
+    'modeExplainer.close': 'Cerrar',
+    'modeExplainer.flowRoundEnds': 'Termina la ronda',
+    'modeExplainer.flowHasTarget': '¿Un equipo tiene {{target}}?',
+    'modeExplainer.flowMatchOver': 'Fin de la partida',
+    'modeExplainer.flowTied': '¿El marcador está {{half}}–{{half}}?',
+    'modeExplainer.flowNextRound': 'Siguiente ronda',
+    'modeExplainer.yes': 'Sí',
+    'modeExplainer.no': 'No',
+    'modeExplainer.decider': 'Ronda decisiva',
+    'modeExplainer.deciderRule': 'Una ronda más. El ganador se lleva la partida. No hay prórroga.',
+    'modeExplainer.arenaIntro': 'Sin compras. Recoge las armas del mapa.',
+    'modeExplainer.ffaIntro': 'Todos contra todos. Sin equipos y sin rondas.',
+    'modeExplainer.ffaTag': 'Primero en llegar a {{target}}',
+    'modeExplainer.ffaKill': 'Consigues una baja: +1 punto',
+    'modeExplainer.ffaBountyQ': '¿Era el líder con una racha de 3 o más bajas?',
+    'modeExplainer.ffaBonus': '+1 punto de bonificación',
+    'modeExplainer.ffaTargetQ': '¿Alguien tiene {{target}} puntos?',
+    'modeExplainer.ffaContinue': 'Sigue peleando',
+    'modeExplainer.ffaRespawn': 'Reapareces 3 segundos después de morir.',
+    'modeExplainer.raceTag': 'Carrera a {{target}}',
+    'modeExplainer.raceSecondHalf': 'Hasta que un equipo tenga {{target}}',
+    'modeExplainer.flowRaceSwap': '¿Un equipo llegó primero a {{count}} victorias?',
+    'modeExplainer.raceSwapRule':
+      'Se cambia de lado una vez. El marcador se mantiene. No hay prórroga.'
   }
 } as const

@@ -174,5 +174,27 @@
     "type": "प्रकार",
     "ctModels": "CT मॉडल",
     "tModels": "T मॉडल"
+  },
+  "es": {
+    "filters": "Filtros",
+    "search": "Buscar en la tienda",
+    "placeholder": "Skin, arma o kit de música",
+    "weapons": "Armas",
+    "rarity": "Rareza",
+    "allTypes": "Todas las rarezas",
+    "clear": "Borrar",
+    "pistols": "Pistolas",
+    "shotguns": "Escopetas",
+    "smgs": "Subfusiles",
+    "rifles": "Rifles",
+    "snipers": "Francotiradores",
+    "heavy": "Ametralladora",
+    "grenades": "Granadas",
+    "knives": "Cuchillo",
+    "results": "Artículos: {{count}}",
+    "empty": "Ningún artículo coincide con estos filtros.",
+    "type": "Tipo",
+    "ctModels": "Modelos CT",
+    "tModels": "Modelos T"
   }
 }

@@ -56,6 +56,13 @@ const copy = {
     queueing: 'マッチ検索中',
     title: 'マッチが見つかりました',
     body: '{app} に戻り、制限時間内に承認してください。'
+  },
+  es: {
+    open: 'Abrir app',
+    quit: 'Salir',
+    queueing: 'En cola',
+    title: 'Partida encontrada',
+    body: 'Vuelve a {app} y acepta antes de que se acabe el tiempo.'
   }
 } as const
 
@@ -161,6 +168,18 @@ const queueModeLabels = {
     casual: 'カジュアル',
     ffa: 'FFA',
     arena: 'アリーナ'
+  },
+  es: {
+    '5v5': '5v5 competitivo',
+    '3v3': '3v3',
+    unrated: '5v5 sin clasificación',
+    legacy: 'Legacy 5v5',
+    legacy_3v3: 'Legacy 3v3',
+    cs13_3v3: 'CS13',
+    cs13_1v1: 'CS 1.3 · 1v1',
+    casual: 'Casual',
+    ffa: 'FFA',
+    arena: 'Arena'
   }
 } as const satisfies Record<keyof typeof copy, Record<MatchmakingMode, string>>
 

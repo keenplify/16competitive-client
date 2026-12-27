@@ -79,6 +79,16 @@ export const guardUpdateTranslations = {
     retry: '再試行',
     exit: '終了',
     anticheat: 'アンチチート'
+  },
+  es: {
+    starting: 'Iniciando el launcher…',
+    checking: 'Buscando actualizaciones…',
+    downloading: 'Descargando actualización…',
+    restarting: 'Reiniciando el launcher…',
+    failed: 'La actualización falló. Revisa tu conexión y reintenta.',
+    retry: 'Reintentar',
+    exit: 'Salir del launcher',
+    anticheat: 'Anti-cheat'
   }
 } as const
 

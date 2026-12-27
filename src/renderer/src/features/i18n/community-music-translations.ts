@@ -46,5 +46,11 @@ export const communityMusicTranslations = {
     'audio.musicHelp':
       '自動では参加中のコミュニティの音楽を繰り返し再生し、ない場合は内蔵曲を使います。内蔵セットを選ぶと変更できます。',
     'audio.automatic': '自動 · コミュニティの音楽または内蔵曲'
+  },
+  es: {
+    'audio.musicSet': 'Set de música',
+    'audio.musicHelp':
+      'Automático usa la música en bucle de tu comunidad, o la música incluida si no hay ninguna disponible. Elige un set incluido para usarlo en su lugar.',
+    'audio.automatic': 'Automático · Música de la comunidad o incluida'
   }
 } as const

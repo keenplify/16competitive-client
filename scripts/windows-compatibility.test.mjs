@@ -50,6 +50,7 @@ test('allows Windows 10, Windows 11, and Linux', () => {
 test('provides all supported translations', () => {
   assert.deepEqual(Object.keys(windowsCompatibilityMessages).sort(), [
     'en',
+    'es',
     'hi',
     'id',
     'ja',

@@ -11,6 +11,7 @@ import type { SkinAssetSyncProgress } from '../../../../shared/game-settings'
 import { isLegacyRuntimeLanguage, useLanguageStore } from '../i18n/i18n'
 import { translateRuntimePortuguese } from '../i18n/ui-translations-portuguese'
 import { translateRuntimeHindi } from '../i18n/ui-translations-hindi'
+import { translateRuntimeSpanish } from '../i18n/ui-translations-spanish'
 import { translateRuntimeSea } from '../i18n/ui-translations-sea'
 import { translateRuntimeText } from '../i18n/ui-translations'
 import { useNavigationStore } from '../navigation/navigation.store'
@@ -45,7 +46,9 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
     })
     void window.api.gameSettings
       .getAssetSyncStatus()
-      .then((initial) => { if (!receivedEvent) applyProgress(initial) })
+      .then((initial) => {
+        if (!receivedEvent) applyProgress(initial)
+      })
       .catch(() => undefined)
     return () => {
       active = false
@@ -60,10 +63,15 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
       showResourceProgress({ status: 'idle', completedFiles: 0, totalFiles: 0 })
       return
     }
-    showResourceProgress(progress, progress.matchId ? () => {
-      const state = useMatchmakingStore.getState()
-      if (state.match?.matchId === progress.matchId) void state.reconnectGame()
-    } : undefined)
+    showResourceProgress(
+      progress,
+      progress.matchId
+        ? () => {
+            const state = useMatchmakingStore.getState()
+            if (state.match?.matchId === progress.matchId) void state.reconnectGame()
+          }
+        : undefined
+    )
   }, [matchId, progress])
 
   useEffect(() => {
@@ -71,6 +79,7 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
       if (language === 'th' || language === 'id') return translateRuntimeSea(language, source)
       if (language === 'pt') return translateRuntimePortuguese(language, source)
       if (language === 'hi') return translateRuntimeHindi(language, source)
+      if (language === 'es') return translateRuntimeSpanish(language, source)
       return isLegacyRuntimeLanguage(language) ? translateRuntimeText(language, source) : source
     }
     const friendsLabel = translateFriendsLabel('Friends panel')

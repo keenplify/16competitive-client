@@ -7,5 +7,6 @@ export const scoreboardBotTranslations = {
   id: { 'scoreboard.botTag': 'BOT' },
   hi: { 'scoreboard.botTag': 'BOT' },
   pt: { 'scoreboard.botTag': 'BOT' },
-  ja: { 'scoreboard.botTag': 'BOT' }
+  ja: { 'scoreboard.botTag': 'BOT' },
+  es: { 'scoreboard.botTag': 'BOT' }
 } as const

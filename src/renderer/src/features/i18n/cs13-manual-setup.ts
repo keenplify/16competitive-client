@@ -108,5 +108,17 @@ export const manualCs13Copy: Record<SupportedLanguageCode, ManualSetupCopy> = {
     checking: 'CS 1.3 のファイルを確認中…',
     found: 'CS 1.3 の MOD ファイルが見つかりました。',
     invalid: 'liblist.gam と cl_dlls がある CS 1.3 の MOD フォルダーを選んでください。'
+  },
+  es: {
+    downloading: 'Descargando CS 1.3…',
+    downloaded: 'El ZIP de CS 1.3 está listo para guardar.',
+    extract:
+      'Extrae el ZIP en tu carpeta de Half-Life (WON). Las carpetas cstrk13 y valve deben quedar una junto a la otra.',
+    mac: 'El juego nativo en Mac aún está en desarrollo.',
+    download: 'Descargar ZIP de CS 1.3',
+    check: 'Comprobar carpeta del mod existente',
+    checking: 'Comprobando archivos de CS 1.3…',
+    found: 'Se encontraron los archivos del mod CS 1.3.',
+    invalid: 'Elige la carpeta del mod CS 1.3 que contiene liblist.gam y cl_dlls.'
   }
 }

@@ -675,5 +675,93 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
       'カスタムゲームに参加するには{{community}}のVIPである必要があります。',
     'customRoom.betShortTooltipSelf':
       'この部屋でプレイするには{{amount}}必要です。残高: {{balance}}。'
+  },
+  es: {
+    'customRoom.chooseBetForFormat':
+      'Elige una apuesta abajo para jugar este formato. Sin apuesta se juega Carrera a 5.',
+    'customRoom.raceToFiveNeedsBet':
+      'Carrera a 30 y MR12 necesitan una apuesta. Carrera a 5 se juega sin apuesta.',
+    'customRoom.saving': 'Guardando la configuración de la sala…',
+    'customRoom.saved': 'Configuración de la sala guardada.',
+    'customRoom.technicalTimeouts': 'Tiempos técnicos',
+    'customRoom.technicalTimeoutHint':
+      'Una desconexión o /pause detiene la siguiente ronda hasta 60 segundos. Tres por equipo. Usa /unpause para continuar.',
+    'customRoom.fadeToBlack': 'Fundido a negro',
+    'customRoom.fadeToBlackHint':
+      'Los jugadores muertos ven la pantalla en negro hasta la siguiente ronda, así no pueden observar ni dar información a sus compañeros.',
+    'customRoom.disableBreaks': 'Desactivar descansos',
+    'customRoom.disableBreaksHint':
+      'Por defecto, un jugador puede escribir /break en el juego para descansar como espectador y /unbreak para volver. Marca esta opción para desactivar los descansos.',
+    'customRoom.classicModeHint':
+      'Todos en la partida ven los modelos originales de CS 1.6, sin skins. Útil para torneos donde los jugadores no quieren skins. Solo CS 1.6. Desactivado en cada sala nueva.',
+    'customRoom.friendlyFire': 'Fuego amigo',
+    'customRoom.friendlyFireHint':
+      'Permite que los compañeros se hagan daño entre sí. No tiene efecto en FFA.',
+    'customRoom.customMoney': 'Dinero inicial personalizado',
+    'customRoom.startingMoney': 'Dinero inicial',
+    'customRoom.customRoundTime': 'Tiempo de ronda personalizado',
+    'customRoom.roundTime': 'Tiempo de ronda (minutos)',
+    'customRoom.roundTimeHint':
+      'De 0.1 a 60 minutos. Desactívalo para usar el valor predeterminado del modo y del mapa.',
+    'customRoom.customFreezeTime': 'Tiempo de congelación personalizado',
+    'customRoom.freezeTime': 'Tiempo de congelación (segundos)',
+    'customRoom.freezeTimeHint':
+      'De 0 a 20 segundos antes de cada ronda. Desactívalo para usar el valor predeterminado del modo.',
+    'customRoom.moneyHint': 'Predeterminado: $800. Máximo: $16,000.',
+    'customRoom.settings': 'Configuración de la sala',
+    'customRoom.description': 'Guarda los cambios antes de iniciar la confirmación de partida.',
+    'customRoom.title': 'Título de la sala',
+    'customRoom.mode': 'Modo',
+    'customRoom.map': 'Mapa',
+    'customRoom.password': 'Contraseña',
+    'customRoom.optionalPassword': 'Contraseña opcional',
+    'customRoom.replacePassword': 'Reemplazar contraseña',
+    'customRoom.passwordHint': 'Déjalo en blanco para conservar la contraseña actual.',
+    'customRoom.cancel': 'Cancelar',
+    'customRoom.save': 'Guardar cambios',
+    'customRoom.close': 'Cerrar la configuración de la sala',
+    'customRoom.saveFailed':
+      'No se pudo guardar la configuración de la sala. Revisa tus opciones e inténtalo de nuevo.',
+    'customRoom.start': 'Iniciar confirmación de partida',
+    'customRoom.mode.unrated': 'No clasificatoria',
+    'customRoom.mode.legacy': 'Legacy',
+    'customRoom.mode.legacy_3v3': 'Legacy 3v3',
+    'customRoom.mode.cs13_3v3': 'CS13',
+    'customRoom.mode.cs13_1v1': 'CS 1.3 1v1',
+    'customRoom.mode.ffa': 'FFA',
+    'customRoom.mode.arena': 'Arena',
+    'customRoom.betTitle': 'Apuestas en partidas personalizadas',
+    'customRoom.betPerTeam': 'Monto apostado por equipo',
+    'customRoom.betHint':
+      'Todos en un equipo pagan una parte igual. Los perdedores pierden su parte; el equipo ganador se reparte el pozo después de la comisión del 20% de la plataforma.',
+    'customRoom.betNoBet': 'Sin apuesta',
+    'customRoom.betCustom': 'Personalizado por equipo',
+    'customRoom.betCustomPlaceholder': 'p. ej. 150',
+    'customRoom.betPcashValue': '{{amount}} PCash',
+    'customRoom.betInsufficient': 'Algunos jugadores no tienen suficiente Papa Cash para su parte.',
+    'customRoom.lock.community': 'Solo los miembros de {{community}} pueden entrar en esta sala.',
+    'customRoom.lock.vip': 'Necesitas VIP para entrar en esta sala.',
+    'customRoom.lock.communityVip':
+      'Solo los miembros VIP de {{community}} pueden entrar en esta sala.',
+    'customRoom.lock.host': 'la comunidad anfitriona',
+    'customRoom.topUpRequired':
+      'Recarga al menos {{amount}} para jugar partidas personalizadas en tu comunidad.',
+    'customRoom.vipRequired': 'Las partidas personalizadas son una función VIP en tu comunidad.',
+    'customRoom.betShare': 'APUESTA: {{amount}}',
+    'customRoom.joinUnavailable': 'No disponible',
+    'customRoom.betCommunityRequired':
+      'Solo los miembros de la comunidad del anfitrión pueden entrar en una sala con apuesta.',
+    'customRoom.betShortTooltip':
+      'Necesita {{amount}} para jugar en esta sala. La partida no puede empezar mientras a un jugador le falte saldo.',
+    'customRoom.vipGateTitle': 'Funciones VIP adicionales',
+    'customRoom.vipGateHint':
+      'Solo los miembros VIP activos pueden crear partidas personalizadas y entrar en ellas en esta comunidad.',
+    'customRoom.vipExpired': 'Tu membresía venció el {{date}}.',
+    'customRoom.vipCreateTooltip':
+      'Necesitas ser VIP de {{community}} para crear salas personalizadas.',
+    'customRoom.vipJoinToast':
+      'Necesitas ser VIP de {{community}} para entrar en salas personalizadas.',
+    'customRoom.betShortTooltipSelf':
+      'Necesitas {{amount}} para jugar en esta sala. Saldo: {{balance}}.'
   }
 }

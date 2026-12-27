@@ -214,5 +214,32 @@
     "removeSticker": "स्टिकर हटाएँ",
     "cancel": "रद्द करें",
     "addSticker": "स्टिकर जोड़ें"
+  },
+  "es": {
+    "preview": "Vista previa",
+    "firstPerson": "Primera persona",
+    "view": "Vista del modelo",
+    "controls": "Mantén el clic izquierdo para disparar · R para recargar",
+    "unavailable": "La vista previa en primera persona no está disponible para este modelo.",
+    "loading": "Cargando modelo",
+    "crosshair": "Mira guardada",
+    "rotate": "Arrastra para girar",
+    "close": "Cerrar vista previa",
+    "source": "Origen",
+    "by": "Por {{name}}",
+    "knifeControls": "Mantén el clic izquierdo para atacar",
+    "grenadeControls": "Mantén el clic izquierdo para preparar · Suelta para lanzar",
+    "grenadeExplosion": "Vista previa de la explosión de la granada",
+    "effectUnavailable": "Algunos efectos de explosión no están disponibles.",
+    "heldWeapon": "Arma en mano",
+    "experimental": "Experimental",
+    "attachedStickers": "Stickers aplicados",
+    "viewStickerInStore": "Ver {{name}} en la tienda",
+    "removeStickerLabel": "Quitar {{name}}",
+    "removeStickerTitle": "¿Quitar sticker?",
+    "removeStickerWarning": "Esto destruirá {{name}} de forma permanente. No recuperarás el sticker ni recibirás un reembolso.",
+    "removeSticker": "Quitar sticker",
+    "cancel": "Cancelar",
+    "addSticker": "Agregar sticker"
   }
 }

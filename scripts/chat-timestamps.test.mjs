@@ -38,7 +38,7 @@ test('yesterday follows the local calendar across midnight and the DST transitio
 test('every supported language uses localized date and time labels', () => {
   const now = new Date(2026, 9, 27, 5, 30),
     sentAt = new Date(2026, 9, 26, 20).toISOString()
-  for (const language of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja']) {
+  for (const language of ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja', 'es']) {
     const result = formatChatTimestamp(sentAt, language, now)
     assert.ok(result.label.length > 0)
     assert.ok(result.full.length > 0)

@@ -30,5 +30,9 @@ export const anticheatNoticeTranslations = {
   ja: {
     'settings.anticheatNotice':
       '1.6 Competitive を他のクライアント側アンチチートソフトウェアと同時に実行しないでください。別のアンチチートクライアントを使用する前に、Counter-Strike とこのランチャーを終了し、Counter-Strike を通常の方法で起動してください。'
+  },
+  es: {
+    'settings.anticheatNotice':
+      'No uses 1.6 Competitive junto con otro software anti-cheat de cliente. Cierra Counter-Strike y este launcher, y luego inicia Counter-Strike normalmente antes de usar otro cliente anti-cheat.'
   }
 } as const

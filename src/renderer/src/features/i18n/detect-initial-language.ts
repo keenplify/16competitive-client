@@ -1,6 +1,6 @@
 const STORAGE_KEY = '16competitive.language'
 
-type SupportedLanguage = 'en' | 'ru' | 'tl' | 'th' | 'id' | 'hi' | 'pt' | 'ja'
+type SupportedLanguage = 'en' | 'ru' | 'tl' | 'th' | 'id' | 'hi' | 'pt' | 'ja' | 'es'
 
 const localeLanguageMap: Record<string, SupportedLanguage> = {
   en: 'en',
@@ -12,10 +12,21 @@ const localeLanguageMap: Record<string, SupportedLanguage> = {
   in: 'id',
   hi: 'hi',
   pt: 'pt',
-  ja: 'ja'
+  ja: 'ja',
+  es: 'es'
 }
 
-const supportedLanguages: SupportedLanguage[] = ['en', 'ru', 'tl', 'th', 'id', 'hi', 'pt', 'ja']
+const supportedLanguages: SupportedLanguage[] = [
+  'en',
+  'ru',
+  'tl',
+  'th',
+  'id',
+  'hi',
+  'pt',
+  'ja',
+  'es'
+]
 
 const detectPreferredLanguage = (): SupportedLanguage => {
   const locales = [

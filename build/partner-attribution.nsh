@@ -61,6 +61,9 @@
     ${If} $0 == 17
       StrCpy $1 "Windows 10 以降が必要です。Windows 7、Windows 8、Windows 8.1 はサポートされていません。1.6 Competitive を使用するには Windows をアップグレードしてください。"
     ${EndIf}
+    ${If} $0 == 10
+      StrCpy $1 "Se requiere Windows 10 o posterior. Windows 7, Windows 8 y Windows 8.1 no son compatibles. Actualiza Windows para usar 1.6 Competitive."
+    ${EndIf}
     ${If} $0 == 57
       StrCpy $1 "Windows 10 या उसके बाद का संस्करण आवश्यक है। Windows 7, Windows 8 और Windows 8.1 समर्थित नहीं हैं। 1.6 Competitive का उपयोग करने के लिए Windows अपग्रेड करें।"
     ${EndIf}
@@ -133,6 +136,9 @@ Var clearLocalData
     ${EndIf}
     ${If} $0 == 17
       StrCpy $1 "1.6 Competitive のローカルデータも削除しますか？$\r$\n$\r$\nランチャーの設定、保存されたログイン、ランチャーがダウンロードしたゲームファイル (Counter-Strike 1.3、NextClient、スキンなど) が削除されます。ご自身でインストールした Counter-Strike は変更されません。"
+    ${EndIf}
+    ${If} $0 == 10
+      StrCpy $1 "¿Eliminar también los datos locales de 1.6 Competitive?$\r$\n$\r$\nSe borrarán los ajustes del launcher, tu sesión guardada y los archivos del juego que descargó el launcher, como Counter-Strike 1.3, NextClient y las skins. Tu propia instalación de Counter-Strike no se toca."
     ${EndIf}
     ${If} $0 == 57
       StrCpy $1 "क्या 1.6 Competitive का लोकल डेटा भी हटाना है?$\r$\n$\r$\nइससे लॉन्चर की सेटिंग्स, सेव किया गया साइन-इन और लॉन्चर द्वारा डाउनलोड की गई गेम फ़ाइलें, जैसे Counter-Strike 1.3, NextClient और स्किन, हट जाएँगी। आपका अपना Counter-Strike इंस्टॉलेशन नहीं बदला जाएगा।"

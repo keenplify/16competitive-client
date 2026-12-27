@@ -34,7 +34,7 @@ test('every language explains an offline expiry', () => {
     'utf8'
   )
   const languages = source.match(/^ {2}[a-z]{2}: \{$/gm) ?? []
-  assert.equal(languages.length, 8)
+  assert.equal(languages.length, 9)
   for (const key of ['matchmaking.offlineExpired', 'matchmaking.offlineExpiredRequeued'])
     assert.equal(source.split(`'${key}':`).length - 1, languages.length, key)
 })

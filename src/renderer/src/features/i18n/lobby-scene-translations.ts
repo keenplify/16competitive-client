@@ -32,5 +32,9 @@ export const lobbySceneTranslations = {
   hi: {
     'lobby.sceneLoading': 'खिलाड़ी का प्रीव्यू लोड हो रहा है। इस दौरान भी आप खेल सकते हैं।',
     'lobby.sceneUnavailable': 'खिलाड़ी का प्रीव्यू उपलब्ध नहीं है। आप फिर भी खेल सकते हैं।'
+  },
+  es: {
+    'lobby.sceneLoading': 'Cargando la vista previa de tu jugador. Puedes jugar mientras carga.',
+    'lobby.sceneUnavailable': 'La vista previa de tu jugador no está disponible. Aún puedes jugar.'
   }
 } as const

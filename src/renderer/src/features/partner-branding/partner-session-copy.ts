@@ -81,6 +81,16 @@ const rows: Record<SupportedLanguageCode, string[]> = {
     'म्यूट करें',
     'अनम्यूट करें',
     'आवाज़'
+  ],
+  es: [
+    'Abrir Counter-Strike',
+    'Volver a los servidores',
+    'Desconéctate en el menú del juego para salir del servidor. Esta lista muestra las cuentas vinculadas de la plataforma confirmadas por el servidor.',
+    'Jugadores',
+    'No hay jugadores vinculados disponibles.',
+    'Silenciar',
+    'Activar sonido',
+    'Volumen'
   ]
 }
 

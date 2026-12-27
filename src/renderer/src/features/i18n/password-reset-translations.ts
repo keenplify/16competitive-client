@@ -128,5 +128,21 @@ export const passwordResetTranslations = {
     'auth.reset.done': 'पासवर्ड बदल गया है। अब आप साइन इन कर सकते हैं।',
     'auth.reset.back': 'साइन इन पर वापस',
     'auth.reset.error': 'अनुरोध पूरा नहीं हुआ। फिर कोशिश करें।'
+  },
+  es: {
+    'auth.reset.open': '¿Olvidaste tu contraseña?',
+    'auth.reset.title': 'Restablece tu contraseña',
+    'auth.reset.description':
+      'Ingresa tu nombre de usuario o correo. Si la cuenta tiene un correo, enviaremos un código de seis dígitos.',
+    'auth.reset.identifier': 'Nombre de usuario o correo',
+    'auth.reset.send': 'Enviar código',
+    'auth.reset.sent': 'Si esta cuenta tiene un correo, se envió un código. Vence en 10 minutos.',
+    'auth.reset.code': 'Código de seis dígitos',
+    'auth.reset.password': 'Nueva contraseña',
+    'auth.reset.confirm': 'Restablecer contraseña',
+    'auth.reset.resend': 'Enviar otro código',
+    'auth.reset.done': 'Contraseña cambiada. Ya puedes iniciar sesión.',
+    'auth.reset.back': 'Volver a iniciar sesión',
+    'auth.reset.error': 'No se pudo completar la solicitud. Inténtalo de nuevo.'
   }
 } as const

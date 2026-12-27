@@ -34,7 +34,7 @@ test('live game links resolve an action and game ID only on a platform API', () 
 })
 
 test('every ready-check language uses the configured partner name literally', () => {
-  for (const language of ['en','ru','tl','th','id','hi','pt','ja','tl-PH']) {
+  for (const language of ['en','ru','tl','th','id','hi','pt','ja','es','tl-PH']) {
     const plain = matchNotificationCopy(language)
     const partner = matchNotificationCopy(language, 'OlagueR.GeyminG')
     assert.equal(partner.body, plain.body.replace('1.6 Competitive', 'OlagueR.GeyminG'))

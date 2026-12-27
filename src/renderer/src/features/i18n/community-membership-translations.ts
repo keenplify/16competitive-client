@@ -182,5 +182,29 @@ export const communityMembershipTranslations = {
     'community.loadError':
       'コミュニティのリクエストを確認できませんでした。接続後に再試行してください。',
     'community.retry': '再試行'
+  },
+  es: {
+    'community.transferQuestion': '¿Quieres transferir tu cuenta a {{community}}?',
+    'community.transferDescription':
+      'Puedes pertenecer a una sola comunidad. Si eliges Sí, se reemplaza tu membresía actual.',
+    'community.transferKeep':
+      'Conservas tu cuenta, rango, inventario y amigos. Si eliges No, sigues en tu comunidad actual.',
+    'community.transferError':
+      'No se pudo confirmar tu elección. Reintenta para comprobar tu comunidad.',
+    'community.no': 'No',
+    'community.yes': 'Sí',
+    'community.title': 'Comunidad',
+    'community.noMembership': 'Ninguna comunidad seleccionada',
+    'community.linkDescription':
+      'Escribe /link en el servidor del socio y luego ingresa tu código aquí en menos de cinco minutos. Confirma solo un código que hayas pedido tú.',
+    'community.linkCode': 'Código de vinculación del servidor',
+    'community.confirmLink': 'Confirmar vinculación',
+    'community.linkSuccess':
+      'Conexión con el servidor vinculada. Los cambios de membresía de comunidad aún requieren tu aprobación.',
+    'community.linkError':
+      'No se pudo vincular esta conexión con el servidor. Revisa el código o pide uno nuevo con /link.',
+    'community.loadError':
+      'No se pudieron comprobar las solicitudes de comunidad. Reintenta cuando tengas conexión.',
+    'community.retry': 'Reintentar'
   }
 } as const

@@ -473,5 +473,67 @@ export const readyCheckTranslations = {
     'match.ready.responseError':
       '応答を送信できませんでした。接続を確認し、制限時間内にもう一度お試しください。',
     'match.ready.expired': '全員が承諾する前に準備確認が終了しました。再度キューに参加できます。'
+  },
+  es: {
+    'tip.hide': 'Oculta las skins con {{command}}',
+    'tip.restore': 'Vuelve a mostrar las skins con {{command}}',
+    'tip.pause': 'Pide un tiempo técnico con {{command}}.',
+    'tip.unpause': 'Escribe {{command}} para terminar el tiempo técnico.',
+    'tip.break': 'Escribe {{command}} para descansar como espectador.',
+    'tip.back': 'Escribe {{command}} para volver a tu equipo.',
+    'tip.restart': 'Si eres el anfitrión, escribe {{command}} para reiniciar la partida.',
+    'tip.round': 'Escribe {{command}} para repetir esta ronda y conservar el marcador.',
+    'tip.whisper':
+      'Para enviarle un mensaje a un amigo, escribe {{command}} seguido de su nombre y tu mensaje.',
+    'tip.reply': 'Responde en privado con {{command}} seguido de tu mensaje.',
+    'tip.ready': 'Escribe {{command}} para volver a abrir el aviso de partida.',
+    'tip.queue': 'Escribe {{command}} para entrar en la cola clasificatoria mientras juegas.',
+    'tip.status': 'Consulta tu cola con {{command}}.',
+    'tip.leave': 'Escribe {{command}} para salir de la cola clasificatoria.',
+    'tip.stats': 'Escribe {{command}} para ver tus estadísticas.',
+    'tip.points': 'Consulta tus puntos con {{command}}.',
+    'tip.email': 'Escribe {{command}} seguido de tu correo para vincularlo.',
+    'tip.global': 'Envía un mensaje al chat global con {{command}} seguido de tu texto.',
+    'tip.mute':
+      'Silencia el chat global con {{command}}. Usa /global on para volver a leer a los jugadores.',
+    'tip.login': 'Escribe {{command}} para abrir el inicio de sesión.',
+    'tip.register': 'Escribe {{command}} para empezar a crear una cuenta.',
+    'tip.announce': 'Envía un anuncio de administrador con {{command}} seguido de tu mensaje.',
+    'tip.bots': 'Escribe {{command}} para eliminar a los bots de este servidor de prueba.',
+    'classic.title': 'Modo clásico',
+    'classic.description':
+      'Muestra los modelos originales de CS 1.6 en la sala y en las partidas. Usa /classic en el juego para cambiarlo durante la partida.',
+    'classic.on': 'El modo clásico está activado.',
+    'classic.off': 'El modo clásico está desactivado.',
+    'classic.banner':
+      'Puedes equipar artículos, pero no los verás en la sala ni en las partidas de CS 1.6. Escribe /classic off en el juego para mostrarlos.',
+    'classic.saving': 'Guardando el modo clásico…',
+    'classic.error': 'No se pudo guardar el modo clásico. Revisa tu conexión e inténtalo de nuevo.',
+    'classic.tip': 'Escribe {{command}} en el chat para activar o desactivar las skins.',
+    'classic.report': 'Escribe {{command}} en el chat para reportar a un jugador.',
+    'classic.early': 'Escribe {{command}} durante el calentamiento para votar por empezar antes.',
+    'match.ready.timerLabel': 'Tiempo restante para que todos los jugadores acepten',
+    'match.ready.handoffTitle': '¿Estás jugando MR8 durante la cola?',
+    'match.ready.handoffDetails':
+      'Tu servidor de MR8 y tu juego siguen abiertos hasta que todos acepten. Si alguien rechaza o se le acaba el tiempo, sigues jugando MR8.',
+    'match.ready.handoffMmr':
+      'Cuando todos aceptan, el MR8 termina. Su ajuste parcial de MMR se suma al terminar la clasificatoria. Un MR8 empatado da 0 de MMR.',
+    'match.ready.decisionAccepted': 'Esperando a los demás jugadores.',
+    'match.ready.decisionDeclineAvailable': 'Ya puedes rechazar y salir de la cola.',
+    'match.ready.commitmentNote':
+      'Si rechazas, sales de la cola y la partida se cancela para todos.',
+    'match.ready.windowTitle': 'Partida encontrada',
+    'match.ready.rank': 'Nivel {{level}}, {{title}}',
+    'match.ready.accepted': 'Listo',
+    'match.ready.pending': 'Pendiente',
+    'match.ready.rankUnavailable': 'Rango no disponible',
+    'match.ready.playerStatus': '{{player}}: {{status}}',
+    'match.ready.playerList': 'Estado de confirmación de los jugadores',
+    'match.ready.team': 'Equipo {{team}}',
+
+    'match.ready.responseError':
+      'No se pudo enviar tu respuesta. Revisa tu conexión e inténtalo de nuevo antes de que se acabe el tiempo.',
+    'match.ready.expired':
+      'La confirmación de partida terminó antes de que todos aceptaran. Puedes volver a la cola.'
   }
 } as const

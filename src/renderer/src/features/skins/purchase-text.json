@@ -54,5 +54,12 @@
     "question": "このアイテムを購入しますか？",
     "balance": "残高",
     "purchase": "購入"
+  },
+  "es": {
+    "quantity": "Cantidad",
+    "title": "¿Comprar {{name}}?",
+    "question": "¿Seguro que quieres comprar este artículo?",
+    "balance": "Saldo",
+    "purchase": "Comprar"
   }
 }

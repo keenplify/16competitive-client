@@ -6,6 +6,7 @@ import { isLegacyRuntimeLanguage, useLanguageStore } from './i18n'
 import { translateRuntimeFragment } from './ui-translations-extra'
 import { translateRuntimeFinal } from './ui-translations-final'
 import { translateRuntimePortuguese } from './ui-translations-portuguese'
+import { translateRuntimeSpanish } from './ui-translations-spanish'
 import { translateRuntimeHindi } from './ui-translations-hindi'
 import { translateRuntimeSea } from './ui-translations-sea'
 import { translateRuntimeText } from './ui-translations'
@@ -55,6 +56,10 @@ export function I18nRuntime(): null {
       }
       if (language === 'pt') {
         const translated = translateRuntimePortuguese(language, source)
+        return translated !== source ? translated : translateRuntimeSettings(language, source)
+      }
+      if (language === 'es') {
+        const translated = translateRuntimeSpanish(language, source)
         return translated !== source ? translated : translateRuntimeSettings(language, source)
       }
       if (language === 'hi') {

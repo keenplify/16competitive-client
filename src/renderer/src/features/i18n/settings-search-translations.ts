@@ -54,5 +54,12 @@ export const settingsSearchTranslations = {
     'settingsSearch.clear': '検索をクリア',
     'settingsSearch.empty': '一致する設定がありません。',
     'settingsSearch.count': '{{count}} 件の設定が見つかりました'
+  },
+  es: {
+    'settingsSearch.label': 'Buscar en la configuración',
+    'settingsSearch.placeholder': 'Buscar por palabra clave…',
+    'settingsSearch.clear': 'Borrar búsqueda',
+    'settingsSearch.empty': 'No hay opciones que coincidan.',
+    'settingsSearch.count': '{{count}} opciones coinciden'
   }
 } as const

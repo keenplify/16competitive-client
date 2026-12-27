@@ -19,7 +19,7 @@ test('uninstalling asks before deleting local data, and updates never ask', () =
   assert.match(init, /GetOptions\} \$R0 "\/S"/)
   assert.match(init, /AndIfNot\} \$\{isUpdated\}/)
   assert.match(init, /SetSilent normal[\s\S]*MB_DEFBUTTON2[\s\S]*SetSilent silent/)
-  assert.equal((init.match(/StrCpy \$1 "/g) ?? []).length, 8)
+  assert.equal((init.match(/StrCpy \$1 "/g) ?? []).length, 9)
   assert.match(macro('customUnInstall'), /\$\{If\} \$clearLocalData == 1/)
 })
 

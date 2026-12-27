@@ -248,6 +248,32 @@ const copy: Record<SupportedLanguageCode, Record<Key, string>> = {
     unmute: 'ミュート解除',
     volume: '音量',
     friendRequestFailed: 'フレンド申請を送れませんでした。'
+  },
+  es: {
+    helperMicUnavailable:
+      'No se pudo acceder al micrófono del helper. Actualiza o reconecta el helper, revisa el acceso al micrófono en el sistema y reintenta la voz.',
+    helperMicHint:
+      'El helper conectado gestiona el acceso al micrófono. Sin un helper, tu navegador te pedirá permiso para usar el micrófono.',
+    partyVoice: 'Voz del grupo',
+    teamVoice: 'Voz del equipo',
+    serverVoice: 'Voz del servidor',
+    connected: 'Conectado',
+    disconnected: 'Desconectado',
+    members: '{{count}} en voz',
+    micReady: 'Micrófono listo',
+    micIdle: 'Micrófono inactivo',
+    talking: 'Hablando',
+    openMic: 'Micrófono abierto',
+    on: 'Activado',
+    off: 'Desactivado',
+    details: 'Mostrar controles de voz',
+    closeDetails: 'Ocultar controles de voz',
+    viewProfile: 'Ver perfil',
+    addFriend: 'Agregar amigo',
+    mute: 'Silenciar',
+    unmute: 'Activar sonido',
+    volume: 'Volumen',
+    friendRequestFailed: 'No se pudo enviar la solicitud de amistad.'
   }
 }
 const more: Record<SupportedLanguageCode, Record<MoreKey, string>> = {
@@ -394,6 +420,27 @@ const more: Record<SupportedLanguageCode, Record<MoreKey, string>> = {
     peerConnected: '接続中',
     peerConnecting: '接続しています',
     peerDisconnected: '切断中'
+  },
+  es: {
+    pttTest: 'Prueba de PTT',
+    holdToTalk: 'Mantener para hablar',
+    holdPartyTalk: 'Mantener para el grupo',
+    disconnectVoice: 'Desconectar voz',
+    retryVoice: 'Reintentar voz',
+    reconnectVoice: 'Reconectar voz',
+    waitingForPeer: 'Esperando a otro jugador en la voz.',
+    micPermissionHint: 'Usa Micrófono abierto para permitir el acceso al micrófono.',
+    micPermissionPttHint:
+      'Usa Micrófono abierto o Mantener para hablar para permitir el acceso al micrófono.',
+    bindHint:
+      'Usa Micrófono abierto o asigna teclas a los comandos de voz del juego en Configuración.',
+    partyPttHint:
+      'Mantén {{key}} para hablar con el grupo mientras el launcher está en primer plano.',
+    partnerOpenMicHint:
+      'El micrófono abierto llega a tu equipo y a tu grupo, incluidos los miembros del grupo que están en el otro equipo.',
+    peerConnected: 'Conectado',
+    peerConnecting: 'Conectando',
+    peerDisconnected: 'Desconectado'
   }
 }
 

@@ -110,5 +110,19 @@
     "owned": "所有済み",
     "skin": "スキン",
     "sticker": "ステッカー"
+  },
+  "es": {
+    "title": "Canjear código",
+    "description": "Reclama monedas, skins o stickers.",
+    "code": "Código",
+    "cancel": "Cancelar",
+    "redeem": "Canjear",
+    "done": "Listo",
+    "success": "Código canjeado",
+    "pending": "Canjeando…",
+    "failed": "No se pudo canjear este código. Comprueba que sea válido, que no se haya usado y que no haya vencido.",
+    "owned": "Ya lo tienes",
+    "skin": "Skin",
+    "sticker": "Sticker"
   }
 }

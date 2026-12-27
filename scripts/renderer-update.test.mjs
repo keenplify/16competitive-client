@@ -182,7 +182,7 @@ test('native/runtime differences fall back to the installer; tampering fails clo
 test('recovery instructions and actions exist in every supported language', () => {
   assert.deepEqual(
     Object.keys(updateRecoveryTranslations).sort(),
-    ['en', 'tl', 'ru', 'th', 'id', 'hi', 'pt', 'ja'].sort()
+    ['en', 'tl', 'ru', 'th', 'id', 'hi', 'pt', 'ja', 'es'].sort()
   )
   const keys = Object.keys(updateRecoveryTranslations.en).sort()
   for (const copy of Object.values(updateRecoveryTranslations)) {

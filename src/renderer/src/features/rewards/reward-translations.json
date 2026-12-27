@@ -110,5 +110,19 @@
     "STICKER": "ステッカー",
     "SHOWCASE": "ショーケース",
     "weaponControls": "右ドラッグで回転 · スクロールでズーム"
+  },
+  "es": {
+    "title": "Recompensas recibidas",
+    "saved": "Agregado a tu cuenta",
+    "continue": "Continuar",
+    "saving": "Guardando…",
+    "success": "Recompensas guardadas",
+    "failed": "No se pudo guardar. Tus recompensas están a salvo; inténtalo de nuevo.",
+    "POINTS": "Puntos",
+    "P_CASH": "P Cash",
+    "SKIN": "Skin",
+    "STICKER": "Sticker",
+    "SHOWCASE": "Vitrina",
+    "weaponControls": "Arrastra con clic derecho para girar · Usa la rueda para acercar"
   }
 }

@@ -102,5 +102,18 @@ export const launchProgressTranslations = {
     'launch.progress.ready': 'Counter-Strikeを起動しました。',
     'launch.progress.error':
       'ゲームの準備に失敗しました。再接続するか、「問題を報告」から診断情報を送信してください。'
+  },
+  es: {
+    'launch.progress.checking': 'Preparando archivos del juego y comprobando la instalación…',
+    'launch.progress.assets': 'Verificando archivos del juego requeridos…',
+    'launch.progress.downloading': 'Descargando archivos del juego · {{completed}} / {{total}}',
+    'launch.progress.stickers': 'Comprobando la caché de stickers…',
+    'launch.progress.sticker_download': 'Descargando arte de stickers…',
+    'launch.progress.sticker_bake':
+      'Preparando stickers · {{completed}} / {{total}} completados. La primera preparación puede tardar más.',
+    'launch.progress.starting': 'Iniciando Counter-Strike…',
+    'launch.progress.ready': 'Counter-Strike se inició.',
+    'launch.progress.error':
+      'Falló la preparación del juego. Reconéctate para reintentar o usa Reportar un problema para enviar diagnósticos.'
   }
 } as const
