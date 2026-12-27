@@ -6502,5 +6502,5 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 ### Replay Viewer
 
-- Lists all ten players once on the right side.
-- Shows which guns are missing.
+- Lists the ten players once, each on the correct team.
+- Shows skinned guns that were missing from some recordings.
