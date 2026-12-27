@@ -12,7 +12,6 @@ import {
   Pause,
   PictureInPicture2,
   Play,
-  Radio,
   RotateCcw,
   Volume2,
   VolumeX,
@@ -691,16 +690,22 @@ export function ReplayViewer(): JSX.Element | null {
               {live ? (
                 <Button
                   variant="secondary"
-                  aria-pressed={atLive}
-                  className={twMerge(
-                    'w-44 shrink-0 gap-2 rounded-none',
-                    atLive && !live.ended && 'border-red-500 bg-red-600 text-white hover:bg-red-600'
-                  )}
+                  className="h-8 shrink-0 gap-1.5 rounded-none px-2.5 text-xs"
+                  aria-label={t('live.goLive')}
+                  title={t('live.goLive')}
+                  aria-pressed={atLive && !live.ended}
                   disabled={!ready || live.ended}
                   onClick={state.goLive}
                 >
-                  <Radio className="size-4" aria-hidden />
-                  {t(atLive && !live.ended ? 'live.badge' : 'live.goLive')}
+                  {/* Red at the newest moment, grey for a viewer who went back. */}
+                  <span
+                    className={twMerge(
+                      'size-1.5 rounded-full bg-neutral-500',
+                      atLive && !live.ended && 'bg-red-500'
+                    )}
+                    aria-hidden
+                  />
+                  {t('live.badge')}
                 </Button>
               ) : (
                 <Button
