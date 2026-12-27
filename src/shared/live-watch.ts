@@ -44,6 +44,8 @@ export interface RecentGame {
   averageMmr: number | null
   /** Account name of the match's top scorer, who the replay opens on; null when unknown. */
   topPlayer: string | null
+  /** Where the match's pictures are served; null when the service gave no address. */
+  feedUrl: string | null
 }
 
 export interface RecentGameList {
@@ -67,6 +69,17 @@ export interface LiveFeedPart {
   final: boolean
 }
 
+/** What is needed to fetch a game's picture. */
+export type PicturedGame = Pick<LiveGame, 'id' | 'feedUrl'>
+
+/** The same, from an untrusted value; the address itself is checked by `liveFeedUrl`. */
+export function parsePicturedGame(value: unknown): PicturedGame | null {
+  if (!object(value)) return null
+  const id = text(value.id, 36)
+  const feedUrl = text(value.feedUrl, 512)
+  return id && UUID.test(id) && feedUrl ? { id, feedUrl } : null
+}
+
 export interface LiveWatchApi {
   /** Matches that can be watched now. */
   games(): Promise<LiveGameList>
@@ -83,8 +96,11 @@ export interface LiveWatchApi {
   part(game: LiveGame, kind: LiveFeedKind, from: number): Promise<LiveFeedPart | null>
   /** What a game's card shows; null when the service has nothing for it. */
   status(game: LiveGame): Promise<LiveGameStatus | null>
-  /** The picture a viewer last shared of the game (WebP), or null. */
-  shot(game: LiveGame): Promise<ArrayBuffer | null>
+  /**
+   * A picture viewers shared of the game (WebP), or null: the last one while it
+   * is watched live, else one of up to five from random points of the match.
+   */
+  shot(game: PicturedGame): Promise<ArrayBuffer | null>
   /**
    * Shares this device's own frame of a game it is watching (WebP), for the
    * cards of everyone else. The service keeps it for a short while.
@@ -157,7 +173,7 @@ export function parseRecentGames(value: unknown): RecentGameList {
   const whole = (entry: unknown): entry is number =>
     typeof entry === 'number' && Number.isInteger(entry) && entry >= 0 && entry <= 999
   const games = value.games.slice(0, 12).flatMap((entry): RecentGame[] => {
-    // The same checks as a live game; a finished one has no feed of its own.
+    // The same checks as a live game; a finished one has no feed to read.
     const game = object(entry)
       ? parseLiveGame({ ...entry, feedUrl: 'none', startedAt: null })
       : null
@@ -176,7 +192,8 @@ export function parseRecentGames(value: unknown): RecentGameList {
         completedAt,
         score,
         averageMmr: game.averageMmr,
-        topPlayer: text(entry.topPlayer, 64) || null
+        topPlayer: text(entry.topPlayer, 64) || null,
+        feedUrl: text(entry.feedUrl, 512) || null
       }
     ]
   })
@@ -276,3 +293,23 @@ export async function readLiveFeedPart(
 
 /** The most one part may carry; the service sends less. */
 export const MAX_LIVE_PART_BYTES = 8 * 1024 * 1024
+
+/**
+ * Puts matches that finished since the list was loaded on top of it. When none
+ * of the newest page is in the list, more ended than one page holds, so the
+ * list starts over from that page rather than hiding the ones in between.
+ */
+export function mergeNewestGames(
+  shown: RecentGame[],
+  next: string | null,
+  newest: RecentGameList
+): RecentGameList {
+  const known = new Set(shown.map((game) => game.id))
+  const added = newest.games.filter((game) => !known.has(game.id))
+  if (added.length === 0) return { games: shown, next }
+  if (added.length === newest.games.length && newest.next !== null) return newest
+  const games = [...added, ...shown].sort(
+    (left, right) => Date.parse(right.completedAt) - Date.parse(left.completedAt)
+  )
+  return { games, next: shown.length > 0 ? next : newest.next }
+}

@@ -134,6 +134,7 @@ function RecentGameCard({ game }: { game: RecentGame }): JSX.Element {
   const { t } = useTranslation()
   const modeLabel = useProfileModeLabel()
   const checkedAt = useLiveGamesStore((state) => state.checkedAt)
+  const picture = useLiveGamesStore((state) => state.recentPictures[game.id])
   const minutes = Math.max(1, Math.round((checkedAt - Date.parse(game.completedAt)) / 60_000))
   const ago =
     minutes < 120
@@ -150,7 +151,11 @@ function RecentGameCard({ game }: { game: RecentGame }): JSX.Element {
       className="group w-full rounded-none border border-white/15 bg-neutral-950/90 text-left transition hover:border-amber-300/70 focus-visible:border-amber-300 focus-visible:outline-none"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
-        <MapPicture map={game.map} lazy />
+        {picture ? (
+          <img src={picture} alt="" className="h-full w-full object-cover" draggable={false} />
+        ) : (
+          <MapPicture map={game.map} lazy />
+        )}
         <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
           {t('live.watchReplay')}
         </span>

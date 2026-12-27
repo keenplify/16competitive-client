@@ -29,6 +29,7 @@ import {
   type TranslationKey
 } from '../i18n/i18n'
 import { useAuthStore } from '../auth/auth.store'
+import { useLiveGamesStore } from '../live-games/live-games.store'
 import { reelText } from './reel-text'
 import { endCardBrand } from './end-card-logo'
 import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
@@ -809,6 +810,8 @@ export const useReplayViewerStore = create<ReplayViewerState>((set, get) => ({
     release()
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
     loaded = null
+    // Back to the list: a match that ended while it was watched is there at once.
+    if (useLiveGamesStore.getState().status !== 'idle') void useLiveGamesStore.getState().refresh()
     set({
       matchId: null,
       recordingId: null,

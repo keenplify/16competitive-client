@@ -1,5 +1,10 @@
 import { create } from 'zustand'
-import type { LiveGame, LiveGameStatus, RecentGame } from '../../../../shared/live-watch'
+import {
+  mergeNewestGames,
+  type LiveGame,
+  type LiveGameStatus,
+  type RecentGame
+} from '../../../../shared/live-watch'
 
 /** How often the list of live matches is asked for while someone looks at it. */
 const REFRESH_MS = 30_000
@@ -21,6 +26,8 @@ interface LiveGamesState {
   cards: Record<string, LiveGameCard>
   /** Finished matches that can be replayed, newest first, as far as they were asked for. */
   recent: RecentGame[]
+  /** A picture of each finished match, from a random point of it; without one the map shows. */
+  recentPictures: Record<string, string>
   /** What to ask the next row with; null when there is nothing older, undefined before the first row. */
   recentNext: string | null | undefined
   recentLoading: boolean
@@ -38,6 +45,8 @@ let watchers = 0
 let timer = 0
 /** The shared picture each card last fetched, so it is fetched again only when it changes. */
 const fetchedShots = new Map<string, number>()
+/** Finished matches whose picture was asked for. */
+const askedPictures = new Set<string>()
 const release = (picture: string | null | undefined): void => {
   if (picture?.startsWith('blob:')) URL.revokeObjectURL(picture)
 }
@@ -64,6 +73,38 @@ export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
     fetchedShots.set(game.id, status.shotAt)
     patch(game.id, { picture: URL.createObjectURL(new Blob([bytes], { type: 'image/webp' })) })
   }
+  /** Each finished match is asked for its picture once; one nobody watched live has none. */
+  const loadPictures = async (): Promise<void> => {
+    await Promise.all(
+      get().recent.map(async ({ id, feedUrl }) => {
+        if (!feedUrl || askedPictures.has(id)) return
+        askedPictures.add(id)
+        const bytes = await window.api.liveWatch.shot({ id, feedUrl }).catch(() => null)
+        if (!bytes) return
+        const picture = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }))
+        set((state) => ({ recentPictures: { ...state.recentPictures, [id]: picture } }))
+      })
+    )
+  }
+  /** A match that ended leaves the live list; its replay joins the recent ones once it is stored. */
+  const loadNewest = async (): Promise<void> => {
+    // Before the first row arrives there is nothing to add to.
+    if (get().recentNext === undefined) return
+    const newest = await window.api.liveWatch.recent(null)
+    set((state) => {
+      if (state.recentNext === undefined) return {}
+      const merged = mergeNewestGames(state.recent, state.recentNext, newest)
+      if (merged.games === state.recent) return {}
+      const finished = new Set(merged.games.map((game) => game.id))
+      return {
+        recent: merged.games,
+        recentNext: merged.next,
+        games: state.games.filter((game) => !finished.has(game.id)),
+        checkedAt: Date.now()
+      }
+    })
+    void loadPictures()
+  }
   return {
     games: [],
     delaySeconds: 300,
@@ -71,6 +112,7 @@ export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
     checkedAt: 0,
     cards: {},
     recent: [],
+    recentPictures: {},
     recentNext: undefined,
     recentLoading: false,
     loadRecent: async () => {
@@ -88,6 +130,7 @@ export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
             checkedAt: Date.now()
           }
         })
+        void loadPictures()
       } catch (error) {
         console.warn('[LiveGames] Could not load recent games', error)
         // Asking again would fail the same way; the rows already shown stay.
@@ -131,6 +174,9 @@ export const useLiveGamesStore = create<LiveGamesState>((set, get) => {
             cards
           }
         })
+        void loadNewest().catch((error) =>
+          console.warn('[LiveGames] Could not load newly finished games', error)
+        )
         await Promise.all(list.games.map(loadCard))
       } catch (error) {
         console.warn('[LiveGames] Could not load live matches', error)

@@ -10,6 +10,7 @@ import {
   liveFeedUrl,
   parseLiveGameStatus,
   parseLiveGame,
+  parsePicturedGame,
   parseLiveGames,
   parseRecentGames,
   recentGamesPath,
@@ -80,7 +81,7 @@ async function cardRequest(
   leaf: 'status' | 'shot',
   init: RequestInit = {}
 ): Promise<Response> {
-  const parsed = parseLiveGame(game)
+  const parsed = parsePicturedGame(game)
   if (!parsed) throw new Error('LIVE_WATCH_UNAVAILABLE')
   const origins = new Set(
     (await getMatchmakingNodes()).map((node) => new URL(node.publicApiUrl).origin)

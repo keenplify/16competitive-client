@@ -4,8 +4,9 @@ import {
   liveFeedPartUrl,
   liveFeedUrl,
   parseLiveGameStatus,
-  type LiveGame,
+  type PicturedGame,
   parseLiveGame,
+  parsePicturedGame,
   parseLiveGames,
   parseRecentGames,
   recentGamesPath,
@@ -278,11 +279,11 @@ const browserSettings = (): GameSettings => {
 
 /** A request to the node that records a live game, about its card. */
 const liveCardRequest = (
-  game: LiveGame,
+  game: PicturedGame,
   leaf: 'status' | 'shot',
   init: RequestInit = {}
 ): Promise<Response> => {
-  const parsed = parseLiveGame(game)
+  const parsed = parsePicturedGame(game)
   if (!parsed) throw new Error('LIVE_WATCH_UNAVAILABLE')
   return fetch(
     liveFeedUrl(parsed, leaf, currentApiOrigin(), (origin) =>

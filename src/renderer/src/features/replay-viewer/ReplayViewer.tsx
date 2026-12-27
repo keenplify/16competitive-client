@@ -213,15 +213,12 @@ export function ReplayViewer(): JSX.Element | null {
   useEffect(() => {
     if (!liveId || state.status !== 'ready') return
     const keep = (): void => {
-      const canvas = replayViewerParts().reel?.canvas
-      if (!canvas) return
       try {
-        const small = document.createElement('canvas')
-        small.width = 480
-        small.height = 270
-        small.getContext('2d')?.drawImage(canvas, 0, 0, small.width, small.height)
+        // Through the player's eyes and without a HUD, whatever camera the viewer uses.
+        const small = replayViewerParts().reel?.picture(480, 270)
+        if (!small) return
         useLiveGamesStore.getState().setShot(liveId, small.toDataURL('image/webp', 0.7))
-        // The same frame goes to the service for a short while, for everyone else's card.
+        // The same frame goes to the service, for everyone else's card and the finished match's.
         const game = useReplayViewerStore.getState().live?.game
         if (game)
           small.toBlob(

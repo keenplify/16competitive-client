@@ -4,9 +4,11 @@ import test from 'node:test'
 import {
   liveFeedPartUrl,
   liveFeedUrl,
+  mergeNewestGames,
   parseLiveGame,
   parseLiveGameStatus,
   parseLiveGames,
+  parsePicturedGame,
   parseRecentGames,
   recentGamesPath
 } from '../src/shared/live-watch.ts'
@@ -119,7 +121,7 @@ test('recent games are read like live ones, with their end time and final score'
     next: '2026-12-22T11:03:57.446Z'
   })
   assert.equal(list.games.length, 2)
-  assert.deepEqual(list.games[0], { ...recent, averageMmr: 1239 })
+  assert.deepEqual(list.games[0], { ...recent, averageMmr: 1239, feedUrl: null })
   assert.equal(list.games[1].score, null)
   assert.equal(list.next, '2026-12-22T11:03:57.446Z')
   assert.equal(parseRecentGames({ games: [], next: 'x' }).next, null)
@@ -134,4 +136,33 @@ test('older recent games are asked for with a time and nothing else', () => {
   )
   assert.throws(() => recentGamesPath('x&limit=99'), /LIVE_WATCH_UNAVAILABLE/)
   assert.throws(() => recentGamesPath(5), /LIVE_WATCH_UNAVAILABLE/)
+})
+
+test('a finished match is asked for its picture at the address the service gave', () => {
+  assert.deepEqual(parsePicturedGame({ id, feedUrl: game.feedUrl, map: 'x' }), {
+    id,
+    feedUrl: game.feedUrl
+  })
+  assert.equal(parsePicturedGame({ id, feedUrl: null }), null)
+  assert.equal(parsePicturedGame({ id: '../x', feedUrl: game.feedUrl }), null)
+})
+
+test('a match that ended while the list was open joins it without a reload', () => {
+  const at = (minute) => ({ id: `m${minute}`, completedAt: `2026-12-27T15:${minute}:00.000Z` })
+  const shown = [at(20), at(10)]
+  const page = (...games) => ({ games, next: 'older' })
+  // Nothing new keeps the very same list, so nothing is drawn again.
+  assert.equal(mergeNewestGames(shown, 'next', page(at(20), at(10))).games, shown)
+  assert.deepEqual(mergeNewestGames(shown, 'next', page(at(30), at(20), at(10))), {
+    games: [at(30), at(20), at(10)],
+    next: 'next'
+  })
+  // One whose replay was stored late goes to its place in time.
+  assert.deepEqual(
+    mergeNewestGames(shown, 'next', page(at(20), at(15), at(10))).games.map((entry) => entry.id),
+    ['m20', 'm15', 'm10']
+  )
+  // More ended than one page holds: start over, so none in between is missed.
+  assert.deepEqual(mergeNewestGames(shown, 'next', page(at(50), at(45), at(40))).games.length, 3)
+  assert.deepEqual(mergeNewestGames([], null, page(at(50))), { games: [at(50)], next: 'older' })
 })
