@@ -38,6 +38,7 @@ import {
   replayViewerParts,
   useReplayViewerStore
 } from './replay-viewer.store'
+import { useIdleControls } from './use-idle-controls'
 
 /** The player list's groups. CT and T are the game's own team names. */
 const PLAYER_GROUPS = [
@@ -172,7 +173,9 @@ export function ReplayViewer(): JSX.Element | null {
   const track = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const picture = useRef<HTMLDivElement>(null)
+  const controls = useRef<HTMLDivElement>(null)
   const [fullscreen, setFullscreen] = useState(false)
+  const awake = useIdleControls(fullscreen, controls)
 
   // The launcher's music stays silent while a replay or live match is open,
   // also in the corner window; the player's music volume is left as it was.
@@ -434,6 +437,10 @@ export function ReplayViewer(): JSX.Element | null {
     else void frame.current?.requestFullscreen().catch(() => undefined)
   }
 
+  // Full screen gives the whole screen to the picture; the controls lie over it
+  // and stay while there is something to act on.
+  const showControls = awake || !ready || busy || reportOpen || !playback?.playing
+
   const loadingKey = state.status === 'demo' ? 'replay.loadingDemo' : 'replay.loadingMap'
   const live = state.live
   const liveDelay = live ? t('live.delay', { minutes: Math.round(live.delaySeconds / 60) }) : ''
@@ -549,11 +556,25 @@ export function ReplayViewer(): JSX.Element | null {
           </IconButton>
         </header>
 
-        <div ref={frame} className="flex min-h-0 flex-1 flex-col bg-black">
-          <div className="relative flex min-h-0 flex-1 items-center justify-center p-2">
+        <div
+          ref={frame}
+          className={twMerge(
+            'relative flex min-h-0 flex-1 flex-col bg-black',
+            !showControls && 'cursor-none'
+          )}
+        >
+          <div
+            className={twMerge(
+              'relative flex min-h-0 flex-1 items-center justify-center p-2',
+              fullscreen && 'p-0'
+            )}
+          >
             {/* The picture keeps a 16:9 box from the start, so nothing moves when it arrives. */}
             <div
-              className="relative aspect-video max-h-full w-full max-w-[calc((100dvh-14rem)*16/9)] bg-neutral-950"
+              className={twMerge(
+                'relative aspect-video max-h-full w-full max-w-[calc((100dvh-14rem)*16/9)] bg-neutral-950',
+                fullscreen && 'aspect-auto h-full max-w-none bg-black'
+              )}
               ref={picture}
               onClick={(event) => {
                 // A click on a player's row of the spectator HUD watches that player.
@@ -593,7 +614,10 @@ export function ReplayViewer(): JSX.Element | null {
               {ready && live && (playback?.waiting || live.ended) && atLive && (
                 <p
                   role="status"
-                  className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 bg-black/75 px-3 py-1.5 text-xs text-neutral-200"
+                  className={twMerge(
+                    'pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 bg-black/75 px-3 py-1.5 text-xs text-neutral-200',
+                    fullscreen && showControls && 'bottom-44'
+                  )}
                 >
                   {!live.ended && <LoaderCircle className="size-3.5 animate-spin" aria-hidden />}
                   {t(live.ended ? 'live.ended' : 'live.waiting')}
@@ -639,7 +663,15 @@ export function ReplayViewer(): JSX.Element | null {
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-white/10 px-4 pb-3 pt-2">
+          <div
+            ref={controls}
+            className={twMerge(
+              'shrink-0 border-t border-white/10 px-4 pb-3 pt-2',
+              fullscreen &&
+                'absolute inset-x-0 bottom-0 z-10 border-t-0 bg-gradient-to-t from-black via-black/75 to-transparent pt-12 transition-opacity duration-200 motion-reduce:transition-none',
+              !showControls && 'pointer-events-none opacity-0'
+            )}
+          >
             {/* The timeline's own height, reserved before it mounts. */}
             <div ref={track} className="h-[46px]" />
             <div className="mt-2 flex items-center gap-2">
