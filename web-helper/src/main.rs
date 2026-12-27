@@ -953,10 +953,15 @@ fn cleanup_owned_file(file: Option<(PathBuf, String)>) -> Result<(), String> {
 
 fn launch_match(connection: &Connection, api: &str, token: &str) -> Result<(), String> {
     #[cfg(windows)]
-    let Some(_request) = session_mode::WebMatchRequest::claim(&connection.match_id, &connection.player_name)? else {
+    let Some(request) = session_mode::WebMatchRequest::claim(&connection.match_id, &connection.player_name)? else {
         return Ok(());
     };
-    launch_native_match(connection, api, token, &mut || Ok(()))
+    let result = launch_native_match(connection, api, token, &mut || Ok(()));
+    // Release the match first, so sending a report never holds up a relaunch.
+    #[cfg(windows)]
+    drop(request);
+    launch_diagnostics::send_exit_reports(api, token);
+    result
 }
 
 fn cs16_requires_steam(root: &Path, next_client: bool, gold_client: bool) -> bool {
@@ -1005,7 +1010,9 @@ fn launch_native_match(initial: &Connection, api: &str, token: &str,
     let result = match_recovery::run(initial,
         |current| {
             let retry = std::mem::replace(&mut attempted, true);
-            launch_native_match_attempt(current, api, token, &mut ready_once, retry)
+            let result = launch_native_match_attempt(current, api, token, &mut ready_once, retry);
+            launch_diagnostics::queue_exit_report(current, &result);
+            result
         },
         || connection(api, token, &initial.match_id),
         desktop_session::stop_requested);
@@ -1456,6 +1463,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         scanner.attach(owned_game.as_ref().unwrap().pid)?;
         scanner.await_attachment(Duration::from_secs(20))?;
         ready()?;
+        launch_diagnostics::note_game_start();
         launch_diagnostics::report_fallback(api, token, connection);
         if let Some((_, session)) = &native {
             voice_ownership.ready(&connection.match_id, &session.directory)?;
@@ -1468,6 +1476,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         let mut next_authorization = std::time::Instant::now() + Duration::from_secs(15);
         loop {
             if owned_game.as_ref().unwrap().exited()? {
+                launch_diagnostics::note_game_exit(owned_game.as_ref().unwrap().exit_code());
                 return if owned_game.as_ref().unwrap().failed_exit(&mut child)? {
                     Err(match_recovery::REQUIRED.into())
                 } else { Ok(()) };
@@ -1512,6 +1521,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
                 if !owned_game.as_ref().unwrap().exited()? {
                     return Err("Inspector lost the managed game process".into());
                 }
+                launch_diagnostics::note_game_exit(owned_game.as_ref().unwrap().exit_code());
                 return if owned_game.as_ref().unwrap().failed_exit(&mut child)? {
                     Err(match_recovery::REQUIRED.into())
                 } else { Ok(()) };

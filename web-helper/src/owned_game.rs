@@ -186,6 +186,12 @@ mod windows {
                 _ => Err("Game process status unavailable".into()),
             }
         }
+        /// The game's own exit code, once it has closed.
+        pub fn exit_code(&self) -> Option<i64> {
+            let mut code = 0;
+            (self.exited().ok()? && unsafe { GetExitCodeProcess(self.handle.0, &mut code) } != 0)
+                .then_some(i64::from(code))
+        }
         pub fn failed_exit(&self, _: &mut std::process::Child) -> Result<bool, String> {
             if !self.exited()? { return Ok(false); }
             let mut code = 0;
@@ -469,6 +475,10 @@ mod linux {
                 return Err("Game process status unavailable".into());
             }
             Ok(result > 0)
+        }
+        /// A pidfd carries no exit code for a process that is not our child.
+        pub fn exit_code(&self) -> Option<i64> {
+            None
         }
         pub fn failed_exit(&self, child: &mut std::process::Child) -> Result<bool, String> {
             // A bootstrap's exit status cannot describe the retained game PID.

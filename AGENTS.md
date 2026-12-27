@@ -1119,6 +1119,12 @@ reported as unavailable, never zero or launcher-renderer FPS. Only submitted
 issue reports upload these diagnostics. Loading/suspension gaps over one second
 are excluded; describe this as a game HUD-cadence estimate, not GPU timing.
 
+The web helper also reports by itself when its game closes (owner decision, December 27,
+2026), so a drop can be explained without the player filing a report. It sends only
+fixed codes and numbers: outcome, exit code, seconds played, game, platform and which
+known connection messages the console showed. Never send console text, chat, names,
+addresses or paths this way. The backend keeps it only while that match is being played.
+
 Avoid collecting unnecessary machine information.
 
 If telemetry is added:

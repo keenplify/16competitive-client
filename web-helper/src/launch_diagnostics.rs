@@ -1,5 +1,5 @@
 //! Bounded, account-scoped failure evidence for browser-launched native games.
-use std::{cell::RefCell, fs, path::{Path, PathBuf}, time::{SystemTime, UNIX_EPOCH}};
+use std::{cell::RefCell, fs, path::{Path, PathBuf}, time::{Duration, Instant, SystemTime, UNIX_EPOCH}};
 use sha2::{Digest, Sha256};
 use serde_json::{json, Value};
 use competitive16_web_helper::Connection;
@@ -8,6 +8,10 @@ thread_local! {
     static INSTALL_CHECK: RefCell<Option<Value>> = const { RefCell::new(None) };
     static INSTALL_ROOT: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
     static EXECUTABLE: RefCell<Option<String>> = const { RefCell::new(None) };
+    static CONSOLE: RefCell<Vec<(PathBuf, u64)>> = const { RefCell::new(Vec::new()) };
+    static GAME_START: RefCell<Option<(Instant, u128)>> = const { RefCell::new(None) };
+    static GAME_EXIT: RefCell<Option<Option<i64>>> = const { RefCell::new(None) };
+    static EXIT_REPORTS: RefCell<Vec<Value>> = const { RefCell::new(Vec::new()) };
 }
 pub fn set_owner(id: Option<&str>) {
     OWNER.with(|slot| *slot.borrow_mut() = id.filter(|id| uuid::Uuid::parse_str(id).is_ok())
@@ -77,8 +81,10 @@ pub fn record_console(directory: &Path, connection: &Connection, root: &Path, ga
     let Some(owner) = OWNER.with(|slot| slot.borrow().clone()) else { return Ok(()); };
     if !matches!(game_mod, "cstrike" | "cstrk13") { return Err("Unknown mod directory".into()); }
     let at = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_| "Invalid clock")?.as_millis();
-    let lengths = [root.join("qconsole.log"), root.join(game_mod).join("qconsole.log")]
+    let paths = [root.join("qconsole.log"), root.join(game_mod).join("qconsole.log")];
+    let lengths = paths.each_ref()
         .map(|path| fs::symlink_metadata(path).ok().filter(|m| m.is_file()).map_or(0, |m| m.len()));
+    CONSOLE.with(|slot| *slot.borrow_mut() = paths.into_iter().zip(lengths).collect());
     let bytes = serde_json::to_vec(&json!({"ownerHash":owner, "matchId":connection.match_id,
         "at":at,"root":root,"gameMod":game_mod,"lengths":lengths})).map_err(|_| "Invalid console record")?;
     crate::native_session::owned_write(&directory.join("last-match-console.json"), &bytes)
@@ -273,5 +279,165 @@ mod automatic_tests {
         });
         report_automatically(&format!("http://{address}"), "test-auth", &connection, &failure);
         worker.join().unwrap();
+    }
+}
+
+// ---- Game exits during a match ----
+//
+// When the game closes, the helper tells the service how: the exit code, how
+// long it ran and which known connection messages its console showed. The
+// service keeps it only while that match is still being played. Only fixed
+// codes and numbers are sent, never console text, chat, names or addresses.
+
+const CONSOLE_TAIL: u64 = 64 * 1024;
+const MAX_NOTES: usize = 16;
+/// Console wording and the code sent for it, first match wins.
+const CONNECTION_NOTES: [(&str, &str); 11] = [
+    ("connection accepted by", "connection_accepted"),
+    ("server # ", "server_info_received"),
+    ("timed out", "timed_out"),
+    ("reliable channel overflow", "reliable_overflow"),
+    ("sz_getspace", "buffer_overflow"),
+    ("connection failed", "connection_failed"),
+    ("kicked", "kicked"),
+    ("dropped", "dropped_by_server"),
+    ("host_error", "host_error"),
+    ("bad server password", "password_rejected"),
+    ("disconnect", "disconnected"),
+];
+
+pub(crate) fn note_game_start() {
+    let at = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |at| at.as_millis());
+    GAME_EXIT.with(|slot| *slot.borrow_mut() = None);
+    GAME_START.with(|slot| *slot.borrow_mut() = Some((Instant::now(), at)));
+}
+pub(crate) fn note_game_exit(code: Option<i64>) {
+    GAME_EXIT.with(|slot| *slot.borrow_mut() = Some(code));
+}
+
+fn connection_notes(console: &str) -> Vec<&'static str> {
+    let mut notes: Vec<&'static str> = Vec::new();
+    for line in console.lines() {
+        // Chat reads "name :  text" and may quote any of these words.
+        if line.contains(" :  ") { continue; }
+        let line = line.to_ascii_lowercase();
+        if let Some((_, note)) = CONNECTION_NOTES.iter().find(|(text, _)| line.contains(text)) {
+            if notes.last() != Some(note) { notes.push(note); }
+        }
+    }
+    notes.split_off(notes.len().saturating_sub(MAX_NOTES))
+}
+
+/// What this launch wrote to the game's console file, or None without one.
+fn console_since_launch(files: &[(PathBuf, u64)]) -> Option<String> {
+    use std::io::{Read, Seek, SeekFrom};
+    files.iter().find_map(|(path, before)| {
+        let meta = fs::symlink_metadata(path).ok().filter(|meta| meta.is_file())?;
+        // A shorter file was started again by the game.
+        let from = if meta.len() >= *before { *before } else { 0 };
+        if meta.len() == from { return None; }
+        let mut file = fs::File::open(path).ok()?;
+        file.seek(SeekFrom::Start(from.max(meta.len().saturating_sub(CONSOLE_TAIL)))).ok()?;
+        let mut bytes = Vec::new();
+        file.take(CONSOLE_TAIL).read_to_end(&mut bytes).ok()?;
+        Some(String::from_utf8_lossy(&bytes).into_owned())
+    })
+}
+
+fn exit_payload(connection: &Connection, result: &Result<(), String>, exit: Option<Option<i64>>,
+    played: Duration, started_at: u128, console: Option<&str>) -> Value {
+    let outcome = match (exit, result) {
+        (Some(Some(0)), _) => "closed".to_owned(),
+        (Some(Some(_)), _) => "closed_with_error".into(),
+        (Some(None), Ok(())) => "closed".into(),
+        (Some(None), Err(_)) => "closed_with_error".into(),
+        (None, Ok(())) => "stopped_by_helper".into(),
+        (None, Err(error)) => crate::desktop_session::failure_snapshot(error)["code"]
+            .as_str().unwrap_or("PREPARATION_FAILED").into(),
+    };
+    let details = json!({"outcome":outcome, "exitCode":exit.flatten(), "playedSeconds":played.as_secs(),
+        "startedAt":started_at, "game":connection.game(), "platform":std::env::consts::OS,
+        "consoleFound":console.is_some(), "connection":connection_notes(console.unwrap_or_default())});
+    json!({
+        "matchId":connection.match_id,
+        "deduplicationKey":format!("game-exit:{}:{started_at}", connection.match_id),
+        "description":format!("Automatic report: the game closed during a match ({outcome}) after {} seconds.", played.as_secs()),
+        "logs":details.to_string(),
+        "clientVersion":crate::helper_fingerprint()
+    })
+}
+
+/// Does nothing for an attempt whose game never got going; those have their own reports.
+pub(crate) fn queue_exit_report(connection: &Connection, result: &Result<(), String>) {
+    let Some((started, at)) = GAME_START.with(|slot| slot.borrow_mut().take()) else { return };
+    let exit = GAME_EXIT.with(|slot| slot.borrow_mut().take());
+    let console = CONSOLE.with(|slot| console_since_launch(&slot.borrow()));
+    let payload = exit_payload(connection, result, exit, started.elapsed(), at, console.as_deref());
+    EXIT_REPORTS.with(|slot| slot.borrow_mut().push(payload));
+}
+
+/// One short try each. A report is never worth keeping the player waiting.
+pub(crate) fn send_exit_reports(api: &str, token: &str) {
+    let reports = EXIT_REPORTS.with(|slot| std::mem::take(&mut *slot.borrow_mut()));
+    if reports.is_empty() || competitive16_web_helper::allowed_api_origin(api, cfg!(debug_assertions)).as_deref() != Some(api) { return; }
+    let agent = crate::tls::agent_builder().redirects(0).timeout(Duration::from_secs(3)).build();
+    for report in reports {
+        if agent.post(&format!("{api}/auth/issue-reports"))
+            .set("Authorization", &format!("Bearer {token}")).send_json(report).is_err() {
+            eprintln!("Automatic game exit report unavailable");
+            return;
+        }
+    }
+}
+
+#[cfg(test)]
+mod exit_tests {
+    use super::*;
+    fn connection() -> Connection {
+        Connection { game_directory: None, identity_match_id: None, match_id: uuid::Uuid::new_v4().to_string(), mode: "cs13_3v3".into(),
+            host: "private-host".into(), port: 27015, password: "secret-password".into(), join_token: "secret-token".into(), player_name: "private-name".into() }
+    }
+    #[test]
+    fn a_stuck_join_is_reported_as_codes_without_console_text() {
+        let console = "Connection accepted by 10.0.0.1:27041\nBUILD 2006 SERVER (0 CRC)\nServer # 1\n\
+            private-name :  he got kicked lol\nsetinfo secret-token\nServer connection timed out.\n";
+        let payload = exit_payload(&connection(), &Ok(()), Some(Some(0)), Duration::from_secs(9), 5, Some(console));
+        let details: Value = serde_json::from_str(payload["logs"].as_str().unwrap()).unwrap();
+        assert_eq!(details["connection"], json!(["connection_accepted", "server_info_received", "timed_out"]));
+        assert_eq!((&details["outcome"], &details["playedSeconds"], &details["game"]), (&json!("closed"), &json!(9), &json!("cs13")));
+        assert!(payload["deduplicationKey"].as_str().unwrap().starts_with("game-exit:"));
+        assert!(payload["deduplicationKey"].as_str().unwrap().len() <= 128);
+        for private in ["private-host", "secret-password", "secret-token", "private-name", "10.0.0.1", "lol"] {
+            assert!(!payload.to_string().contains(private), "{private}");
+        }
+    }
+    #[test]
+    fn outcomes_tell_a_crash_a_stop_and_a_helper_failure_apart() {
+        let outcome = |result: Result<(), String>, exit| {
+            let payload = exit_payload(&connection(), &result, exit, Duration::ZERO, 1, None);
+            let details: Value = serde_json::from_str(payload["logs"].as_str().unwrap()).unwrap();
+            assert_eq!(details["consoleFound"], false);
+            details["outcome"].as_str().unwrap().to_owned()
+        };
+        assert_eq!(outcome(Err(crate::match_recovery::REQUIRED.into()), Some(Some(0xC000_0005))), "closed_with_error");
+        assert_eq!(outcome(Ok(()), None), "stopped_by_helper");
+        assert_eq!(outcome(Err("NATIVE_SESSION_FAILED".into()), None), "NATIVE_SESSION_FAILED");
+        assert_eq!(outcome(Err("something with private-host".into()), None), "PREPARATION_FAILED");
+    }
+    #[test]
+    fn only_this_launchs_console_is_read_and_unstarted_games_send_nothing() {
+        let dir = std::env::temp_dir().join(format!("16c-exit-console-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("qconsole.log");
+        fs::write(&path, "old line\nnew line\n").unwrap();
+        assert_eq!(console_since_launch(&[(path.clone(), 9)]).unwrap(), "new line\n");
+        assert_eq!(console_since_launch(&[(path.clone(), 18)]), None);
+        assert_eq!(console_since_launch(&[(path, 500)]).unwrap(), "old line\nnew line\n");
+        fs::remove_dir_all(dir).unwrap();
+        queue_exit_report(&connection(), &Ok(()));
+        EXIT_REPORTS.with(|slot| assert!(slot.borrow().is_empty()));
+        note_game_start();
+        queue_exit_report(&connection(), &Ok(()));
+        EXIT_REPORTS.with(|slot| assert_eq!(slot.borrow_mut().drain(..).count(), 1));
     }
 }
