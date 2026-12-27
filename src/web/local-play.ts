@@ -787,6 +787,7 @@ async function probe(
         clientKind?: string
         clientVersion?: string
         updating?: boolean
+        updateProgress?: number | null
       }>('/auth/web-handoff/status', {
         baseUrl: apiOrigin,
         authenticated: true,
@@ -1034,7 +1035,7 @@ async function watchHelperLaunch(
       return
     }
     try {
-      const status = await requestJson<{ verified: boolean; updating?: boolean }>(
+      const status = await requestJson<{ verified: boolean; updating?: boolean; updateProgress?: number | null }>(
         '/auth/web-handoff/status',
         {
           baseUrl: apiOrigin,
@@ -1130,6 +1131,7 @@ export async function waitForNativeHelperSetup(setup: {
         clientKind?: string
         clientVersion?: string
         updating?: boolean
+        updateProgress?: number | null
       }>('/auth/web-handoff/status', {
         baseUrl: link.apiOrigin,
         authenticated: true,

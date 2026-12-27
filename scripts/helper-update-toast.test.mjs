@@ -25,8 +25,8 @@ export { webHelperTranslations } from './src/renderer/src/features/i18n/web-help
           contents:
             args.path === 'react-toastify'
               ? `export const calls=[];let next=0;export const toast={
-                  loading:text=>{calls.push(['loading',text]);return ++next},
-                  update:(id,o)=>calls.push([o.type,o.render,o.isLoading]),
+                  loading:(text,o)=>{calls.push(['loading',text,o.progress]);return ++next},
+                  update:(id,o)=>calls.push(o.type?[o.type,o.render,o.isLoading]:['progress',o.progress]),
                   dismiss:()=>calls.push(['dismiss'])}`
               : `export const translate=(_,key)=>key;export const useLanguageStore={getState:()=>({language:'en'})}`
         }))
@@ -34,7 +34,7 @@ export { webHelperTranslations } from './src/renderer/src/features/i18n/web-help
     }
   ]
 })
-const { createHelperUpdateToast, calls, webHelperTranslations } = await import(
+const { createHelperUpdateToast, highlightHelperUpdate, calls, webHelperTranslations } = await import(
   `data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`
 )
 const record = (run) => {
@@ -56,10 +56,51 @@ test('an update shows one pending toast and then succeeds', () => {
       update.dismiss()
     }),
     [
-      ['loading', 'webHelper.updating'],
+      ['loading', 'webHelper.updating', 0],
       ['success', 'webHelper.updated', false]
     ]
   )
+})
+
+test('the bar follows the download, never moves back and never closes the toast itself', () => {
+  assert.deepEqual(
+    record((update) => {
+      for (const updateProgress of [0, 40, 40, 25, 100])
+        update.observe({ verified: false, updating: true, updateProgress })
+      update.observe({ verified: true, updating: true, updateProgress: 100 })
+    }),
+    [
+      ['loading', 'webHelper.updating', 0],
+      ['progress', 0.4],
+      ['progress', 0.99],
+      ['success', 'webHelper.updated', false]
+    ]
+  )
+})
+
+test('join and create clicks flash the toast only while the helper updates', () => {
+  const flashes = []
+  globalThis.document = {
+    querySelectorAll: (selector) => [
+      { getAnimations: () => [], animate: () => flashes.push(selector) }
+    ]
+  }
+  const updating = { verified: false, updating: true }
+  for (const finish of [
+    (update) => update.observe({ verified: true, updating: true }),
+    (update) => update.observe({ verified: false, updating: false }),
+    (update) => update.timeOut(),
+    (update) => update.dismiss()
+  ]) {
+    const update = createHelperUpdateToast()
+    assert.equal(highlightHelperUpdate(), false)
+    update.observe(updating)
+    assert.equal(highlightHelperUpdate(), true)
+    finish(update)
+    assert.equal(highlightHelperUpdate(), false)
+  }
+  assert.deepEqual(flashes, Array(4).fill('.web-helper-update-toast'))
+  delete globalThis.document
 })
 
 test('a withdrawn update never claims success', () => {
@@ -69,7 +110,7 @@ test('a withdrawn update never claims success', () => {
       update.observe({ verified: true, updating: false })
     }),
     [
-      ['loading', 'webHelper.updating'],
+      ['loading', 'webHelper.updating', 0],
       ['info', 'webHelper.updateSkipped', false]
     ]
   )

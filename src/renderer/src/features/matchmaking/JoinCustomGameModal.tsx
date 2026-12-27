@@ -1,3 +1,4 @@
+import { highlightBusyToast } from './highlight-busy-toast'
 import { PguardBadge } from './PguardBadge'
 import { WebHelperSetup } from './WebHelperSetup'
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
@@ -31,6 +32,7 @@ export function JoinCustomGameModal({ onDownloadClick, room, onClose }: JoinCust
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
+    if (highlightBusyToast()) return
     if (onDownloadClick) return onDownloadClick()
     if ((room.hasPassword && !password) || needsSetup || submitting) return
     setSubmitting(true)

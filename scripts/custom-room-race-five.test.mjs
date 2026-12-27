@@ -73,6 +73,7 @@ function renderCreateModal(noBetCs13RaceToFive) {
   const jsx = (type, props) => ({ type, props })
   const modes = ['unrated', 'cs13_3v3']
   const dependencies = {
+    './highlight-busy-toast': { highlightBusyToast: () => false },
     './winter-ffa-label': winterModes,
     './CustomGameModePicker': { CustomGameModePicker: 'mode-picker' },
     '../partner-branding/partner-branding.store': {

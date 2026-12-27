@@ -3,6 +3,8 @@ use super::*;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use std::io::Read;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::Arc;
 
 const CONTEXT: &str = "16competitive.web-helper.update.v1\n";
 const RELEASE_ROOT: &str = "https://github.com/keenplify/16competitive-client/releases";
@@ -106,12 +108,25 @@ fn verify_bytes(bytes: &[u8], m: &Manifest) -> Result<(), String> {
     Ok(())
 }
 fn limited_response(response: ureq::Response, limit: usize) -> Result<Vec<u8>, String> {
+    read_limited(response.into_reader(), limit, |_| {})
+}
+fn read_limited(
+    reader: impl Read,
+    limit: usize,
+    mut received: impl FnMut(usize),
+) -> Result<Vec<u8>, String> {
+    let mut reader = reader.take((limit + 1) as u64);
     let mut bytes = Vec::new();
-    response
-        .into_reader()
-        .take((limit + 1) as u64)
-        .read_to_end(&mut bytes)
-        .map_err(|e| e.to_string())?;
+    let mut chunk = [0; 65536];
+    loop {
+        match reader.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => bytes.extend_from_slice(&chunk[..n]),
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error.to_string()),
+        }
+        received(bytes.len());
+    }
     if bytes.len() > limit {
         return Err("Helper update exceeds size limit".into());
     }
@@ -218,16 +233,24 @@ pub fn windows_supervisor() -> Result<PathBuf, String> {
     Ok(destination)
 }
 
-/// Tells the page that opened this link that an update is running, or that the installed
-/// version stays. The page shows it as a toast; older servers simply refuse the request.
-fn report_update(link: Option<(String, String)>, updating: bool) {
+/// Tells the page that opened this link how far the update is (0 to 100), or with `None` that
+/// the installed version stays. The page shows it as a toast with a progress bar; older
+/// servers simply refuse the request.
+fn report_update(link: &Option<(String, String)>, progress: Option<usize>) {
     let Some((api, handoff)) = link else { return };
+    let mut body = serde_json::json!({ "token": handoff, "updating": progress.is_some() });
+    if let Some(progress) = progress {
+        body["progress"] = progress.into();
+    }
     let _ = crate::tls::agent_builder()
         .redirects(0)
         .timeout(Duration::from_secs(5))
         .build()
         .post(&format!("{api}/auth/web-handoff/updating"))
-        .send_json(serde_json::json!({ "token": handoff, "updating": updating }));
+        .send_json(body);
+}
+fn percent(received: usize, total: usize) -> usize {
+    (received.saturating_mul(100) / total.max(1)).min(100)
 }
 /// The approved API and one-time token of the web link this process was opened with.
 fn reported_link(args: &[String], development: bool) -> Option<(String, String)> {
@@ -287,21 +310,41 @@ pub fn check_and_resume(args: &[String]) -> Result<bool, String> {
         return Ok(false);
     }
     let link = reported_link(args, cfg!(debug_assertions));
+    let progress = Arc::new(AtomicUsize::new(0));
+    let finished = Arc::new(AtomicBool::new(false));
     // Reported beside the download so a slow API never delays the update itself.
-    let started = std::thread::spawn({
-        let link = link.clone();
-        move || report_update(link, true)
+    let reporter = std::thread::spawn({
+        let (link, progress, finished) = (link.clone(), progress.clone(), finished.clone());
+        move || {
+            let mut reported = None;
+            while !finished.load(Ordering::SeqCst) {
+                let current = progress.load(Ordering::SeqCst);
+                if reported != Some(current) {
+                    report_update(&link, Some(current));
+                    reported = Some(current);
+                }
+                std::thread::park_timeout(Duration::from_millis(700));
+            }
+        }
     });
-    let result = download_and_resume(args, &m);
+    let result = download_and_resume(args, &m, |received| {
+        progress.store(percent(received, m.size_bytes), Ordering::SeqCst)
+    });
+    finished.store(true, Ordering::SeqCst);
     if result.is_err() {
         // Keep the order, or a late "updating" would outlive its withdrawal.
-        let _ = started.join();
-        report_update(link, false);
+        reporter.thread().unpark();
+        let _ = reporter.join();
+        report_update(&link, None);
     }
     result.map(|_| true)
 }
 
-fn download_and_resume(args: &[String], m: &Manifest) -> Result<(), String> {
+fn download_and_resume(
+    args: &[String],
+    m: &Manifest,
+    received: impl FnMut(usize),
+) -> Result<(), String> {
     let agent = crate::tls::agent_builder()
         .timeout(Duration::from_secs(45))
         .build();
@@ -311,7 +354,7 @@ fn download_and_resume(args: &[String], m: &Manifest) -> Result<(), String> {
         .get(&format!("{RELEASE_ROOT}/download/v{}/{ASSET}", m.version))
         .call()
         .map_err(|_| "Could not download helper update")?;
-    let bytes = limited_response(response, m.size_bytes)?;
+    let bytes = read_limited(response.into_reader(), m.size_bytes, received)?;
     verify_bytes(&bytes, m)?;
     let directory = user_config_dir()?.join("updates").join(&m.sha256);
     fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
@@ -377,6 +420,17 @@ mod tests {
             pem,
             bytes,
         )
+    }
+    #[test]
+    fn download_progress_is_bounded_and_the_size_limit_holds() {
+        let data = vec![7u8; 200_000];
+        let mut seen = Vec::new();
+        let bytes = read_limited(&data[..], data.len(), |n| seen.push(percent(n, data.len()))).unwrap();
+        assert_eq!(bytes, data);
+        assert!(seen.len() > 1 && seen.windows(2).all(|pair| pair[0] <= pair[1]));
+        assert_eq!(seen.last(), Some(&100));
+        assert!(read_limited(&data[..], data.len() - 1, |_| {}).is_err());
+        assert_eq!(percent(5, 0), 100);
     }
     #[test]
     fn update_reports_use_only_the_opened_web_link() {

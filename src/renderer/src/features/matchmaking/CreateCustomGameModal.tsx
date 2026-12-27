@@ -1,3 +1,4 @@
+import { highlightBusyToast } from './highlight-busy-toast'
 import { customRoomErrorOffersTopUp } from './custom-room-top-up'
 import { TopUpNow } from '../skins/TopUpNow'
 import {
@@ -124,6 +125,7 @@ export function CreateCustomGameModal({ onDownloadClick,
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
+    if (highlightBusyToast()) return
     if (onDownloadClick) return onDownloadClick()
     if (disabled || !modeAvailable || !mapAvailable || submitting) return
     setSubmitting(true)

@@ -151,7 +151,9 @@ async function formHarness(
           ? roomModeHelpers
           : specifier.endsWith('/custom-mode-name')
             ? { customModeName: (choice, t) => t(roomModeHelpers.customModeLabel(choice)) }
-            : exports
+            : specifier.endsWith('/highlight-busy-toast')
+              ? { highlightBusyToast: () => false }
+              : exports
     return new vm.SyntheticModule(
       Object.keys(dependencies),
       function () {

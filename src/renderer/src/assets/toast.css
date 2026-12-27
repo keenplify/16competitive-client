@@ -108,6 +108,13 @@
   opacity: 0.65;
 }
 
+/* This bar is the download itself, not the closing countdown. */
+.launcher-toast-container .web-helper-update-toast .Toastify__progress-bar {
+  height: 4px;
+  opacity: 1;
+  background: rgb(103 232 249);
+}
+
 .launcher-toast-container .Toastify__progress-bar--info {
   background: rgb(56 189 248);
 }

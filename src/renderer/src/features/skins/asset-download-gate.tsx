@@ -22,6 +22,16 @@ export function highlightDownload(): void {
   )
 }
 
+/** A transfer that stops reporting must not hold the join buttons forever. */
+const STALLED_DOWNLOAD_MS = 60_000
+
+/** Highlights the toast of files that are really downloading; a cache check does not count. */
+export function highlightActiveDownload(): boolean {
+  if (!checkingGameFiles() && !current?.isDownloading()) return false
+  highlightDownload()
+  return true
+}
+
 export function showResourceProgress(
   progress: SkinAssetSyncProgress,
   retryLaunch?: () => void
@@ -47,6 +57,7 @@ function downloadNotice(): {
   beginCheck: () => void
   complete: (progress?: SkinAssetSyncProgress) => boolean
   isComplete: () => boolean
+  isDownloading: () => boolean
   close: () => void
   retry: () => Promise<boolean>
   cancelled: Promise<false>
@@ -61,6 +72,7 @@ function downloadNotice(): {
   }))
   let answer: ((retry: boolean) => void) | undefined
   let sawTransfer = false
+  let updatedAt = 0
   let cancel!: () => void
   const cancelled = new Promise<false>((resolve) => {
     cancel = () => resolve(false)
@@ -197,6 +209,15 @@ function downloadNotice(): {
       toast.dismiss(id)
     },
     isComplete: () => useStatus.getState().complete === true,
+    isDownloading: () => {
+      const { progress, complete } = useStatus.getState()
+      return (
+        sawTransfer &&
+        !complete &&
+        progress?.status === 'syncing' &&
+        Date.now() - updatedAt < STALLED_DOWNLOAD_MS
+      )
+    },
     complete: (progress?: SkinAssetSyncProgress) => {
       const previous = useStatus.getState().progress
       if (!(progress?.downloaded ?? sawTransfer)) return false
@@ -221,6 +242,7 @@ function downloadNotice(): {
     },
     update: (progress: SkinAssetSyncProgress, retryLaunch?: () => void) => {
       sawTransfer ||= hasTransfer(progress)
+      updatedAt = Date.now()
       useStatus.setState({
         progress,
         complete: false,

@@ -1,4 +1,5 @@
 import { highlightDownload, useCheckingGameFiles } from '../skins/asset-download-gate'
+import { highlightBusyToast } from './highlight-busy-toast'
 import { isWebRuntime } from '../../web-runtime'
 import { PguardBadge } from './PguardBadge'
 import { TopUpNow } from '../skins/TopUpNow'
@@ -566,7 +567,11 @@ export function CustomGamesPanel({
                 <FindMatchButton
                   className="h-8 min-w-0 gap-1.5 px-3 text-xs font-semibold tracking-normal normal-case"
                   disabled={disabled || !vipResolved || vipLocked || !membershipKnown}
-                  onClick={checkingFiles ? highlightDownload : openCreateModal}
+                  onClick={() => {
+                    if (highlightBusyToast()) return
+                    if (checkingFiles) highlightDownload()
+                    else openCreateModal()
+                  }}
                 >
                   <Plus className="size-4" aria-hidden="true" />
                   <span className="relative z-10">{t('customGames.create')}</span>
@@ -732,6 +737,7 @@ export function CustomGamesPanel({
                           variant="secondary"
                           disabled={unavailable}
                           onClick={() => {
+                            if (highlightBusyToast()) return
                             if (checkingFiles) return highlightDownload()
                             if (
                               candidate.hasPassword ||

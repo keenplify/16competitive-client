@@ -217,3 +217,24 @@ test('a transfer between Helper polls still asks for a fresh click', async () =>
   assert.equal(await join, false)
   assert.equal(h.find('strong').children, 'Download complete')
 })
+
+test('clicks during a background download only highlight it, until it ends, fails or stalls', () => {
+  const h = harness()
+  const syncing = { status: 'syncing', completedFiles: 1, totalFiles: 9 }
+  assert.equal(h.highlightActiveDownload(), false)
+  // Checking files that are already there does not hold a join back.
+  h.showResourceProgress(syncing)
+  assert.equal(h.highlightActiveDownload(), false)
+  h.showResourceProgress({ ...syncing, downloaded: true })
+  assert.equal(h.highlightActiveDownload(), true)
+  assert.equal(h.checks.length, 0)
+  h.advance(60_000)
+  assert.equal(h.highlightActiveDownload(), false)
+  h.showResourceProgress({ ...syncing, completedFiles: 2, downloaded: true })
+  assert.equal(h.highlightActiveDownload(), true)
+  h.showResourceProgress({ ...syncing, status: 'error' })
+  assert.equal(h.highlightActiveDownload(), false)
+  h.showResourceProgress({ ...syncing, completedFiles: 3, downloaded: true })
+  h.showResourceProgress({ status: 'ready', downloaded: true, completedFiles: 9, totalFiles: 9 })
+  assert.equal(h.highlightActiveDownload(), false)
+})

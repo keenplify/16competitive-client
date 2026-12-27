@@ -7,6 +7,7 @@ import { useTranslation } from '../i18n/i18n'
 import { useNavigationStore } from '../navigation/navigation.store'
 import { usePartyStore } from '../party/party.store'
 import { useCustomGamesStore } from './custom-games.store'
+import { highlightBusyToast } from './highlight-busy-toast'
 import { useMatchmakingStore } from './matchmaking.store'
 
 export function QueueAgainPrompt({ className }: { className?: string }): JSX.Element | null {
@@ -36,6 +37,7 @@ export function QueueAgainPrompt({ className }: { className?: string }): JSX.Ele
             : t('queueAgain.description')
 
   const join = (): void => {
+    if (highlightBusyToast()) return
     void queueAgain().then((joined) => {
       if (!joined) return
       setPlayView('matchmaking')
