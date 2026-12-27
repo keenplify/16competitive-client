@@ -6504,3 +6504,31 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 
 - Lists the ten players once, each on the correct team.
 - Shows skinned guns that were missing from some recordings.
+
+## v2026.1228.1 — 2026-12-27
+
+### Matchmaking
+
+- New NextClient versions can set up and play matches, with the HUD available where supported.
+- Missing skins can download after the match map is ready, so launching and copying connection details no longer wait for them.
+- Custom rooms now show every blocked slot and highlight your row.
+- Busy join and create actions are highlighted with toasts.
+- Web Helper updates now show progress and a clear update toast.
+
+### Watch List
+
+- Finished matches appear immediately with first-person pictures.
+- Saved replays and card pictures stay available after the service removes its copy.
+
+### Replay Viewer
+
+- Replay playback brings guns up on time during slow motion.
+- Round announcements, MVPs, numbered scores, and bullet holes now appear in replays.
+- Stand-in bots are listed under the player's name.
+- Full-screen replays fill the screen with controls overlaid.
+- The live button is smaller and shows a dot when playback is live.
+- Replay viewer notes have been corrected.
+
+### Match Reports
+
+- Web Helper reports how the game closed during a match.
