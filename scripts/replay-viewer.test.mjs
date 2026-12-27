@@ -10,6 +10,8 @@ test('replay viewer accepts only the game files it draws', () => {
   // The HUD's sprite layouts, and no other text file.
   assert.equal(replayFileKey('sprites/hud.txt'), 'sprites/hud.txt')
   assert.equal(replayFileKey('sprites/weapon_ak47.txt'), 'sprites/weapon_ak47.txt')
+  assert.equal(replayFileKey('sound/sentences.txt'), 'sound/sentences.txt')
+  assert.equal(replayFileKey('sound/other.txt'), null)
   assert.equal(replayFileKey('sprites/other.txt'), null)
   assert.equal(replayFileKey('motd.txt'), null)
   assert.equal(replayFileKey('sprites/../hud.txt'), null)
