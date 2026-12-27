@@ -420,8 +420,20 @@ pub fn launch(
         }
         #[cfg(windows)]
         {
-            installation = windows_native::WindowsInstall::install(&root, &bundle)?;
-            if installation.is_none() {
+            installation = windows_native::WindowsInstall::install(&root, &bundle, &windows_native::Checks {
+                // Partner servers do not tell us whether the HUD worked, so a version is
+                // only tried in one of our own matches.
+                hud: &|build| match crate::hud_builds::status(api, token, build) {
+                    crate::hud_builds::Status::Trial => crate::hud_builds::Status::Blocked,
+                    status => status,
+                },
+                signed_by_valve: &crate::authenticode::signed_by_valve,
+            })?;
+            if installation.is_none() && (windows_native::is_stock_next_client(&root)?
+                || root.join("16competitive/cosmetic-install.json").exists()
+                    && windows_native::supports_config_authenticated_launch(&root)?) {
+                eprintln!("{}", crate::hud_builds::UNAVAILABLE_NOTICE);
+            } else if installation.is_none() {
                 return Err("This installation does not support the native session module".into());
             }
         }

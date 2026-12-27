@@ -47,10 +47,6 @@ async function signedManifest(native: string): Promise<HelperManifest> {
   return manifest
 }
 
-/** The fork client_mini.dll the bundled, signed helper release carries a bridge for, if any. */
-export const pairedForkOriginal = async (): Promise<string | null> =>
-  (await signedManifest(nativeDirectory())).nextClientForkModule?.release.clientMiniSha256 ?? null
-
 const nativeDirectory = (): string =>
   app.isPackaged
     ? join(process.resourcesPath, 'native')
@@ -103,6 +99,19 @@ export class WindowsNextClientInstallation {
     await installation.restore()
   }
 
+  /** False while NextClient's own file is in place: after its update, or when our HUD is off. */
+  private async bridgeInstalled(manifest: HelperManifest): Promise<boolean> {
+    const journal = await readNativeFile(this.journalPath).catch(missingOnly)
+    if (!journal) return true
+    const { customMiniSha256 } = JSON.parse(journal.toString('utf8')) as Partial<Journal>
+    const current = hash(await readFile(this.miniPath))
+    return [
+      customMiniSha256,
+      manifest.nextClientModule?.sha256,
+      manifest.nextClientForkModule?.sha256
+    ].includes(current)
+  }
+
   private async originalMiniSha256(): Promise<string> {
     const journal = await readNativeFile(this.journalPath).catch(missingOnly)
     if (journal && journal.length <= 512) {
@@ -121,7 +130,10 @@ export class WindowsNextClientInstallation {
     try {
       const installation = new WindowsNextClientInstallation(gameRoot)
       const manifest = await signedManifest(nativeDirectory())
-      return nextClientBridgeVariant(await installation.originalMiniSha256(), manifest) !== null
+      return (
+        nextClientBridgeVariant(await installation.originalMiniSha256(), manifest) !== null &&
+        (await installation.bridgeInstalled(manifest))
+      )
     } catch {
       return false
     }

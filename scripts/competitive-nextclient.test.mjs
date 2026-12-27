@@ -19,18 +19,7 @@ await build({
   bundle: true,
   platform: 'node',
   outfile: output,
-  format: 'esm',
-  plugins: [
-    {
-      name: 'fixture-catalog',
-      setup(builder) {
-        builder.onLoad({ filter: /nextclient-compatibility\.json$/ }, () => ({
-          contents: JSON.stringify({ fixture: [hash(stock)] }),
-          loader: 'json'
-        }))
-      }
-    }
-  ]
+  format: 'esm'
 })
 const { competitiveNextClient } = await import(pathToFileURL(output).href)
 const mini = join('cstrike', 'cl_dlls', 'client_mini.dll')
@@ -68,7 +57,7 @@ test('regular updates and competitive DLL installation are independent in both d
   assert.equal(await readFile(competitiveMini, 'utf8'), 'signed host fixture')
 })
 
-test('migrates a journaled install from its exact approved backup, excluding session files', async () => {
+test('migrates a journaled install from its exact backup, excluding session files', async () => {
   const { source, storage, exe } = await fixture()
   const managed = join(source, '16competitive')
   await mkdir(managed)
@@ -86,27 +75,49 @@ test('migrates a journaled install from its exact approved backup, excluding ses
     assert.ok(!(await readdir(target)).includes(name))
 })
 
-test('unknown originals fail closed and leave no partial install', async () => {
+test('any NextClient version can be set up, whoever built it', async () => {
   const { source, storage, exe } = await fixture()
-  await writeFile(join(source, mini), 'unknown')
-  await assert.rejects(competitiveNextClient(exe, storage), /no approved/)
-  assert.deepEqual(await readdir(storage), [])
+  await writeFile(join(source, mini), 'a version released tomorrow')
+  const game = await competitiveNextClient(exe, storage)
+  assert.equal(await readFile(join(dirname(game), mini), 'utf8'), 'a version released tomorrow')
 })
 
-test('a fork build is accepted only when the caller vouches for its client_mini', async () => {
+test('a version NextClient installed over our file is copied as its own', async () => {
   const { source, storage, exe } = await fixture()
-  await writeFile(join(source, mini), 'fork host')
-  await assert.rejects(
-    competitiveNextClient(exe, storage, async () => false),
-    /no approved/
+  await mkdir(join(source, '16competitive'))
+  await writeFile(join(source, mini), 'self-updated')
+  await writeFile(
+    join(source, '16competitive', 'nextclient-install.json'),
+    JSON.stringify({ customMiniSha256: hash('old host'), originalMiniSha256: hash(stock) })
   )
-  const seen = []
-  const game = await competitiveNextClient(
-    exe,
-    storage,
-    async (sha256) => (seen.push(sha256), true)
-  )
-  assert.equal(await readFile(join(dirname(game), mini), 'utf8'), 'fork host')
-  assert.equal(seen.length, 1)
-  assert.match(seen[0], /^[a-f0-9]{64}$/)
+  const game = await competitiveNextClient(exe, storage)
+  assert.equal(await readFile(join(dirname(game), mini), 'utf8'), 'self-updated')
+})
+
+test('our own file is never copied as the original and leaves no partial install', async () => {
+  const ours = 'MZ [16C] native match handoff unavailable'
+  const setups = [
+    async () => undefined,
+    async (managed) =>
+      writeFile(join(managed, 'nextclient-client-mini.original.dll'), 'changed backup'),
+    async (managed) => writeFile(join(managed, 'nextclient-client-mini.original.dll'), ours)
+  ]
+  for (const [index, prepare] of setups.entries()) {
+    const { source, storage, exe } = await fixture()
+    const managed = join(source, '16competitive')
+    await writeFile(join(source, mini), ours)
+    if (index) {
+      await mkdir(managed)
+      await writeFile(
+        join(managed, 'nextclient-install.json'),
+        JSON.stringify({
+          customMiniSha256: hash(ours),
+          originalMiniSha256: hash(index === 2 ? ours : stock)
+        })
+      )
+      await prepare(managed)
+    }
+    await assert.rejects(competitiveNextClient(exe, storage), /original NextClient file is missing/)
+    assert.deepEqual(await readdir(storage), [])
+  }
 })

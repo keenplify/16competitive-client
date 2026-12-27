@@ -1,5 +1,6 @@
 #![cfg(windows)]
 
+use crate::hud_builds::{HudBuild, Status};
 use crate::native_bundle::NativeBundle;
 use crate::persistent_native::{clear_verified_readonly, repair_io_error, replace_metadata, replace_owned, verify_owned};
 use serde::{Deserialize, Serialize};
@@ -54,22 +55,25 @@ pub(crate) fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
-// Only consulted after the updater has replaced our host with different bytes.
-// A web deployment can approve another upstream distribution for the same host.
-fn compatible_nextclient_update(host: &str, original: &str) -> Result<bool, String> {
-    let response = crate::tls::agent_builder()
-        .redirects(0)
-        .timeout(std::time::Duration::from_secs(5))
-        .build()
-        .get("https://16competitive.papamo.dev/pwa/nextclient-compatibility.json")
-        .call()
-        .map_err(|_| "NextClient compatibility catalog unavailable")?;
-    let mut bytes = Vec::new();
-    response.into_reader().take(32769).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
-    if bytes.len() > 32768 { return Err("Invalid NextClient compatibility catalog".into()); }
-    let catalog: std::collections::HashMap<String, Vec<String>> =
-        serde_json::from_slice(&bytes).map_err(|_| "Invalid NextClient compatibility catalog")?;
-    Ok(catalog.get(host).is_some_and(|versions| versions.iter().any(|v| v == original)))
+/// Text only our own client_mini.dll carries, whichever release built it.
+const OUR_MINI: &[u8] = b"[16C] native match handoff";
+
+fn is_our_mini(bytes: &[u8]) -> bool {
+    bytes.windows(OUR_MINI.len()).any(|part| part == OUR_MINI)
+}
+
+/// What an installation has to ask about files it does not know.
+pub(crate) struct Checks<'a> {
+    pub hud: &'a dyn Fn(&HudBuild) -> Status,
+    pub signed_by_valve: &'a dyn Fn(&Path) -> bool,
+}
+
+enum Refresh {
+    /// We never installed anything here.
+    Missing,
+    Installed(Option<HudBuild>),
+    /// The game's own file is in place and stays there. Play without our HUD.
+    WithoutHud,
 }
 
 pub(crate) fn prepare_permissions(root: &Path) -> Result<(), String> {
@@ -183,15 +187,39 @@ fn supported_client(bytes: &[u8]) -> bool {
         .all(|name| exports.contains(name.as_str()))
 }
 
-// Authentication does not require replacing the game's client DLL. Only a
-// clean unmanaged installation may use the existing startup-config path;
-// partial NextClient layouts and interrupted/managed installs stay fail-closed.
+/// Steam, or the player, put another client.dll where ours was installed.
+fn client_replaced_by_game(root: &Path) -> Result<bool, String> {
+    let path = root.join("16competitive/cosmetic-install.json");
+    if !path.exists() || !recovery_path(root).is_file() || root.join("16competitive/nextclient-install.json").exists() {
+        return Ok(false);
+    }
+    let journal: Journal = serde_json::from_slice(&read_limited(&path, 1024)?)
+        .map_err(|_| "Invalid native installation journal")?;
+    let client = read_limited(&root.join("cstrike/cl_dlls/client.dll"), 128 * 1024 * 1024)?;
+    Ok(digest(&client) != journal.module_sha256)
+}
+
+/// NextClient with its own files in place. It joins through the startup config, like
+/// the other clients that run without our module.
+pub fn is_stock_next_client(root: &Path) -> Result<bool, String> {
+    if !root.join("nitro_api2.dll").is_file() { return Ok(false); }
+    let mini = root.join("cstrike/cl_dlls/client_mini.dll");
+    Ok(mini.is_file() && !is_our_mini(&read_limited(&mini, 128 * 1024 * 1024)?))
+}
+
+// Authentication does not require replacing the game's client DLL. Only an
+// installation whose own client.dll is in place may use the existing startup-config
+// path; partial NextClient layouts and interrupted/managed installs stay fail-closed.
 pub fn supports_config_authenticated_launch(root: &Path) -> Result<bool, String> {
+    let replaced = client_replaced_by_game(root)?;
     for marker in [
         "cstrike/cl_dlls/client_mini.dll", "nitro_api2.dll",
         "16competitive/recovery.json", "16competitive/cosmetic-install.json",
         "16competitive/nextclient-install.json",
     ] {
+        if replaced && ["16competitive/recovery.json", "16competitive/cosmetic-install.json"].contains(&marker) {
+            continue;
+        }
         match fs::symlink_metadata(root.join(marker)) {
             Ok(_) => {
                 crate::launch_diagnostics::install_check(marker, None);
@@ -211,7 +239,7 @@ pub fn supports_config_authenticated_launch(root: &Path) -> Result<bool, String>
 }
 
 pub fn is_gold_client(root: &Path) -> Result<bool, String> {
-    let path = if root.join("16competitive/cosmetic-install.json").exists() {
+    let path = if root.join("16competitive/cosmetic-install.json").exists() && !client_replaced_by_game(root)? {
         root.join("client_original.dll")
     } else {
         root.join("cstrike/cl_dlls/client.dll")
@@ -315,10 +343,14 @@ pub fn prepare_existing(root: &Path, bundle: &NativeBundle) -> Result<(), String
     Ok(())
 }
 
-pub struct WindowsInstall;
+pub struct WindowsInstall {
+    /// Set when this launch runs our HUD on a NextClient version that did not ship as known to work.
+    pub(crate) unproven: Option<HudBuild>,
+}
 
 impl WindowsInstall {
-    pub fn install(root: &Path, bundle: &NativeBundle) -> Result<Option<Self>, String> {
+    /// None means the game runs its own files, without our HUD.
+    pub(crate) fn install(root: &Path, bundle: &NativeBundle, checks: &Checks) -> Result<Option<Self>, String> {
         let module = read_limited(&bundle.module, 32 * 1024 * 1024)?;
         let marker = b"papamo_persistent_session_v1";
         if !module.windows(marker.len()).any(|bytes| bytes == marker) {
@@ -331,13 +363,15 @@ impl WindowsInstall {
         if root.join("16competitive").exists() {
             ordinary_directory(&root.join("16competitive"))?;
         }
-        if Self::refresh_installed(root, bundle)? {
-            return Ok(Some(Self));
+        match Self::refresh_installed(root, bundle, checks)? {
+            Refresh::Installed(unproven) => return Ok(Some(Self { unproven })),
+            Refresh::WithoutHud => return Ok(None),
+            Refresh::Missing => {}
         }
         if root.join("cstrike/cl_dlls/client_mini.dll").exists()
             && root.join("nitro_api2.dll").exists()
         {
-            return Self::install_next_client(root, bundle).map(Some);
+            return Self::install_next_client(root, bundle, checks);
         }
         if root.join("cstrike/cl_dlls/client_mini.dll").exists()
             || root.join("nitro_api2.dll").exists()
@@ -416,10 +450,10 @@ impl WindowsInstall {
         }
         clear_verified_readonly(&client, &record.original_sha256)?;
         fs::rename(&pending, &client).map_err(repair_io_error)?;
-        Ok(Some(Self))
+        Ok(Some(Self { unproven: None }))
     }
 
-    fn install_next_client(root: &Path, bundle: &NativeBundle) -> Result<Self, String> {
+    fn install_next_client(root: &Path, bundle: &NativeBundle, checks: &Checks) -> Result<Option<Self>, String> {
         let signed_mini = bundle
             .next_client
             .as_ref()
@@ -439,7 +473,14 @@ impl WindowsInstall {
             }
         }
         let original = read_limited(&mini, 128 * 1024 * 1024)?;
+        if is_our_mini(&original) {
+            // Our file without its record: the player's own file is not here to keep.
+            return Err("Existing NextClient integration needs inspection".into());
+        }
         let custom = read_limited(signed_mini, 32 * 1024 * 1024)?;
+        let build = HudBuild { bridge: digest(&custom), original: digest(&original) };
+        let status = (checks.hud)(&build);
+        if status == Status::Blocked { return Ok(None); }
         let module = read_limited(&bundle.module, 32 * 1024 * 1024)?;
         let owns_cosmetic = if cosmetic.exists() {
             if read_limited(&cosmetic, 32 * 1024 * 1024)? != module {
@@ -490,17 +531,25 @@ impl WindowsInstall {
             write_new(&cosmetic_temp, &module)?;
             fs::rename(&cosmetic_temp, &cosmetic).map_err(|e| e.to_string())?;
         }
-        Ok(Self)
+        Ok(Some(Self { unproven: (status != Status::Known).then_some(build) }))
+    }
+
+    /// Puts NextClient's own file back after our HUD did not work on this version. The
+    /// record and backup stay, so a later release can use them.
+    pub(crate) fn restore_next_client(root: &Path) -> Result<(), String> {
+        let managed = root.join("16competitive");
+        let journal: NextJournal = serde_json::from_slice(&read_limited(&managed.join("nextclient-install.json"), 1024)?)
+            .map_err(|_| "Invalid NextClient installation journal")?;
+        let backup = read_limited(&managed.join("nextclient-client-mini.original.dll"), 128 * 1024 * 1024)?;
+        if digest(&backup) != journal.original_mini_sha256 {
+            return Err("Original NextClient backup changed".into());
+        }
+        replace_owned(&root.join("cstrike/cl_dlls/client_mini.dll"), &journal.custom_mini_sha256, &backup)
     }
 
     /// Reuse or update only our hash-journaled DLLs. Originals remain available
     /// for explicit maintenance; ending a session never restores an installation.
-    fn refresh_installed(root: &Path, bundle: &NativeBundle) -> Result<bool, String> {
-        Self::refresh_with_catalog(root, bundle, compatible_nextclient_update)
-    }
-
-    fn refresh_with_catalog(root: &Path, bundle: &NativeBundle,
-        compatible: impl FnOnce(&str, &str) -> Result<bool, String>) -> Result<bool, String> {
+    fn refresh_installed(root: &Path, bundle: &NativeBundle, checks: &Checks) -> Result<Refresh, String> {
         let managed = root.join("16competitive");
         let proxy = managed.join("cosmetic-install.json");
         let next = managed.join("nextclient-install.json");
@@ -510,25 +559,40 @@ impl WindowsInstall {
         if proxy.exists() {
             let mut journal: Journal = serde_json::from_slice(&read_limited(&proxy, 1024)?)
                 .map_err(|_| "Invalid native installation journal")?;
-            let backup = read_limited(&root.join("client_original.dll"), 128 * 1024 * 1024)?;
-            if digest(&backup) != journal.original_sha256 || !supported_client(&backup) {
-                return Err("Original native client backup changed".into());
-            }
+            let backup_path = root.join("client_original.dll");
+            let backup = read_limited(&backup_path, 128 * 1024 * 1024)?;
             let module = read_limited(&bundle.module, 32 * 1024 * 1024)?;
             let client = root.join("cstrike/cl_dlls/client.dll");
-            // A game update can restore the byte-identical original at the managed path.
+            let current = read_limited(&client, 128 * 1024 * 1024)?;
+            let current_hash = digest(&current);
+            let ours = current == module || current_hash == journal.module_sha256;
+            let original_kept = digest(&backup) == journal.original_sha256 && supported_client(&backup);
             // Only resume a fully journaled installation with no pending first-install swap.
-            let expected = if read_limited(&client, 128 * 1024 * 1024)? == backup
-                && recovery_path(root).is_file()
-                && !root.join("cstrike/cl_dlls/client.dll.16competitive.tmp").exists()
-            { &journal.original_sha256 } else { &journal.module_sha256 };
+            let settled = recovery_path(root).is_file()
+                && !root.join("cstrike/cl_dlls/client.dll.16competitive.tmp").exists();
+            if !ours && (current != backup || !original_kept) {
+                // A game update. Keep it as the new original only when it is Valve's own
+                // file and has every function our module forwards to; otherwise leave it.
+                if !settled || !supported_client(&current) || !(checks.signed_by_valve)(&client) {
+                    return Ok(Refresh::WithoutHud);
+                }
+                let archive = managed.join(format!("client-original-{}.dll", checked_digest(&journal.original_sha256)?));
+                adopt_original(&backup_path, &backup, &archive, &journal.original_sha256, &current)?;
+                journal.original_sha256 = current_hash.clone();
+                replace_metadata(&proxy, &serde_json::to_vec(&journal).map_err(|e| e.to_string())?)?;
+            } else if !original_kept {
+                return Err("Original native client backup changed".into());
+            } else if !ours && !settled {
+                return Ok(Refresh::WithoutHud);
+            }
+            let expected = &current_hash;
             replace_owned(&client, expected, &module)?;
             journal.module_sha256 = digest(&module);
             replace_metadata(
                 &proxy,
                 &serde_json::to_vec(&journal).map_err(|e| e.to_string())?,
             )?;
-            return Ok(true);
+            return Ok(Refresh::Installed(None));
         }
         if next.exists() {
             let mut journal: NextJournal = serde_json::from_slice(&read_limited(&next, 1024)?)
@@ -550,6 +614,17 @@ impl WindowsInstall {
             let current = read_limited(&mini_path, 128 * 1024 * 1024)?;
             let current_mini = digest(&current);
             let host_hash = digest(&mini);
+            let ours = current_mini == journal.custom_mini_sha256 || current_mini == host_hash;
+            if ours && backup_hash != journal.original_mini_sha256 {
+                return Err("Original NextClient backup changed".into());
+            }
+            let build = HudBuild { bridge: host_hash, original: if ours { backup_hash.clone() } else { current_mini.clone() } };
+            let status = (checks.hud)(&build);
+            if status == Status::Blocked {
+                // An updated file of NextClient's own is already in place and stays.
+                if ours { replace_owned(&mini_path, &current_mini, &backup)?; }
+                return Ok(Refresh::WithoutHud);
+            }
             verify_owned(
                 &root.join("papamo_cosmetic_module.dll"),
                 &journal.cosmetic_sha256,
@@ -558,23 +633,10 @@ impl WindowsInstall {
             if !journal.owns_cosmetic && digest(&module) != journal.cosmetic_sha256 {
                 return Err("An existing unowned cosmetic module needs manual updating".into());
             }
-            if current_mini != journal.original_mini_sha256 && current_mini != journal.custom_mini_sha256 && current_mini != host_hash {
-                if !compatible(&host_hash, &current_mini)? {
-                    return Err("NextClient update has no approved compatible host".into());
-                }
-                let previous = &journal.original_mini_sha256;
-                if previous.len() != 64 || !previous.bytes().all(|b| b.is_ascii_hexdigit()) {
-                    return Err("Invalid NextClient original digest".into());
-                }
+            if !ours && current_mini != journal.original_mini_sha256 {
+                let previous = checked_digest(&journal.original_mini_sha256)?;
                 let archive = managed.join(format!("nextclient-original-{previous}.dll"));
-                if backup_hash == *previous && !archive.try_exists().map_err(|e| e.to_string())? {
-                    write_new(&archive, &backup)?;
-                }
-                if (backup_hash != *previous && backup_hash != current_mini)
-                    || digest(&read_limited(&archive, 128 * 1024 * 1024)?) != *previous {
-                    return Err("Original NextClient backup changed".into());
-                }
-                replace_owned(&backup_path, previous, &current)?;
+                adopt_original(&backup_path, &backup, &archive, previous, &current)?;
                 journal.original_mini_sha256 = current_mini.clone();
                 replace_metadata(&next, &serde_json::to_vec(&journal).map_err(|e| e.to_string())?)?;
             } else if backup_hash != journal.original_mini_sha256 {
@@ -594,10 +656,31 @@ impl WindowsInstall {
                 &next,
                 &serde_json::to_vec(&journal).map_err(|e| e.to_string())?,
             )?;
-            return Ok(true);
+            return Ok(Refresh::Installed((status != Status::Known).then_some(build)));
         }
-        Ok(false)
+        Ok(Refresh::Missing)
     }
+}
+
+fn checked_digest(value: &str) -> Result<&str, String> {
+    if value.len() != 64 || !value.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("Invalid original digest".into());
+    }
+    Ok(value)
+}
+
+/// Makes an updated game file the new original and keeps the one before it. Safe to
+/// repeat when the game closed between the copy and the record.
+fn adopt_original(backup_path: &Path, backup: &[u8], archive: &Path, previous: &str, current: &[u8]) -> Result<(), String> {
+    let backup_hash = digest(backup);
+    if backup_hash == previous && !archive.try_exists().map_err(|e| e.to_string())? {
+        write_new(archive, backup)?;
+    }
+    if (backup_hash != previous && backup != current)
+        || digest(&read_limited(archive, 128 * 1024 * 1024)?) != previous {
+        return Err("Original game file backup changed".into());
+    }
+    replace_owned(backup_path, previous, current)
 }
 
 #[cfg(test)]
@@ -605,6 +688,90 @@ mod tests {
     use super::*;
     use crate::native_session::NativeSession;
     use competitive16_web_helper::Connection;
+
+    const KNOWN: Checks = Checks { hud: &|_| Status::Known, signed_by_valve: &|_| false };
+    fn hud(status: &dyn Fn(&HudBuild) -> Status) -> Checks<'_> {
+        Checks { hud: status, signed_by_valve: &|_| false }
+    }
+
+    #[test]
+    fn an_unknown_nextclient_is_installed_once_allowed_and_left_alone_otherwise() {
+        let root = std::env::temp_dir().join(format!("16c-next-new-{}", Uuid::new_v4()));
+        let mini = root.join("cstrike/cl_dlls/client_mini.dll");
+        fs::create_dir_all(mini.parent().unwrap()).unwrap();
+        fs::create_dir_all(root.join("16competitive")).unwrap();
+        for (path, bytes) in [("cstrike/cl_dlls/client.dll", b"client".as_slice()), ("nitro_api2.dll", b"nitro"),
+            ("cstrike/cl_dlls/client_mini.dll", b"new version"), ("inspector", b"inspector"),
+            ("cosmetic", b"papamo_persistent_session_v1"), ("bridge", OUR_MINI)] {
+            fs::write(root.join(path), bytes).unwrap();
+        }
+        let bundle = NativeBundle { inspector: root.join("inspector"), module: root.join("cosmetic"), next_client: Some(root.join("bridge")) };
+        assert!(WindowsInstall::install(&root, &bundle, &hud(&|_| Status::Blocked)).unwrap().is_none());
+        assert_eq!(fs::read(&mini).unwrap(), b"new version");
+        assert!(!root.join("16competitive/nextclient-install.json").exists());
+        assert!(is_stock_next_client(&root).unwrap());
+        assert!(!supports_config_authenticated_launch(&root).unwrap());
+        let installed = WindowsInstall::install(&root, &bundle, &hud(&|_| Status::Trial)).unwrap().unwrap();
+        assert_eq!(installed.unproven.unwrap().original, digest(b"new version"));
+        assert_eq!(fs::read(&mini).unwrap(), OUR_MINI);
+        assert!(!is_stock_next_client(&root).unwrap());
+        WindowsInstall::restore_next_client(&root).unwrap();
+        assert_eq!(fs::read(&mini).unwrap(), b"new version");
+        assert!(is_stock_next_client(&root).unwrap());
+        // Our own file without a record is never taken for the player's.
+        fs::remove_dir_all(root.join("16competitive")).unwrap();
+        fs::create_dir(root.join("16competitive")).unwrap();
+        fs::write(&mini, OUR_MINI).unwrap();
+        assert!(WindowsInstall::install(&root, &bundle, &KNOWN).is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_steam_update_becomes_the_new_original_only_when_valve_signed_it() {
+        let required: Vec<String> = serde_json::from_str(include_str!("../../src/shared/windows-client-exports.json")).unwrap();
+        let old = client_fixture(&required);
+        let mut update = old.clone();
+        *update.last_mut().unwrap() = 7;
+        assert!(supported_client(&update));
+        let root = std::env::temp_dir().join(format!("16c-steam-update-{}", Uuid::new_v4()));
+        let client = root.join("cstrike/cl_dlls/client.dll");
+        let backup = root.join("client_original.dll");
+        fs::create_dir_all(client.parent().unwrap()).unwrap();
+        fs::write(&client, &old).unwrap();
+        fs::write(root.join("inspector"), b"inspector").unwrap();
+        fs::write(root.join("cosmetic"), b"papamo_persistent_session_v1").unwrap();
+        let bundle = NativeBundle { inspector: root.join("inspector"), module: root.join("cosmetic"), next_client: None };
+        assert!(WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().is_some());
+        assert!(!supports_config_authenticated_launch(&root).unwrap());
+
+        // Not Valve's, or missing functions: untouched, and the match can still be joined.
+        let valve = Checks { hud: &|_| Status::Blocked, signed_by_valve: &|_| true };
+        for (bytes, checks) in [(update.clone(), &KNOWN), (config_auth_client_fixture(), &valve)] {
+            fs::write(&client, &bytes).unwrap();
+            assert!(WindowsInstall::install(&root, &bundle, checks).unwrap().is_none());
+            assert_eq!(fs::read(&client).unwrap(), bytes);
+            assert_eq!(fs::read(&backup).unwrap(), old);
+            assert!(supports_config_authenticated_launch(&root).unwrap());
+        }
+
+        fs::write(&client, &update).unwrap();
+        assert!(WindowsInstall::install(&root, &bundle, &valve).unwrap().is_some());
+        assert_eq!(fs::read(&client).unwrap(), fs::read(&bundle.module).unwrap());
+        assert_eq!(fs::read(&backup).unwrap(), update);
+        let archive = root.join(format!("16competitive/client-original-{}.dll", digest(&old)));
+        assert_eq!(fs::read(&archive).unwrap(), old);
+        assert!(WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().is_some());
+
+        // The game closed after the copy and before the record was saved.
+        let journal = root.join("16competitive/cosmetic-install.json");
+        let stale = Journal { original_sha256: digest(&old), module_sha256: digest(b"older module"), owns_backup: true };
+        fs::write(&journal, serde_json::to_vec(&stale).unwrap()).unwrap();
+        fs::write(&client, &update).unwrap();
+        assert!(WindowsInstall::install(&root, &bundle, &valve).unwrap().is_some());
+        let saved: Journal = serde_json::from_slice(&fs::read(&journal).unwrap()).unwrap();
+        assert_eq!(saved.original_sha256, digest(&update));
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn nextclient_refresh_recovers_only_a_verified_original() {
@@ -632,20 +799,21 @@ mod tests {
         fs::write(&cosmetic, b"prior cosmetic").unwrap();
         fs::write(&mini, b"original").unwrap();
         fs::write(&backup, b"changed backup").unwrap();
-        assert!(WindowsInstall::refresh_installed(&root, &bundle).is_err());
+        assert!(WindowsInstall::refresh_installed(&root, &bundle, &KNOWN).is_err());
         fs::write(&backup, b"original").unwrap();
         fs::write(&mini, b"third party").unwrap();
-        assert!(WindowsInstall::refresh_with_catalog(&root, &bundle, |_, _| Ok(false)).is_err());
+        assert!(matches!(WindowsInstall::refresh_installed(&root, &bundle, &hud(&|_| Status::Blocked)).unwrap(), Refresh::WithoutHud));
         assert_eq!(fs::read(&mini).unwrap(), b"third party");
         assert_eq!(fs::read(&cosmetic).unwrap(), b"prior cosmetic");
         fs::write(&mini, b"original").unwrap();
-        assert!(WindowsInstall::refresh_installed(&root, &bundle).unwrap());
+        assert!(matches!(WindowsInstall::refresh_installed(&root, &bundle, &KNOWN).unwrap(), Refresh::Installed(None)));
         assert_eq!(fs::read(&mini).unwrap(), b"approved");
         assert_eq!(fs::read(&backup).unwrap(), b"original");
-        assert!(WindowsInstall::refresh_installed(&root, &bundle).unwrap());
-        let update = |host: &str, stock: &str| Ok(host == digest(b"approved") && stock == digest(b"vendor update"));
+        assert!(matches!(WindowsInstall::refresh_installed(&root, &bundle, &KNOWN).unwrap(), Refresh::Installed(None)));
+        let update = |build: &HudBuild| if build.bridge == digest(b"approved") && build.original == digest(b"vendor update") { Status::Trial } else { Status::Blocked };
+        let installs = |result: Refresh| matches!(result, Refresh::Installed(Some(build)) if build.original == digest(b"vendor update"));
         fs::write(&mini, b"vendor update").unwrap();
-        assert!(WindowsInstall::refresh_with_catalog(&root, &bundle, update).unwrap());
+        assert!(installs(WindowsInstall::refresh_installed(&root, &bundle, &hud(&update)).unwrap()));
         assert_eq!(fs::read(&backup).unwrap(), b"vendor update");
         let archive = managed.join(format!("nextclient-original-{}.dll", digest(b"original")));
         assert_eq!(fs::read(&archive).unwrap(), b"original");
@@ -654,12 +822,26 @@ mod tests {
         fs::write(managed.join("nextclient-install.json"), serde_json::to_vec(&record).unwrap()).unwrap();
         fs::write(&mini, b"vendor update").unwrap();
         fs::write(&archive, b"corrupt").unwrap();
-        assert!(WindowsInstall::refresh_with_catalog(&root, &bundle, update).is_err());
+        assert!(WindowsInstall::refresh_installed(&root, &bundle, &hud(&update)).is_err());
         assert_eq!(fs::read(&mini).unwrap(), b"vendor update");
         fs::write(&archive, b"original").unwrap();
-        assert!(WindowsInstall::refresh_with_catalog(&root, &bundle, update).unwrap());
+        assert!(installs(WindowsInstall::refresh_installed(&root, &bundle, &hud(&update)).unwrap()));
         let saved: NextJournal = serde_json::from_slice(&fs::read(managed.join("nextclient-install.json")).unwrap()).unwrap();
         assert_eq!(saved.original_mini_sha256, digest(b"vendor update"));
+        // It did not work: NextClient's own file comes back and stays, with its record.
+        WindowsInstall::restore_next_client(&root).unwrap();
+        assert_eq!(fs::read(&mini).unwrap(), b"vendor update");
+        assert!(matches!(WindowsInstall::refresh_installed(&root, &bundle, &hud(&|_| Status::Blocked)).unwrap(), Refresh::WithoutHud));
+        assert_eq!(fs::read(&mini).unwrap(), b"vendor update");
+        // Turned on later, then off again while our file is in place.
+        assert!(installs(WindowsInstall::refresh_installed(&root, &bundle, &hud(&|_| Status::Approved)).unwrap()));
+        assert_eq!(fs::read(&mini).unwrap(), b"approved");
+        assert!(matches!(WindowsInstall::refresh_installed(&root, &bundle, &hud(&|_| Status::Blocked)).unwrap(), Refresh::WithoutHud));
+        assert_eq!(fs::read(&mini).unwrap(), b"vendor update");
+        // A file somebody else put there is never overwritten by the restore.
+        fs::write(&mini, b"another update").unwrap();
+        assert!(WindowsInstall::restore_next_client(&root).is_err());
+        assert_eq!(fs::read(&mini).unwrap(), b"another update");
         fs::remove_dir_all(root).unwrap();
     }
 
@@ -821,7 +1003,7 @@ mod tests {
             &crate::settings_bridge::NativePreferences::default(),
         )
         .unwrap();
-        let installation = WindowsInstall::install(&root, &bundle).unwrap().unwrap();
+        let installation = WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().unwrap();
         assert_eq!(
             fs::read(client_dir.join("client.dll")).unwrap(),
             fs::read(&bundle.module).unwrap()
@@ -838,12 +1020,12 @@ mod tests {
             original
         );
         assert!(root.join("16competitive/cosmetic-install.json").exists());
-        assert!(WindowsInstall::install(&root, &bundle).unwrap().is_some());
+        assert!(WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().is_some());
         fs::write(client_dir.join("client.dll"), &original).unwrap();
-        assert!(WindowsInstall::install(&root, &bundle).unwrap().is_some());
+        assert!(WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().is_some());
         assert_eq!(fs::read(client_dir.join("client.dll")).unwrap(), fs::read(&bundle.module).unwrap());
         fs::write(client_dir.join("client.dll"), b"unrecognized update").unwrap();
-        assert!(WindowsInstall::install(&root, &bundle).is_err());
+        assert!(WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().is_none());
         assert_eq!(fs::read(client_dir.join("client.dll")).unwrap(), b"unrecognized update");
         fs::remove_dir_all(root).unwrap();
         let _ = fs::remove_dir_all(cache);
@@ -869,19 +1051,19 @@ mod tests {
         for _ in 0..2 {
             validate_root(&root).unwrap();
             prepare_existing(&root, &bundle).unwrap();
-            assert!(WindowsInstall::install(&root, &bundle).unwrap().is_some());
+            assert!(WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().is_some());
         }
         use std::os::windows::fs::OpenOptionsExt;
         let locked = OpenOptions::new().read(true).share_mode(1)
             .open(root.join("cstrike/cl_dlls/client_mini.dll")).unwrap();
-        let failure = WindowsInstall::install(&root, &bundle).err().expect("locked DLL must fail closed");
+        let failure = WindowsInstall::install(&root, &bundle, &KNOWN).err().expect("locked DLL must fail closed");
         let primary = crate::desktop_session::preparation_error(&failure, "NATIVE_INSTALL_FAILED");
         let result = crate::session_cleanup::finish(Err(primary), &[
             ("INSPECTOR_STOP_FAILED", Err("Inspector shutdown timed out".into()))
         ]);
         assert_eq!(result, Err("NATIVE_INSTALL_FAILED".into()));
         drop(locked);
-        assert!(WindowsInstall::install(&root, &bundle).unwrap().is_some());
+        assert!(WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().is_some());
         fs::remove_dir_all(root).unwrap();
         fs::remove_dir_all(cache).unwrap();
     }
@@ -926,7 +1108,7 @@ mod tests {
             &crate::settings_bridge::NativePreferences::default(),
         )
         .unwrap();
-        let installation = WindowsInstall::install(&root, &bundle).unwrap().unwrap();
+        let installation = WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().unwrap();
         assert_eq!(
             fs::read(client_dir.join("client_mini.dll")).unwrap(),
             fs::read(bundle.next_client.as_ref().unwrap()).unwrap()
@@ -948,7 +1130,7 @@ mod tests {
         );
         assert!(root.join("papamo_cosmetic_module.dll").exists());
         assert!(root.join("16competitive/nextclient-install.json").exists());
-        assert!(WindowsInstall::install(&root, &bundle).unwrap().is_some());
+        assert!(WindowsInstall::install(&root, &bundle, &KNOWN).unwrap().is_some());
         fs::remove_dir_all(root).unwrap();
         let _ = fs::remove_dir_all(cache);
     }

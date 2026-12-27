@@ -1048,6 +1048,14 @@ per-launch ID with fixed two-hour expiry; heartbeats never extend it. Features
 require a live lease and the assigned endpoint and stay inactive outside that
 session. Persistence never grants cosmetic ownership or an anti-cheat exemption.
 
+One exception (owner decision, December 28, 2026): new NextClient versions no
+longer block setup or matches. The web helper asks the backend about a version it
+does not know (`web-helper/src/hud_builds.rs`), one successful join approves it for
+everyone, and a failed one puts NextClient's own `client_mini.dll` back from the
+verified backup and plays without our HUD. A Steam update that replaced `client.dll`
+is taken over only with Valve's valid signature and every function our module needs;
+otherwise it is left alone. Only our own signature-checked files are ever installed.
+
 The separate CS 1.3/WON adapter retains its existing restoration lifecycle. Do
 not change its engine-patching behavior as part of CS 1.6 persistence work.
 

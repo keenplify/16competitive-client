@@ -69,6 +69,11 @@ fn read_game_fingerprints(directory: &Path) -> serde_json::Map<String, Value> {
     fingerprints
 }
 
+/// The game reached the assigned server with this match's identity.
+pub(crate) fn game_joined(directory: &Path) -> bool {
+    read_game_fingerprints(directory).get("verified").is_some_and(|value| value != "none")
+}
+
 pub fn record_game_join_readback(directory: &Path, connection: &Connection) {
     let fingerprints = read_game_fingerprints(directory);
     crate::network_log::record("join_token_game_readback", json!({

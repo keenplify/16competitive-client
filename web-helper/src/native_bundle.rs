@@ -84,6 +84,13 @@ pub(crate) fn supports_substitutes() -> bool {
     *SUPPORTED.get_or_init(|| MODULE.windows(MARKER.len()).any(|bytes| bytes == MARKER))
 }
 
+/// The pNextClient file the signed release names, which our module is released with.
+pub(crate) fn fork_client_sha256() -> Option<String> {
+    let envelope: Envelope = serde_json::from_slice(ENVELOPE).ok()?;
+    let manifest: serde_json::Value = serde_json::from_str(&envelope.manifest).ok()?;
+    manifest["nextClientForkModule"]["release"]["clientMiniSha256"].as_str().map(str::to_owned)
+}
+
 pub(crate) fn supports_papamovgui2() -> bool {
     const MARKER: &[u8] = b"papamovgui2_v1";
     MODULE.windows(MARKER.len()).any(|bytes| bytes == MARKER)

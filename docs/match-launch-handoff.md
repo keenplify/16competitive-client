@@ -58,7 +58,9 @@ disconnects, connects, or waits. Some repacks reload their profile after startup
 `+exec` has returned; applying credentials only inside that startup script leaves
 their saved name and old token active when the connection completes.
 NextClient without its native host
-uses the match file through userconfig instead, because `+exec` can crash it.
+uses the match file through userconfig instead, because `+exec` can crash it. The
+web helper does the same with the same markers (`web-helper/src/userconfig_handoff.rs`)
+when our HUD is off for a NextClient version.
 NextClient's native host continues to use its private
 handoff files and does not need this line. Its handoff clears previous keys and
 sets the current match key before connecting.

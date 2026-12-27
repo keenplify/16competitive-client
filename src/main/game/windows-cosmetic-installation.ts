@@ -192,6 +192,13 @@ export class WindowsCosmeticInstallation {
         hash(original) !== previous.originalSha256
       )
         throw new Error('Invalid persistent cosmetic journal')
+      const current = nativeFileHash(await readNativeFile(installation.clientPath))
+      if (![previous.moduleSha256, nativeFileHash(module)].includes(current)) {
+        // Steam updated the game. The web helper checks Valve's signature before it takes the
+        // new file over, so until the next match this one stays in place.
+        console.info('[Scoreboard] Game client was updated; using stock HUD')
+        return null
+      }
       await replacePersistentNativeFile(installation.clientPath, previous.moduleSha256, module)
       await replaceNativeMetadata(
         installation.journalPath,

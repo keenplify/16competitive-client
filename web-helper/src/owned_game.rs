@@ -104,6 +104,31 @@ mod windows {
         false
     }
 
+    /// Whether the process has a library of this name loaded. None when Windows would not say.
+    fn library_loaded(pid: u32, name: &str) -> Option<bool> {
+        let snapshot =
+            unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid) };
+        if snapshot == INVALID_HANDLE_VALUE {
+            return None;
+        }
+        let snapshot = Handle(snapshot);
+        let mut entry: MODULEENTRY32W = unsafe { zeroed() };
+        entry.dwSize = size_of::<MODULEENTRY32W>() as u32;
+        if unsafe { Module32FirstW(snapshot.0, &mut entry) } == 0 {
+            return None;
+        }
+        for _ in 0..1024 {
+            let length = entry.szModule.iter().position(|c| *c == 0).unwrap_or(entry.szModule.len());
+            if String::from_utf16_lossy(&entry.szModule[..length]).eq_ignore_ascii_case(name) {
+                return Some(true);
+            }
+            if unsafe { Module32NextW(snapshot.0, &mut entry) } == 0 {
+                return Some(false);
+            }
+        }
+        None
+    }
+
     pub struct Startup {
         executable: PathBuf,
         game: PathBuf,
@@ -179,6 +204,9 @@ mod windows {
         }
     }
     impl Owned {
+        pub fn library_loaded(&self, name: &str) -> Option<bool> {
+            library_loaded(self.pid, name)
+        }
         pub fn exited(&self) -> Result<bool, String> {
             match unsafe { WaitForSingleObject(self.handle.0, 0) } {
                 WAIT_OBJECT_0 => Ok(true),
@@ -216,6 +244,11 @@ mod windows {
     #[cfg(test)]
     mod tests {
         use super::*;
+        #[test]
+        fn loaded_libraries_are_told_from_missing_ones() {
+            assert_eq!(library_loaded(std::process::id(), "KERNEL32.DLL"), Some(true));
+            assert_eq!(library_loaded(std::process::id(), "papamo_cosmetic_module.dll"), Some(false));
+        }
         #[test]
         fn exited_won_child_reaches_recovery_without_full_timeout() {
             let root = std::env::temp_dir().join(format!("16c-won-{}", uuid::Uuid::new_v4()));

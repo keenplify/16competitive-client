@@ -61,6 +61,12 @@ mod branding;
 mod uninstall;
 #[cfg(windows)]
 mod windows_native;
+#[cfg(windows)]
+mod authenticode;
+#[cfg(windows)]
+mod hud_builds;
+#[cfg(windows)]
+mod userconfig_handoff;
 mod won_native;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -204,6 +210,9 @@ fn helper_fingerprint() -> String {
         include_bytes!("../assets/sticker-baker.js").as_slice(),
         include_bytes!("notice_throttle.rs").as_slice(),
         include_bytes!("windows_native.rs").as_slice(),
+        include_bytes!("authenticode.rs").as_slice(),
+        include_bytes!("hud_builds.rs").as_slice(),
+        include_bytes!("userconfig_handoff.rs").as_slice(),
         include_bytes!("won_native.rs").as_slice(),
         include_bytes!("../Cargo.toml").as_slice(),
         include_bytes!("../Cargo.lock").as_slice(),
@@ -1137,6 +1146,8 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         wrapper_engine.is_some() || (connection.game() == "cs16" && !next_client
             && !cs16_requires_steam(&root, next_client, gold_client)),
     ).map_err(|_| "STARTUP_CONFIG_FAILED")?;
+    #[cfg(windows)]
+    if next_client { userconfig_handoff::remove_stale(&game_dir).map_err(|_| "STARTUP_CONFIG_FAILED")?; }
     if connection.game() == "cs16" && cs16_requires_steam(&root, next_client, gold_client) {
         #[cfg(target_os = "linux")]
         desktop_session::report_progress("starting", 0, 0);
@@ -1161,6 +1172,15 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     let mut native: Option<(native_bundle::NativeBundle, native_session::NativeSession)> = None;
     #[cfg(windows)]
     let mut windows_install: Option<windows_native::WindowsInstall> = None;
+    // Set while our HUD runs on a NextClient version that still has to prove itself.
+    #[cfg(windows)]
+    let mut hud_watch: Option<hud_builds::Watch> = None;
+    #[cfg(windows)]
+    let mut hud_report: Option<std::thread::JoinHandle<()>> = None;
+    #[cfg(windows)]
+    let mut hud_failed = false;
+    #[cfg(windows)]
+    let mut userconfig: Option<userconfig_handoff::Handoff> = None;
     #[cfg(windows)]
     let mut won_install: Option<won_native::WonInstall> = None;
     let mut auth = None;
@@ -1197,8 +1217,13 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
                     token,
                     &preferences,
                 ).map_err(|e| desktop_session::preparation_error(&e, "NATIVE_SESSION_FAILED"))?;
-                match windows_native::WindowsInstall::install(&root, &bundle) {
+                let checks = windows_native::Checks {
+                    hud: &|build| hud_builds::status(api, token, build),
+                    signed_by_valve: &authenticode::signed_by_valve,
+                };
+                match windows_native::WindowsInstall::install(&root, &bundle, &checks) {
                     Ok(Some(installation)) => {
+                        hud_watch = installation.unproven.clone().map(hud_builds::Watch::new);
                         windows_install = Some(installation);
                         native = Some((bundle, session));
                     }
@@ -1234,11 +1259,12 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         let session = native_session::NativeSession::start_at(root.join("16competitive/live-session"), connection, api, token, &preferences)?;
         native = Some((scanner_bundle.clone(), session));
     }
+    // Our client_mini.dll connects NextClient by itself. Without it NextClient joins
+    // through the startup config, like every other client, but started from
+    // userconfig.cfg: a startup +exec can crash it.
+    let next_client_handoff = next_client && native.is_some();
     #[cfg(windows)]
-    if next_client {
-        let session = native
-            .as_ref()
-            .ok_or("NextClient native match handoff is unavailable")?;
+    if let Some(session) = native.as_ref().filter(|_| next_client_handoff) {
         let key = format!(
             "{}{}",
             game_pattern
@@ -1253,7 +1279,9 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     }
     if connection.game() == "cs16" && native.is_none() {
         #[cfg(windows)]
-        let config_auth = !next_client && windows_native::supports_config_authenticated_launch(&root).map_err(|e| desktop_session::preparation_error(&e, "NATIVE_CLIENT_CHECK_FAILED"))?;
+        let config_auth = if next_client { windows_native::is_stock_next_client(&root) }
+            else { windows_native::supports_config_authenticated_launch(&root) }
+            .map_err(|e| desktop_session::preparation_error(&e, "NATIVE_CLIENT_CHECK_FAILED"))?;
         #[cfg(not(windows))]
         let config_auth = false;
         if !config_auth {
@@ -1265,6 +1293,8 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         }
         // Retain the verified inspector, match token, owned startup file and
         // periodic backend authorization. Only optional native visuals stop.
+        #[cfg(windows)]
+        eprintln!("{}", hud_builds::UNAVAILABLE_NOTICE);
         desktop_session::report_config_auth_fallback();
     }
     if connection.game() == "cs13" && auth.is_none() {
@@ -1283,6 +1313,10 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         }
     } else { None };
     let mut crosshair_commands = crosshair_commands;
+    #[cfg(windows)]
+    if connection.game() == "cs16" && native.is_none() {
+        crosshair_commands.push_str(&format!("\necho \"{}\"\n", hud_builds::UNAVAILABLE_NOTICE));
+    }
     if let Some(stamp) = &winter_stamp {
         crosshair_commands.push_str(&format!("\nsetinfo _wf {stamp}\n"));
     }
@@ -1295,7 +1329,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         let proof = contents.lines().find(|line| line.starts_with("cmd ")).ok_or("Invalid CS 1.3 auth file")?;
         crosshair_commands.push_str(&format!("\nalias {alias} \"{proof}\"\n"));
     }
-    startup = if connection.game() == "cs16" && !next_client {
+    startup = if connection.game() == "cs16" && !next_client_handoff {
         Some(cs16_startup_file(&game_dir, connection, &crosshair_commands).map_err(|_| "STARTUP_CONFIG_FAILED")?)
     } else if connection.game() == "cs13" && !crosshair_commands.is_empty() {
         // Keep the WON command line short even with a full player preference profile.
@@ -1377,9 +1411,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
             );
         }
     }
-    if next_client || (!cfg!(windows) && connection.game() == "cs13") {
-    }
-    if next_client {
+    if next_client_handoff {
         if let Some(stamp) = &winter_stamp { command.args(["+setinfo", "_wf", stamp]); }
     }
     if connection.game() == "cs13" {
@@ -1394,14 +1426,19 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
             &game_pattern.connect_argument,
             &format!("{}:{}", connection.host, connection.port),
         ]);
-    } else if !next_client {
+    } else if !next_client_handoff {
         let name = startup
             .as_ref()
             .and_then(|(path, _)| path.file_name())
             .ok_or("Missing CS 1.6 config")?;
         #[cfg(windows)]
         if wrapper_engine.is_some() { startup_bridge.handoff(name.to_str().ok_or("Invalid startup filename")?)?; }
-        command.arg("+exec").arg(name);
+        #[cfg(windows)]
+        if next_client {
+            userconfig = Some(userconfig_handoff::Handoff::prepare(&game_dir, name.to_str().ok_or("Invalid startup filename")?)
+                .map_err(|e| desktop_session::preparation_error(&e, "STARTUP_CONFIG_FAILED"))?);
+        }
+        if !next_client { command.arg("+exec").arg(name); }
     }
     command
         .stdin(Stdio::null())
@@ -1475,6 +1512,22 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         let expires = std::time::Instant::now() + Duration::from_secs(2 * 60 * 60);
         let mut next_authorization = std::time::Instant::now() + Duration::from_secs(15);
         loop {
+            #[cfg(windows)]
+            if let (Some(watch), Some((_, session))) = (hud_watch.as_mut(), &native) {
+                let game = owned_game.as_ref().unwrap();
+                let verdict = if game.exited()? { watch.closed(&session.directory, game.failed_exit(&mut child)?) }
+                    else { watch.poll(&session.directory, || game.library_loaded("papamo_cosmetic_module.dll")) };
+                match verdict {
+                    hud_builds::Verdict::Undecided => {}
+                    hud_builds::Verdict::Loaded => hud_report = Some(watch.report(api, token, true)),
+                    hud_builds::Verdict::Failed => {
+                        hud_failed = true;
+                        // Still open and without our HUD, so it cannot join: start again on
+                        // NextClient's own file. A game the player closed stays closed.
+                        if !game.exited()? { return Err(match_recovery::REQUIRED.into()); }
+                    }
+                }
+            }
             if owned_game.as_ref().unwrap().exited()? {
                 launch_diagnostics::note_game_exit(owned_game.as_ref().unwrap().exit_code());
                 return if owned_game.as_ref().unwrap().failed_exit(&mut child)? {
@@ -1529,6 +1582,17 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
             std::thread::sleep(Duration::from_millis(100));
         }
     })();
+    // A crash while the anti-cheat scanner was still attaching ends the loop early.
+    #[cfg(windows)]
+    let wait_result = if let (Err(error), Some(watch), Some((_, session)), Some(game), false)
+        = (&wait_result, hud_watch.as_mut(), &native, &owned_game, hud_failed) {
+        if game.exited()? && game.failed_exit(&mut child)?
+            && watch.closed(&session.directory, true) == hud_builds::Verdict::Failed {
+            eprintln!("Game closed before joining: {error}");
+            hud_failed = true;
+            Err(match_recovery::REQUIRED.into())
+        } else { wait_result }
+    } else { wait_result };
     if wait_result.is_err() {
         if let Some(game) = &owned_game { game.stop()?; }
         let _ = child.kill();
@@ -1537,9 +1601,18 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
     }
     wait_result
     })();
+    #[cfg(windows)]
+    let wait_result = if hud_watch.is_some() && !hud_failed
+        && wait_result.as_ref().is_err_and(|error| error == "GAME_STARTUP_FAILED") {
+        // It never got as far as loading the game library.
+        hud_failed = true;
+        Err(match_recovery::REQUIRED.into())
+    } else { wait_result };
     let scanner_result = scanner.stop();
     let auth_cleanup = cleanup_owned_file(auth);
     let startup_cleanup = cleanup_owned_file(startup);
+    #[cfg(windows)]
+    let startup_cleanup = startup_cleanup.and(userconfig.map_or(Ok(()), userconfig_handoff::Handoff::restore));
     #[cfg(windows)]
     let bridge_cleanup = startup_bridge.restore().map_err(|_| "STARTUP_CONFIG_FAILED");
     let native_cleanup = if let Some((_, mut session)) = native {
@@ -1551,6 +1624,15 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         let _installation = windows_install; // DLLs persist; only session state is removed.
         session.cleanup()
     } else { Ok(()) };
+    // The one case where our file is taken out again: it did not work on this version.
+    #[cfg(windows)]
+    let native_cleanup = if hud_failed {
+        eprintln!("Custom HUD did not work on this NextClient version; its own files are back");
+        if let Some(watch) = &hud_watch { hud_report = Some(watch.report(api, token, false)); }
+        native_cleanup.and(windows_native::WindowsInstall::restore_next_client(&root))
+    } else { native_cleanup };
+    #[cfg(windows)]
+    if let Some(report) = hud_report { let _ = report.join(); }
     #[cfg(windows)]
     let won_cleanup = if let Some(mut installation) = won_install { installation.restore() } else { Ok(()) };
     let cleanup = [
