@@ -218,6 +218,29 @@ pub fn windows_supervisor() -> Result<PathBuf, String> {
     Ok(destination)
 }
 
+/// Tells the page that opened this link that an update is running, or that the installed
+/// version stays. The page shows it as a toast; older servers simply refuse the request.
+fn report_update(link: Option<(String, String)>, updating: bool) {
+    let Some((api, handoff)) = link else { return };
+    let _ = crate::tls::agent_builder()
+        .redirects(0)
+        .timeout(Duration::from_secs(5))
+        .build()
+        .post(&format!("{api}/auth/web-handoff/updating"))
+        .send_json(serde_json::json!({ "token": handoff, "updating": updating }));
+}
+/// The approved API and one-time token of the web link this process was opened with.
+fn reported_link(args: &[String], development: bool) -> Option<(String, String)> {
+    args.iter().find_map(|value| {
+        competitive16_web_helper::parse_check_link(value, development)
+            .map(|link| (link.api_origin, link.handoff))
+            .or_else(|| {
+                competitive16_web_helper::parse_launch_link(value, development)
+                    .map(|link| (link.api_origin, link.handoff))
+            })
+    })
+}
+
 pub fn check_and_resume(args: &[String]) -> Result<bool, String> {
     // Development binaries never replace themselves with a production release.
     if cfg!(debug_assertions) {
@@ -263,6 +286,22 @@ pub fn check_and_resume(args: &[String]) -> Result<bool, String> {
     {
         return Ok(false);
     }
+    let link = reported_link(args, cfg!(debug_assertions));
+    // Reported beside the download so a slow API never delays the update itself.
+    let started = std::thread::spawn({
+        let link = link.clone();
+        move || report_update(link, true)
+    });
+    let result = download_and_resume(args, &m);
+    if result.is_err() {
+        // Keep the order, or a late "updating" would outlive its withdrawal.
+        let _ = started.join();
+        report_update(link, false);
+    }
+    result.map(|_| true)
+}
+
+fn download_and_resume(args: &[String], m: &Manifest) -> Result<(), String> {
     let agent = crate::tls::agent_builder()
         .timeout(Duration::from_secs(45))
         .build();
@@ -273,12 +312,12 @@ pub fn check_and_resume(args: &[String]) -> Result<bool, String> {
         .call()
         .map_err(|_| "Could not download helper update")?;
     let bytes = limited_response(response, m.size_bytes)?;
-    verify_bytes(&bytes, &m)?;
+    verify_bytes(&bytes, m)?;
     let directory = user_config_dir()?.join("updates").join(&m.sha256);
     fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
     let staged = directory.join(ASSET);
     if staged.exists() {
-        verify_bytes(&fs::read(&staged).map_err(|e| e.to_string())?, &m)?;
+        verify_bytes(&fs::read(&staged).map_err(|e| e.to_string())?, m)?;
     } else {
         let temp = directory.join(format!("{}.tmp", uuid::Uuid::new_v4()));
         let mut options = OpenOptions::new();
@@ -298,7 +337,7 @@ pub fn check_and_resume(args: &[String]) -> Result<bool, String> {
     resume_command(&staged, args, &m.sha256)
         .spawn()
         .map_err(|e| e.to_string())?;
-    Ok(true)
+    Ok(())
 }
 
 #[cfg(test)]
@@ -338,6 +377,23 @@ mod tests {
             pem,
             bytes,
         )
+    }
+    #[test]
+    fn update_reports_use_only_the_opened_web_link() {
+        let handoff = "h".repeat(43);
+        let api = "https://sg.16competitive.papamo.dev";
+        let expected = Some((api.to_owned(), handoff.clone()));
+        let query = format!("api={api}&handoff={handoff}");
+        let check = format!("competitive16-helper://check-setup?{query}");
+        let join = format!(
+            "competitive16-helper://join/11111111-1111-4111-8111-111111111111?{query}"
+        );
+        assert_eq!(reported_link(&[check], false), expected);
+        assert_eq!(reported_link(&[join], false), expected);
+        let foreign =
+            format!("competitive16-helper://check-setup?api=https://example.com&handoff={handoff}");
+        assert_eq!(reported_link(&[foreign], false), None);
+        assert_eq!(reported_link(&["--tray".into()], false), None);
     }
     #[test]
     fn accepts_signed_bytes_and_rejects_modified_update() {

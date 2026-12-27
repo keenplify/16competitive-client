@@ -9,6 +9,7 @@ import {
   rememberHelper,
   sessionFingerprint
 } from './helper-bridge-memory'
+import { createHelperUpdateToast } from '../renderer/src/features/matchmaking/helper-update-toast'
 import { useHelperLaunchBlockedStore } from '../renderer/src/features/matchmaking/helper-launch-blocked.store'
 import type {
   NativeHelperReadiness,
@@ -772,14 +773,20 @@ async function probe(
     protocol
   )
   const checkStarted = Date.now()
+  const update = createHelperUpdateToast()
   const deadline = checkStarted + (target === 'rust' || isMacWebPlay() ? 115_000 : 12_000)
   while (Date.now() < deadline) {
     await sleep(500)
+    if (getWebSessionToken() !== session) {
+      update.dismiss()
+      return 'unavailable'
+    }
     try {
       const status = await requestJson<{
         verified: boolean
         clientKind?: string
         clientVersion?: string
+        updating?: boolean
       }>('/auth/web-handoff/status', {
         baseUrl: apiOrigin,
         authenticated: true,
@@ -787,6 +794,7 @@ async function probe(
         init: { method: 'POST', body: JSON.stringify({ token: handoff }) },
         timeoutMs: 3_000
       })
+      update.observe(status)
       if (status.verified === true) {
         if (status.clientKind !== target) return 'unavailable'
         if (target === 'rust') {
@@ -806,6 +814,7 @@ async function probe(
       /* The challenge may have expired or the regional API may be reconnecting. */
     }
   }
+  update.timeOut()
   console.warn('[HelperLaunch] helper check link was never redeemed', {
     target,
     apiOrigin,
@@ -1011,23 +1020,37 @@ async function watchHelperLaunch(
   const started = Date.now()
   let statusFailures = 0
   let noticeLogged = false
+  const update = createHelperUpdateToast()
   console.info('[HelperLaunch] launch link opened', { matchId, apiOrigin })
   while (Date.now() - started < HELPER_LAUNCH_WATCH_MS) {
     await sleep(1_000)
-    if (watch !== launchWatch) return
+    if (watch !== launchWatch) {
+      update.dismiss()
+      return
+    }
     if (getWebSessionToken() !== session) {
+      update.dismiss()
       blocked.clear(matchId)
       return
     }
     try {
-      const status = await requestJson<{ verified: boolean }>('/auth/web-handoff/status', {
-        baseUrl: apiOrigin,
-        authenticated: true,
-        clearOnUnauthorized: false,
-        init: { method: 'POST', body: JSON.stringify({ token: handoff }) },
-        timeoutMs: 3_000
-      })
-      if (watch !== launchWatch) return
+      const status = await requestJson<{ verified: boolean; updating?: boolean }>(
+        '/auth/web-handoff/status',
+        {
+          baseUrl: apiOrigin,
+          authenticated: true,
+          clearOnUnauthorized: false,
+          init: { method: 'POST', body: JSON.stringify({ token: handoff }) },
+          timeoutMs: 3_000
+        }
+      )
+      if (watch !== launchWatch) {
+        update.dismiss()
+        return
+      }
+      update.observe(status)
+      // The link did open; the helper is only busy, so a retry would not help.
+      if (update.isUpdating()) blocked.clear(matchId)
       if (status.verified === true) {
         console.info('[HelperLaunch] helper redeemed the launch link', {
           matchId,
@@ -1046,7 +1069,7 @@ async function watchHelperLaunch(
         })
     }
     // Shown once per launch: a player who closes the notice must not get it back every second.
-    if (!noticeLogged && Date.now() - started >= noticeMs) {
+    if (!noticeLogged && !update.isUpdating() && Date.now() - started >= noticeMs) {
       noticeLogged = true
       console.warn('[HelperLaunch] helper has not redeemed the launch link', {
         matchId,
@@ -1055,6 +1078,7 @@ async function watchHelperLaunch(
       blocked.show(matchId)
     }
   }
+  update.timeOut()
   if (watch === launchWatch)
     console.warn('[HelperLaunch] helper never redeemed the launch link', {
       matchId,
@@ -1096,14 +1120,16 @@ export async function waitForNativeHelperSetup(setup: {
   if (!session) return null
   const generation = ++setupGeneration
   const deadline = Math.min(Date.parse(setup.expiresAt), Date.now() + 120_000)
+  const update = createHelperUpdateToast()
   while (generation === setupGeneration && Date.now() < deadline) {
     await sleep(1000)
-    if (generation !== setupGeneration) return null
+    if (generation !== setupGeneration) break
     try {
       const status = await requestJson<{
         verified: boolean
         clientKind?: string
         clientVersion?: string
+        updating?: boolean
       }>('/auth/web-handoff/status', {
         baseUrl: link.apiOrigin,
         authenticated: true,
@@ -1111,7 +1137,8 @@ export async function waitForNativeHelperSetup(setup: {
         init: { method: 'POST', body: JSON.stringify({ token: link.handoff }) },
         timeoutMs: 3_000
       })
-      if (generation !== setupGeneration) return null
+      if (generation !== setupGeneration) break
+      update.observe(status)
       if (status.verified === true) {
         if (status.clientKind !== 'rust') return null
         const version = await rustCompatibilityVersion(status.clientVersion)
@@ -1127,6 +1154,8 @@ export async function waitForNativeHelperSetup(setup: {
       // Keep the bounded setup wait available through transient API failures.
     }
   }
+  if (generation === setupGeneration) update.timeOut()
+  else update.dismiss()
   return null
 }
 

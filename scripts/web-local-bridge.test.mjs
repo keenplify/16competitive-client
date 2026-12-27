@@ -4,6 +4,19 @@ import { test } from 'node:test'
 import * as helperBridgeMemory from '../src/web/helper-bridge-memory.ts'
 import { LocalBridge } from '../src/web/local-bridge.ts'
 
+/** The real tracker without its toasts; helper-update-toast.test.mjs covers those. */
+const createHelperUpdateToast = () => {
+  let updating = false
+  return {
+    observe: (status) => {
+      updating = status.updating === true && status.verified !== true
+    },
+    isUpdating: () => updating,
+    timeOut: () => {},
+    dismiss: () => {}
+  }
+}
+
 test('background helper reads cannot request device access before a handoff', async () => {
   const bridge = new LocalBridge()
   let calls = 0
@@ -86,6 +99,7 @@ test('relaunch checks the live bridge and spends a new handoff only on the game'
     clear: (matchId) => blocked.push(['clear', matchId])
   }
   const mocks = {
+    '../renderer/src/features/matchmaking/helper-update-toast': { createHelperUpdateToast },
     '../renderer/src/features/matchmaking/helper-launch-blocked.store': {
       useHelperLaunchBlockedStore: { getState: () => blockedStore }
     },
@@ -172,7 +186,8 @@ test('relaunch checks the live bridge and spends a new handoff only on the game'
   }
 })
 
-test('a launch the helper never redeems shows the blocked notice, and redeeming it later hides it', async () => {
+/** Launches a match whose link is redeemed on the 30th status check, about 30 seconds later. */
+async function lateLaunchEvents(statusFields = {}) {
   const { readFile } = await import('node:fs/promises')
   const { default: vm } = await import('node:vm')
   const { default: ts } = await import('typescript')
@@ -192,6 +207,7 @@ test('a launch the helper never redeems shows the blocked notice, and redeeming 
     exports: api,
     require: (name) =>
       ({
+        '../renderer/src/features/matchmaking/helper-update-toast': { createHelperUpdateToast },
         '../renderer/src/features/matchmaking/helper-launch-blocked.store': {
           useHelperLaunchBlockedStore: { getState: () => store }
         },
@@ -201,10 +217,9 @@ test('a launch the helper never redeems shows the blocked notice, and redeeming 
         './browser-session': {
           currentApiOrigin: () => 'https://example.com',
           getWebSessionToken: () => 'player-one',
-          // Redeemed only on the 30th status check (about 30 seconds after launch).
           requestJson: async (path) =>
             path.endsWith('/status')
-              ? { verified: ++statusChecks >= 30 }
+              ? { verified: ++statusChecks >= 30, ...statusFields }
               : { token: 'a'.repeat(43), expiresAt: new Date(Date.now() + 60000).toISOString() }
         },
         '../shared/web-helper-link': {
@@ -238,15 +253,26 @@ test('a launch the helper never redeems shows the blocked notice, and redeeming 
   await api.launchWithLocalLauncher('match-1', 'rust')
   for (
     let i = 0;
-    i < 100 && !events.some(([action, id]) => action === 'clear' && id === 'match-1');
+    i < 100 && statusChecks < 30;
     i++
   )
     await new Promise((resolve) => setImmediate(resolve))
+  return events
+}
+
+test('a launch the helper never redeems shows the blocked notice, and redeeming it later hides it', async () => {
+  const events = await lateLaunchEvents()
   const firstShow = events.find(([action]) => action === 'show')
   assert.deepEqual(firstShow?.slice(0, 2), ['show', 'match-1'])
   assert.ok(firstShow[2] >= 15_000 && firstShow[2] < 17_000, `shown at ${firstShow[2]} ms`)
   // Once only: closing the notice must not bring it back a second later.
   assert.equal(events.filter(([action]) => action === 'show').length, 1)
+  assert.deepEqual(events.at(-1).slice(0, 2), ['clear', 'match-1'])
+})
+
+test('a helper that is updating itself is not reported as blocked', async () => {
+  const events = await lateLaunchEvents({ updating: true })
+  assert.equal(events.filter(([action]) => action === 'show').length, 0)
   assert.deepEqual(events.at(-1).slice(0, 2), ['clear', 'match-1'])
 })
 
@@ -276,6 +302,7 @@ test('a reloaded page reuses its helper connection, so the game link is the only
       exports: page.api,
       require: (name) =>
         ({
+          '../renderer/src/features/matchmaking/helper-update-toast': { createHelperUpdateToast },
           '../renderer/src/features/matchmaking/helper-launch-blocked.store': {
             useHelperLaunchBlockedStore: {
               getState: () => ({ show: () => page.shows.push(clock), clear: () => {} })

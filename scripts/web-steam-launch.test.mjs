@@ -157,6 +157,20 @@ async function harness(requestJson = async () => connection, hosted = false, hel
           { context }
         )
       }
+      if (name.endsWith('/helper-update-toast')) {
+        return new vm.SyntheticModule(
+          ['createHelperUpdateToast'],
+          function () {
+            this.setExport('createHelperUpdateToast', () => ({
+              observe: () => {},
+              isUpdating: () => false,
+              timeOut: () => {},
+              dismiss: () => {}
+            }))
+          },
+          { context }
+        )
+      }
       if (name.endsWith('.json')) {
         const data = JSON.parse(
           await readFile(new URL(name, new URL(path, import.meta.url)), 'utf8')

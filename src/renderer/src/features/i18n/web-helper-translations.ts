@@ -61,6 +61,10 @@ const en = {
   'webHelper.update': 'Update native helper',
   'webHelper.checking':
     'Checking native helper… If your browser asks, choose Open and tick Always allow.',
+  'webHelper.updating': 'Updating the Web Helper… This can take up to a minute.',
+  'webHelper.updated': 'Web Helper updated.',
+  'webHelper.updateSkipped': 'The Web Helper could not update, so the installed version is used.',
+  'webHelper.updateTimedOut': 'The Web Helper update is taking too long. Try again in a minute.',
   'webHelper.success': 'Helper setup successfully',
   'webHelper.electronReady': 'Desktop app is ready.',
   'webHelper.rustReady': 'Native helper is ready.',
@@ -144,6 +148,11 @@ export const webHelperTranslations: Record<
     'webHelper.check': 'Проверить запуск',
     'webHelper.checking':
       'Проверка нативного помощника… Если браузер спросит, нажмите «Открыть» и отметьте «Всегда разрешать».',
+    'webHelper.updating': 'Web Helper обновляется… Это может занять до минуты.',
+    'webHelper.updated': 'Web Helper обновлён.',
+    'webHelper.updateSkipped': 'Не удалось обновить Web Helper, используется установленная версия.',
+    'webHelper.updateTimedOut':
+      'Обновление Web Helper занимает слишком много времени. Попробуйте ещё раз через минуту.',
     'webHelper.success': 'Помощник успешно настроен',
     'webHelper.checkDesktop': 'Проверить приложение',
     'webHelper.checkRust': 'Проверить помощник',
@@ -236,6 +245,12 @@ export const webHelperTranslations: Record<
     'webHelper.check': 'Suriin ang launcher',
     'webHelper.checking':
       'Sinusuri ang native helper… Kung magtanong ang browser, piliin ang Open at i-check ang Always allow.',
+    'webHelper.updating': 'Ina-update ang Web Helper… Maaaring umabot ng isang minuto.',
+    'webHelper.updated': 'Na-update na ang Web Helper.',
+    'webHelper.updateSkipped':
+      'Hindi na-update ang Web Helper, kaya ang naka-install na version ang ginagamit.',
+    'webHelper.updateTimedOut':
+      'Masyadong matagal ang update ng Web Helper. Subukan ulit pagkalipas ng isang minuto.',
     'webHelper.success': 'Matagumpay ang setup ng helper',
     'webHelper.checkDesktop': 'Suriin ang desktop app',
     'webHelper.checkRust': 'Suriin ang helper',
@@ -326,6 +341,10 @@ export const webHelperTranslations: Record<
     'webHelper.check': 'ตรวจสอบตัวเปิดเกม',
     'webHelper.checking':
       'กำลังตรวจสอบตัวช่วยเนทีฟ… หากเบราว์เซอร์ถาม ให้เลือก เปิด และติ๊ก อนุญาตเสมอ',
+    'webHelper.updating': 'กำลังอัปเดต Web Helper… อาจใช้เวลาถึงหนึ่งนาที',
+    'webHelper.updated': 'อัปเดต Web Helper แล้ว',
+    'webHelper.updateSkipped': 'อัปเดต Web Helper ไม่สำเร็จ จึงใช้เวอร์ชันที่ติดตั้งอยู่',
+    'webHelper.updateTimedOut': 'การอัปเดต Web Helper ใช้เวลานานเกินไป ลองอีกครั้งในหนึ่งนาที',
     'webHelper.success': 'ตั้งค่าตัวช่วยสำเร็จแล้ว',
     'webHelper.checkDesktop': 'ตรวจสอบแอปเดสก์ท็อป',
     'webHelper.checkRust': 'ตรวจสอบตัวช่วย',
@@ -416,6 +435,11 @@ export const webHelperTranslations: Record<
     'webHelper.check': 'Periksa peluncur',
     'webHelper.checking':
       'Memeriksa helper native… Jika browser bertanya, pilih Buka dan centang Selalu izinkan.',
+    'webHelper.updating': 'Memperbarui Web Helper… Ini bisa memakan waktu hingga satu menit.',
+    'webHelper.updated': 'Web Helper sudah diperbarui.',
+    'webHelper.updateSkipped':
+      'Web Helper tidak dapat diperbarui, jadi versi yang terpasang digunakan.',
+    'webHelper.updateTimedOut': 'Pembaruan Web Helper terlalu lama. Coba lagi dalam satu menit.',
     'webHelper.success': 'Helper berhasil disiapkan',
     'webHelper.checkDesktop': 'Periksa aplikasi desktop',
     'webHelper.checkRust': 'Periksa helper',
@@ -507,6 +531,12 @@ export const webHelperTranslations: Record<
     'webHelper.check': 'Verificar iniciador',
     'webHelper.checking':
       'Verificando o helper nativo… Se o navegador perguntar, escolha Abrir e marque Sempre permitir.',
+    'webHelper.updating': 'Atualizando o Web Helper… Isso pode levar até um minuto.',
+    'webHelper.updated': 'Web Helper atualizado.',
+    'webHelper.updateSkipped':
+      'Não foi possível atualizar o Web Helper, então a versão instalada será usada.',
+    'webHelper.updateTimedOut':
+      'A atualização do Web Helper está demorando demais. Tente novamente em um minuto.',
     'webHelper.success': 'Helper configurado com sucesso',
     'webHelper.checkDesktop': 'Verificar aplicativo',
     'webHelper.checkRust': 'Verificar auxiliar',
@@ -599,6 +629,10 @@ export const webHelperTranslations: Record<
     'webHelper.check': 'ランチャーを確認',
     'webHelper.checking':
       'ネイティブヘルパーを確認中… ブラウザーに確認されたら「開く」を選び、「常に許可」にチェックしてください。',
+    'webHelper.updating': 'Web Helper を更新しています… 1分ほどかかることがあります。',
+    'webHelper.updated': 'Web Helper を更新しました。',
+    'webHelper.updateSkipped': 'Web Helper を更新できなかったため、インストール済みのバージョンを使用します。',
+    'webHelper.updateTimedOut': 'Web Helper の更新に時間がかかりすぎています。1分後にもう一度お試しください。',
     'webHelper.success': 'ヘルパーの設定が完了しました',
     'webHelper.checkDesktop': 'デスクトップアプリを確認',
     'webHelper.checkRust': 'ヘルパーを確認',
@@ -691,6 +725,12 @@ export const webHelperTranslations: Record<
     'webHelper.check': 'लॉन्चर जाँचें',
     'webHelper.checking':
       'नेटिव हेल्पर की जाँच हो रही है… अगर ब्राउज़र पूछे, तो Open चुनें और Always allow पर टिक करें।',
+    'webHelper.updating': 'Web Helper अपडेट हो रहा है… इसमें एक मिनट तक लग सकता है।',
+    'webHelper.updated': 'Web Helper अपडेट हो गया।',
+    'webHelper.updateSkipped':
+      'Web Helper अपडेट नहीं हो सका, इसलिए इंस्टॉल किया हुआ वर्शन इस्तेमाल हो रहा है।',
+    'webHelper.updateTimedOut':
+      'Web Helper के अपडेट में बहुत समय लग रहा है। एक मिनट बाद फिर कोशिश करें।',
     'webHelper.success': 'हेल्पर सफलतापूर्वक सेट हो गया',
     'webHelper.checkDesktop': 'डेस्कटॉप ऐप जाँचें',
     'webHelper.checkRust': 'हेल्पर जाँचें',
@@ -795,6 +835,12 @@ export const webHelperTranslations: Record<
     'webHelper.update': 'Actualizar helper nativo',
     'webHelper.checking':
       'Comprobando el helper nativo… Si tu navegador pregunta, elige Abrir y marca Permitir siempre.',
+    'webHelper.updating': 'Actualizando el Web Helper… Puede tardar hasta un minuto.',
+    'webHelper.updated': 'Web Helper actualizado.',
+    'webHelper.updateSkipped':
+      'No se pudo actualizar el Web Helper, así que se usa la versión instalada.',
+    'webHelper.updateTimedOut':
+      'La actualización del Web Helper está tardando demasiado. Inténtalo de nuevo en un minuto.',
     'webHelper.success': 'Helper configurado correctamente',
     'webHelper.electronReady': 'La app de escritorio está lista.',
     'webHelper.rustReady': 'El helper nativo está listo.',
