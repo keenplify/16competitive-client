@@ -1,3 +1,7 @@
+:root:not([data-launcher-theme='vgui2']) .play-page[data-custom-game-room] {
+  /* Report an Issue floats in the bottom corner. Keep Leave and Start above it. */
+  padding-bottom: 3.75rem;
+}
 .custom-room-board {
   display: flex;
   flex-direction: column;
