@@ -30,7 +30,9 @@ async function hook(metadata = {}, branding = null, web = true, exportName = 'us
     '../partner-branding/partner-branding.store': {
       usePartnerBrandingStore: (selector) => selector({ branding, enabled: false })
     },
-    '../../../../shared/partner-community': { partnerSocialLabels: {} }
+    '../../../../shared/partner-community': {
+      partnerSocialLabels: { discord: 'Discord', steam: 'Steam' }
+    }
   }
   await mod.link(
     (name) =>
@@ -78,4 +80,25 @@ test('downloads default to enabled and do not depend on the visual theme prefere
   assert.equal(url.pathname, '/partners/download/linux')
   assert.equal(url.searchParams.get('partnerId'), id)
   assert.equal(url.searchParams.get('arch'), 'x64')
+})
+test('a community link without a value is hidden and never replaced by ours', async () => {
+  const labels = async (branding) =>
+    Array.from(await hook({}, branding, true, 'useCommunityLinks'), ({ label }) => label)
+  const discord = 'https://discord.gg/example'
+  const custom = { customSocialLinksEnabled: true, socialLinks: { discord } }
+  assert.deepEqual(await labels({ ...custom, communityBrandOnly: true }), ['Discord'])
+  assert.deepEqual(await labels(custom), ['Discord'])
+  assert.deepEqual(
+    await labels({ ...custom, socialLinks: { discord, steam: 'https://s.team/chat/example' } }),
+    ['Discord', 'Steam']
+  )
+  assert.deepEqual(
+    await labels({
+      customSocialLinksEnabled: false,
+      communityBrandOnly: true,
+      socialLinks: { discord }
+    }),
+    []
+  )
+  assert.ok((await labels(null)).includes('Steam'))
 })
