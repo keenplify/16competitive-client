@@ -27,6 +27,7 @@ function harness() {
   const api = {}
   let view, listener
   let toastCount = 0
+  let autoClose = false
   let now = 0
   const player = { id: 'one' }
   const toast = Object.assign(
@@ -39,6 +40,11 @@ function harness() {
     {
       dismiss: () => {
         view = null
+      },
+      update: (id, options) => {
+        assert.equal(id, 1)
+        assert.equal(options.delay, 0)
+        autoClose = options.autoClose
       }
     }
   )
@@ -86,6 +92,7 @@ function harness() {
   return {
     ...api,
     toastCount: () => toastCount,
+    autoClose: () => autoClose,
     advance: (ms) => {
       now += ms
     },
@@ -197,6 +204,25 @@ test('a background download finishes in place and stays dismissible', () => {
   assert.ok(h.closed())
   h.showResourceProgress(ready)
   assert.equal(h.toastCount(), 1)
+  assert.ok(h.closed())
+})
+
+test('a finished download hides itself, but a new download or check stays open', async () => {
+  const h = harness()
+  const syncing = { status: 'syncing', completedFiles: 1, totalFiles: 3, downloaded: true }
+  const ready = { status: 'ready', downloaded: true, completedFiles: 3, totalFiles: 3 }
+  h.showResourceProgress(syncing)
+  assert.equal(h.autoClose(), false)
+  h.showResourceProgress(ready)
+  assert.equal(h.autoClose(), 4_000)
+  h.showResourceProgress(syncing)
+  assert.equal(h.autoClose(), false)
+  h.showResourceProgress(ready)
+  assert.equal(h.autoClose(), 4_000)
+  const join = h.waitForGameFiles('unrated')
+  assert.equal(h.autoClose(), false)
+  h.checks[0].resolve()
+  assert.equal(await join, true)
   assert.ok(h.closed())
 })
 

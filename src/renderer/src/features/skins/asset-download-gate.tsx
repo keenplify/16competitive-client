@@ -25,6 +25,12 @@ export function highlightDownload(): void {
 /** A transfer that stops reporting must not hold the join buttons forever. */
 const STALLED_DOWNLOAD_MS = 60_000
 
+/**
+ * A finished download hides itself. The toast pauses this countdown while the window is
+ * unfocused, so a player who was away still sees it when they come back.
+ */
+const COMPLETE_VISIBLE_MS = 4_000
+
 /** Highlights the toast of files that are really downloading; a cache check does not count. */
 export function highlightActiveDownload(): boolean {
   if (!checkingGameFiles() && !current?.isDownloading()) return false
@@ -201,6 +207,9 @@ function downloadNotice(): {
       cancel()
     }
   })
+  // No delay: a delayed update could bring back a toast closed in the meantime.
+  const setAutoClose = (autoClose: number | false): void =>
+    toast.update(id, { autoClose, delay: 0 })
   const notice = {
     cancelled,
     close: () => {
@@ -227,9 +236,11 @@ function downloadNotice(): {
         progress: progress?.totalFiles ? progress : previous,
         retryLaunch: undefined
       })
+      setAutoClose(COMPLETE_VISIBLE_MS)
       return true
     },
     beginCheck: () => {
+      if (useStatus.getState().complete) setAutoClose(false)
       if (useStatus.getState().failed || useStatus.getState().complete) {
         sawTransfer = false
         useStatus.setState({
@@ -243,6 +254,7 @@ function downloadNotice(): {
     update: (progress: SkinAssetSyncProgress, retryLaunch?: () => void) => {
       sawTransfer ||= hasTransfer(progress)
       updatedAt = Date.now()
+      if (useStatus.getState().complete) setAutoClose(false)
       useStatus.setState({
         progress,
         complete: false,
