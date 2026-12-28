@@ -16,6 +16,7 @@ export const COMMUNITY_CHAT_CHANNELS = {
 } as const
 export const partnerSocialLabels = {
   discord: 'Discord',
+  steam: 'Steam',
   mastodon: 'Mastodon',
   koFi: 'Ko-fi',
   facebook: 'Facebook',
@@ -312,6 +313,21 @@ export function parseCommunityBranding(value: Record<string, unknown>) {
       throw new Error('Invalid social link')
     socialLinks[key as keyof PartnerSocialLinks] = url.href
   }
+  // Link types added after a launcher was released arrive here, so skip what this version doesn't know.
+  const extra = value.extraSocialLinks
+  if (extra && typeof extra === 'object' && !Array.isArray(extra))
+    for (const [key, href] of Object.entries(extra)) {
+      if (
+        !Object.hasOwn(partnerSocialLabels, key) ||
+        typeof href !== 'string' ||
+        href.length > 2048 ||
+        !URL.canParse(href)
+      )
+        continue
+      const url = new URL(href)
+      if (url.protocol === 'https:' && !url.username && !url.password)
+        socialLinks[key as keyof PartnerSocialLinks] = url.href
+    }
   const rows = value.servers ?? []
   if (!Array.isArray(rows) || rows.length > 16) throw new Error('Invalid partner servers')
   const ids = new Set<string>(),

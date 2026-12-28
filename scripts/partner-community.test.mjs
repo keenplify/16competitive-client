@@ -216,6 +216,17 @@ test('32-character community names, HTTPS socials, server IDs and history bounds
   )
   assert.throws(() => parseCommunityHistory({ communityId: null, name: null, messages: [{}] }))
 })
+test('link types sent apart are shown when known and skipped when not', () => {
+  const discord = 'https://discord.gg/example'
+  const steam = 'https://s.team/chat/example'
+  const links = (extraSocialLinks) =>
+    parseCommunityBranding({ socialLinks: { discord }, extraSocialLinks }).socialLinks
+  assert.deepEqual(links({ steam, someday: 'https://example.test' }), { discord, steam })
+  assert.deepEqual(links({ steam: 'javascript:alert(1)' }), { discord })
+  assert.deepEqual(links({ steam: 'https://user:password@example.test' }), { discord })
+  assert.deepEqual(links({ steam: 'not a url' }), { discord })
+  assert.deepEqual(links(undefined), { discord })
+})
 test('web status rejects unsafe endpoints, commands and malformed ping values', () => {
   const row = {
     id,
