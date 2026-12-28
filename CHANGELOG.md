@@ -6546,3 +6546,13 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Downloads
 
 - Finished download notices now hide after four seconds.
+
+## v2026.1228.3 — 2026-12-28
+
+- Show thinner replay health bars, low-HP blinking and armor
+- Add 2v2 MR8 custom rooms
+- Test that empty community links stay hidden
+- Show a community's Steam link
+- Add the Steam group to the community links
+- Update the replay viewer: reload sounds
+- Move the Classic Mode description to a help icon and show it only for CS 1.6 rooms
