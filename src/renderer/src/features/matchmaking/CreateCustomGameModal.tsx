@@ -21,6 +21,7 @@ import { ModalHeader } from '../../components/ui/ModalHeader'
 import { CUSTOM_GAME_MODES, isCustomGameMode } from '../../../../shared/custom-games'
 import type { MatchmakingMap } from '../../../../shared/matchmaking'
 import { Button } from '../../components/ui/Button'
+import { HelpTooltip } from '../../components/ui/HelpTooltip'
 import { FindMatchButton } from './FindMatchButton'
 import { useCustomGamesStore } from './custom-games.store'
 import {
@@ -309,23 +310,24 @@ export function CreateCustomGameModal({ onDownloadClick,
             />
           </label>
 
-          {/* Kept in place and disabled for modes without it, so switching modes never shifts the form. */}
+          {/* Shown only for modes that support it. The row stays reserved, so switching modes never shifts the form. */}
           {availableModes.some(supportsClassicMode) && (
-            <div className="grid gap-1">
-              <label className="flex min-h-6 items-center gap-2 text-sm text-neutral-200">
-                <input
-                  type="checkbox"
-                  className="size-4 shrink-0 rounded-none accent-sky-400"
-                  checked={allowsClassicMode && classicMode}
-                  disabled={submitting || !allowsClassicMode}
-                  aria-describedby="create-room-classic-hint"
-                  onChange={(event) => setClassicMode(event.target.checked)}
-                />
-                {t('classic.title')}
-              </label>
-              <p id="create-room-classic-hint" className="text-xs leading-4 text-neutral-400">
-                {t('customRoom.classicModeHint')}
-              </p>
+            <div className="flex min-h-6 items-center gap-2">
+              {allowsClassicMode && (
+                <>
+                  <label className="flex min-h-6 items-center gap-2 text-sm text-neutral-200">
+                    <input
+                      type="checkbox"
+                      className="size-4 shrink-0 rounded-none accent-sky-400"
+                      checked={classicMode}
+                      disabled={submitting}
+                      onChange={(event) => setClassicMode(event.target.checked)}
+                    />
+                    {t('classic.title')}
+                  </label>
+                  <HelpTooltip text={t('customRoom.classicModeHint')} />
+                </>
+              )}
             </div>
           )}
 

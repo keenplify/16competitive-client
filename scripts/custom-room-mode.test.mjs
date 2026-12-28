@@ -317,7 +317,7 @@ for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
   }
 }
 
-test('Classic Mode is offered at creation, starts off and stays off for CS 1.3', async () => {
+test('Classic Mode is offered at creation, starts off and is hidden for CS 1.3', async () => {
   const h = await formHarness('CreateCustomGameModal', 'unrated')
   const box = (tree) => find(tree, (node) => node.props?.type === 'checkbox')
   const submit = (tree) =>
@@ -329,8 +329,7 @@ test('Classic Mode is offered at creation, starts off and stays off for CS 1.3',
   assert.equal(box(tree).props.checked, true)
   find(tree, (node) => node.type === 'select').props.onChange({ target: { value: 'cs13_3v3' } })
   tree = h.render()
-  assert.equal(box(tree).props.checked, false)
-  assert.equal(box(tree).props.disabled, true)
+  assert.equal(box(tree), null)
   find(tree, (node) => node.type === 'select').props.onChange({ target: { value: 'unrated' } })
   submit(h.render())
   assert.equal(h.submitted[0].classicMode, true)

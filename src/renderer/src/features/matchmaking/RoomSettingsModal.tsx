@@ -378,21 +378,18 @@ export function RoomSettingsModal({
             <div className="grid min-w-0 content-start gap-3">
               {/* Counter-Strike 1.3 rooms have no Legacy rules to switch on. */}
               {allowsClassicMode && (
-                <div className="grid gap-1">
+                <div className="flex items-center gap-2">
                   <label className={toggleClass}>
                     <input
                       type="checkbox"
                       className={checkboxClass}
                       checked={classicMode}
                       disabled={saving || disabled}
-                      aria-describedby="room-classic-hint"
                       onChange={(event) => setClassicMode(event.target.checked)}
                     />
                     {t('classic.title')}
                   </label>
-                  <p id="room-classic-hint" className={hintClass}>
-                    {t('customRoom.classicModeHint')}
-                  </p>
+                  <HelpTooltip text={t('customRoom.classicModeHint')} />
                 </div>
               )}
               <div className="flex items-center gap-2">
