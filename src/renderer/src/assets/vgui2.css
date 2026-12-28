@@ -785,12 +785,7 @@
   padding: 16px;
 }
 
-/* Room settings pins its footer, so the padding belongs to the scrolling
- * body and the footer instead of the form around them. */
-:root[data-launcher-theme='vgui2'] .room-settings-body {
-  padding: 16px;
-}
-
+/* The room dialogs pin their footer, so padding belongs to its parts, not the form. */
 :root[data-launcher-theme='vgui2'] .room-settings-footer {
   padding: 10px 16px;
   border-top: 1px solid var(--vgui-dark);

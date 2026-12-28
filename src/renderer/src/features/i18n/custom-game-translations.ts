@@ -30,10 +30,9 @@ export const customGameTranslations = {
     'roomLobby.updated': 'Room updated',
     'roomLobby.host': 'Host',
     'customGames.create': 'Create room',
-    'customGames.defaultName': 'Custom Game',
+    'customGames.defaultName': "{{username}}'s room",
+    'customGames.defaultNameS': "{{username}}' room",
     'customGames.createDescription': 'Configure the room before inviting players.',
-    'customGames.automaticHint':
-      'Automatic selects the lowest-ping available server for your room.',
     'customGames.errorTitle': 'Custom game unavailable',
     'customGames.refreshUnavailable':
       'Could not refresh custom games. Retrying automatically; you can also choose another server.'
@@ -69,9 +68,9 @@ export const customGameTranslations = {
     'roomLobby.updated': 'Комната обновлена',
     'roomLobby.host': 'Хозяин',
     'customGames.create': 'Создать комнату',
-    'customGames.defaultName': 'Своя игра',
+    'customGames.defaultName': 'Комната {{username}}',
+    'customGames.defaultNameS': 'Комната {{username}}',
     'customGames.createDescription': 'Настройте комнату перед приглашением игроков.',
-    'customGames.automaticHint': 'Автовыбор использует доступный сервер с наименьшим пингом.',
     'customGames.errorTitle': 'Своя игра недоступна',
     'customGames.refreshUnavailable':
       'Не удалось обновить список своих игр. Повторяем автоматически; можно выбрать другой сервер.'
@@ -107,10 +106,9 @@ export const customGameTranslations = {
     'roomLobby.updated': 'Na-update ang room',
     'roomLobby.host': 'Host',
     'customGames.create': 'Gumawa ng room',
-    'customGames.defaultName': 'Custom Game',
+    'customGames.defaultName': 'Room ni {{username}}',
+    'customGames.defaultNameS': 'Room ni {{username}}',
     'customGames.createDescription': 'I-configure ang room bago mag-imbita ng players.',
-    'customGames.automaticHint':
-      'Awtomatikong pipiliin ang available na server na may pinakamababang ping.',
     'customGames.errorTitle': 'Hindi available ang custom game',
     'customGames.refreshUnavailable':
       'Hindi ma-refresh ang custom games. Awtomatikong susubukan ulit; puwede ring pumili ng ibang server.'
@@ -146,10 +144,9 @@ export const customGameTranslations = {
     'roomLobby.updated': 'อัปเดตห้องแล้ว',
     'roomLobby.host': 'เจ้าของห้อง',
     'customGames.create': 'สร้างห้อง',
-    'customGames.defaultName': 'เกมกำหนดเอง',
+    'customGames.defaultName': 'ห้องของ {{username}}',
+    'customGames.defaultNameS': 'ห้องของ {{username}}',
     'customGames.createDescription': 'ตั้งค่าห้องก่อนเชิญผู้เล่น',
-    'customGames.automaticHint':
-      'โหมดอัตโนมัติจะเลือกเซิร์ฟเวอร์ที่พร้อมใช้งานและมีค่าปิงต่ำที่สุด',
     'customGames.errorTitle': 'เกมกำหนดเองไม่พร้อมใช้งาน',
     'customGames.refreshUnavailable':
       'รีเฟรชเกมกำหนดเองไม่ได้ กำลังลองใหม่โดยอัตโนมัติ คุณสามารถเลือกเซิร์ฟเวอร์อื่นได้'
@@ -185,10 +182,9 @@ export const customGameTranslations = {
     'roomLobby.updated': 'Ruang diperbarui',
     'roomLobby.host': 'Tuan rumah',
     'customGames.create': 'Buat ruang',
-    'customGames.defaultName': 'Game Kustom',
+    'customGames.defaultName': 'Room {{username}}',
+    'customGames.defaultNameS': 'Room {{username}}',
     'customGames.createDescription': 'Atur ruang sebelum mengundang pemain.',
-    'customGames.automaticHint':
-      'Otomatis memilih server tersedia dengan ping terendah untuk ruang Anda.',
     'customGames.errorTitle': 'Game kustom tidak tersedia',
     'customGames.refreshUnavailable':
       'Tidak dapat memperbarui game kustom. Mencoba lagi secara otomatis; Anda juga dapat memilih server lain.'
@@ -224,10 +220,9 @@ export const customGameTranslations = {
     'roomLobby.updated': 'रूम अपडेट हुआ',
     'roomLobby.host': 'मेज़बान',
     'customGames.create': 'रूम बनाएँ',
-    'customGames.defaultName': 'कस्टम गेम',
+    'customGames.defaultName': '{{username}} का रूम',
+    'customGames.defaultNameS': '{{username}} का रूम',
     'customGames.createDescription': 'खिलाड़ियों को आमंत्रित करने से पहले रूम सेट करें।',
-    'customGames.automaticHint':
-      'स्वचालित विकल्प आपके रूम के लिए सबसे कम पिंग वाला उपलब्ध सर्वर चुनता है।',
     'customGames.errorTitle': 'कस्टम गेम उपलब्ध नहीं है',
     'customGames.refreshUnavailable':
       'कस्टम गेम रीफ़्रेश नहीं हो सके। अपने आप फिर से कोशिश की जा रही है; आप दूसरा सर्वर भी चुन सकते हैं।'
@@ -263,10 +258,9 @@ export const customGameTranslations = {
     'roomLobby.updated': 'Sala atualizada',
     'roomLobby.host': 'Anfitrião',
     'customGames.create': 'Criar sala',
-    'customGames.defaultName': 'Jogo personalizado',
+    'customGames.defaultName': 'Sala de {{username}}',
+    'customGames.defaultNameS': 'Sala de {{username}}',
     'customGames.createDescription': 'Configure a sala antes de convidar jogadores.',
-    'customGames.automaticHint':
-      'Automático seleciona o servidor disponível com o menor ping para sua sala.',
     'customGames.errorTitle': 'Jogo personalizado indisponível',
     'customGames.refreshUnavailable':
       'Não foi possível atualizar os jogos personalizados. Tentando novamente automaticamente; você também pode escolher outro servidor.'
@@ -302,10 +296,9 @@ export const customGameTranslations = {
     'roomLobby.updated': 'ルームを更新しました',
     'roomLobby.host': 'ホスト',
     'customGames.create': 'ルームを作成',
-    'customGames.defaultName': 'カスタムゲーム',
+    'customGames.defaultName': '{{username}}のルーム',
+    'customGames.defaultNameS': '{{username}}のルーム',
     'customGames.createDescription': 'プレイヤーを招待する前にルームを設定してください。',
-    'customGames.automaticHint':
-      '自動選択では、利用可能なサーバーの中から最もpingが低いものを選びます。',
     'customGames.errorTitle': 'カスタムゲームを利用できません',
     'customGames.refreshUnavailable':
       'カスタムゲームを更新できませんでした。自動的に再試行します。別のサーバーを選ぶこともできます。'
@@ -341,10 +334,9 @@ export const customGameTranslations = {
     'roomLobby.updated': 'Sala actualizada',
     'roomLobby.host': 'Anfitrión',
     'customGames.create': 'Crear sala',
-    'customGames.defaultName': 'Partida personalizada',
+    'customGames.defaultName': 'Sala de {{username}}',
+    'customGames.defaultNameS': 'Sala de {{username}}',
     'customGames.createDescription': 'Configura la sala antes de invitar jugadores.',
-    'customGames.automaticHint':
-      'Automático elige el servidor disponible con menor ping para tu sala.',
     'customGames.errorTitle': 'Partida personalizada no disponible',
     'customGames.refreshUnavailable':
       'No se pudieron actualizar las partidas personalizadas. Se reintentará automáticamente; también puedes elegir otro servidor.'

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import * as roomNames from '../src/renderer/src/features/matchmaking/room-default-name.ts'
 import { test } from 'node:test'
 import ts from 'typescript'
 import {
@@ -75,7 +76,8 @@ function renderCreateModal(noBetCs13RaceToFive) {
   const dependencies = {
     './highlight-busy-toast': { highlightBusyToast: () => false },
     './winter-ffa-label': winterModes,
-    './CustomGameModePicker': { CustomGameModePicker: 'mode-picker' },
+    './room-default-name': roomNames,
+      './RoomEditorDialog': { RoomEditorDialog: 'room-editor' },
     '../partner-branding/partner-branding.store': {
       usePartnerBrandingStore: (select) => select({ vip: null, branding: { noBetCs13RaceToFive } })
     },
@@ -110,13 +112,12 @@ function renderCreateModal(noBetCs13RaceToFive) {
   }
   const exports = {}
   new Function('require', 'exports', source)((name) => dependencies[name] ?? {}, exports)
-  const tree = exports.CreateCustomGameModal({ maps: [], selectedNodeId: null })
-  const found = { picker: null, rule: null }
+  const tree = exports.CreateCustomGameModal({ maps: [] })
+  const found = { picker: null }
   const walk = (node) => {
     if (Array.isArray(node)) return node.forEach(walk)
     if (!node || typeof node !== 'object') return
-    if (node.type === 'mode-picker') found.picker = node.props
-    if (node.props?.id === 'create-room-bet-rule') found.rule = node.props
+    if (node.type === 'room-editor') found.picker = node.props
     walk(node.props?.children)
   }
   walk(tree)
@@ -124,20 +125,20 @@ function renderCreateModal(noBetCs13RaceToFive) {
 }
 
 test('a community with the rule creates Legacy 1.3 rooms as race to 5 and explains why', () => {
-  const { picker, rule } = renderCreateModal(true)
+  const { picker } = renderCreateModal(true)
   assert.equal(picker.mode, 'cs13_3v3_race5')
   assert.deepEqual(picker.disabledChoices, ['cs13_3v3', 'cs13_3v3_race30'])
-  assert.equal(picker.describedBy, 'create-room-bet-rule')
+  assert.equal(picker.showBetRule, true)
+  assert.equal(picker.needsBetChoice, false)
   assert.equal(picker.raceToFiveIsNoBet, true)
-  assert.equal(rule.children, 'customRoom.raceToFiveNeedsBet')
 })
 
 test('other communities keep every Legacy 1.3 format without a bet', () => {
-  const { picker, rule } = renderCreateModal(false)
+  const { picker } = renderCreateModal(false)
   assert.equal(picker.mode, 'cs13_3v3_race30')
   assert.deepEqual(picker.disabledChoices, [])
   assert.equal(picker.raceToFiveIsNoBet, false)
-  assert.equal(rule, null)
+  assert.equal(picker.showBetRule, false)
 })
 
 test('a format that needs a bet stays picked, and unsaved, until a bet is chosen', () => {

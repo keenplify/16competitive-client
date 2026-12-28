@@ -810,7 +810,7 @@ export function CustomGamesPanel({
         <RoomSettingsModal key={room.id} room={room} maps={maps} disabled={disabled} />
       )}
       {!room && membershipKnown && createModalOpen && vipResolved && !vipLocked && (
-        <CreateCustomGameModal onDownloadClick={checkingFiles ? highlightDownload : undefined} maps={maps} selectedNodeId={selectedNodeId} disabled={disabled} />
+        <CreateCustomGameModal onDownloadClick={checkingFiles ? highlightDownload : undefined} maps={maps} disabled={disabled} />
       )}
       {passwordRoom && (
         <JoinCustomGameModal onDownloadClick={checkingFiles ? highlightDownload : undefined} room={passwordRoom} onClose={() => setPasswordRoom(null)} />

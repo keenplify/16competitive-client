@@ -329,3 +329,22 @@ button.room-blocked-seat:not(:disabled):hover {
     overflow: visible;
   }
 }
+
+/* The mask fades to the dialog's own surface, so the artwork suits every theme. */
+.room-editor-artwork {
+  opacity: 0.4;
+  mask-image: linear-gradient(to bottom, black 20%, transparent);
+  animation: room-editor-artwork-in 350ms ease-out;
+}
+
+@keyframes room-editor-artwork-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-editor-artwork {
+    animation: none;
+  }
+}

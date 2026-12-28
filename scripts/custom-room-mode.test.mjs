@@ -9,6 +9,8 @@ import * as currency from '../src/shared/community-currency.ts'
 
 import * as roomModeHelpers from '../src/renderer/src/features/matchmaking/winter-ffa-label.ts'
 
+import * as roomNames from '../src/renderer/src/features/matchmaking/room-default-name.ts'
+
 const modes = ['unrated', 'cs13_3v3', 'ffa', 'arena']
 const noop = () => undefined
 const maps = [
@@ -42,9 +44,9 @@ async function formHarness(
   remembered = {},
   { roomOverrides = {}, betting = null } = {}
 ) {
-  const [source, pickerSource, betPickerSource] = await Promise.all([
+  const [source, editorSource, betPickerSource] = await Promise.all([
     componentSource(component),
-    componentSource('CustomGameModePicker'),
+    componentSource('RoomEditorDialog'),
     componentSource('RoomBetPicker')
   ])
   const state = { selectedMode, mapsStatus: 'ready', customModes: [...modes] }
@@ -86,15 +88,45 @@ async function formHarness(
   const matchmaking = (select) => select(state)
   matchmaking.getState = () => state
   const context = vm.createContext({ console })
-  const picker = new vm.SourceTextModule(pickerSource, { context })
+  const editor = new vm.SourceTextModule(editorSource, { context })
   const betPicker = new vm.SourceTextModule(betPickerSource, { context })
+  // Create Room and Room settings show modes and maps in panels; these stand-ins expose
+  // the choices as selects.
+  const select = (value, choices, disabledChoices, onPick) => ({
+    type: 'select',
+    props: {
+      value,
+      onChange: (event) => onPick(event.target.value),
+      children: choices.map(({ id, name }) => ({
+        type: 'option',
+        props: { value: id, disabled: disabledChoices.includes(id), children: name }
+      }))
+    }
+  })
+  const panels = {
+    CustomGameModeList: (props) =>
+      select(
+        props.mode,
+        props.choices.map((id) => ({ id, name: roomModeHelpers.customModeLabel(id) })),
+        props.disabledChoices,
+        props.onChange
+      ),
+    RoomMapPicker: (props) =>
+      select(
+        props.selectedMapId,
+        props.maps.map((map) => ({ id: map.id, name: map.displayName })),
+        [],
+        props.onSelect
+      )
+  }
   const jsx = (type, props) =>
-    type === picker.namespace.CustomGameModePicker || type === betPicker.namespace.RoomBetPicker
+    panels[type]?.(props) ??
+    (type === editor.namespace.RoomEditorDialog || type === betPicker.namespace.RoomBetPicker
       ? type(props)
-      : { type, props }
+      : { type, props })
   const module = new vm.SourceTextModule(source, { context })
   await module.link((specifier) => {
-    if (specifier === './CustomGameModePicker') return picker
+    if (specifier === './RoomEditorDialog') return editor
     if (specifier === './RoomBetPicker') return betPicker
     const exports =
       specifier === './custom-room-top-up'
@@ -106,6 +138,10 @@ async function formHarness(
             rememberFreezeTime: () => {},
             rememberRoomSettings: () => {}
           }
+        : specifier === './room-default-name'
+        ? roomNames
+        : specifier === './map-previews'
+        ? { localMapPreviews: {} }
         : specifier === '../auth/auth.store'
         ? { useAuthStore: (select) => select({ session: null }) }
         : specifier === '../../web-runtime'
@@ -139,9 +175,11 @@ async function formHarness(
                               : specifier === 'tailwind-merge'
                                 ? { twMerge: (...values) => values.filter(Boolean).join(' ') }
                                 : Object.fromEntries(
-                                    [...`${source}\n${pickerSource}`.matchAll(/import \{ ([\w]+) \} from/g)].map(
-                                      (match) => [match[1], match[1]]
-                                    )
+                                    [...`${source}\n${editorSource}`.matchAll(/import \{([^}]+)\} from/g)]
+                                      .flatMap((match) => match[1].split(','))
+                                      .map((name) => name.trim().split(' as ')[0])
+                                      .filter(Boolean)
+                                      .map((name) => [name, name])
                                   )
     const dependencies = specifier.endsWith('/partner-branding.store')
       ? { usePartnerBrandingStore: (select) => select({ vip: null }) }
@@ -317,26 +355,89 @@ for (const component of ['CreateCustomGameModal', 'RoomSettingsModal']) {
   }
 }
 
-test('Classic Mode is offered at creation, starts off and is hidden for CS 1.3', async () => {
+test('Classic Mode starts off, is chosen per room and is never sent for CS 1.3', async () => {
   const h = await formHarness('CreateCustomGameModal', 'unrated')
-  const box = (tree) => find(tree, (node) => node.props?.type === 'checkbox')
-  const submit = (tree) =>
+  const panel = (tree) => find(tree, (node) => node.type === 'RoomRuleOptions').props
+  const pickMode = (value) =>
+    find(h.render(), (node) => node.type === 'select').props.onChange({ target: { value } })
+  const catalog = [...maps, { id: 'cs13_de_dust2', customModes: ['cs13_3v3'] }]
+  const submit = async (tree) => {
     find(tree, (node) => node.type === 'form').props.onSubmit({ preventDefault: noop })
-  let tree = h.render()
-  assert.equal(box(tree).props.checked, false)
-  box(tree).props.onChange({ target: { checked: true } })
-  tree = h.render()
-  assert.equal(box(tree).props.checked, true)
-  find(tree, (node) => node.type === 'select').props.onChange({ target: { value: 'cs13_3v3' } })
-  tree = h.render()
-  assert.equal(box(tree), null)
-  find(tree, (node) => node.type === 'select').props.onChange({ target: { value: 'unrated' } })
-  submit(h.render())
-  assert.equal(h.submitted[0].classicMode, true)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
+  assert.equal(panel(h.render()).rules.classicMode, false)
+  panel(h.render()).onChange({ classicMode: true })
+  assert.equal(panel(h.render()).rules.classicMode, true)
+  pickMode('cs13_3v3')
+  await submit(h.render(catalog))
+  assert.equal(h.submitted[0].mode, 'cs13_3v3')
+  assert.equal('classicMode' in h.submitted[0], false)
+  pickMode('unrated')
+  await submit(h.render(catalog))
+  assert.equal(h.submitted[1].classicMode, true)
 
   const next = await formHarness('CreateCustomGameModal', 'unrated')
-  submit(next.render())
+  find(next.render(), (node) => node.type === 'form').props.onSubmit({ preventDefault: noop })
   assert.equal('classicMode' in next.submitted[0], false)
+})
+
+test('Room settings saves exact rule values, defaults for blanks, and rejects bad ones', async () => {
+  const h = await formHarness('RoomSettingsModal', 'unrated', 'unrated', false, null, {}, {
+    roomOverrides: { startingMoney: 1234, roundTimeMinutes: 1.33 }
+  })
+  const change = (value) =>
+    find(h.render(), (node) => node.type === 'RoomRuleOptions').props.onChange(value)
+  const save = () => {
+    find(h.render(), (node) => node.type === 'form').props.onSubmit({ preventDefault: noop })
+    return h.submitted.at(-1)
+  }
+  let saved = save()
+  assert.equal(saved.startingMoney, 1234)
+  assert.equal(saved.roundTimeMinutes, 1.33)
+  assert.equal(saved.freezeTimeSeconds, null)
+  assert.equal(saved.technicalTimeouts, true)
+  change({ startingMoney: null })
+  change({ roundTimeMinutes: null })
+  change({ freezeTimeSeconds: 0 })
+  saved = save()
+  assert.equal(saved.startingMoney, 800)
+  assert.equal(saved.roundTimeMinutes, null)
+  assert.equal(saved.freezeTimeSeconds, 0)
+  for (const bad of [{ startingMoney: 799 }, { startingMoney: null, roundTimeMinutes: 61 }]) {
+    const before = h.submitted.length
+    change(bad)
+    save()
+    assert.equal(h.submitted.length, before)
+  }
+})
+
+test('Create Room sends the rules the owner picks, and only those the mode has', async () => {
+  const h = await formHarness('CreateCustomGameModal', 'unrated', 'unrated', false, null, {
+    startingMoney: 1600
+  })
+  const panel = () => find(h.render(), (node) => node.type === 'RoomRuleOptions').props
+  const submit = async () => {
+    find(h.render(), (node) => node.type === 'form').props.onSubmit({ preventDefault: noop })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    return h.submitted.at(-1)
+  }
+  assert.equal(panel().rules.startingMoney, 1600)
+  panel().onChange({ friendlyFire: false })
+  panel().onChange({ fadeToBlack: true })
+  panel().onChange({ roundTimeMinutes: 1.75 })
+  panel().onChange({ freezeTimeSeconds: 0 })
+  const team = await submit()
+  assert.equal(team.startingMoney, 1600)
+  assert.equal(team.friendlyFire, false)
+  assert.equal(team.fadeToBlack, true)
+  assert.equal(team.roundTimeMinutes, 1.75)
+  assert.equal(team.freezeTimeSeconds, 0)
+  assert.equal('technicalTimeouts' in team, false)
+  find(h.render(), (node) => node.type === 'select').props.onChange({ target: { value: 'arena' } })
+  const arena = await submit()
+  assert.equal(arena.mode, 'arena')
+  for (const rule of ['startingMoney', 'friendlyFire', 'fadeToBlack'])
+    assert.equal(rule in arena, false)
 })
 
 test('the saved mode wins over the queue only while it is available', async () => {

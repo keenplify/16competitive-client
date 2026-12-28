@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 import assert from 'node:assert/strict'
+import * as roomNames from '../src/renderer/src/features/matchmaking/room-default-name.ts'
 import { test } from 'node:test'
 import { loadCustomGameList, registeredRoomOrigin } from '../src/shared/custom-game-list.ts'
 import * as winterModes from '../src/renderer/src/features/matchmaking/winter-ffa-label.ts'
@@ -112,7 +113,8 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
     const jsx = (type, props) => ({ type, props })
     const dependencies = {
       './winter-ffa-label': winterModes,
-      './CustomGameModePicker': { CustomGameModePicker: 'mode-picker' },
+      './room-default-name': roomNames,
+      './RoomEditorDialog': { RoomEditorDialog: 'room-editor' },
       '../partner-branding/partner-branding.store': {
         usePartnerBrandingStore: (select) => select({ vip: null })
       },
@@ -154,12 +156,12 @@ test('partner web custom creation includes backend-enabled CS13 and excludes dis
     }
     const exports = {}
     new Function('require', 'exports', source)((name) => dependencies[name] ?? {}, exports)
-    const tree = exports.CreateCustomGameModal({ maps: [], selectedNodeId: null })
+    const tree = exports.CreateCustomGameModal({ maps: [] })
     const options = []
     const walk = (node) => {
       if (Array.isArray(node)) return node.forEach(walk)
       if (!node || typeof node !== 'object') return
-      if (node.type === 'mode-picker') options.push(...node.props.choices)
+      if (node.type === 'room-editor') options.push(...node.props.choices)
       walk(node.props?.children)
     }
     walk(tree)

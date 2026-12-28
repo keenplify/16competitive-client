@@ -30,6 +30,7 @@ window.render=()=>root.render(<RoomSettingsModal key={window.room.mode} room={wi
         platform: 'browser',
         format: 'iife',
         jsx: 'automatic',
+        loader: { '.png': 'dataurl', '.jpg': 'dataurl' },
         outfile: join(dir, 'renderer.js'),
         plugins: [
           {
@@ -38,14 +39,15 @@ window.render=()=>root.render(<RoomSettingsModal key={window.room.mode} room={wi
               b.onResolve(
                 {
                   filter:
-                    /i18n\/i18n$|native-helper-action$|web-helper-prompt.store$|custom-games.store$|matchmaking.store$|community\/links$|use-effective-launcher-theme$|partner-identity$/
+                    /i18n\/i18n$|auth\/auth.store$|native-helper-action$|web-helper-prompt.store$|custom-games.store$|matchmaking.store$|community\/links$|use-effective-launcher-theme$|partner-identity$/
                 },
                 (args) => ({ path: args.path, namespace: 'fixture' })
               )
               b.onLoad({ filter: /.*/, namespace: 'fixture' }, (args) => ({
                 loader: 'js',
                 resolveDir: process.cwd(),
-                contents: args.path.endsWith('native-helper-action') ? 'export const verifyInstalledNativeHelper=async()=>true'
+                contents: args.path.endsWith('auth.store') ? "export const useAuthStore=select=>select({session:{player:{username:'tester'}}})"
+                  : args.path.endsWith('native-helper-action') ? 'export const verifyInstalledNativeHelper=async()=>true'
                   : args.path.endsWith('web-helper-prompt.store') ? 'export const useWebHelperPromptStore=select=>select({nativeReady:window.helperReady})'
                   : args.path.endsWith('custom-games.store')
                   ? `import {create} from 'zustand';export const useCustomGamesStore=create(()=>({closeRoomSettings:()=>{},savingSettings:false,error:null,updateRoom:async settings=>{window.saved.push(settings);return true}}));window.settings=useCustomGamesStore;`
