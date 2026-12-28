@@ -21,9 +21,10 @@ interface NavigationState {
   profileTab: ProfileTabId
   storeStickerSearch: string | null
   openStickerStore: (name: string) => void
-  settingsTarget: 'discord' | null
+  settingsTarget: 'discord' | 'classic' | null
   navigate: (page: LobbyPageId) => void
   openDiscordSettings: () => void
+  openClassicModeSettings: () => void
   clearSettingsTarget: () => void
   setProfileTab: (tab: ProfileTabId) => void
 }
@@ -45,6 +46,7 @@ export const useNavigationStore = create<NavigationState>((set) => ({
   settingsTarget: null,
   navigate: (page) => set({ page, settingsTarget: null, storeStickerSearch: null }),
   openDiscordSettings: () => set({ page: 'settings', settingsTarget: 'discord' }),
+  openClassicModeSettings: () => set({ page: 'settings', settingsTarget: 'classic' }),
   clearSettingsTarget: () => set({ settingsTarget: null }),
   setProfileTab: (profileTab) => set({ profileTab })
 }))

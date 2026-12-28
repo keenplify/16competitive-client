@@ -3,6 +3,7 @@ import { build } from 'esbuild'
 import { readyCheckTips } from '../src/renderer/src/features/matchmaking/tip-catalog.ts'
 import assert from 'node:assert/strict'
 import { useClassicMode } from '../src/renderer/src/features/settings/classic-mode.store.ts'
+import { useNavigationStore } from '../src/renderer/src/features/navigation/navigation.store.ts'
 import { readyCheckTranslations } from '../src/renderer/src/features/i18n/ready-check-translations.ts'
 
 test('Classic Mode defaults off and ignores a stale refresh after a save or account switch', async () => {
@@ -30,6 +31,18 @@ test('Classic Mode defaults off and ignores a stale refresh after a save or acco
     reset()
     delete globalThis.window
   }
+})
+
+test('the banner shortcut opens Settings at the Classic Mode switch once', () => {
+  const { openClassicModeSettings, clearSettingsTarget, navigate } = useNavigationStore.getState()
+  navigate('store')
+  openClassicModeSettings()
+  assert.equal(useNavigationStore.getState().page, 'settings')
+  assert.equal(useNavigationStore.getState().settingsTarget, 'classic')
+  clearSettingsTarget()
+  assert.equal(useNavigationStore.getState().page, 'settings')
+  assert.equal(useNavigationStore.getState().settingsTarget, null)
+  navigate('lobby')
 })
 
 test('every ready-check locale includes the setting, banner, feedback and commands', () => {

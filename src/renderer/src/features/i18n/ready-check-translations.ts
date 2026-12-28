@@ -30,6 +30,7 @@ export const readyCheckTranslations = {
     'classic.off': 'Classic Mode is off.',
     'classic.banner':
       'You can equip items, but you won’t see them in the lobby or in CS 1.6 matches. Type /classic off in game to show them.',
+    'classic.openSettings': 'Change in Settings',
     'classic.saving': 'Saving Classic Mode…',
     'classic.error': 'Couldn’t save Classic Mode. Check your connection and try again.',
     'classic.tip': 'Type {{command}} in chat to turn skins on or off.',
@@ -90,6 +91,7 @@ export const readyCheckTranslations = {
     'classic.off': 'Классический режим выключен.',
     'classic.banner':
       'Предметы можно экипировать, но в лобби и матчах CS 1.6 вы их не увидите. Введите /classic off в игре, чтобы их показать.',
+    'classic.openSettings': 'Открыть в настройках',
     'classic.saving': 'Сохраняем режим…',
     'classic.error': 'Не удалось сохранить режим. Проверьте подключение и повторите попытку.',
     'classic.tip': 'Введите {{command}} в чате, чтобы скрыть или показать скины.',
@@ -150,6 +152,7 @@ export const readyCheckTranslations = {
     'classic.off': 'Naka-off ang Classic Mode.',
     'classic.banner':
       'Puwede kang magsuot ng mga item pero hindi mo makikita ang mga ito sa lobby o laban sa CS 1.6. I-type ang /classic off sa laro para makita ang mga ito.',
+    'classic.openSettings': 'Baguhin sa Settings',
     'classic.saving': 'Sine-save ang Classic Mode…',
     'classic.error': 'Hindi na-save ang Classic Mode. Tingnan ang koneksyon at subukan ulit.',
     'classic.tip': 'I-type ang {{command}} sa chat para i-on o i-off ang skins.',
@@ -210,6 +213,7 @@ export const readyCheckTranslations = {
     'classic.off': 'ปิดโหมดคลาสสิกแล้ว',
     'classic.banner':
       'คุณยังสวมใส่ไอเทมได้ แต่จะไม่เห็นในล็อบบี้หรือแมตช์ CS 1.6 พิมพ์ /classic off ในเกมเพื่อแสดงไอเทม',
+    'classic.openSettings': 'เปลี่ยนในการตั้งค่า',
     'classic.saving': 'กำลังบันทึกโหมดคลาสสิก…',
     'classic.error': 'บันทึกไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
     'classic.tip': 'พิมพ์ {{command}} ในแชตเพื่อเปิดหรือปิดสกิน',
@@ -267,6 +271,7 @@ export const readyCheckTranslations = {
     'classic.off': 'Mode Klasik nonaktif.',
     'classic.banner':
       'Item tetap bisa dipakai, tetapi tidak terlihat di lobi atau pertandingan CS 1.6. Ketik /classic off di game untuk menampilkannya.',
+    'classic.openSettings': 'Ubah di Pengaturan',
     'classic.saving': 'Menyimpan Mode Klasik…',
     'classic.error': 'Gagal menyimpan. Periksa koneksi lalu coba lagi.',
     'classic.tip': 'Ketik {{command}} di obrolan untuk menampilkan atau menyembunyikan skin.',
@@ -327,6 +332,7 @@ export const readyCheckTranslations = {
     'classic.off': 'क्लासिक मोड बंद है।',
     'classic.banner':
       'आप आइटम लगा सकते हैं, लेकिन वे लॉबी और CS 1.6 मैच में आपको नहीं दिखेंगे। देखने के लिए गेम में /classic off लिखें।',
+    'classic.openSettings': 'सेटिंग्स में बदलें',
     'classic.saving': 'क्लासिक मोड सहेजा जा रहा है…',
     'classic.error': 'सेव नहीं हुआ। कनेक्शन जाँचें और फिर कोशिश करें।',
     'classic.tip': 'स्किन दिखाने या छिपाने के लिए चैट में {{command}} लिखें।',
@@ -387,6 +393,7 @@ export const readyCheckTranslations = {
     'classic.off': 'Modo clássico desativado.',
     'classic.banner':
       'Você pode equipar itens, mas não os verá no lobby nem nas partidas de CS 1.6. Digite /classic off no jogo para exibi-los.',
+    'classic.openSettings': 'Alterar nas Configurações',
     'classic.saving': 'Salvando modo clássico…',
     'classic.error': 'Não foi possível salvar. Confira a conexão e tente novamente.',
     'classic.tip': 'Digite {{command}} no chat para ativar ou desativar as skins.',
@@ -447,6 +454,7 @@ export const readyCheckTranslations = {
     'classic.off': 'クラシックモードはオフです。',
     'classic.banner':
       '装備したアイテムはロビーとCS 1.6の試合中に自分には表示されません。表示するにはゲーム内で /classic off と入力してください。',
+    'classic.openSettings': '設定で変更',
     'classic.saving': '保存中…',
     'classic.error': '保存できませんでした。接続を確認して再試行してください。',
     'classic.tip': 'チャットで {{command}} と入力するとスキンの表示を切り替えられます。',
@@ -507,6 +515,7 @@ export const readyCheckTranslations = {
     'classic.off': 'El modo clásico está desactivado.',
     'classic.banner':
       'Puedes equipar artículos, pero no los verás en la sala ni en las partidas de CS 1.6. Escribe /classic off en el juego para mostrarlos.',
+    'classic.openSettings': 'Cambiar en Configuración',
     'classic.saving': 'Guardando el modo clásico…',
     'classic.error': 'No se pudo guardar el modo clásico. Revisa tu conexión e inténtalo de nuevo.',
     'classic.tip': 'Escribe {{command}} en el chat para activar o desactivar las skins.',
