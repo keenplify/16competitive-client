@@ -6,6 +6,7 @@ export const desktopAppUrl = 'https://papamo.dev/16competitive'
 
 export const communityLinks = [
   { label: 'Discord', href: 'https://discord.gg/uZwKyf2EHp' },
+  { label: 'Steam', href: 'https://s.team/chat/On6y2sJ9' },
   { label: 'Mastodon', href: 'https://mastodon.social/@16competitive' },
   { label: 'Ko-fi', href: 'https://ko-fi.com/16competitive' },
   { label: 'Facebook', href: 'https://www.facebook.com/1.6competitive' },
