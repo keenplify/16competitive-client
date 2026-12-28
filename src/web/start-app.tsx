@@ -1,3 +1,4 @@
+import { publicLiveMatch } from './public-live-route'
 import { partnerWorkerPath } from './partner-runtime'
 import './partner-login-capture'
 import { WebApp } from './WebApp'
@@ -20,7 +21,7 @@ const mobileOrTablet =
   /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent) ||
   (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1100)
 
-if (mobileOrTablet) {
+if (mobileOrTablet && !publicLiveMatch(location.pathname)) {
   document.documentElement.classList.add('web-mobile-gate')
 } else {
   if (resumeCustomGame) {

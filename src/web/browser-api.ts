@@ -1558,7 +1558,7 @@ const api: Window['api'] = {
   matchmaking: { ...browserMatchmakingApi, nativeHelperSettings: webHelperSettings },
 
   liveWatch: {
-    games: async () => parseLiveGames(await authenticatedGet<unknown>('/live-watch')),
+    games: async () => parseLiveGames(await requestJson<unknown>('/live-watch')),
     recent: async (before) => {
       const list = await recentPage(before)
       void savedGames.seen(savedFor(), list.games).catch(notKept)
@@ -1593,6 +1593,7 @@ const api: Window['api'] = {
       return bytes
     },
     async sendShot(game, picture) {
+      if (!getWebSessionToken()) return
       if (picture.byteLength === 0 || picture.byteLength > MAX_LIVE_SHOT_BYTES) return
       await liveCardRequest(game, 'shot', {
         method: 'POST',

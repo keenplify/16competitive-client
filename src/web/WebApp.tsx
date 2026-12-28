@@ -1,3 +1,5 @@
+import { publicLiveMatch } from './public-live-route'
+import { PublicLiveWatch } from './PublicLiveWatch'
 import { useEffect, useRef, type JSX } from 'react'
 import { useAuthStore } from '../renderer/src/features/auth/auth.store'
 import { partnerReturnUrl } from './partner-return'
@@ -12,6 +14,11 @@ import { PartnerLoginController } from './PartnerLoginController'
 import { usePartnerReturnStore } from './partner-return.store'
 
 export function WebApp(): JSX.Element {
+  const matchId = publicLiveMatch(location.pathname)
+  return matchId ? <PublicLiveWatch matchId={matchId} /> : <SessionWebApp />
+}
+
+function SessionWebApp(): JSX.Element {
   const phase = usePartnerLoginStore((state) => state.phase)
   const redirecting = usePartnerReturnStore((state) => state.redirecting)
   const session = useAuthStore((state) => state.session)

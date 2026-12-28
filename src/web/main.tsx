@@ -1,3 +1,4 @@
+import { publicLiveMatch } from './public-live-route'
 import './partner-login-capture'
 import '../renderer/src/features/i18n/detect-initial-language'
 
@@ -41,7 +42,9 @@ function showDuplicate(): void {
   )
 }
 
-if (navigator.locks) {
+if (publicLiveMatch(location.pathname)) {
+  void import('./start-app')
+} else if (navigator.locks) {
   void navigator.locks.request('16competitive-web-app', { ifAvailable: true }, async (lock) => {
     if (!lock) {
       showDuplicate()
