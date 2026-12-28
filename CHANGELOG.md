@@ -6532,3 +6532,17 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Match Reports
 
 - Web Helper reports how the game closed during a match.
+
+## v2026.1228.2 — 2026-12-28
+
+### Custom Rooms
+
+- Leave and Start now appear above Report an Issue.
+
+### CS 1.3
+
+- Administrator permission is requested before starting the game.
+
+### Downloads
+
+- Finished download notices now hide after four seconds.
