@@ -20,10 +20,19 @@ export function PublicLiveWatch({ matchId }: { matchId: string }): JSX.Element {
     let timer = 0
     const check = async (): Promise<void> => {
       try {
-        const body = await requestJson<{ game: unknown; delaySeconds: number; ready: boolean }>(`/live-watch/${matchId}`)
+        const body = await requestJson<{ game: unknown; delaySeconds: number; ready: boolean }>(
+          `/live-watch/${matchId}`
+        )
         if (disposed) return
         const game = parseLiveGame(body.game)
-        if (!game || typeof body.ready !== 'boolean' || !Number.isSafeInteger(body.delaySeconds) || body.delaySeconds < 0 || body.delaySeconds > 3600) throw new Error('LIVE_WATCH_UNAVAILABLE')
+        if (
+          !game ||
+          typeof body.ready !== 'boolean' ||
+          !Number.isSafeInteger(body.delaySeconds) ||
+          body.delaySeconds < 0 ||
+          body.delaySeconds > 3600
+        )
+          throw new Error('LIVE_WATCH_UNAVAILABLE')
         if (!body.ready) {
           setLoad('waiting')
           timer = window.setTimeout(() => void check(), 15_000)
@@ -42,15 +51,35 @@ export function PublicLiveWatch({ matchId }: { matchId: string }): JSX.Element {
       useReplayViewerStore.getState().close()
     }
   }, [matchId])
-  return <>
-    <I18nRuntime />
-    <main className="grid min-h-screen place-content-center gap-4 bg-neutral-950 p-6 text-center text-neutral-100">
-      <h1 className="text-2xl font-bold">{t('live.title')}</h1>
-      <p className="min-h-6" role="status">{t(load === 'failed' ? 'live.unavailable' : load === 'waiting' ? 'live.waiting' : load === 'open' ? 'live.watching' : 'live.connecting')}</p>
-      <p className="text-sm text-neutral-400">{t('live.delay', { minutes: 5 })}</p>
-      <a className="text-amber-300 underline underline-offset-4" href="/pwa/">1.6 Competitive</a>
-    </main>
-    <ReplayViewer />
-    <ToastContainer position="top-left" theme="dark" autoClose={3500} transition={Slide} className="launcher-toast-container" />
-  </>
+  return (
+    <>
+      <I18nRuntime />
+      <main className="grid min-h-screen place-content-center gap-4 bg-neutral-950 p-6 text-center text-neutral-100">
+        <h1 className="text-2xl font-bold">{t('live.title')}</h1>
+        <p className="min-h-6" role="status">
+          {t(
+            load === 'failed'
+              ? 'live.unavailable'
+              : load === 'waiting'
+                ? 'live.waiting'
+                : load === 'open'
+                  ? 'live.watching'
+                  : 'live.connecting'
+          )}
+        </p>
+        <p className="text-sm text-neutral-400">{t('live.delay', { minutes: 5 })}</p>
+        <a className="text-amber-300 underline underline-offset-4" href="/pwa/">
+          1.6 Competitive
+        </a>
+      </main>
+      <ReplayViewer />
+      <ToastContainer
+        position="top-left"
+        theme="dark"
+        autoClose={3500}
+        transition={Slide}
+        className="launcher-toast-container"
+      />
+    </>
+  )
 }
