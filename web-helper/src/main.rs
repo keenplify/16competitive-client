@@ -1099,6 +1099,7 @@ fn launch_native_match_attempt(connection: &Connection, api: &str, token: &str,
         let final_mode = if source_mod == mod_dir { mode } else { won_native::prepare_launch(&root, &mod_dir)? };
         // Both stock and enhanced launches passed the WON client and OpenGL checks.
         won_native::prepare_compatibility(&root)?;
+        won_native::require_launch_rights(game_process)?;
         mode == won_native::LaunchMode::Enhanced && final_mode == won_native::LaunchMode::Enhanced
     } else { false };
     let voice_ownership = session_mode::VoiceOwnership::start(&user_config_dir()?, &connection.match_id).map_err(|e| desktop_session::preparation_error(&e, "VOICE_OWNERSHIP_FAILED"))?;

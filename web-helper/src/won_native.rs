@@ -77,6 +77,58 @@ pub(crate) fn prepare_compatibility(root: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Windows XP compatibility makes Windows demand administrator rights for `hl.exe`. A partner
+/// starter cannot ask for them: its own launch of the engine fails and it closes, which looks
+/// like a slow start. Ask Windows about the engine itself first, so the launch goes straight to
+/// the permission prompt. The process is created suspended and ended, so no game code runs.
+pub(crate) fn require_launch_rights(engine: &Path) -> Result<(), String> {
+    const CREATE_SUSPENDED: u32 = 0x4;
+    const ERROR_ELEVATION_REQUIRED: i32 = 740;
+    if crate::desktop_session::process_elevated() != Some(false) { return Ok(()); }
+    match Command::new(engine).current_dir(engine.parent().unwrap_or(engine))
+        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
+        .creation_flags(CREATE_SUSPENDED).spawn() {
+        Ok(mut probe) => {
+            // It must be gone before the launch checks that no game is running.
+            probe.kill().and_then(|()| probe.wait())
+                .map_err(|_| "GAME_STARTUP_FAILED".to_string())?;
+            Ok(())
+        }
+        Err(error) if error.raw_os_error() == Some(ERROR_ELEVATION_REQUIRED) =>
+            Err(crate::desktop_session::game_spawn_failure(error)),
+        // Anything else is reported by the real launch, which knows more about it.
+        Err(_) => Ok(()),
+    }
+}
+
+#[test]
+fn an_engine_that_needs_administrator_rights_is_found_before_the_launch() {
+    use windows_sys::Win32::System::Registry::*;
+    let root = std::env::temp_dir().join(format!("16c-won-rights-{}", uuid::Uuid::new_v4()));
+    fs::create_dir(&root).unwrap();
+    let engine = root.join("hl.exe");
+    // Compatibility modes apply to 32-bit programs, like the game.
+    let windows = PathBuf::from(std::env::var_os("SystemRoot").unwrap());
+    fs::copy(windows.join(r"SysWOW64\where.exe"), &engine).unwrap();
+    let plain = require_launch_rights(&engine);
+    let name = engine.to_str().unwrap().to_owned();
+    let configured = configure_layers(HKEY_CURRENT_USER, LAYERS, &name);
+    let limited = require_launch_rights(&engine);
+    let frame = crate::desktop_session::failure_snapshot("GAME_SPAWN_FAILED");
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<_>>();
+    unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, wide(LAYERS).as_ptr(), wide(&name).as_ptr()); }
+    fs::remove_dir_all(&root).unwrap();
+    assert_eq!(plain, Ok(()));
+    assert_eq!(configured, Ok(true));
+    if crate::desktop_session::process_elevated() == Some(false) {
+        assert_eq!(limited, Err("GAME_SPAWN_FAILED".into()));
+        assert_eq!(frame["osError"], 740);
+        assert!(crate::admin_restart::web_retry_allowed(&frame));
+    } else {
+        assert_eq!(limited, Ok(()));
+    }
+}
+
 #[test]
 fn won_compatibility_is_scoped_and_idempotent() {
     use windows_sys::Win32::System::Registry::*;
