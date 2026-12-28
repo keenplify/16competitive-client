@@ -68,6 +68,7 @@ export async function webPlayMatchMode(link: WebHelperLink, token: string): Prom
       'cs13_1v1',
       '5v5',
       '3v3',
+      '2v2',
       'unrated',
       'legacy',
       'legacy_3v3',

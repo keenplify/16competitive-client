@@ -395,6 +395,7 @@ async function run(input: unknown): Promise<void> {
     ![
       '5v5',
       '3v3',
+      '2v2',
       'unrated',
       'legacy',
       'legacy_3v3',

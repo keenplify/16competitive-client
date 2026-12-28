@@ -41,6 +41,8 @@ export const MATCHMAKING_CHANNELS = {
 } as const
 
 export const MATCHMAKING_MODES = [
+  /** Custom games only; the backend never offers it as a queue. */
+  '2v2',
   '3v3',
   '5v5',
   'unrated',
@@ -58,6 +60,7 @@ export const isMatchmakingMode = (value: unknown): value is MatchmakingMode =>
   typeof value === 'string' && (MATCHMAKING_MODES as readonly string[]).includes(value)
 
 export const MATCHMAKING_MODE_LABELS: Record<MatchmakingMode, string> = {
+  '2v2': '2v2',
   '3v3': '3v3',
   '5v5': 'Competitive',
   unrated: 'Unrated',
@@ -135,6 +138,7 @@ export const getMatchmakingModeLabel = (mode: string): string =>
 
 export const allowsManualMatchConnection = (mode: unknown, customRoom = false): boolean =>
   (customRoom && (mode === 'cs13_3v3' || mode === 'cs13_1v1')) ||
+  mode === '2v2' ||
   mode === '3v3' ||
   mode === 'unrated' ||
   mode === 'legacy' ||

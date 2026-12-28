@@ -17,6 +17,7 @@ export const CUSTOM_GAME_CHANNELS = {
 } as const
 
 export const SERVER_CUSTOM_GAME_MODES = [
+  '2v2',
   '3v3',
   '5v5',
   'unrated',
@@ -34,6 +35,7 @@ export const isServerCustomGameMode = (value: unknown): value is ServerCustomGam
 
 export const HISTORICAL_CUSTOM_GAME_MODES = [
   'unrated',
+  '2v2',
   'legacy',
   'legacy_3v3',
   'cs13_3v3',
@@ -48,6 +50,7 @@ export const CUSTOM_GAME_MODES = HISTORICAL_CUSTOM_GAME_MODES.filter(
 
 export const CUSTOM_GAME_MODE_LABELS: Record<CustomGameMode, string> = {
   unrated: 'Unranked',
+  '2v2': '2v2',
   legacy: 'Legacy',
   legacy_3v3: 'Legacy 3v3',
   cs13_3v3: 'CS13',
@@ -55,6 +58,15 @@ export const CUSTOM_GAME_MODE_LABELS: Record<CustomGameMode, string> = {
   ffa: 'FFA',
   arena: 'Arena'
 }
+
+/** Seats a host can open on one side; 2v2 maps have two spawn points a side. */
+export const maxTeamCapacity = (mode: CustomGameMode): number => (mode === '2v2' ? 2 : 8)
+
+/**
+ * Modes the backend lists only for launchers that ask, because older launchers drop
+ * their whole room list when a room has a mode they do not know.
+ */
+export const CUSTOM_GAMES_LIST_PATH = '/custom-games?modes=2v2'
 
 export const isCustomGameMode = (value: unknown): value is CustomGameMode =>
   CUSTOM_GAME_MODES.some((mode) => mode === value)
@@ -236,11 +248,12 @@ export interface CustomGamesApi {
  * no overtime); 15 is the plain room, which plays MR12 (first to 13,
  * with overtime) since 2026-12-21 and MR15 before, and 30 is race to 30 (switch when either team reaches 15 wins, first team
  * to 30 wins, no overtime). MR12 (12) was retired; a backend that has not been
- * updated yet may still report it, so received rooms accept it.
+ * updated yet may still report it, so received rooms accept it. 2v2 always plays MR8
+ * (first to 9, with overtime), whatever this says.
  */
 export type CustomHalfRounds = 5 | 12 | 15 | 30
 export type SelectableHalfRounds = 5 | 15 | 30
-export type CustomRoundFormat = 'mr12' | 'race30' | 'race5'
+export type CustomRoundFormat = 'mr8' | 'mr12' | 'race30' | 'race5'
 
 export const isCustomHalfRounds = (value: unknown): value is CustomHalfRounds =>
   value === 5 || value === 12 || value === 15 || value === 30
@@ -249,7 +262,7 @@ export const isSelectableHalfRounds = (value: unknown): value is SelectableHalfR
   value === 5 || value === 15 || value === 30
 
 export const isCustomRoundFormat = (value: unknown): value is CustomRoundFormat =>
-  value === 'mr12' || value === 'race30' || value === 'race5'
+  value === 'mr8' || value === 'mr12' || value === 'race30' || value === 'race5'
 
 /** The format value a room plays, reading roundFormat when the backend sends it. */
 export const roomHalfRoundsOf = (

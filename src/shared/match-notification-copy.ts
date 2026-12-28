@@ -75,6 +75,7 @@ export function matchNotificationCopy(language: string, appName = '1.6 Competiti
 const queueModeLabels = {
   en: {
     '5v5': 'Competitive 5v5',
+    '2v2': '2v2',
     '3v3': '3v3',
     unrated: 'Unrated 5v5',
     legacy: 'Legacy 5v5',
@@ -87,6 +88,7 @@ const queueModeLabels = {
   },
   ru: {
     '5v5': 'Рейтинговый 5v5',
+    '2v2': '2v2',
     '3v3': '3v3',
     unrated: 'Без рейтинга 5v5',
     legacy: 'Классический 5v5',
@@ -99,6 +101,7 @@ const queueModeLabels = {
   },
   tl: {
     '5v5': 'Competitive 5v5',
+    '2v2': '2v2',
     '3v3': '3v3',
     unrated: 'Unrated 5v5',
     legacy: 'Legacy 5v5',
@@ -111,6 +114,7 @@ const queueModeLabels = {
   },
   th: {
     '5v5': 'จัดอันดับ 5v5',
+    '2v2': '2v2',
     '3v3': '3v3',
     unrated: 'ไม่จัดอันดับ 5v5',
     legacy: 'คลาสสิก 5v5',
@@ -123,6 +127,7 @@ const queueModeLabels = {
   },
   id: {
     '5v5': 'Kompetitif 5v5',
+    '2v2': '2v2',
     '3v3': '3v3',
     unrated: 'Tanpa peringkat 5v5',
     legacy: 'Klasik 5v5',
@@ -135,6 +140,7 @@ const queueModeLabels = {
   },
   hi: {
     '5v5': 'प्रतिस्पर्धी 5v5',
+    '2v2': '2v2',
     '3v3': '3v3',
     unrated: 'बिना रैंक 5v5',
     legacy: 'क्लासिक 5v5',
@@ -147,6 +153,7 @@ const queueModeLabels = {
   },
   pt: {
     '5v5': 'Competitivo 5v5',
+    '2v2': '2v2',
     '3v3': '3v3',
     unrated: 'Sem classificação 5v5',
     legacy: 'Clássico 5v5',
@@ -159,6 +166,7 @@ const queueModeLabels = {
   },
   ja: {
     '5v5': 'ランク戦 5v5',
+    '2v2': '2v2',
     '3v3': '3v3',
     unrated: '非ランク戦 5v5',
     legacy: 'クラシック 5v5',
@@ -171,6 +179,7 @@ const queueModeLabels = {
   },
   es: {
     '5v5': '5v5 competitivo',
+    '2v2': '2v2',
     '3v3': '3v3',
     unrated: '5v5 sin clasificación',
     legacy: 'Legacy 5v5',

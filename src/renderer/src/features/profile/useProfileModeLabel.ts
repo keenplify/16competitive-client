@@ -21,6 +21,8 @@ export function useProfileModeLabel(): (id: string) => string {
         return 'CS 1.3 1v1'
       case 'cs13_3v3':
         return 'CS13'
+      case '2v2':
+        return '2v2'
       case 'ffa':
         return 'FFA'
       case 'arena':

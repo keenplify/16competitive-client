@@ -142,7 +142,7 @@ impl Connection {
 
     pub fn validate(&self, expected_match_id: &str) -> Result<(), &'static str> {
         if self.identity_match_id.as_ref().is_some_and(|id| uuid::Uuid::parse_str(id).is_err()) || self.match_id != expected_match_id || self.port == 0 ||
-            !matches!(self.mode.as_str(), "cs13_3v3" | "cs13_1v1" | "5v5" | "3v3" | "unrated" | "legacy" | "legacy_3v3" | "ffa" | "arena") ||
+            !matches!(self.mode.as_str(), "cs13_3v3" | "cs13_1v1" | "5v5" | "3v3" | "2v2" | "unrated" | "legacy" | "legacy_3v3" | "ffa" | "arena") ||
             self.host.is_empty() || self.host.len() > 253 ||
             !self.host.bytes().all(|ch| ch.is_ascii_alphanumeric() || ch == b'.' || ch == b'-') ||
             self.password.len() > 128 ||

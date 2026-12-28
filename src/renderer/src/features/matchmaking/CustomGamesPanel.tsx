@@ -20,6 +20,7 @@ import { toast } from 'react-toastify'
 import {
   BOT_DIFFICULTIES,
   isBotDifficulty,
+  maxTeamCapacity,
   roomHalfRoundsOf,
   type CustomGameMember,
   type CustomGameRoom
@@ -422,7 +423,7 @@ export function CustomGamesPanel({
                     currentPlayerId={currentPlayerId}
                     members={members}
                     capacity={capacity}
-                    maximum={ffa ? 16 : 8}
+                    maximum={ffa ? 16 : maxTeamCapacity(room.mode)}
                     busy={busy}
                     canDecrease={ffa ? canBlockFfa : capacity > Math.max(1, members.length)}
                     onReset={
@@ -432,8 +433,11 @@ export function CustomGamesPanel({
                               for (const side of team === 0 ? ([1, 2] as const) : [team]) {
                                 if (useCustomGamesStore.getState().currentRoom?.id !== room.id)
                                   return
-                                if ((side === 1 ? room.teamOneCapacity : room.teamTwoCapacity) < 8)
-                                  await setTeamCapacity(side, 8)
+                                const seats = maxTeamCapacity(room.mode)
+                                if (
+                                  (side === 1 ? room.teamOneCapacity : room.teamTwoCapacity) < seats
+                                )
+                                  await setTeamCapacity(side, seats)
                                 if (useCustomGamesStore.getState().error) return
                               }
                             })

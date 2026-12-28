@@ -37,6 +37,7 @@ export function customModeName(
     const race = `${label} · ${translate('modeExplainer.raceTag', { target: half })}`
     return half === 5 && raceToFiveIsNoBet ? `${race} (${translate('customRoom.betNoBet')})` : race
   }
+  if (choice === '2v2') return `${label} · MR8`
   // A plain room plays MR12 like the queue; 15 is only the format's stored value.
   return half ? `${label} · MR12` : label
 }

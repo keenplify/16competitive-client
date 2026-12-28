@@ -17,6 +17,7 @@ import type {
 import {
   isBotDifficulty,
   isCustomGameChatMessage,
+  CUSTOM_GAMES_LIST_PATH,
   isCustomGameMode,
   isCustomHalfRounds,
   isCustomRoundFormat,
@@ -378,7 +379,7 @@ export const listCustomGames = async (
     typeof selectedNodeId === 'string' ? selectedNodeId : null,
     async (node) => {
       const apiUrl = new URL(node.publicApiUrl).origin
-      return roomsFrom(await requestAtApiUrl(apiUrl, '/custom-games'))
+      return roomsFrom(await requestAtApiUrl(apiUrl, CUSTOM_GAMES_LIST_PATH))
     }
   )
 }

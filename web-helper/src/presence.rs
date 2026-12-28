@@ -34,7 +34,8 @@ impl Activity {
             && self.mode.as_ref().is_none_or(|v| {
                 matches!(
                     v.as_str(),
-                    "3v3"
+                    "2v2"
+                        | "3v3"
                         | "5v5"
                         | "unrated"
                         | "legacy"
@@ -78,6 +79,7 @@ impl Activity {
             "ffa" => "FFA",
             "arena" => "Arena",
             "casual" => "Casual",
+            "2v2" => "2v2",
             "3v3" => "3v3",
             _ => "Legacy",
         };
