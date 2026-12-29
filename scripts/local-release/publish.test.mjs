@@ -1,10 +1,29 @@
+/* eslint-disable @typescript-eslint/explicit-function-return-type */
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { generateKeyPairSync } from 'node:crypto'
 import { chmod, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { tmpdir, userInfo } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { localSigningCredentials } from './publish.mjs'
+import { fileSymlinksAllowed } from '../test-symlinks.mjs'
+
+const windows = process.platform === 'win32'
+const icacls = (...args) => execFileSync('icacls.exe', args, { stdio: 'ignore' })
+// S-1-1-0 is Everyone, under its name in any Windows language.
+const expose = (path) => (windows ? icacls(path, '/grant', '*S-1-1-0:(R)') : chmod(path, 0o644))
+const protect = (path) =>
+  windows
+    ? icacls(
+        path,
+        '/inheritance:r',
+        '/grant:r',
+        `${userInfo().username}:(F)`,
+        '/remove',
+        '*S-1-1-0'
+      )
+    : chmod(path, 0o600)
 
 test('local signing rejects an unpinned key, exposed credential files and symlinks', async () => {
   const root = await mkdtemp(join(tmpdir(), 'local-signing-'))
@@ -25,18 +44,23 @@ test('local signing rejects an unpinned key, exposed credential files and symlin
       }),
       { mode: 0o600 }
     )
+    await protect(keyPath)
+    await protect(configPath)
     await localSigningCredentials(keys.publicKey, configPath)
     const other = generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' })
     await assert.rejects(localSigningCredentials(other, configPath), /does not match/)
-    await chmod(keyPath, 0o644)
+    await expose(keyPath)
     await assert.rejects(localSigningCredentials(keys.publicKey, configPath), /owner-only/)
-    await chmod(keyPath, 0o600)
-    await chmod(configPath, 0o644)
+    await protect(keyPath)
+    await expose(configPath)
     await assert.rejects(localSigningCredentials(keys.publicKey, configPath), /insecure/)
-    await chmod(configPath, 0o600)
-    const link = join(root, 'linked.json')
-    await symlink(configPath, link)
-    await assert.rejects(localSigningCredentials(keys.publicKey, link), /insecure/)
+    await protect(configPath)
+    await localSigningCredentials(keys.publicKey, configPath)
+    if (fileSymlinksAllowed) {
+      const link = join(root, 'linked.json')
+      await symlink(configPath, link)
+      await assert.rejects(localSigningCredentials(keys.publicKey, link), /insecure/)
+    }
     await writeFile(configPath, '{"publisherToken":"SECRET_MARKER" broken')
     await assert.rejects(
       localSigningCredentials(keys.publicKey, configPath),

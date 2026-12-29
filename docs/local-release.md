@@ -15,15 +15,46 @@ binaries for Windows x64, Linux x64, and Linux ARM64 are rebuilt when their sour
 or embedded native assets change; unchanged binaries can be reused from the previous
 release. ARM64 game launch still depends on a compatible local GoldSrc environment.
 
-The local command checks Docker, GitHub CLI authentication, the Windows build VM,
-and production endpoints before creating tags. Linux x64/ARM64 builds run on the
-Fedora PC in Debian Bookworm containers; Windows builds run in the dedicated
-`16competitive-build-win11` KVM VM. Source is transferred as an archive of the
+The command runs on Linux x64 and on Windows x64. It checks Docker, GitHub CLI
+authentication, the Windows build tools and production endpoints before creating
+tags. Linux x64/ARM64 builds always run in Debian Bookworm containers. Windows
+builds run in the dedicated `16competitive-build-win11` KVM VM on a Linux host, and
+directly on the PC on a Windows host. Source is transferred as an archive of the
 exact committed revision, without `.env` files or GitHub credentials. The normal
 launcher checks and native tests still run. Partial or modified artifact caches
 are rebuilt rather than published.
 
-Build state is under `~/.local/share/16competitive-build/`. The VM has six CPU
+Build state is under `~/.local/share/16competitive-build/`.
+
+## Windows host
+
+Install these once:
+
+- Docker Desktop with the WSL 2 engine, running Linux containers.
+- Visual Studio 2022 Build Tools with the C++ workload and CMake. A newer Visual
+  Studio beside it is ignored; the build pins 2022.
+- Rust with the `x86_64-pc-windows-msvc` and `i686-pc-windows-msvc` targets.
+- Node.js 22 or newer, PowerShell 7, Git and Git LFS.
+- The GitHub CLI, signed in to an account that can publish releases.
+
+Run the command from PowerShell, so that SSH uses the Windows key agent. To check
+the build tools alone:
+
+```powershell
+pwsh -NoProfile -File scripts/local-release/windows-build.ps1 -CheckOnly
+```
+
+Windows builds work in `C:\16c-build`. The folder is short on purpose: some
+NextClient dependencies exceed the 260-character path limit elsewhere. Containers
+use Docker volumes instead of the Windows file system, so Linux permissions and line
+endings survive. The signing credentials live in the same place as on Linux,
+`%USERPROFILE%\.config\16competitive-release\credentials.json`. Instead of a file
+mode, the command checks that only your account, SYSTEM and Administrators can read
+the credentials and the key.
+
+## Linux host: the Windows VM
+
+The VM needs PowerShell 7 (`pwsh`) for helper builds. It has six CPU
 threads, 8 GB RAM, a 120 GB virtual disk, UEFI and TPM 2.0. It uses the official
 Windows 11 Enterprise LTSC evaluation, which expires after its evaluation period.
 It does not use the existing Windows VM or physical game disks. Open its console:
@@ -79,11 +110,11 @@ Changing build settings invalidates a cached desktop artifact set.
 ## Local signing and publication
 
 `release:local` builds, signs, registers backend approval, and publishes through
-the GitHub CLI on the Fedora host. It does not dispatch GitHub Actions. Hosted
+the GitHub CLI on the host. It does not dispatch GitHub Actions. Hosted
 `npm run release` continues to use protected CI.
 
 Local credentials are stored outside Git in
-`~/.config/16competitive-release/credentials.json`, with mode `0600` and a `0700`
+`~/.config/16competitive-release/credentials.json`, on Linux with mode `0600` and a `0700`
 parent directory. It contains `privateKeyPath`, `registryUrl` (HTTPS origin), and
 `publisherToken`. The referenced Ed25519 key must also be a regular owner-only
 file (`0600`) and must match `helper-release.json`'s pinned public key. Never put
@@ -106,7 +137,8 @@ Local signing material stays outside the original artifact cache. Failed helper
 publication retains the cache and draft for retry; published assets are never
 overwritten. No Actions billing allowance is needed for local releases.
 
-Rebuild the local Linux tool images after Dockerfile changes:
+The Linux tool images are built when they are missing. Rebuild them yourself after
+Dockerfile changes:
 
 ```sh
 docker build -t 16c-release-helper-x64 -f scripts/local-release/Dockerfile.helper-x64 scripts/local-release

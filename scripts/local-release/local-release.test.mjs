@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { expectedAssets, createArtifactManifest, verifyArtifactManifest } from './artifacts.mjs'
 import { releaseEnvironment } from './environment.mjs'
+import { fileSymlinksAllowed } from '../test-symlinks.mjs'
 
 test('artifact approval rejects changed binaries, wrong revisions, traversal names and symlinks', async () => {
   const root = await mkdtemp(join(tmpdir(), '16c-local-artifacts-'))
@@ -23,9 +24,11 @@ test('artifact approval rejects changed binaries, wrong revisions, traversal nam
     await writeFile(join(root, 'local-build.json'), JSON.stringify(manifest))
     await assert.rejects(verifyArtifactManifest(root, 'helper', '0.1.1', commit))
     await createArtifactManifest(root, 'helper', '0.1.1', commit)
-    await rm(join(root, names[0]))
-    await symlink(join(root, names[1]), join(root, names[0]))
-    await assert.rejects(verifyArtifactManifest(root, 'helper', '0.1.1', commit))
+    if (fileSymlinksAllowed) {
+      await rm(join(root, names[0]))
+      await symlink(join(root, names[1]), join(root, names[0]))
+      await assert.rejects(verifyArtifactManifest(root, 'helper', '0.1.1', commit))
+    }
   } finally {
     await rm(root, { recursive: true, force: true })
   }

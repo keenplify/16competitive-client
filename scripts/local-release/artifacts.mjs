@@ -11,7 +11,11 @@ export const helperAssets = [
   'game-inspector-linux-arm64',
   'papamo-cosmetic-module-win-x86.dll',
   'papamo-cosmetic-module-linux-x86.so',
-  'papamo-nextclient-client-mini-win-x86.dll'
+  'papamo-nextclient-client-mini-win-x86.dll',
+  'papamo-nextclient-fork-client-mini-win-x86.dll',
+  // The Windows half of the Xash SDK, signed into the Windows manifest.
+  'client_amd64.dll',
+  'papamo_cosmetic_module.dll'
 ]
 export function expectedAssets(kind, version) {
   if (kind === 'helper') return helperAssets

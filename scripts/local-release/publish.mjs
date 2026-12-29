@@ -1,25 +1,20 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { execFileSync } from 'node:child_process'
 import { createPrivateKey, createPublicKey, verify } from 'node:crypto'
-import { copyFile, lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { verifyArtifactManifest } from './artifacts.mjs'
+import { readPrivateFile } from './private-file.mjs'
 import { signWebHelperUpdates } from '../sign-web-helper-update.mjs'
 import { signRendererUpdate } from '../sign-renderer-update.mjs'
 
 export const credentialsPath = join(homedir(), '.config/16competitive-release/credentials.json')
-async function privateFile(path) {
-  const meta = await lstat(path)
-  if (!meta.isFile() || meta.isSymbolicLink() || meta.uid !== process.getuid() || meta.mode & 0o077)
-    throw new Error(`Release credential must be an owner-only regular file: ${path}`)
-  return readFile(path, 'utf8')
-}
 
 export async function localSigningCredentials(publicKeyPem, path = credentialsPath) {
   let settings
   try {
-    settings = JSON.parse(await privateFile(path))
+    settings = JSON.parse(await readPrivateFile(path))
   } catch {
     throw new Error(`Missing, invalid or insecure local signing credentials at ${path}`)
   }
@@ -35,7 +30,7 @@ export async function localSigningCredentials(publicKeyPem, path = credentialsPa
     throw new Error('Local helper registry must be an HTTPS origin')
   if (typeof settings.publisherToken !== 'string' || settings.publisherToken.length < 32)
     throw new Error('Local helper publisher credential is missing')
-  const privateKeyPem = await privateFile(settings.privateKeyPath)
+  const privateKeyPem = await readPrivateFile(settings.privateKeyPath)
   const privateKey = createPrivateKey(privateKeyPem)
   if (
     privateKey.asymmetricKeyType !== 'ed25519' ||
@@ -69,7 +64,12 @@ export async function publishLocalHelper(repo, tag, artifacts, root, publicKeyPe
   await copyFile(join(artifacts, 'local-build.json'), join(signed, 'local-build.json'))
   await verifyArtifactManifest(signed, 'helper', tag.slice(1), taggedCommit)
   run(process.execPath, [join(root, 'scripts/sign-release.mjs'), signed], {
-    env: { ...process.env, RELEASE_TAG: tag, HELPER_SIGNING_PRIVATE_KEY: credentials.privateKeyPem }
+    env: {
+      ...process.env,
+      RELEASE_TAG: tag,
+      REQUIRE_XASH_SDK: '1',
+      HELPER_SIGNING_PRIVATE_KEY: credentials.privateKeyPem
+    }
   })
   const manifests = []
   for (const name of [
