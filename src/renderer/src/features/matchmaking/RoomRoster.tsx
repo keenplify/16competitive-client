@@ -131,7 +131,7 @@ export function RoomRoster({
               <CustomGamePlayerRank
                 playerId={member.id}
                 isBot={member.isBot}
-                className="size-7 shrink-0"
+                className="size-[min(1.75rem,calc(var(--room-seat-height)-4px))] shrink-0"
               />
               <span className="room-seat-name truncate font-semibold">
                 {member.isBot && !member.username.startsWith('BOT ')
