@@ -6575,3 +6575,22 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Classic Mode
 
 - Added a Settings shortcut to the Classic Mode banner.
+
+## v2026.1229.2 — 2026-12-29
+
+### Rooms & Lobbies
+
+- Custom rooms now fit the window without scrolling player lists.
+- Lobby previews now follow Classic Mode settings.
+
+### Classic Mode
+
+- Replays now follow Classic Mode settings.
+- Launch settings save automatically.
+- Classic Mode is now easier to find on its own settings card.
+
+### Interface Polish
+
+- Buttons, dropdowns, and text fields now have clearer accent-colored spotlight and focus states.
+- Ghost buttons stay square, including where joined buttons meet.
+- Spotlight borders are now available across all themes.
