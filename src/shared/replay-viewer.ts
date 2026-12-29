@@ -214,3 +214,33 @@ export function demoNetProtocol(bytes: Uint8Array): number | null {
   if (String.fromCharCode(...bytes.subarray(0, 8)) !== 'HLDEMO\0\0') return null
   return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(12, true)
 }
+
+const CLASSIC_WEAPONS: ReadonlySet<string> = new Set(
+  (
+    'glock18 usp p228 deagle fiveseven elite m3 xm1014 tmp mac10 mp5navy ump45 p90 famas galil ' +
+    'ak47 m4a1 sg552 aug scout awp g3sg1 sg550 m249 knife hegrenade flashbang smokegrenade'
+  ).split(' ')
+)
+const CLASSIC_CHARACTERS: Readonly<Record<string, string>> = {
+  player_ct: 'urban',
+  player_t: 'terror'
+}
+
+/**
+ * The stock file Classic Mode shows instead of a skin's model, or null when the
+ * path is not a skin. Follows the game plugin (`classic_map` in
+ * competitive_classic.inc). A recording does not say which stock class was under a
+ * custom character, so each team gets its default one.
+ */
+export function classicReplayFile(path: string): string | null {
+  const match = /^models\/16competitive\/([a-z0-9_]+)\/[^/]+\/([pvw])(t?)\.mdl$/i.exec(
+    path.replace(/\\/g, '/')
+  )
+  if (!match) return null
+  const [, folder, kind, texture] = match
+  const key = folder.toLowerCase()
+  const character = CLASSIC_CHARACTERS[key]
+  if (character) return `models/player/${character}/${character}${texture}.mdl`
+  if (!CLASSIC_WEAPONS.has(key)) return null
+  return `models/${kind.toLowerCase()}_${key === 'mp5navy' ? 'mp5' : key}${texture}.mdl`
+}

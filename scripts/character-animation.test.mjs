@@ -271,3 +271,11 @@ test('the lobby donor is the first bundled model whose rig matches', async () =>
   assert.ok(lobbyAnimationSource(ctPlayer, rigs[donor], 'knife'))
   assert.notEqual(donor, 'lobby/terror_lobby.mdl')
 })
+
+test('Classic Mode keeps a chosen stock character and replaces custom ones', async () => {
+  const { classicModelPath } = await import('../src/renderer/src/features/party/party-models.ts')
+  const slot = 'player/gign/gign.mdl'
+  assert.equal(classicModelPath('player/leet/leet.mdl', slot), 'player/leet/leet.mdl')
+  assert.equal(classicModelPath('models/16competitive/player_ct/a1/p.mdl', slot), slot)
+  assert.equal(classicModelPath(null, slot), slot)
+})

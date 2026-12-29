@@ -18,6 +18,10 @@ const LOBBY_PRESENTATION_MODELS = Object.fromEntries(
   })
 ) as Readonly<Record<string, string>>
 
+/** Classic Mode keeps a chosen stock character and replaces only custom ones. */
+export const classicModelPath = (selected: string | null, fallback: string): string =>
+  selected && selected.toLowerCase() in LOBBY_PRESENTATION_MODELS ? selected : fallback
+
 /** Uses a bundled, lobby-animated variant while preserving the selected CS character model. */
 export const presentationModelPath = (modelPath: string): string =>
   LOBBY_PRESENTATION_MODELS[modelPath.toLowerCase()] ?? modelPath

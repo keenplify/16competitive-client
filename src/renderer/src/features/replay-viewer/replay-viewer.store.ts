@@ -1,6 +1,8 @@
 import type { LiveGame } from '../../../../shared/live-watch'
 import { create } from 'zustand'
+import { useClassicMode } from '../settings/classic-mode.store'
 import {
+  classicReplayFile,
   demoNetProtocol,
   replayGameOfProtocol,
   type ReplayGame
@@ -76,7 +78,9 @@ const stopLive = (): void => {
 /** The community the player is in, as the app names itself there. */
 const partnerName = (): string | null => {
   const branding = usePartnerBrandingStore.getState().branding
-  return (branding?.communityName ?? branding?.appName ?? hostedCommunityBrand()?.name)?.trim() || null
+  return (
+    (branding?.communityName ?? branding?.appName ?? hostedCommunityBrand()?.name)?.trim() || null
+  )
 }
 
 async function pullLive(feed: LiveFeed): Promise<'grew' | 'idle' | 'ended' | 'restart'> {
@@ -353,6 +357,12 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
     : replayGameOfProtocol(demoNetProtocol(new Uint8Array(demo, 0, Math.min(544, demo.byteLength))))
   const viewModels = await skinViewModels()
   if (run !== loadRun) return false
+  // Classic Mode is a CS 1.6 setting; it draws every skin with the original model.
+  const classic = game === 'cs16' && useClassicMode.getState().enabled
+  const gameFile = chainGameFiles(
+    (path) => api.localGameFile(path, game),
+    (path) => api.serverGameFile(path, game)
+  )
   const created = await HighlightReel.create({
     ...(loaded.live ? { live: loaded.live } : { demo }),
     player: playerRef ?? undefined,
@@ -361,10 +371,10 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
     watermark: partnerName() ?? undefined,
     // The player's own game folder first, then the service for what it lacks.
     // A CS 1.3 recording is drawn with CS 1.3 files, a CS 1.6 one with CS 1.6 files.
-    files: chainGameFiles(
-      (path) => api.localGameFile(path, game),
-      (path) => api.serverGameFile(path, game)
-    ),
+    files: async (path) => {
+      const stock = classic ? classicReplayFile(path) : null
+      return (stock && (await gameFile(stock))) || gameFile(path)
+    },
     // Which first-person model belongs to each skin a player holds.
     viewModels,
     width: WIDTH,

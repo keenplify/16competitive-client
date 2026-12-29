@@ -28,7 +28,7 @@ import { useDailyQuestStore } from '../daily-quests/daily-quests.store'
 import { IdleActionHint } from '../guidance/IdleActionHint'
 import { PartyInvitationModal } from '../party/PartyInvitationModal'
 import { PartyChat } from '../party/PartyChat'
-import { modelForSlot, presentationModelPath } from '../party/party-models'
+import { classicModelPath, modelForSlot, presentationModelPath } from '../party/party-models'
 import { PartyModelScene, type PartySceneStatus } from '../party/PartyModelScene'
 import { LobbySocialSidebar } from '../party/LobbySocialSidebar'
 import { usePartyStore } from '../party/party.store'
@@ -135,7 +135,9 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 })
   }, [showFallback])
-  const communityOnly = usePartnerBrandingStore(state => state.branding?.communityBrandOnly === true) || Boolean(document.querySelector('meta[name="16c-brand-only"]'))
+  const communityOnly =
+    usePartnerBrandingStore((state) => state.branding?.communityBrandOnly === true) ||
+    Boolean(document.querySelector('meta[name="16c-brand-only"]'))
   const railEnabled = useNewsVisibilityStore((state) => state.visibility?.railEnabled)
   const lobbyPlayerModel = useLobbyLoadoutStore((state) => state.playerModel)
   const lobbyWeaponKey = useLobbyLoadoutStore((state) => state.weaponKey)
@@ -163,7 +165,9 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
       )}
       {/* Never shorter than the window below the menu, so the list under it starts off screen. */}
       <div className="relative flex min-h-[calc(100vh-4rem)] flex-1 shrink-0 sm:min-h-[calc(100vh-5rem)]">
-        {!communityOnly && railEnabled && <LobbyNewsPanel className="absolute top-0 left-0 z-10 h-full" />}
+        {!communityOnly && railEnabled && (
+          <LobbyNewsPanel className="absolute top-0 left-0 z-10 h-full" />
+        )}
         <LobbyModelErrorBoundary onFailure={failScene}>
           <PartyModelScene
             paused={!showFallback}
@@ -176,12 +180,23 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
                 : (member.lobbyPlayerModel ?? fallbackModelPath)
               return {
                 member,
-                modelPath: presentationModelPath(classic ? fallbackModelPath : selectedModelPath),
+                modelPath: presentationModelPath(
+                  classic
+                    ? classicModelPath(selectedModelPath, fallbackModelPath)
+                    : selectedModelPath
+                ),
                 fallbackModelPath,
-                weaponPath: classic ? defaultWeaponModelPath(isCurrentPlayer ? lobbyWeaponKey : member.lobbyWeaponKey) : isCurrentPlayer
-                  ? (lobbyWeaponModelPath ?? defaultWeaponModelPath(lobbyWeaponKey))
-                  : (member.lobbyWeaponModelPath ?? defaultWeaponModelPath(member.lobbyWeaponKey)),
-                weaponSkinId: classic ? null : isCurrentPlayer ? lobbyWeaponSkinId : member.lobbyWeaponSkinId,
+                weaponPath: classic
+                  ? defaultWeaponModelPath(isCurrentPlayer ? lobbyWeaponKey : member.lobbyWeaponKey)
+                  : isCurrentPlayer
+                    ? (lobbyWeaponModelPath ?? defaultWeaponModelPath(lobbyWeaponKey))
+                    : (member.lobbyWeaponModelPath ??
+                      defaultWeaponModelPath(member.lobbyWeaponKey)),
+                weaponSkinId: classic
+                  ? null
+                  : isCurrentPlayer
+                    ? lobbyWeaponSkinId
+                    : member.lobbyWeaponSkinId,
                 weaponKey: isCurrentPlayer ? lobbyWeaponKey : member.lobbyWeaponKey,
                 isLeader: party?.leaderId === member.id,
                 isCurrentPlayer
@@ -215,7 +230,9 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
 })
 
 export function LobbyPage(): JSX.Element {
-  const communityOnly = usePartnerBrandingStore(state => state.branding?.communityBrandOnly === true) || Boolean(document.querySelector('meta[name="16c-brand-only"]'))
+  const communityOnly =
+    usePartnerBrandingStore((state) => state.branding?.communityBrandOnly === true) ||
+    Boolean(document.querySelector('meta[name="16c-brand-only"]'))
   const popupEnabled = useNewsVisibilityStore((state) => state.visibility?.popupEnabled)
   const refreshNewsVisibility = useNewsVisibilityStore((state) => state.refresh)
   useEffect(() => {
@@ -236,14 +253,17 @@ export function LobbyPage(): JSX.Element {
   const startDailyQuests = useDailyQuestStore((state) => state.start)
   const stopDailyQuests = useDailyQuestStore((state) => state.stop)
   const page = useNavigationStore((state) => state.page)
-  const scopedName = usePartnerBrandingStore(state => state.branding?.communityBrandOnly ? state.branding.communityName : null)
+  const scopedName = usePartnerBrandingStore((state) =>
+    state.branding?.communityBrandOnly ? state.branding.communityName : null
+  )
   const communityName = useCommunitiesStore((state) => state.currentCommunity?.name)
   const canBypassLeaveRestriction = useCommunitiesStore((state) => state.canBypassLeaveRestriction)
   const leaveRestricted = usePartnerBrandingStore(
     (state) => state.branding?.allowOtherCommunities === false
   )
   const communityTitle =
-    scopedName ?? (leaveRestricted && !canBypassLeaveRestriction && communityName
+    scopedName ??
+    (leaveRestricted && !canBypassLeaveRestriction && communityName
       ? communityName
       : t('directory.title'))
   const playView = useCustomGamesStore((state) => state.playView)
@@ -652,7 +672,8 @@ export function LobbyPage(): JSX.Element {
         !completedMatch &&
         queueStatus === 'idle' &&
         (page === 'lobby' || page === 'play') &&
-        !communityOnly && popupEnabled && <NewsAnnouncement />}
+        !communityOnly &&
+        popupEnabled && <NewsAnnouncement />}
     </main>
   )
 }

@@ -182,3 +182,26 @@ test('service game files are found in a demo at any bit alignment', async () => 
   )
   assert.equal(customFileHashPrefix('sprites/16competitive/tag/v1/names/harlo.spr'), null)
 })
+
+test('Classic Mode swaps skin files for the stock model and leaves other files alone', async () => {
+  const { classicReplayFile } = await import('../src/shared/replay-viewer.ts')
+  assert.equal(
+    classicReplayFile('models/16competitive/ak47/0e4d67c369bf2fd6/p.mdl'),
+    'models/p_ak47.mdl'
+  )
+  assert.equal(classicReplayFile('models/16competitive/mp5navy/184_v3/v.mdl'), 'models/v_mp5.mdl')
+  assert.equal(classicReplayFile('models/16competitive/knife/a1/w.mdl'), 'models/w_knife.mdl')
+  assert.equal(
+    classicReplayFile('models/16competitive/player_ct/a1/p.mdl'),
+    'models/player/urban/urban.mdl'
+  )
+  for (const path of [
+    'models/p_ak47.mdl',
+    'models/player/leet/leet.mdl',
+    'models/16competitive/system/a1/v.mdl',
+    'models/16competitive/ffa_hat/a1/p.mdl',
+    'models/16competitive/ping/ping.mdl',
+    'maps/de_dust2.bsp'
+  ])
+    assert.equal(classicReplayFile(path), null, path)
+})
