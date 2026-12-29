@@ -992,7 +992,7 @@ export function PartyChat(): JSX.Element {
               <div className="flex">
                 <input
                   ref={inputRef}
-                  className="h-9 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm outline-none placeholder:text-neutral-500"
+                  className="h-9 min-w-0 flex-1 rounded-none border border-transparent bg-transparent px-2 text-sm outline-none placeholder:text-neutral-500"
                   value={draft}
                   maxLength={300}
                   placeholder={placeholder}

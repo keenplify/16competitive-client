@@ -3,10 +3,14 @@
  * https://motion-primitives.com/docs/spotlight. One delegated listener serves the whole
  * app, so raw buttons, portals and dialogs get it without wrappers. The ring itself is a
  * pseudo-element styled in assets/button-spotlight.css and never affects layout.
+ * Text fields cannot hold a pseudo-element, so their light is painted into their own
+ * border and turns into the focus border colour when they are focused.
  * The VGUI theme keeps its own bevelled buttons and never shows the spotlight.
  */
 const CONTROLS =
   'button, a[href], summary, [data-ui-button], [role="button"], [role="tab"], [role="menuitem"], [role="option"]'
+const FIELDS =
+  'input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea'
 /** Window chrome that is a button only for accessibility, not a visible push button. */
 const EXCLUDED = '.vgui-window-handle'
 const FADE_MS = 200
@@ -106,7 +110,40 @@ function show(element: HTMLElement): boolean {
   return true
 }
 
+function hasBorder(element: HTMLElement): boolean {
+  const style = getComputedStyle(element)
+  return [
+    style.borderTopWidth,
+    style.borderRightWidth,
+    style.borderBottomWidth,
+    style.borderLeftWidth
+  ].every((width) => parseFloat(width) > 0)
+}
+
+/** The box that draws the field's border: the field itself or the wrapper around it. */
+function fieldBox(target: Element): HTMLElement | null {
+  const field = target.closest<HTMLElement>(FIELDS)
+  if (!field || field.matches(':disabled')) return null
+  const box = [field, field.parentElement].find((element) => element && hasBorder(element))
+  // A focused field already shows its own border colour.
+  return box && !box.matches(':focus-within') ? box : null
+}
+
+/** The CSS keeps border-color out of its transitions, so this is always the final colour. */
+function readOwnBorderColor(element: HTMLElement): void {
+  element.style.setProperty('--spotlight-rest', getComputedStyle(element).borderTopColor)
+}
+
+function showField(element: HTMLElement): void {
+  window.clearTimeout(pendingRemoval.get(element))
+  pendingRemoval.delete(element)
+  readOwnBorderColor(element)
+  element.dataset.spotlightField = ''
+  element.dataset.spotlightState = 'on'
+}
+
 function hide(element: HTMLElement): void {
+  if ('spotlightField' in element.dataset) readOwnBorderColor(element)
   element.dataset.spotlightState = 'off'
   pendingRemoval.set(
     element,
@@ -116,9 +153,11 @@ function hide(element: HTMLElement): void {
       delete element.dataset.spotlightState
       delete element.dataset.spotlightStatic
       delete element.dataset.spotlightGhost
+      delete element.dataset.spotlightField
       for (const name of [
         '--spotlight-inset',
         '--spotlight-radius',
+        '--spotlight-rest',
         '--spotlight-x',
         '--spotlight-y'
       ])
@@ -143,18 +182,21 @@ export function installButtonSpotlight(): void {
     const vgui = document.documentElement.dataset.launcherTheme === 'vgui2'
     const control =
       !vgui && target instanceof Element ? target.closest<HTMLElement>(CONTROLS) : null
-    const usable =
+    const button =
       control instanceof HTMLElement &&
       !control.matches(`${EXCLUDED}, :disabled, [aria-disabled="true"]`)
         ? control
         : null
+    const field = !vgui && !control && target instanceof Element ? fieldBox(target) : null
+    const usable = button ?? field
     if (active !== usable) clear()
     if (!usable) return
     const { left, top } = usable.getBoundingClientRect()
     const x = `${clientX - left}px`
     const y = `${clientY - top}px`
     if (!active) {
-      if (!show(usable)) return
+      if (field) showField(field)
+      else if (!show(usable)) return
       active = usable
     }
     usable.style.setProperty('--spotlight-x', x)
@@ -170,6 +212,10 @@ export function installButtonSpotlight(): void {
     },
     { passive: true, capture: true }
   )
+  // The light becomes the field's focus border instead of following the pointer.
+  document.addEventListener('focusin', () => {
+    if (active && 'spotlightField' in active.dataset && active.matches(':focus-within')) clear()
+  })
   const leave = (): void => {
     latest = null
     clear()

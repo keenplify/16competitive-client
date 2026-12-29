@@ -840,7 +840,7 @@ This project preference takes precedence over generic design-skill radius guidan
 
 One exception (owner decision, December 29, 2026): ghost buttons get slightly rounded
 edges while the hover spotlight border (`src/renderer/src/button-spotlight.ts`) is on
-them. The spotlight applies to every theme except VGUI.
+them. The spotlight covers buttons and text fields in every theme except VGUI.
 
 ### VGUI dialog close controls
 

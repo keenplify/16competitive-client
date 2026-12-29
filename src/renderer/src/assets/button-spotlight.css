@@ -70,7 +70,80 @@
   }
 }
 
+/* Every text field focuses in the accent colour, the same one its hover light uses. */
+:root:not([data-launcher-theme='vgui2'])
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+    select,
+    textarea
+  ):focus {
+  --tw-ring-color: color-mix(in srgb, var(--color-amber-400, #ffb900) 15%, transparent);
+  border-color: var(--color-amber-400, #ffb900);
+}
+
+/* Text fields: the light is drawn in the field's own border. border-color is left out of
+ * the transitions so the script can read the final focus colour at once. */
+@property --spotlight-core {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+@property --spotlight-mid {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+@property --spotlight-edge {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+@property --spotlight-far {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+[data-spotlight-field] {
+  --spotlight-core: var(--spotlight-rest);
+  --spotlight-mid: var(--spotlight-rest);
+  --spotlight-edge: var(--spotlight-rest);
+  --spotlight-far: var(--spotlight-rest);
+  border-image: radial-gradient(
+      circle 72px at var(--spotlight-x) var(--spotlight-y),
+      var(--spotlight-core),
+      var(--spotlight-mid) 35%,
+      var(--spotlight-edge) 60%,
+      var(--spotlight-far)
+    )
+    1;
+  transition:
+    --spotlight-core 200ms ease-out,
+    --spotlight-mid 200ms ease-out,
+    --spotlight-edge 200ms ease-out,
+    --spotlight-far 200ms ease-out,
+    --spotlight-x 120ms ease-out,
+    --spotlight-y 120ms ease-out,
+    background-color 150ms,
+    box-shadow 150ms;
+}
+
+[data-spotlight-field][data-spotlight-state='on'] {
+  --spotlight-core: var(--color-amber-100, #fef3c6);
+  --spotlight-mid: var(--color-amber-300, #ffd230);
+  --spotlight-edge: var(--color-amber-400, #ffb900);
+}
+
+@starting-style {
+  [data-spotlight-field][data-spotlight-state='on'] {
+    --spotlight-core: var(--spotlight-rest);
+    --spotlight-mid: var(--spotlight-rest);
+    --spotlight-edge: var(--spotlight-rest);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-spotlight-field],
   [data-spotlight='before']::before,
   [data-spotlight='after']::after {
     transition: none;
