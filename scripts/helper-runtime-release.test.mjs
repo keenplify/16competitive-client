@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { generateKeyPairSync, verify } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { execFileSync } from 'node:child_process'
-import { packageHelperRuntime } from './package-helper-runtime.mjs'
+import { packageHelperRuntime, systemTar } from './package-helper-runtime.mjs'
 import { signHelperRuntimes, helperRuntimeAssets } from './sign-helper-runtime.mjs'
 import { signWebHelperUpdates } from './sign-web-helper-update.mjs'
 const asar = createRequire(import.meta.url)('@electron/asar')
@@ -82,12 +82,7 @@ test('runtime releases bind the exact archive and file inventory to the pinned s
       assert.ok(manifest.files['resources/scoreboard/index.html'])
       const extracted = join(root, `extracted-${platform}-${arch}`)
       await mkdir(extracted)
-      execFileSync(process.platform === 'win32' ? 'tar.exe' : 'tar', [
-        '-xzf',
-        join(root, manifest.fileName),
-        '-C',
-        extracted
-      ])
+      execFileSync(systemTar, ['-xzf', join(root, manifest.fileName), '-C', extracted])
       const contents = asar
         .listPackage(join(extracted, 'resources', 'app.asar'))
         .map((name) => name.replace(/\\/g, '/'))

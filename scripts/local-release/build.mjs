@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createArtifactManifest, expectedAssets, verifyArtifactManifest } from './artifacts.mjs'
 import { releaseEnvironment } from './environment.mjs'
-import { linuxWorkspace } from './linux-workspace.mjs'
+import { cacheVolume, linuxWorkspace } from './linux-workspace.mjs'
 import { localSigningCredentials } from './publish.mjs'
 import { windowsBuilder } from './windows-builder.mjs'
 import { createWorkFolder, removeWorkFolders } from './work-folder.mjs'
@@ -16,8 +16,8 @@ const clientRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const recipes = join(clientRoot, 'scripts/local-release')
 const state = join(homedir(), '.local/share/16competitive-build')
 const images = ['helper-x64', 'helper-arm64', 'desktop']
-// A Linux build host keeps its caches. A Windows host is somebody's own PC.
-const keepsNothing = process.platform === 'win32'
+// A Linux build host keeps its job folders. A Windows host is somebody's own PC.
+const cleansUp = process.platform === 'win32'
 
 const run = (cmd, args, options = {}) => {
   try {
@@ -70,11 +70,12 @@ function prepareImages() {
 }
 
 /**
- * Leaves nothing of a release on a Windows PC. After a failure, a finished build
- * that is not published yet stays for the retry.
+ * Deletes what a release used once from a Windows PC. The Docker images and the
+ * download cache stay, because every release uses them again. After a failure, a
+ * finished build that is not published yet stays for the retry.
  */
 export async function cleanUpLocalRelease({ published = false } = {}) {
-  if (!keepsNothing) return
+  if (!cleansUp) return
   await removeWorkFolders()
   if (published) await rm(state, { recursive: true, force: true, maxRetries: 5 })
   const list = (...args) => capture('docker', args).split(/\s+/).filter(Boolean)
@@ -83,12 +84,13 @@ export async function cleanUpLocalRelease({ published = false } = {}) {
   }
   try {
     remove(list('ps', '-aq', '--filter', 'name=^16c-release-'), 'rm', '--force')
-    remove(list('volume', 'ls', '-q', '--filter', 'name=^16c-release-'), 'volume', 'rm', '--force')
-    const built = list('images', '-q', '--filter', 'reference=16c-release-*')
-    if (!built.length) return
-    remove([...new Set(built)], 'image', 'rm', '--force')
-    // The layers stay in the build cache until that is cleared as well.
-    run('docker', ['builder', 'prune', '--all', '--force'], { stdio: 'ignore' })
+    const volumes = list('volume', 'ls', '-q', '--filter', 'name=^16c-release-')
+    remove(
+      volumes.filter((name) => name !== cacheVolume),
+      'volume',
+      'rm',
+      '--force'
+    )
   } catch (error) {
     console.error(`Docker still holds files of this release: ${error.message}`)
   }
@@ -102,7 +104,7 @@ export async function preflightLocalRelease() {
     throw new Error('Local release requires a Linux or Windows x64 build host')
   capture('gh', ['auth', 'status', '--hostname', 'github.com'])
   await windows.preflight()
-  if (keepsNothing) await removeWorkFolders()
+  if (cleansUp) await removeWorkFolders()
   prepareImages()
 }
 
@@ -110,7 +112,7 @@ export async function buildLocalRelease(...build) {
   const [kind, , , commit] = build
   if (!['helper', 'desktop'].includes(kind) || !/^[0-9a-f]{40}$/.test(commit))
     throw new Error('Invalid local build')
-  if (!keepsNothing) return buildRelease(...build)
+  if (!cleansUp) return buildRelease(...build)
   const work = await createWorkFolder()
   try {
     return await buildRelease(...build, work)

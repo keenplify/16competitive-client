@@ -6,6 +6,10 @@ import { tmpdir } from 'node:os'
 import { createRequire } from 'node:module'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+
+// The tar in Git for Windows can come first in PATH and reads "C:" as a remote host.
+export const systemTar =
+  process.platform === 'win32' ? join(process.env.SystemRoot, 'System32/tar.exe') : 'tar'
 const asar = createRequire(import.meta.url)('@electron/asar')
 
 async function stageRuntime(root, work) {
@@ -86,11 +90,9 @@ export async function packageHelperRuntime(root, output, platform, arch = 'x64')
     await walk(payload)
     if (!files[executable]) throw new Error('Runtime executable missing')
     const fileName = `helper-runtime-${platform}-${arch}.tar.gz`
-    execFileSync(
-      process.platform === 'win32' ? 'tar.exe' : 'tar',
-      ['-czf', resolve(output, fileName), '-C', payload, '.'],
-      { stdio: 'inherit' }
-    )
+    execFileSync(systemTar, ['-czf', resolve(output, fileName), '-C', payload, '.'], {
+      stdio: 'inherit'
+    })
     const bytes = await readFile(join(output, fileName))
     if (
       bytes.length > 512 * 1024 * 1024 ||

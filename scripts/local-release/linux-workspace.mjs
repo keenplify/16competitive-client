@@ -3,6 +3,9 @@ import { closeSync, openSync } from 'node:fs'
 import { copyFile, mkdir, readdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
+/** Downloads of Cargo, npm and Electron on a Windows host, kept between releases. */
+export const cacheVolume = '16c-release-cache'
+
 const environment = [
   'HOME=/tmp',
   'CARGO_HOME=/cache/cargo',
@@ -71,7 +74,7 @@ async function volumeWorkspace({ run, capture, name, archive, approved }) {
   const volumes = {
     source: `16c-release-${name}-source`,
     approved: `16c-release-${name}-approved`,
-    cache: '16c-release-cache'
+    cache: cacheVolume
   }
   const box = `16c-release-${name}`
   const user = '1000:1000'

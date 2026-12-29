@@ -34,7 +34,7 @@ try {
   const branch = git('branch', '--show-current')
   if (!branch) fail('Refusing to release from a detached HEAD.')
   if (local) {
-    // Without this, Ctrl+C would leave the build folder and Docker images behind.
+    // Without this, Ctrl+C would leave the build folder and Docker volumes behind.
     process.on('SIGINT', async () => {
       console.error('Stopping. Removing the temporary build files...')
       await cleanUpLocalRelease()

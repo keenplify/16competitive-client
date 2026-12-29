@@ -47,12 +47,14 @@ pwsh -NoProfile -File scripts/local-release/windows-build.ps1 -CheckOnly
 The release cleans up after itself. Each build writes to one folder in your temp
 folder, named `16r-` and six characters, and deletes it when the build ends, fails
 or is stopped with Ctrl+C. A folder left by a crash or power cut goes at the next
-release. The Docker images, volumes and build cache are removed too, so the next
-release builds the images again. A finished build stays in
+release. Docker keeps the three tool images and the download cache for the next
+release, about 7 GB; the volumes with the source are deleted. To build the images
+again after a `Dockerfile` change, run `docker image rm` for each `16c-release-`
+image. A finished build stays in
 `%USERPROFILE%\.local\share\16competitive-build` only until it is published. The
-release needs 25 GB free while it runs. Docker's own disk file keeps its size; to
-shrink it, use Troubleshoot > Clean / Purge data in Docker Desktop, which deletes
-everything in Docker. Containers use Docker volumes instead of the Windows file system, so Linux permissions and line
+release needs 25 GB free while it runs. Troubleshoot > Clean / Purge data in Docker
+Desktop gives Docker's space back; it deletes everything in Docker, and the next
+release builds the images again. Containers use Docker volumes instead of the Windows file system, so Linux permissions and line
 endings survive. The signing credentials live in the same place as on Linux,
 `%USERPROFILE%\.config\16competitive-release\credentials.json`. Instead of a file
 mode, the command checks that only your account, SYSTEM and Administrators can read
