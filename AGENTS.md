@@ -838,9 +838,8 @@ UI polish unless the user explicitly requests them. Keep naturally circular
 elements, such as avatars or status dots, when their shape serves a clear purpose.
 This project preference takes precedence over generic design-skill radius guidance.
 
-One exception (owner decision, December 29, 2026): ghost buttons get slightly rounded
-edges while the hover spotlight border (`src/renderer/src/button-spotlight.ts`) is on
-them. The spotlight covers buttons and text fields in every theme except VGUI.
+The hover spotlight border (`src/renderer/src/button-spotlight.ts`) covers buttons and
+text fields in every theme except VGUI, and it is square too.
 
 ### VGUI dialog close controls
 

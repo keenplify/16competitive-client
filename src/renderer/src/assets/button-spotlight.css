@@ -15,12 +15,6 @@
   position: relative;
 }
 
-/* Ghost buttons are the one rounded exception (owner request). Rounding the control
- * itself keeps its hover fill inside the ring. */
-[data-spotlight-ghost] {
-  border-radius: var(--spotlight-radius, 6px);
-}
-
 [data-spotlight='before']::before,
 [data-spotlight='after']::after {
   --spotlight-x: inherit;
