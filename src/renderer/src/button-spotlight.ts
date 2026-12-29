@@ -16,6 +16,19 @@ const SELECT_CONTROL = '.select-control'
 /** Window chrome that is a button only for accessibility, not a visible push button. */
 const EXCLUDED = '.vgui-window-handle'
 const FADE_MS = 200
+/**
+ * Offsets probed around the pointer to find neighbours the light reaches. Hit testing a
+ * few points skips covered, clipped and inert controls, and its cost does not grow with
+ * the page. The light itself ends 72px out.
+ */
+const REACH = [18, 38, 58].flatMap((radius) =>
+  Array.from({ length: 12 }, (_, step) => {
+    const angle = (step * Math.PI) / 6
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius] as const
+  })
+)
+
+type Strength = 'on' | 'near'
 
 const pendingRemoval = new WeakMap<HTMLElement, number>()
 
@@ -49,12 +62,12 @@ function hasRoom(element: HTMLElement, style: CSSStyleDeclaration): boolean {
   return iconOnly && element.offsetWidth >= 28 && element.offsetHeight >= 28
 }
 
-function show(element: HTMLElement): boolean {
+function show(element: HTMLElement, strength: Strength): boolean {
   const removal = pendingRemoval.get(element)
   if (removal !== undefined) {
     window.clearTimeout(removal)
     pendingRemoval.delete(element)
-    element.dataset.spotlightState = 'on'
+    element.dataset.spotlightState = strength
     return true
   }
   const style = getComputedStyle(element)
@@ -85,7 +98,7 @@ function show(element: HTMLElement): boolean {
   if (ghost) element.dataset.spotlightGhost = ''
   element.style.setProperty('--spotlight-inset', inset)
   element.dataset.spotlight = before ? 'after' : 'before'
-  element.dataset.spotlightState = 'on'
+  element.dataset.spotlightState = strength
   return true
 }
 
@@ -113,12 +126,12 @@ function readOwnBorderColor(element: HTMLElement): void {
   element.style.setProperty('--spotlight-rest', getComputedStyle(element).borderTopColor)
 }
 
-function showField(element: HTMLElement): void {
+function showField(element: HTMLElement, strength: Strength): void {
   window.clearTimeout(pendingRemoval.get(element))
   pendingRemoval.delete(element)
   readOwnBorderColor(element)
   element.dataset.spotlightField = ''
-  element.dataset.spotlightState = 'on'
+  element.dataset.spotlightState = strength
 }
 
 function hide(element: HTMLElement): void {
@@ -144,42 +157,62 @@ function hide(element: HTMLElement): void {
   )
 }
 
+/** The button or field box at an element, if it can carry the light. */
+function controlAt(target: EventTarget | null): HTMLElement | null {
+  if (!(target instanceof Element)) return null
+  const button = target.closest<HTMLElement>(CONTROLS)
+  if (!button || button.matches(SELECT_CONTROL)) return fieldBox(target)
+  return button instanceof HTMLElement &&
+    !button.matches(`${EXCLUDED}, :disabled, [aria-disabled="true"]`)
+    ? button
+    : null
+}
+
 export function installButtonSpotlight(): void {
-  let active: HTMLElement | null = null
+  const lit = new Map<HTMLElement, Strength>()
   let frame = 0
   let latest: PointerEvent | null = null
 
+  const turnOff = (element: HTMLElement): void => {
+    lit.delete(element)
+    hide(element)
+  }
   const clear = (): void => {
-    if (active) hide(active)
-    active = null
+    for (const element of [...lit.keys()]) turnOff(element)
   }
   const update = (): void => {
     frame = 0
     if (!latest) return
-    const { target, clientX, clientY } = latest
-    const vgui = document.documentElement.dataset.launcherTheme === 'vgui2'
-    const control =
-      !vgui && target instanceof Element ? target.closest<HTMLElement>(CONTROLS) : null
-    const button =
-      control instanceof HTMLElement &&
-      !control.matches(SELECT_CONTROL) &&
-      !control.matches(`${EXCLUDED}, :disabled, [aria-disabled="true"]`)
-        ? control
-        : null
-    const field = !vgui && !button && target instanceof Element ? fieldBox(target) : null
-    const usable = button ?? field
-    if (active !== usable) clear()
-    if (!usable) return
-    const { left, top } = usable.getBoundingClientRect()
-    const x = `${clientX - left}px`
-    const y = `${clientY - top}px`
-    if (!active) {
-      if (field) showField(field)
-      else if (!show(usable)) return
-      active = usable
+    if (document.documentElement.dataset.launcherTheme === 'vgui2') {
+      clear()
+      return
     }
-    usable.style.setProperty('--spotlight-x', x)
-    usable.style.setProperty('--spotlight-y', y)
+    const { target, clientX, clientY } = latest
+    const reached = new Map<HTMLElement, Strength>()
+    for (const [x, y] of REACH) {
+      const neighbour = controlAt(document.elementFromPoint(clientX + x, clientY + y))
+      if (neighbour) reached.set(neighbour, 'near')
+    }
+    const hovered = controlAt(target)
+    if (hovered) reached.set(hovered, 'on')
+
+    for (const element of [...lit.keys()]) if (!reached.has(element)) turnOff(element)
+    // Read every position before writing any style.
+    const positions = [...reached].map(
+      ([element, strength]) => [element, strength, element.getBoundingClientRect()] as const
+    )
+    for (const [element, strength, { left, top }] of positions) {
+      if (!lit.has(element)) {
+        if (!element.matches(CONTROLS) || element.matches(SELECT_CONTROL))
+          showField(element, strength)
+        else if (!show(element, strength)) continue
+      } else if (lit.get(element) !== strength) {
+        element.dataset.spotlightState = strength
+      }
+      lit.set(element, strength)
+      element.style.setProperty('--spotlight-x', `${clientX - left}px`)
+      element.style.setProperty('--spotlight-y', `${clientY - top}px`)
+    }
   }
 
   document.addEventListener(
@@ -195,7 +228,9 @@ export function installButtonSpotlight(): void {
   // Wait a frame: custom dropdowns only render their focus colour after this event.
   document.addEventListener('focusin', () => {
     window.requestAnimationFrame(() => {
-      if (active && 'spotlightField' in active.dataset && active.matches(':focus-within')) clear()
+      for (const element of [...lit.keys()])
+        if ('spotlightField' in element.dataset && element.matches(':focus-within'))
+          turnOff(element)
     })
   })
   const leave = (): void => {
