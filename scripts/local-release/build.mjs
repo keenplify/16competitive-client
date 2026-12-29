@@ -9,12 +9,15 @@ import { releaseEnvironment } from './environment.mjs'
 import { linuxWorkspace } from './linux-workspace.mjs'
 import { localSigningCredentials } from './publish.mjs'
 import { windowsBuilder } from './windows-builder.mjs'
+import { createWorkFolder, removeWorkFolders } from './work-folder.mjs'
 import { webHelperAssets, webHelperReleaseChanges } from '../web-helper-release.mjs'
 
 const clientRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const recipes = join(clientRoot, 'scripts/local-release')
 const state = join(homedir(), '.local/share/16competitive-build')
 const images = ['helper-x64', 'helper-arm64', 'desktop']
+// A Linux build host keeps its caches. A Windows host is somebody's own PC.
+const keepsNothing = process.platform === 'win32'
 
 const run = (cmd, args, options = {}) => {
   try {
@@ -66,6 +69,31 @@ function prepareImages() {
   }
 }
 
+/**
+ * Leaves nothing of a release on a Windows PC. After a failure, a finished build
+ * that is not published yet stays for the retry.
+ */
+export async function cleanUpLocalRelease({ published = false } = {}) {
+  if (!keepsNothing) return
+  await removeWorkFolders()
+  if (published) await rm(state, { recursive: true, force: true, maxRetries: 5 })
+  const list = (...args) => capture('docker', args).split(/\s+/).filter(Boolean)
+  const remove = (found, ...args) => {
+    if (found.length) capture('docker', [...args, ...found])
+  }
+  try {
+    remove(list('ps', '-aq', '--filter', 'name=^16c-release-'), 'rm', '--force')
+    remove(list('volume', 'ls', '-q', '--filter', 'name=^16c-release-'), 'volume', 'rm', '--force')
+    const built = list('images', '-q', '--filter', 'reference=16c-release-*')
+    if (!built.length) return
+    remove([...new Set(built)], 'image', 'rm', '--force')
+    // The layers stay in the build cache until that is cleared as well.
+    run('docker', ['builder', 'prune', '--all', '--force'], { stdio: 'ignore' })
+  } catch (error) {
+    console.error(`Docker still holds files of this release: ${error.message}`)
+  }
+}
+
 export async function preflightLocalRelease() {
   await releaseEnvironment(clientRoot)
   const helper = JSON.parse(await readFile(join(clientRoot, 'helper-release.json'), 'utf8'))
@@ -73,17 +101,34 @@ export async function preflightLocalRelease() {
   if (!['linux', 'win32'].includes(process.platform) || process.arch !== 'x64')
     throw new Error('Local release requires a Linux or Windows x64 build host')
   capture('gh', ['auth', 'status', '--hostname', 'github.com'])
-  prepareImages()
   await windows.preflight()
+  if (keepsNothing) await removeWorkFolders()
+  prepareImages()
 }
 
-export async function buildLocalRelease(kind, root, version, commit) {
+export async function buildLocalRelease(...build) {
+  const [kind, , , commit] = build
   if (!['helper', 'desktop'].includes(kind) || !/^[0-9a-f]{40}$/.test(commit))
     throw new Error('Invalid local build')
-  const job = join(state, 'jobs', `${kind}-${commit}`)
-  const artifacts = join(job, 'artifacts')
+  if (!keepsNothing) return buildRelease(...build)
+  const work = await createWorkFolder()
+  try {
+    return await buildRelease(...build, work)
+  } catch (error) {
+    // Half a build is of no use to a retry.
+    await rm(join(state, 'jobs', `${kind}-${commit}`), { recursive: true, force: true })
+    throw error
+  } finally {
+    await removeWorkFolders()
+  }
+}
+
+async function buildRelease(kind, root, version, commit, work) {
+  const kept = join(state, 'jobs', `${kind}-${commit}`)
+  const job = work ?? kept
+  const artifacts = join(kept, 'artifacts')
   const buildEnv = kind === 'desktop' ? await releaseEnvironment(root) : {}
-  await mkdir(job, { recursive: true })
+  await mkdir(kept, { recursive: true })
   // Reuse only a complete, hash-verified build of the identical commit.
   try {
     const manifest = await verifyArtifactManifest(artifacts, kind, version, commit)
@@ -125,12 +170,7 @@ export async function buildLocalRelease(kind, root, version, commit) {
     }
     if (buildWebHelper) console.log('Building changed web helper for this desktop release.')
   }
-  const guest = `C:/16c-build/jobs/${kind}-${commit}`
-  windows.powershell(`New-Item -ItemType Directory -Force '${guest}' | Out-Null`)
-  await windows.send(guest, join(recipes, 'windows-prune.ps1'))
-  windows.powershell(
-    `& '${guest}/windows-prune.ps1' -CurrentJob '${kind}-${commit}'; if (!$?) { exit 1 }`
-  )
+  const guest = await windows.prepare(kind, commit, work)
   await windows.send(guest, archive, join(recipes, 'windows-build.ps1'))
   let approved
   if (kind === 'desktop') {
@@ -166,9 +206,7 @@ export async function buildLocalRelease(kind, root, version, commit) {
   } finally {
     await linux.close()
   }
-  windows.powershell(
-    `& '${guest}/windows-build.ps1' -Kind '${kind}' -Commit '${commit}' -BuildWebHelper $${buildWebHelper ? 'true' : 'false'}; if (!$?) { exit 1 }`
-  )
+  await windows.build(guest, kind, commit, buildWebHelper)
   await windows.collect(guest, artifacts)
   await createArtifactManifest(artifacts, kind, version, commit, buildEnv)
   await verifyArtifactManifest(artifacts, kind, version, commit)

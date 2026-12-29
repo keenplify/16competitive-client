@@ -1,7 +1,10 @@
-param([ValidateSet('helper','desktop')][string]$Kind, [ValidatePattern('^[0-9a-f]{40}$')][string]$Commit, [bool]$BuildWebHelper = $false, [switch]$CheckOnly)
+param([ValidateSet('helper','desktop')][string]$Kind, [ValidatePattern('^[0-9a-f]{40}$')][string]$Commit, [bool]$BuildWebHelper = $false, [string]$Folder = '', [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-$root = "C:\16c-build\jobs\$Kind-$Commit"
+# The build VM keeps its jobs and caches. On a person's PC the caller names one
+# work folder, which it deletes afterwards, and nothing is written outside it.
+$base = if ($Folder) { $Folder } else { 'C:\16c-build' }
+$root = if ($Folder) { $Folder } else { "C:\16c-build\jobs\$Kind-$Commit" }
 $env:Path = "C:\16c-build\tools\node;C:\Program Files\Git\cmd;$env:USERPROFILE\.cargo\bin;$env:Path"
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 if (!(Test-Path $vswhere)) { throw 'Visual Studio C++ Build Tools are missing' }
@@ -21,6 +24,10 @@ if ($CheckOnly) {
     return
 }
 if (!$Kind -or !$Commit) { throw 'Name the build kind and the commit' }
+$env:RUNNER_TEMP = Join-Path $base 't'
+New-Item -ItemType Directory -Force $env:RUNNER_TEMP | Out-Null
+# Tests and tools leave files in the temp folder, so it goes with the work folder.
+if ($Folder) { $env:TEMP = $env:TMP = $env:RUNNER_TEMP }
 $source = Join-Path $root 'source'
 New-Item -ItemType Directory -Force $source | Out-Null
 # Windows tar: the one in Git for Windows reads "C:" as a remote host.
@@ -46,16 +53,16 @@ if ($Kind -eq 'helper') {
     if (Test-Path 'C:\16c-build\won-validation\hw.dll') {
         & .\scripts\test-won-recovery.ps1 -Helper target\x86_64-pc-windows-msvc\release\game-inspector.exe -Module target\i686-pc-windows-msvc\release\papamo_cosmetic_module.dll -GameRoot 'C:\16c-build\won-validation'
     }
-    $env:VCPKG_DEFAULT_BINARY_CACHE = 'C:\16c-build\vcpkg-cache'
-    $env:VCPKG_DOWNLOADS = 'C:\16c-build\vcpkg-downloads'
+    $env:VCPKG_DEFAULT_BINARY_CACHE = Join-Path $base 'vcpkg-cache'
+    $env:VCPKG_DOWNLOADS = Join-Path $base 'vcpkg-downloads'
     New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
     New-Item -ItemType Directory -Force $env:VCPKG_DOWNLOADS | Out-Null
     # The NextClient dependencies nest deeply enough to pass Windows' 260-character
-    # path limit from the user's own temp folder.
-    $env:RUNNER_TEMP = 'C:\16c-build\t'
-    New-Item -ItemType Directory -Force $env:RUNNER_TEMP | Out-Null
-    & .\scripts\build-nextclient-client-mini.ps1 -OutputDirectory $dist
-    & .\scripts\build-nextclient-client-mini.ps1 -Variant fork -OutputDirectory $dist
+    # path limit, so their folders get the shortest names below the work folder.
+    $official = if ($Folder) { @{ WorkDirectory = Join-Path $base 'a' } } else { @{} }
+    $fork = if ($Folder) { @{ WorkDirectory = Join-Path $base 'b' } } else { @{} }
+    & .\scripts\build-nextclient-client-mini.ps1 -OutputDirectory $dist @official
+    & .\scripts\build-nextclient-client-mini.ps1 -Variant fork -OutputDirectory $dist @fork
     pwsh.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\xash-mac\build-windows.ps1 -OutputDirectory $dist; CheckExit
     Copy-Item target\x86_64-pc-windows-msvc\release\game-inspector.exe (Join-Path $dist 'game-inspector-win-x64.exe')
     Copy-Item target\i686-pc-windows-msvc\release\papamo_cosmetic_module.dll (Join-Path $dist 'papamo-cosmetic-module-win-x86.dll')

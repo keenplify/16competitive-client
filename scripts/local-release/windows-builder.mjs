@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-import { copyFile, cp, mkdir, readdir, rm } from 'node:fs/promises'
+import { copyFile, cp, readdir, statfs } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -36,8 +37,22 @@ function vmBuilder({ run, capture, state }) {
       encode(code)
     ])
   const scp = (...args) => run('scp', ['-P', '2222', ...trust, ...args])
+  const send = (guest, ...paths) => scp('-r', ...paths, `build@127.0.0.1:${guest}/`)
   return {
-    powershell,
+    async prepare(kind, commit) {
+      const guest = `C:/16c-build/jobs/${kind}-${commit}`
+      powershell(`New-Item -ItemType Directory -Force '${guest}' | Out-Null`)
+      send(guest, join(scripts, 'windows-prune.ps1'))
+      powershell(
+        `& '${guest}/windows-prune.ps1' -CurrentJob '${kind}-${commit}'; if (!$?) { exit 1 }`
+      )
+      return guest
+    },
+    async build(guest, kind, commit, buildWebHelper) {
+      powershell(
+        `& '${guest}/windows-build.ps1' -Kind '${kind}' -Commit '${commit}' -BuildWebHelper $${buildWebHelper}; if (!$?) { exit 1 }`
+      )
+    },
     async preflight() {
       const domain = ['-c', 'qemu:///session']
       const name = '16competitive-build-win11'
@@ -61,13 +76,16 @@ function vmBuilder({ run, capture, state }) {
       }
     },
     async send(guest, ...paths) {
-      scp('-r', ...paths, `build@127.0.0.1:${guest}/`)
+      send(guest, ...paths)
     },
     async collect(guest, directory) {
       scp(`build@127.0.0.1:${guest}/artifacts/*`, directory)
     }
   }
 }
+
+// Docker's images and volumes took 14 GB, and a build folder several more.
+const neededGigabytes = 25
 
 /** The Windows half on a Windows host: the same scripts, run on this PC. */
 function hostBuilder({ run, capture }) {
@@ -80,9 +98,22 @@ function hostBuilder({ run, capture }) {
       '-EncodedCommand',
       encode(code)
     ])
+  const quote = (path) => `'${path.replaceAll("'", "''")}'`
   return {
-    powershell,
+    // The work folder of this build; see work-folder.mjs for its removal.
+    prepare: async (_kind, _commit, work) => work,
+    async build(guest, kind, commit, buildWebHelper) {
+      powershell(
+        `& ${quote(join(guest, 'windows-build.ps1'))} -Kind '${kind}' -Commit '${commit}' -BuildWebHelper $${buildWebHelper} -Folder ${quote(guest)}; if (!$?) { exit 1 }`
+      )
+    },
     async preflight() {
+      const disk = await statfs(tmpdir())
+      const free = Math.floor((disk.bavail * disk.bsize) / 1024 ** 3)
+      if (free < neededGigabytes)
+        throw new Error(
+          `The release needs ${neededGigabytes} GB free for temporary files; ${tmpdir()} has ${free} GB`
+        )
       try {
         capture('pwsh.exe', ['-NoProfile', '-Command', '$PSVersionTable.PSVersion.Major'])
       } catch {
@@ -95,19 +126,17 @@ function hostBuilder({ run, capture }) {
         if (!targets.includes(target))
           throw new Error(`Rust target is missing. Run: rustup target add ${target}`)
       capture('git', ['lfs', 'version'])
-      powershell(`& '${join(scripts, 'windows-build.ps1').replaceAll("'", "''")}' -CheckOnly`)
+      powershell(`& ${quote(join(scripts, 'windows-build.ps1'))} -CheckOnly`)
     },
     async send(guest, ...paths) {
-      await mkdir(guest, { recursive: true })
-      for (const path of paths) await cp(path, join(guest, basename(path)), { recursive: true })
+      for (const path of paths)
+        if (path !== join(guest, basename(path)))
+          await cp(path, join(guest, basename(path)), { recursive: true })
     },
     async collect(guest, directory) {
       const artifacts = join(guest, 'artifacts')
       for (const name of await readdir(artifacts))
         await copyFile(join(artifacts, name), join(directory, name))
-      // Sources and their build output take several GB for every release.
-      await rm(join(guest, 'source'), { recursive: true, force: true, maxRetries: 5 })
-      await rm(join(guest, 'source.tar'), { force: true })
     }
   }
 }

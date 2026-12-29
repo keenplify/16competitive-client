@@ -44,9 +44,15 @@ the build tools alone:
 pwsh -NoProfile -File scripts/local-release/windows-build.ps1 -CheckOnly
 ```
 
-Windows builds work in `C:\16c-build`. The folder is short on purpose: some
-NextClient dependencies exceed the 260-character path limit elsewhere. Containers
-use Docker volumes instead of the Windows file system, so Linux permissions and line
+The release cleans up after itself. Each build writes to one folder in your temp
+folder, named `16r-` and six characters, and deletes it when the build ends, fails
+or is stopped with Ctrl+C. A folder left by a crash or power cut goes at the next
+release. The Docker images, volumes and build cache are removed too, so the next
+release builds the images again. A finished build stays in
+`%USERPROFILE%\.local\share\16competitive-build` only until it is published. The
+release needs 25 GB free while it runs. Docker's own disk file keeps its size; to
+shrink it, use Troubleshoot > Clean / Purge data in Docker Desktop, which deletes
+everything in Docker. Containers use Docker volumes instead of the Windows file system, so Linux permissions and line
 endings survive. The signing credentials live in the same place as on Linux,
 `%USERPROFILE%\.config\16competitive-release\credentials.json`. Instead of a file
 mode, the command checks that only your account, SYSTEM and Administrators can read

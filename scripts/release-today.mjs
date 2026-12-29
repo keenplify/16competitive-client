@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { releaseHelper } from './release-helper.mjs'
 import {
   buildLocalRelease,
+  cleanUpLocalRelease,
   preflightLocalRelease,
   submitLocalRelease
 } from './local-release/build.mjs'
@@ -12,6 +13,7 @@ import { publishLocalDesktop } from './local-release/publish.mjs'
 import { deployWebClient } from './release-web-client.mjs'
 
 const local = process.argv.includes('--local')
+let published = false
 
 /** @param {string[]} args @returns {string} */
 function git(...args) {
@@ -31,7 +33,15 @@ try {
 
   const branch = git('branch', '--show-current')
   if (!branch) fail('Refusing to release from a detached HEAD.')
-  if (local) await preflightLocalRelease()
+  if (local) {
+    // Without this, Ctrl+C would leave the build folder and Docker images behind.
+    process.on('SIGINT', async () => {
+      console.error('Stopping. Removing the temporary build files...')
+      await cleanUpLocalRelease()
+      process.exit(130)
+    })
+    await preflightLocalRelease()
+  }
 
   git('pull', '--ff-only')
   const helperConfigPath = resolve('helper-release.json')
@@ -106,6 +116,7 @@ try {
       releaseSha,
       process.cwd()
     )
+    published = true
   } else {
     dispatchedAt = Date.now()
     execFileSync('gh', ['workflow', 'run', 'release.yml', '--ref', tag], { stdio: 'inherit' })
@@ -156,11 +167,13 @@ try {
   }
 
   deployWebClient(tag)
+  if (local) await cleanUpLocalRelease({ published })
 } catch (error) {
   if (error instanceof Error) {
     console.error(error.message)
   } else {
     console.error(String(error))
   }
+  if (local) await cleanUpLocalRelease({ published })
   process.exit(1)
 }

@@ -16,6 +16,10 @@ const environment = [
 const settings = (values) =>
   Object.entries(values).flatMap(([key, value]) => ['-e', `${key}=${value}`])
 const fixed = environment.flatMap((value) => ['-e', value])
+// The Rust tests allow a few seconds for files to appear, and a busy disk can
+// pause for longer than that. Packaging needs more room than memory offers.
+const temporary = (image) =>
+  image.startsWith('helper-') ? ['--tmpfs', '/tmp:rw,exec,mode=1777'] : []
 
 /** Linux host: containers work directly on folders of this PC. */
 async function folderWorkspace({ run, state, job, archive, approved }) {
@@ -33,6 +37,7 @@ async function folderWorkspace({ run, state, job, archive, approved }) {
         '--user',
         `${process.getuid()}:${process.getgid()}`,
         ...fixed,
+        ...temporary(image),
         '-v',
         `${cache}:/cache:z`,
         '-v',
@@ -125,6 +130,7 @@ async function volumeWorkspace({ run, capture, name, archive, approved }) {
     '--user',
     user,
     ...fixed,
+    ...temporary(image),
     ...mounts,
     ...(approved ? ['-e', 'LOCAL_HELPER_ASSET_DIR=/approved'] : []),
     ...settings(buildEnv),
