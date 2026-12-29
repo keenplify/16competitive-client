@@ -6556,3 +6556,22 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Add the Steam group to the community links
 - Update the replay viewer: reload sounds
 - Move the Classic Mode description to a help icon and show it only for CS 1.6 rooms
+
+## v2026.1229.1 — 2026-12-29
+
+### Replays
+
+- Replay viewer now shows recorded knife attack animations.
+
+### Custom Rooms
+
+- Create room and room settings are organized into mode, map, and rules columns.
+
+### Live Matches
+
+- Open shared live matches without signing in.
+- View planting progress while watching.
+
+### Classic Mode
+
+- Added a Settings shortcut to the Classic Mode banner.
