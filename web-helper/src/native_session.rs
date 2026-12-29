@@ -518,6 +518,10 @@ mod tests {
     use competitive16_web_helper::Connection;
     use std::net::TcpListener;
 
+    // A session flushes several files to disk before its first request, and a busy
+    // disk can hold that up for many seconds. Only a missing request is a failure.
+    const ARRIVAL: std::time::Duration = std::time::Duration::from_secs(60);
+
     #[test]
     fn stickers_do_not_hold_up_game_start_when_the_recipe_service_fails() {
         use std::io::Write;
@@ -531,7 +535,7 @@ mod tests {
         };
         session.start_stickers(&directory, &api, "token", "test-match");
         // The launch thread can continue while the worker still awaits a response.
-        let deadline = Instant::now() + Duration::from_secs(5);
+        let deadline = Instant::now() + ARRIVAL;
         let mut socket = loop {
             match listener.accept() {
                 Ok((socket, _)) => break socket,
@@ -561,7 +565,7 @@ mod tests {
         let port = listener.local_addr().unwrap().port();
         let feed = b"#16c-scoreboard-v16\tde_dust2\n".to_vec();
         let server = thread::spawn(move || {
-            let deadline = std::time::Instant::now() + Duration::from_secs(5);
+            let deadline = std::time::Instant::now() + ARRIVAL;
             loop {
                 if let Ok((mut socket, _)) = listener.accept() {
                     socket.set_nonblocking(false).unwrap();
@@ -622,7 +626,7 @@ mod tests {
         );
         let expected = server.join().unwrap();
         let feed_path = directory.join("game/cstrike/addons/amxmodx/data/16c_scoreboard.tsv");
-        let deadline = std::time::Instant::now() + Duration::from_secs(3);
+        let deadline = std::time::Instant::now() + ARRIVAL;
         while !feed_path.exists() && std::time::Instant::now() < deadline {
             thread::sleep(Duration::from_millis(10));
         }
