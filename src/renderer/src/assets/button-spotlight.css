@@ -55,9 +55,17 @@
   opacity: 1;
 }
 
+/* Softer on ghost buttons, which have no surface of their own. */
+[data-spotlight-ghost][data-spotlight='before'][data-spotlight-state='on']::before,
+[data-spotlight-ghost][data-spotlight='after'][data-spotlight-state='on']::after {
+  opacity: 0.5;
+}
+
 @starting-style {
   [data-spotlight='before'][data-spotlight-state='on']::before,
-  [data-spotlight='after'][data-spotlight-state='on']::after {
+  [data-spotlight='after'][data-spotlight-state='on']::after,
+  [data-spotlight-ghost][data-spotlight='before'][data-spotlight-state='on']::before,
+  [data-spotlight-ghost][data-spotlight='after'][data-spotlight-state='on']::after {
     opacity: 0;
   }
 }
