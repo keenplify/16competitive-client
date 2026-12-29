@@ -11,6 +11,8 @@ const CONTROLS =
   'button, a[href], summary, [data-ui-button], [role="button"], [role="tab"], [role="menuitem"], [role="option"]'
 const FIELDS =
   'input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea'
+/** Custom dropdowns carry this class on the box that draws their border. */
+const SELECT_CONTROL = '.select-control'
 /** Window chrome that is a button only for accessibility, not a visible push button. */
 const EXCLUDED = '.vgui-window-handle'
 const FADE_MS = 200
@@ -122,8 +124,8 @@ function hasBorder(element: HTMLElement): boolean {
 
 /** The box that draws the field's border: the field itself or the wrapper around it. */
 function fieldBox(target: Element): HTMLElement | null {
-  const field = target.closest<HTMLElement>(FIELDS)
-  if (!field || field.matches(':disabled')) return null
+  const field = target.closest<HTMLElement>(SELECT_CONTROL) ?? target.closest<HTMLElement>(FIELDS)
+  if (!field || field.matches(':disabled, [aria-disabled="true"]')) return null
   const box = [field, field.parentElement].find((element) => element && hasBorder(element))
   // A focused field already shows its own border colour.
   return box && !box.matches(':focus-within') ? box : null
@@ -184,10 +186,11 @@ export function installButtonSpotlight(): void {
       !vgui && target instanceof Element ? target.closest<HTMLElement>(CONTROLS) : null
     const button =
       control instanceof HTMLElement &&
+      !control.matches(SELECT_CONTROL) &&
       !control.matches(`${EXCLUDED}, :disabled, [aria-disabled="true"]`)
         ? control
         : null
-    const field = !vgui && !control && target instanceof Element ? fieldBox(target) : null
+    const field = !vgui && !button && target instanceof Element ? fieldBox(target) : null
     const usable = button ?? field
     if (active !== usable) clear()
     if (!usable) return
@@ -213,8 +216,11 @@ export function installButtonSpotlight(): void {
     { passive: true, capture: true }
   )
   // The light becomes the field's focus border instead of following the pointer.
+  // Wait a frame: custom dropdowns only render their focus colour after this event.
   document.addEventListener('focusin', () => {
-    if (active && 'spotlightField' in active.dataset && active.matches(':focus-within')) clear()
+    window.requestAnimationFrame(() => {
+      if (active && 'spotlightField' in active.dataset && active.matches(':focus-within')) clear()
+    })
   })
   const leave = (): void => {
     latest = null

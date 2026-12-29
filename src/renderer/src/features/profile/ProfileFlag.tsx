@@ -70,9 +70,9 @@ export function ProfileFlag(): JSX.Element {
         }
         classNames={{
           control: ({ isFocused }) =>
-            `min-h-9 cursor-pointer border bg-neutral-900 text-sm transition ${
+            `select-control min-h-9 cursor-pointer border bg-neutral-900 text-sm transition ${
               isFocused
-                ? 'border-sky-400 ring-1 ring-sky-400/20'
+                ? 'border-accent ring-1 ring-accent/20'
                 : 'border-white/15 hover:border-white/30'
             }`,
           valueContainer: () => 'justify-center px-2 py-1',
@@ -90,7 +90,7 @@ export function ProfileFlag(): JSX.Element {
               isDisabled
                 ? 'cursor-default border-b border-white/10 text-neutral-500'
                 : isSelected
-                  ? 'cursor-pointer bg-sky-400/20 text-sky-200'
+                  ? 'cursor-pointer bg-accent/15 text-accent-soft'
                   : isFocused
                     ? 'cursor-pointer bg-white/10 text-white'
                     : 'cursor-pointer text-neutral-200'

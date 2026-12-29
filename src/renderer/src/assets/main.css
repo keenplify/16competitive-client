@@ -11,6 +11,9 @@
 @theme {
   --font-sans: 'Rajdhani', sans-serif;
   --font-audiowide: 'Audiowide', sans-serif;
+  /* Focus and selection accent. VGUI swaps in its own. */
+  --color-accent: var(--color-amber-400);
+  --color-accent-soft: var(--color-amber-200);
   --text-xs: 0.875rem;
   --text-sm: 1rem;
   --text-base: 1.125rem;

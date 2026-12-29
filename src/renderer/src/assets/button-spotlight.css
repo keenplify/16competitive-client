@@ -104,7 +104,8 @@
   initial-value: transparent;
 }
 
-[data-spotlight-field] {
+/* The state attribute outranks react-select's own transition. */
+[data-spotlight-field][data-spotlight-state] {
   --spotlight-core: var(--spotlight-rest);
   --spotlight-mid: var(--spotlight-rest);
   --spotlight-edge: var(--spotlight-rest);
@@ -143,7 +144,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-spotlight-field],
+  [data-spotlight-field][data-spotlight-state],
   [data-spotlight='before']::before,
   [data-spotlight='after']::after {
     transition: none;

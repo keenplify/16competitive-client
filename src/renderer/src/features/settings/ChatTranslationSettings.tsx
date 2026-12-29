@@ -96,7 +96,7 @@ export function ChatTranslationSettings(): JSX.Element {
               styles={{ menuPortal: (base) => ({ ...base, zIndex: 100 }) }}
               classNames={{
                 control: ({ isFocused }) =>
-                  `min-h-11 cursor-pointer border bg-black/30 text-sm transition ${isFocused ? 'border-sky-400 ring-1 ring-sky-400/20' : 'border-white/15 hover:border-white/30'}`,
+                  `select-control min-h-11 cursor-pointer border bg-black/30 text-sm transition ${isFocused ? 'border-accent ring-1 ring-accent/20' : 'border-white/15 hover:border-white/30'}`,
                 valueContainer: () => 'px-3 py-2',
                 input: () => 'text-white',
                 singleValue: () => 'text-white',
@@ -108,7 +108,7 @@ export function ChatTranslationSettings(): JSX.Element {
                   'overflow-hidden border border-white/15 bg-neutral-950 shadow-2xl shadow-black/60',
                 menuList: () => 'max-h-72 p-1',
                 option: ({ data, isFocused, isSelected }) =>
-                  `cursor-pointer px-3 py-2 text-sm ${data.value === 'off' ? 'sticky top-0 z-10 border-b border-white/15 ' : ''}${isSelected ? 'bg-sky-500/20 text-sky-200' : isFocused ? 'bg-neutral-800 text-white' : data.value === 'off' ? 'bg-neutral-950 text-white' : 'text-neutral-200'}`,
+                  `cursor-pointer px-3 py-2 text-sm ${data.value === 'off' ? 'sticky top-0 z-10 border-b border-white/15 ' : ''}${isSelected ? 'bg-accent/15 text-accent-soft' : isFocused ? 'bg-neutral-800 text-white' : data.value === 'off' ? 'bg-neutral-950 text-white' : 'text-neutral-200'}`,
                 noOptionsMessage: () => 'px-3 py-3 text-sm text-neutral-500'
               }}
             />

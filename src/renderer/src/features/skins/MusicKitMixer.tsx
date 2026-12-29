@@ -142,8 +142,8 @@ function MusicCueRow({
         classNames={{
           control: (s) =>
             twMerge(
-              'min-h-10 border border-white/25 bg-black/30 px-2 rounded-none',
-              s.isFocused && 'border-sky-300',
+              'select-control min-h-10 border border-white/25 bg-black/30 px-2 rounded-none',
+              s.isFocused && 'border-accent',
               s.isDisabled && 'opacity-50'
             ),
           singleValue: () => 'truncate',
@@ -152,8 +152,8 @@ function MusicCueRow({
           option: (s) =>
             twMerge(
               'cursor-pointer px-2',
-              s.isFocused && 'bg-sky-300/15',
-              s.isSelected && 'text-sky-300'
+              s.isFocused && 'bg-accent/15',
+              s.isSelected && 'text-accent-soft'
             ),
           dropdownIndicator: () => 'pl-2',
           menuList: () => 'p-1'

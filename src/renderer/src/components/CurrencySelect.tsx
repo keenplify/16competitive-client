@@ -54,7 +54,7 @@ export function CurrencySelect({
         aria-controls={`${id}-options`}
         aria-activedescendant={expanded ? `${id}-${active}` : undefined}
         disabled={disabled}
-        className="flex h-10 w-full items-center gap-2 rounded-none border border-white/20 bg-neutral-950 px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-amber-300 disabled:opacity-50"
+        className="select-control flex h-10 w-full items-center gap-2 rounded-none border border-white/20 bg-neutral-950 px-3 text-sm text-white focus:border-accent focus-visible:outline-2 focus-visible:outline-amber-300 disabled:opacity-50"
         onBlur={() => setOpen(false)}
         onClick={() => {
           setActive(value)

@@ -110,15 +110,15 @@ export function MatchmakingRegionSelect({
           container: () => 'w-full text-sm',
           control: ({ isFocused, isDisabled }) =>
             twMerge(
-              'min-h-11 flex-nowrap cursor-pointer border border-white/10 bg-neutral-900 text-white transition',
-              isFocused && 'border-sky-400/60 ring-1 ring-sky-400/20',
+              'select-control min-h-11 flex-nowrap cursor-pointer border border-white/10 bg-neutral-900 text-white transition',
+              isFocused && 'border-accent ring-1 ring-accent/20',
               isDisabled && 'cursor-not-allowed opacity-60'
             ),
           valueContainer: () => 'min-w-0 flex-1 px-3 py-1',
           singleValue: () => 'min-w-0',
           indicatorsContainer: () => 'shrink-0 self-center px-2 text-neutral-400',
           dropdownIndicator: ({ isFocused }) =>
-            twMerge('transition-colors', isFocused && 'text-sky-300'),
+            twMerge('transition-colors', isFocused && 'text-accent-soft'),
           indicatorSeparator: () => 'hidden',
           menu: () => 'z-50 mt-1 overflow-hidden  border border-white/10 bg-neutral-950 shadow-2xl',
           menuList: () => 'max-h-72 py-1',
@@ -126,7 +126,7 @@ export function MatchmakingRegionSelect({
             twMerge(
               'cursor-pointer px-3 py-2.5 text-neutral-200 transition-colors',
               isFocused && 'bg-white/8',
-              isSelected && 'bg-sky-400/12 text-white',
+              isSelected && 'bg-accent/15 text-white',
               isDisabled && 'cursor-not-allowed opacity-45'
             ),
           noOptionsMessage: () => 'px-3 py-3 text-neutral-500'
