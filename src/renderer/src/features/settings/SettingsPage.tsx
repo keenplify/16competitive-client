@@ -619,7 +619,7 @@ export function SettingsPage(): JSX.Element {
               <CommunitySettings />
               <ChatTranslationSettings />
               {shownGame === 'cs16' && <ClassicModeSetting />}
-              <GoldsrcSettings />
+              <GoldsrcSettings className="mt-5 sm:p-7" />
               {!webRuntime && shownGame === 'cs13' && <LegacyGameSettings header={gameSwitch} />}
 
               {webRuntime ? (
@@ -634,27 +634,34 @@ export function SettingsPage(): JSX.Element {
                     <WebHelperSetup className="mt-5" />
                     {partnerGame !== 'cs16' && <PartnerCs13InstallerSetting />}
                   </div>
-                  {cs13Key && partnerGame !== 'cs16' && <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
-                    <h3 className="mb-3 text-lg font-semibold">CS 1.3 mod files</h3><Cs13ModSetup />
-                  </div>}
-                  {nativeHelperReady && <NativeHelperSettingsPanel />}
-                  {partnerGame !== 'cs13' && !hideGameDownloads && <div className="mt-5 space-y-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
-                    <div>
-                      <h3 className="text-lg font-semibold">Counter-Strike 1.6 on Steam</h3>
-                      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
-                        {macWeb ? 'The Mac Web Helper launches CS 1.6 using the game files from your Steam library.' : 'Browser matches launch the Steam copy of Counter-Strike directly. You do not need to choose a local game folder or install launcher-managed files.'}
-                      </p>
-                      <Button
-                        variant="secondary"
-                        className="mt-5"
-                        onClick={() => void window.api.window.openCounterStrikeSteamStore()}
-                      >
-                        <Download className="mr-2 size-4" aria-hidden="true" />
-                        Open Counter-Strike on Steam
-                      </Button>
+                  {cs13Key && partnerGame !== 'cs16' && (
+                    <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
+                      <h3 className="mb-3 text-lg font-semibold">CS 1.3 mod files</h3>
+                      <Cs13ModSetup />
                     </div>
-                    {!macWeb && <WebNextClientDownload embedded />}
-                  </div>}
+                  )}
+                  {nativeHelperReady && <NativeHelperSettingsPanel />}
+                  {partnerGame !== 'cs13' && !hideGameDownloads && (
+                    <div className="mt-5 space-y-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
+                      <div>
+                        <h3 className="text-lg font-semibold">Counter-Strike 1.6 on Steam</h3>
+                        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
+                          {macWeb
+                            ? 'The Mac Web Helper launches CS 1.6 using the game files from your Steam library.'
+                            : 'Browser matches launch the Steam copy of Counter-Strike directly. You do not need to choose a local game folder or install launcher-managed files.'}
+                        </p>
+                        <Button
+                          variant="secondary"
+                          className="mt-5"
+                          onClick={() => void window.api.window.openCounterStrikeSteamStore()}
+                        >
+                          <Download className="mr-2 size-4" aria-hidden="true" />
+                          Open Counter-Strike on Steam
+                        </Button>
+                      </div>
+                      {!macWeb && <WebNextClientDownload embedded />}
+                    </div>
+                  )}
                 </>
               ) : shownGame !== 'cs16' ? null : (
                 <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
@@ -720,87 +727,94 @@ export function SettingsPage(): JSX.Element {
                       Saved locally in: <span className="font-mono">{configFilePath}</span>
                     </p>
                   )}
-
                 </div>
               )}
               {/* These apply to every game, so they sit outside the per-game card. */}
               {!webRuntime && (
                 <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
-                  <div className={setupMode ? undefined : '-mt-6 [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0'}>
-                {setupMode && (
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-semibold text-neutral-100">
-                        {setupMode === 'recommended' ? 'Recommended Setup' : 'Custom Setup'}
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-neutral-400">
-                        Your first-run preference. You can adjust each feature below.
-                      </p>
-                    </div>
-                    <Button
-                      variant="secondary"
-                      disabled={status !== 'idle'}
-                      onClick={() => void completeSetup('recommended')}
-                    >
-                      Restore recommended
-                    </Button>
-                  </div>
-                )}
-
-                  <div className="mt-6 flex items-start justify-between gap-5 border-t border-white/10 pt-5">
-                    <div>
-                      <p className="text-sm font-semibold text-neutral-100">
-                        {t('settings.fastSwitch')}
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                        {t('settings.fastSwitchDescription')}
-                      </p>
-                      {!fastSwitchManaged && (
-                        <p className="mt-1 text-xs text-sky-300">
-                          {t('settings.fastSwitchInherited')}
-                        </p>
-                      )}
-                    </div>
-                    <label className="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
-                      <input
-                        type="checkbox"
-                        className="peer sr-only"
-                        checked={fastSwitchEnabled}
-                        onChange={(event) => void setFastSwitch(event.currentTarget.checked)}
-                      />
-                      <span className="h-6 w-11 border border-white/20 bg-neutral-700 transition peer-checked:border-violet-400 peer-checked:bg-violet-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-400 after:absolute after:top-1 after:left-1 after:size-4 after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
-                      <span className="sr-only">{t('settings.fastSwitchEnable')}</span>
-                    </label>
-                  </div>
-
-                <div className="mt-6 flex items-start justify-between gap-5 border-t border-white/10 pt-5">
-                  <div>
-                    <p className="text-sm font-semibold text-neutral-100">In-game enhancements</p>
-                    <p className="mt-1 max-w-2xl text-xs leading-relaxed text-neutral-400">
-                      {t('settings.enhancementsDescription')}
-                    </p>
-                    <p className="mt-3 max-w-2xl text-xs leading-relaxed text-amber-300">
-                      {t('settings.anticheatNotice')}
-                    </p>
-                    {!inGameEnhancementsEnabled && nextClientIntegrationDisabledReason && (
-                      <p className="mt-2 text-xs text-amber-300">
-                        {nextClientIntegrationDisabledReason}
-                      </p>
+                  <div
+                    className={
+                      setupMode
+                        ? undefined
+                        : '-mt-6 [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0'
+                    }
+                  >
+                    {setupMode && (
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                          <p className="text-sm font-semibold text-neutral-100">
+                            {setupMode === 'recommended' ? 'Recommended Setup' : 'Custom Setup'}
+                          </p>
+                          <p className="mt-1 text-xs leading-5 text-neutral-400">
+                            Your first-run preference. You can adjust each feature below.
+                          </p>
+                        </div>
+                        <Button
+                          variant="secondary"
+                          disabled={status !== 'idle'}
+                          onClick={() => void completeSetup('recommended')}
+                        >
+                          Restore recommended
+                        </Button>
+                      </div>
                     )}
-                  </div>
-                  <label className="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
-                    <input
-                      type="checkbox"
-                      className="peer sr-only"
-                      checked={inGameEnhancementsEnabled}
-                      onChange={(event) =>
-                        void setInGameEnhancements(event.currentTarget.checked)
-                      }
-                    />
-                    <span className="h-6 w-11 border border-white/20 bg-neutral-700 transition peer-checked:border-violet-400 peer-checked:bg-violet-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-400 after:absolute after:top-1 after:left-1 after:size-4 after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
-                    <span className="sr-only">Enable in-game enhancements</span>
-                  </label>
-                </div>
+
+                    <div className="mt-6 flex items-start justify-between gap-5 border-t border-white/10 pt-5">
+                      <div>
+                        <p className="text-sm font-semibold text-neutral-100">
+                          {t('settings.fastSwitch')}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-neutral-400">
+                          {t('settings.fastSwitchDescription')}
+                        </p>
+                        {!fastSwitchManaged && (
+                          <p className="mt-1 text-xs text-sky-300">
+                            {t('settings.fastSwitchInherited')}
+                          </p>
+                        )}
+                      </div>
+                      <label className="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
+                        <input
+                          type="checkbox"
+                          className="peer sr-only"
+                          checked={fastSwitchEnabled}
+                          onChange={(event) => void setFastSwitch(event.currentTarget.checked)}
+                        />
+                        <span className="h-6 w-11 border border-white/20 bg-neutral-700 transition peer-checked:border-violet-400 peer-checked:bg-violet-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-400 after:absolute after:top-1 after:left-1 after:size-4 after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
+                        <span className="sr-only">{t('settings.fastSwitchEnable')}</span>
+                      </label>
+                    </div>
+
+                    <div className="mt-6 flex items-start justify-between gap-5 border-t border-white/10 pt-5">
+                      <div>
+                        <p className="text-sm font-semibold text-neutral-100">
+                          In-game enhancements
+                        </p>
+                        <p className="mt-1 max-w-2xl text-xs leading-relaxed text-neutral-400">
+                          {t('settings.enhancementsDescription')}
+                        </p>
+                        <p className="mt-3 max-w-2xl text-xs leading-relaxed text-amber-300">
+                          {t('settings.anticheatNotice')}
+                        </p>
+                        {!inGameEnhancementsEnabled && nextClientIntegrationDisabledReason && (
+                          <p className="mt-2 text-xs text-amber-300">
+                            {nextClientIntegrationDisabledReason}
+                          </p>
+                        )}
+                      </div>
+                      <label className="relative mt-1 inline-flex shrink-0 cursor-pointer items-center">
+                        <input
+                          type="checkbox"
+                          className="peer sr-only"
+                          checked={inGameEnhancementsEnabled}
+                          onChange={(event) =>
+                            void setInGameEnhancements(event.currentTarget.checked)
+                          }
+                        />
+                        <span className="h-6 w-11 border border-white/20 bg-neutral-700 transition peer-checked:border-violet-400 peer-checked:bg-violet-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-400 after:absolute after:top-1 after:left-1 after:size-4 after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
+                        <span className="sr-only">Enable in-game enhancements</span>
+                      </label>
+                    </div>
                   </div>
                 </div>
               )}

@@ -81,10 +81,12 @@ export function ClassicModeSetting() {
     useNavigationStore.getState().clearSettingsTarget()
   }, [targeted])
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-5 border-t border-white/10 py-4">
+    <label className="mt-5 flex cursor-pointer items-center justify-between gap-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
       <span>
-        <strong className="block text-sm text-neutral-100">{t('classic.title')}</strong>
-        <span className="mt-1 block max-w-2xl text-xs leading-relaxed text-neutral-400">
+        <strong className="block text-lg font-semibold text-neutral-100">
+          {t('classic.title')}
+        </strong>
+        <span className="mt-1 block max-w-2xl text-sm leading-relaxed text-neutral-400">
           {t('classic.description')}
         </span>
       </span>

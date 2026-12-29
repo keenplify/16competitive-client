@@ -1,6 +1,16 @@
 import ranges from './goldsrc-cvars.json'
 
 export const cvarRanges: Readonly<Record<string, readonly number[]>> = ranges
+/** The backend stores at most this many per account. */
+export const MAX_SAVED_CVARS = 12
+export const wholeNumberCvars: ReadonlySet<string> = new Set([
+  'net_graph',
+  'cl_showfps',
+  'cl_righthand',
+  'cl_dynamiccrosshair',
+  'cl_crosshair_translucent',
+  'hud_centerid'
+])
 export function parseGoldsrcCvars(input: unknown): Record<string, number> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('INVALID_CVARS')
   const result: Record<string, number> = {}
@@ -13,15 +23,7 @@ export function parseGoldsrcCvars(input: unknown): Record<string, number> {
       value < min ||
       value > max ||
       !/^\d+(?:\.\d{1,6})?$/.test(String(value)) ||
-      ([
-        'net_graph',
-        'cl_showfps',
-        'cl_righthand',
-        'cl_dynamiccrosshair',
-        'cl_crosshair_translucent',
-        'hud_centerid'
-      ].includes(name) &&
-        !Number.isInteger(value))
+      (wholeNumberCvars.has(name) && !Number.isInteger(value))
     ) {
       throw new Error('INVALID_CVAR_VALUE')
     }
