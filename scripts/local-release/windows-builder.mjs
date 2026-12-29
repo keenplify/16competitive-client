@@ -40,6 +40,11 @@ function vmBuilder({ run, capture, state }) {
   const send = (guest, ...paths) => scp('-r', ...paths, `build@127.0.0.1:${guest}/`)
   return {
     async prepare(kind, commit) {
+      // Asked before the long Linux half; the VM setup does not install it.
+      if (kind === 'helper')
+        powershell(
+          "if (!(Get-Command pwsh.exe -ErrorAction SilentlyContinue)) { [Console]::Error.WriteLine('Install PowerShell 7 in the Windows build VM first; see docs/local-release.md.'); exit 1 }"
+        )
       const guest = `C:/16c-build/jobs/${kind}-${commit}`
       powershell(`New-Item -ItemType Directory -Force '${guest}' | Out-Null`)
       send(guest, join(scripts, 'windows-prune.ps1'))

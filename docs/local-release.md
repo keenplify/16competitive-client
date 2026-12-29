@@ -60,7 +60,9 @@ the credentials and the key.
 
 ## Linux host: the Windows VM
 
-The VM needs PowerShell 7 (`pwsh`) for helper builds. It has six CPU
+Helper builds need PowerShell 7 (`pwsh`) in the VM. The bootstrap does not install
+it: put the x64 MSI from the PowerShell releases on GitHub in the VM once, or the
+helper build stops at its start. The VM has six CPU
 threads, 8 GB RAM, a 120 GB virtual disk, UEFI and TPM 2.0. It uses the official
 Windows 11 Enterprise LTSC evaluation, which expires after its evaluation period.
 It does not use the existing Windows VM or physical game disks. Open its console:
