@@ -43,6 +43,26 @@ function hasRoom(element: HTMLElement, style: CSSStyleDeclaration): boolean {
   return iconOnly && element.offsetWidth >= 28 && element.offsetHeight >= 28
 }
 
+/** Rounded corners, except on a side that touches a neighbour, as in a joined tab pair. */
+function ghostRadius(element: HTMLElement): string {
+  const own = element.getBoundingClientRect()
+  let [left, right, top, bottom] = [false, false, false, false]
+  for (const sibling of [element.previousElementSibling, element.nextElementSibling]) {
+    if (!sibling) continue
+    const other = sibling.getBoundingClientRect()
+    if (other.width === 0 || other.height === 0) continue
+    const sameRow = other.top < own.bottom - 1 && other.bottom > own.top + 1
+    const sameColumn = other.left < own.right - 1 && other.right > own.left + 1
+    left ||= sameRow && Math.abs(other.right - own.left) <= 1
+    right ||= sameRow && Math.abs(other.left - own.right) <= 1
+    top ||= sameColumn && Math.abs(other.bottom - own.top) <= 1
+    bottom ||= sameColumn && Math.abs(other.top - own.bottom) <= 1
+  }
+  return [top || left, top || right, bottom || right, bottom || left]
+    .map((square) => (square ? '0px' : '6px'))
+    .join(' ')
+}
+
 function show(element: HTMLElement): boolean {
   const removal = pendingRemoval.get(element)
   if (removal !== undefined) {
@@ -76,7 +96,10 @@ function show(element: HTMLElement): boolean {
           .map((width) => `-${width}`)
           .join(' ')
       : '0px'
-  if (ghost) element.dataset.spotlightGhost = ''
+  if (ghost) {
+    element.dataset.spotlightGhost = ''
+    element.style.setProperty('--spotlight-radius', ghostRadius(element))
+  }
   element.style.setProperty('--spotlight-inset', inset)
   element.dataset.spotlight = before ? 'after' : 'before'
   element.dataset.spotlightState = 'on'
@@ -93,7 +116,12 @@ function hide(element: HTMLElement): void {
       delete element.dataset.spotlightState
       delete element.dataset.spotlightStatic
       delete element.dataset.spotlightGhost
-      for (const name of ['--spotlight-inset', '--spotlight-x', '--spotlight-y'])
+      for (const name of [
+        '--spotlight-inset',
+        '--spotlight-radius',
+        '--spotlight-x',
+        '--spotlight-y'
+      ])
         element.style.removeProperty(name)
     }, FADE_MS)
   )
