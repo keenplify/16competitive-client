@@ -12,6 +12,7 @@ import '../renderer/src/assets/main.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { installDiagnosticLogCapture } from '../renderer/src/diagnostic-logs'
+import { installButtonSpotlight } from '../renderer/src/button-spotlight'
 
 if ('serviceWorker' in navigator) {
   void navigator.serviceWorker.register(partnerWorkerPath()).catch(() => undefined)
@@ -29,6 +30,7 @@ if (mobileOrTablet && !publicLiveMatch(location.pathname)) {
     useNavigationStore.getState().navigate('play')
   }
   installDiagnosticLogCapture()
+  installButtonSpotlight()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <WebApp />

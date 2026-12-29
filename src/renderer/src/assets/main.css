@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './vgui2.css';
+@import './button-spotlight.css';
 @source '../';
 @import '@fontsource/audiowide';
 @import '@fontsource/rajdhani/400.css';

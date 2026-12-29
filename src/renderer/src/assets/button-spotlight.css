@@ -1,0 +1,70 @@
+/* Drawn by button-spotlight.ts on the hovered control. Registered lengths let the light
+ * glide after the pointer, and inherits: false keeps updates off the control's children. */
+@property --spotlight-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --spotlight-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+[data-spotlight-static] {
+  position: relative;
+}
+
+/* Ghost buttons are the one rounded exception (owner request). Rounding the control
+ * itself keeps its hover fill inside the ring. */
+[data-spotlight-ghost] {
+  border-radius: 6px;
+}
+
+[data-spotlight='before']::before,
+[data-spotlight='after']::after {
+  --spotlight-x: inherit;
+  --spotlight-y: inherit;
+  content: '';
+  position: absolute;
+  inset: var(--spotlight-inset, 0px);
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 72px at var(--spotlight-x) var(--spotlight-y),
+    white,
+    var(--color-sky-300, #7dd3fc) 35%,
+    var(--color-sky-400, #38bdf8) 60%,
+    transparent
+  );
+  /* Keep only the one-pixel padding ring. */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition:
+    opacity 200ms ease-out,
+    --spotlight-x 120ms ease-out,
+    --spotlight-y 120ms ease-out;
+}
+
+[data-spotlight='before'][data-spotlight-state='on']::before,
+[data-spotlight='after'][data-spotlight-state='on']::after {
+  opacity: 1;
+}
+
+@starting-style {
+  [data-spotlight='before'][data-spotlight-state='on']::before,
+  [data-spotlight='after'][data-spotlight-state='on']::after {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-spotlight='before']::before,
+  [data-spotlight='after']::after {
+    transition: none;
+  }
+}
