@@ -327,8 +327,12 @@ const skinViewModels = (): Promise<Record<string, string>> => {
         if (skin.playerModelPath && skin.viewModelPath)
           map[skin.playerModelPath] = skin.viewModelPath
       }
+      // Without an account the skin list is empty or refused.
+      if (Object.keys(map).length === 0) throw new Error('No skin list')
       return map
     })
+    // The service's public list then says which model goes with which.
+    .catch(() => window.api.replayViewer.viewModels?.() ?? {})
     .catch(() => {
       skinViewModelsRequest = null
       return {}

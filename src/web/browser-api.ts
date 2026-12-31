@@ -1619,6 +1619,15 @@ const api: Window['api'] = {
     }
   },
   replayViewer: {
+    async viewModels() {
+      const { viewModels } = await requestJson<{ viewModels: unknown }>('/live-watch/view-models')
+      const models: Record<string, string> = {}
+      if (viewModels && typeof viewModels === 'object')
+        for (const [held, view] of Object.entries(viewModels))
+          if (typeof view === 'string' && held.length <= 256 && view.length <= 256)
+            models[held] = view
+      return models
+    },
     cardAddress(matchId: string) {
       const replay = replayNodes.get(matchId)
       return replay ? `${replay.origin}/live-watch/${matchId}` : null

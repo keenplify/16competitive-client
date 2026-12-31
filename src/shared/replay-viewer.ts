@@ -54,6 +54,11 @@ export interface ReplayViewerApi {
    * here in this session; null otherwise. Only the browser viewer has it.
    */
   cardAddress?(matchId: string): string | null
+  /**
+   * Each skin's held model and the first-person model that goes with it, for a
+   * viewer without an account, who has no skin list. Only the browser viewer has it.
+   */
+  viewModels?(): Promise<Record<string, string>>
   /** Match IDs of the replays saved on this device for the signed-in account. */
   savedMatches(): Promise<string[]>
   /**
