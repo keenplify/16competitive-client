@@ -6594,3 +6594,35 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Buttons, dropdowns, and text fields now have clearer accent-colored spotlight and focus states.
 - Ghost buttons stay square, including where joined buttons meet.
 - Spotlight borders are now available across all themes.
+
+## v2026.1231.1 — 2026-12-31
+
+### Mobile
+
+- Settings, Operation, Replay, and Sticker screens now fit phone displays.
+- The web app opens in landscape on phones.
+- Unsupported phone settings are hidden.
+- Phone users can watch without Play or Parties.
+
+### Replays
+
+- Finished matches open as replays on the public watch page.
+- Filter the watch list by game: All, 1.6, or 1.3.
+- Your watch-list game filter is remembered.
+- Replays use the game's HUD and your weapon-hand setting.
+- Replay viewers show health, planting progress, held grenades, and play/pause feedback.
+- MVP messages spell out the winning team.
+
+### Custom Rooms
+
+- Add a knife round when creating a custom room.
+- Teams are colored by their starting side.
+- Custom-game bets are labeled per player.
+- The platform cut for custom-game bets is now 10%.
+- Custom rooms stay visible during the ready check.
+
+### Connection and Downloads
+
+- Game files can download from a nearer mirror when available.
+- The helper can use a relay if a direct API connection fails.
+- API route checks happen in the background to improve connection switching.
