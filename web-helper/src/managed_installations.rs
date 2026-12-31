@@ -146,7 +146,33 @@ fn plain_file(path: &Path) -> bool {
     plain_metadata(path).is_some_and(|m| m.is_file())
 }
 
+/// How long a policy answer is reused, and how long a failed request is not repeated.
+/// The settings page asks every few seconds; on a network that loses connections each
+/// of those asks would otherwise wait out its own timeouts and retries.
+const POLICY_FRESH: std::time::Duration = std::time::Duration::from_secs(30);
+const POLICY_FAILED: std::time::Duration = std::time::Duration::from_secs(10);
+
+type PolicyAnswer = (String, std::time::Instant, Result<Option<Policy>, String>);
+
 pub fn fetch(api: &str, token: &str) -> Result<Option<Policy>, String> {
+    use sha2::{Digest, Sha256};
+    static LAST: std::sync::Mutex<Option<PolicyAnswer>> = std::sync::Mutex::new(None);
+    let key = format!("{:x}", Sha256::digest(format!("{api}\n{token}")));
+    if let Ok(last) = LAST.lock() {
+        if let Some((_, until, answer)) = last.as_ref().filter(|(of, until, _)| *of == key && *until > std::time::Instant::now()) {
+            let _ = until;
+            return answer.clone();
+        }
+    }
+    let answer = fetch_now(api, token);
+    let keep = if answer.is_ok() { POLICY_FRESH } else { POLICY_FAILED };
+    if let Ok(mut last) = LAST.lock() {
+        *last = Some((key, std::time::Instant::now() + keep, answer.clone()));
+    }
+    answer
+}
+
+fn fetch_now(api: &str, token: &str) -> Result<Option<Policy>, String> {
     crate::assets::api(api, token)?;
     if !cfg!(windows) {
         return Ok(None);

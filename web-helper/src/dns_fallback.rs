@@ -21,8 +21,17 @@ const MIN_CACHE: Duration = Duration::from_secs(60);
 const MAX_CACHE: Duration = Duration::from_secs(600);
 const MAX_ANSWER_BYTES: u64 = 16 * 1024;
 
-/// ureq resolver: the system lookup first, DoH when it yields nothing usable.
+/// ureq resolver: the system lookup first, DoH when it yields nothing usable. A host
+/// whose connections fail gets its relays in front (see `api_relay`).
 pub(crate) fn resolve(netloc: &str) -> io::Result<Vec<SocketAddr>> {
+    let direct = resolve_direct(netloc);
+    match split_netloc(netloc) {
+        Some((host, port)) => crate::api_relay::with_relays(&host, port, direct),
+        None => direct,
+    }
+}
+
+fn resolve_direct(netloc: &str) -> io::Result<Vec<SocketAddr>> {
     let system = netloc
         .to_socket_addrs()
         .map(|addresses| addresses.collect::<Vec<_>>());
@@ -94,7 +103,7 @@ fn cache() -> &'static Mutex<Cache> {
 }
 
 /// The addresses and where they came from: "cache" or the resolver's URL.
-fn fallback(host: &str) -> Option<(Vec<Ipv4Addr>, &'static str)> {
+pub(crate) fn fallback(host: &str) -> Option<(Vec<Ipv4Addr>, &'static str)> {
     if let Some((addresses, expires)) = cache().lock().ok()?.get(host) {
         if *expires > Instant::now() {
             return Some((addresses.clone(), "cache"));

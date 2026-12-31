@@ -9,6 +9,7 @@ use competitive16_web_helper::{parse_check_link, parse_launch_link, Connection, 
 mod assets;
 mod tls;
 mod dns_fallback;
+mod api_relay;
 mod network_log;
 #[cfg_attr(target_os = "linux", allow(dead_code))]
 mod network_failure;

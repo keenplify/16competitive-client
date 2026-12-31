@@ -63,12 +63,17 @@ pub(crate) fn middleware(
     next: ureq::MiddlewareNext,
 ) -> Result<ureq::Response, ureq::Error> {
     let target = target(request.url());
+    let url = request.url().to_owned();
     let method = request.method().to_owned();
     let started = Instant::now();
     let result = next.handle(request);
     let elapsed = started.elapsed().as_millis() as u64;
     match &result {
         Err(ureq::Error::Transport(transport)) => {
+            // Nothing reached the server: its relays, if it has any, go first for a while.
+            if matches!(transport.kind(), ureq::ErrorKind::ConnectionFailed | ureq::ErrorKind::Dns) {
+                crate::api_relay::connection_failed(&url);
+            }
             let mut fields = transport_fields(transport);
             merge(&mut fields, json!({"method": method, "elapsedMs": elapsed}));
             merge(&mut fields, target);
