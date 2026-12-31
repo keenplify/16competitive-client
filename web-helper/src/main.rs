@@ -10,6 +10,7 @@ mod assets;
 mod tls;
 mod dns_fallback;
 mod api_relay;
+mod asset_mirror;
 mod network_log;
 #[cfg_attr(target_os = "linux", allow(dead_code))]
 mod network_failure;

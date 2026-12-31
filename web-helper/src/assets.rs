@@ -527,6 +527,15 @@ fn failed_progress(old: Progress, error: &str) -> Progress {
     Progress { status: "error".into(), error_code: Some(code.into()), ..old }
 }
 
+/// A file from a mirror, when it is exactly the one the API listed.
+fn from_mirror(mirror: &mut crate::asset_mirror::Mirror, asset: &Asset, expected: &str) -> Option<Vec<u8>> {
+    let bytes = mirror.get(&asset.path, limit(&asset.path))?;
+    if valid_header(&asset.path, &bytes) && format!("{:x}", Sha256::digest(&bytes)).starts_with(expected) {
+        return Some(bytes);
+    }
+    mirror.wrong_file();
+    None
+}
 fn download_verified(agent: &ureq::Agent, url: &str, token: &str, asset: &Asset, expected: &str) -> Result<Vec<u8>, String> {
     let mut last_error = "ASSET_VERIFICATION_FAILED".to_string();
     for attempt in 0..3 {
@@ -598,6 +607,8 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
         let cache = config.join("game-assets/cache");
         fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
         let total = manifest.assets.len();
+        // Looked for when the first file has to be downloaded.
+        let mut mirror: Option<Option<crate::asset_mirror::Mirror>> = None;
         for (index, asset) in manifest.assets.iter().enumerate() {
             if catalog_must_yield(match_id) { return Err(CATALOG_PAUSED.into()); }
             if match_id.is_some() { crate::desktop_session::report_progress("assets", index, total); }
@@ -630,7 +641,11 @@ fn sync(root: &Path, origin: &str, token: &str, match_id: Option<&str>, final_de
                         status: "syncing".into(), completed_files: index, total_files: total,
                         current_file: Some(asset.path.clone()), error_code: None,
                     });
-                    let bytes = download_verified(&agent, url.as_str(), token, asset, &expected)?;
+                    let mirror = mirror.get_or_insert_with(|| crate::asset_mirror::choose(origin));
+                    let bytes = match mirror.as_mut().and_then(|mirror| from_mirror(mirror, asset, &expected)) {
+                        Some(bytes) => bytes,
+                        None => download_verified(&agent, url.as_str(), token, asset, &expected)?,
+                    };
                     let temp = cached.with_extension(format!("{}.tmp", uuid::Uuid::new_v4()));
                     let mut options = OpenOptions::new();
                     options.create_new(true).write(true);

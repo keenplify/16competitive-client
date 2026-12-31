@@ -76,9 +76,10 @@ fn public(ip: &Ipv4Addr) -> bool {
         || ip.is_broadcast())
 }
 
-fn look_up(host: &str) -> Vec<Ipv4Addr> {
-    let name = format!("relay.{host}");
-    let mut found: Vec<Ipv4Addr> = (name.as_str(), RELAY_PORT)
+/// The public IPv4 addresses of a name, from the system resolver or, when that
+/// gives nothing, from DNS over HTTPS.
+pub(crate) fn look_up(name: &str, port: u16) -> Vec<Ipv4Addr> {
+    let mut found: Vec<Ipv4Addr> = (name, port)
         .to_socket_addrs()
         .map(|addresses| {
             addresses
@@ -91,7 +92,7 @@ fn look_up(host: &str) -> Vec<Ipv4Addr> {
         .unwrap_or_default();
     if found.is_empty() {
         // The system resolver may be the broken part.
-        found = crate::dns_fallback::fallback(&name)
+        found = crate::dns_fallback::fallback(name)
             .map(|(addresses, _)| addresses)
             .unwrap_or_default();
     }
@@ -108,7 +109,7 @@ fn relays_of(host: &str) -> Vec<Ipv4Addr> {
         }
     }
     let started = Instant::now();
-    let found = look_up(host);
+    let found = look_up(&format!("relay.{host}"), RELAY_PORT);
     crate::network_log::record(
         "api_relay",
         serde_json::json!({
