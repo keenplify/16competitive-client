@@ -10,7 +10,7 @@ const pickedClass = 'border-amber-200 bg-amber-200/15 text-amber-100'
 
 interface RoomBetPickerProps {
   betting: CustomGameBetting
-  /** The picked per-team stake in the community's currency, or null for no bet. */
+  /** The picked per-player stake in the community's currency, or null for no bet. */
   betMinor: number | null
   customBetText: string
   /**
@@ -25,7 +25,7 @@ interface RoomBetPickerProps {
   onChange: (betMinor: number | null, customBetText: string) => void
 }
 
-/** The per-team bet choices of a custom room, shared by Create Room and Room Settings. */
+/** The per-player bet choices of a custom room, shared by Create Room and Room Settings. */
 export function RoomBetPicker({
   betting,
   betMinor,
@@ -51,7 +51,7 @@ export function RoomBetPicker({
         <div
           className="flex flex-wrap gap-1.5"
           role="group"
-          aria-label={t('customRoom.betPerTeam')}
+          aria-label={t('customRoom.betPerPlayer')}
           aria-describedby={hintId}
         >
           {/* Kept in the layout while hidden so the presets never move. */}

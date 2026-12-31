@@ -170,7 +170,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
     betStake !== null &&
     (!Number.isSafeInteger(betStake) || Number(betStake) < 1 || Number(betStake) > 100_000_000)
   )
-    throw new Error('Invalid per-team bet')
+    throw new Error('Invalid per-player bet')
   return {
     ...(betStake === undefined || betStake === null
       ? {}
@@ -273,7 +273,7 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
       betStake !== null &&
       (!Number.isSafeInteger(betStake) || Number(betStake) < 1 || Number(betStake) > 100_000_000)
     )
-      throw new Error('Invalid per-team bet')
+      throw new Error('Invalid per-player bet')
     update.betTeamStakeLocalMinor = betStake === null ? null : Number(betStake)
   }
   return update

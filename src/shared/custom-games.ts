@@ -124,7 +124,7 @@ export interface CustomGameRoom {
   teamOneCapacity: number
   teamTwoCapacity: number
   hasPassword: boolean
-  /** Host-set per-team bet stake in local minor units, or null. */
+  /** What each player bets, in local minor units, or null. The name dates from when a team split it. */
   betTeamStakeLocalMinor: number | null
   /** Server verdict: the viewer cannot join this room. */
   joinRestricted?: boolean
@@ -188,7 +188,7 @@ export interface CustomGameSettings {
   classicMode?: boolean
   friendlyFire?: boolean
   halfRounds?: SelectableHalfRounds
-  /** The per-team bet in the owner's community currency; null or absent is no bet. */
+  /** The per-player bet in the owner's community currency; null or absent is no bet. */
   betTeamStakeLocalMinor?: number | null
   name: string
   mode: CustomGameMode
@@ -198,7 +198,7 @@ export interface CustomGameSettings {
 
 export type CustomGameSettingsUpdate = Partial<Omit<CustomGameSettings, 'password'>> & {
   password?: string | null
-  /** Local minor units of the per-team bet stake; null removes the bet. */
+  /** Local minor units of the per-player bet; null removes the bet. */
   betTeamStakeLocalMinor?: number | null
 }
 
