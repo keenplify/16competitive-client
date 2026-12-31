@@ -54,7 +54,7 @@ import { ChatTranslationSettings } from './ChatTranslationSettings'
 import { useTranslation } from '../i18n/i18n'
 import { useGameSettingsStore } from './game-settings.store'
 import { VoicePttKeySetting } from '../voice/VoicePttKeySetting'
-import { isWebRuntime } from '../../web-runtime'
+import { isMobileWeb, isWebRuntime } from '../../web-runtime'
 import { EmailSettings } from '../auth/EmailPrompt'
 import { DiscordNotificationSettings } from './DiscordNotificationSettings'
 import { useNavigationStore } from '../navigation/navigation.store'
@@ -142,6 +142,8 @@ export function SettingsPage(): JSX.Element {
   const currentVersion = useUpdaterStore((state) => state.currentVersion)
   const cs13Key = useCs13SetupKey()
   const webRuntime = isWebRuntime()
+  // A phone has no game or helper, so settings that are only kept in them are left out.
+  const mobile = isMobileWeb()
   const webHelperRequired = usePartnerBrandingStore(
     (state) => state.branding?.requireWebHelper === true
   )
@@ -175,7 +177,8 @@ export function SettingsPage(): JSX.Element {
     if (webRuntime && (nativeHelperReady || (macWeb && helperStatus === 'electron')))
       void useGameSettingsStore.getState().load()
   }, [webRuntime, nativeHelperReady, macWeb, helperStatus])
-  const showInGameAppearance = !webRuntime || macWeb || nativeHelperReady || desktopAppUrl !== null
+  const showInGameAppearance =
+    !mobile && (!webRuntime || macWeb || nativeHelperReady || desktopAppUrl !== null)
 
   const [newUsername, setNewUsername] = useState('')
   const [availability, setAvailability] = useState<'idle' | 'checking' | 'available' | 'taken'>(
@@ -622,7 +625,7 @@ export function SettingsPage(): JSX.Element {
               <GoldsrcSettings className="mt-5 sm:p-7" />
               {!webRuntime && shownGame === 'cs13' && <LegacyGameSettings header={gameSwitch} />}
 
-              {webRuntime ? (
+              {mobile ? null : webRuntime ? (
                 <>
                   <div className="mt-5 border border-white/10 bg-neutral-900/90 p-5 sm:p-7">
                     <h3 className="text-lg font-semibold">
@@ -952,12 +955,14 @@ export function SettingsPage(): JSX.Element {
                   Assets
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold">Assets & downloads</h2>
-                <p className="mt-2 text-sm text-neutral-400">
-                  Check, download, or repair the managed game assets used by 1.6 Competitive.
-                </p>
+                {!mobile && (
+                  <p className="mt-2 text-sm text-neutral-400">
+                    Check, download, or repair the managed game assets used by 1.6 Competitive.
+                  </p>
+                )}
               </div>
 
-              <AssetDownloadSettings />
+              {!mobile && <AssetDownloadSettings />}
               <ReplayStorageSetting />
             </section>
 
