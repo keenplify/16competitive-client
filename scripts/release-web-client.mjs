@@ -13,7 +13,7 @@ import { join } from 'node:path'
 const cacheRoot = '/root/.cache/16competitive'
 const allowedHosts = new Set(['sg', 'na', 'ws'])
 const liveDirPattern = /^\/root\/\.cache\/16competitive\/batch-[0-9a-f]+\/(?:source|ph-source)$/
-const tagPattern = /^v\d{4}\.\d{4}\.\d+$/
+const tagPattern = /^v\d{4}\.\d{3,4}\.\d+$/
 
 function run(command, args) {
   return execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })

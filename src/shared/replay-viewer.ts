@@ -49,6 +49,11 @@ export interface ReplayViewerApi {
    * copy; otherwise it is downloaded and saved. Rejects with a MATCH_DEMO_* code.
    */
   demo(matchId: string): Promise<ReplayDemo>
+  /**
+   * Where frames for a match's card go, known once its replay was downloaded
+   * here in this session; null otherwise. Only the browser viewer has it.
+   */
+  cardAddress?(matchId: string): string | null
   /** Match IDs of the replays saved on this device for the signed-in account. */
   savedMatches(): Promise<string[]>
   /**

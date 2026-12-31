@@ -286,14 +286,16 @@ export function ReplayViewer(): JSX.Element | null {
 
   // A finished match has a card too: frames of its replay go to the service that
   // keeps it, which holds on to a few for everyone. Its address comes with the
-  // Watch list, so a replay opened from elsewhere sends none.
+  // Watch list, or in a browser from where the replay was downloaded.
   const replayId = state.live || state.recordingId ? null : state.matchId
   useEffect(() => {
     if (!replayId || state.status !== 'ready') return
     const keep = (): void => {
       try {
         const { recent, saved } = useLiveGamesStore.getState()
-        const feedUrl = [...recent, ...saved].find((game) => game.id === replayId)?.feedUrl
+        const feedUrl =
+          [...recent, ...saved].find((game) => game.id === replayId)?.feedUrl ??
+          window.api.replayViewer.cardAddress?.(replayId)
         // A paused replay would send the same frame again.
         if (!feedUrl || !useReplayViewerStore.getState().playback?.playing) return
         replayViewerParts()

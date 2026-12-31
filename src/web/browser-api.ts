@@ -289,26 +289,34 @@ const savedGames = createSavedGames(savedWebGameStorage, recentPage)
 const notKept = (error: unknown): void =>
   console.warn('[LiveWatch] Could not keep a saved match for the Watch list', error)
 
+/**
+ * The node each replay downloaded in this session came from; it keeps the match's
+ * pictures. Without an account the download also brings a pass for a few frames.
+ */
+const replayNodes = new Map<string, { origin: string; pass: string | null; framesLeft: number }>()
+/** How many frames one pass allows; the service counts them too. */
+const PASS_FRAMES = 3
+
 /** A request to the node that records a live game, about its card. */
 const liveCardRequest = (
   game: PicturedGame,
   leaf: 'status' | 'shot',
-  init: RequestInit = {}
+  init: RequestInit = {},
+  pass: string | null = null
 ): Promise<Response> => {
   const parsed = parsePicturedGame(game)
   if (!parsed) throw new Error('LIVE_WATCH_UNAVAILABLE')
-  return fetch(
-    liveFeedUrl(parsed, leaf, currentApiOrigin(), (origin) =>
-      Boolean(allowedHelperApiOrigin(origin))
-    ),
-    {
-      ...init,
-      headers: authenticatedHeaders(init.headers),
-      credentials: 'omit',
-      redirect: 'error',
-      signal: AbortSignal.timeout(15_000)
-    }
+  const url = liveFeedUrl(parsed, leaf, currentApiOrigin(), (origin) =>
+    Boolean(allowedHelperApiOrigin(origin))
   )
+  if (pass) url.searchParams.set('pass', pass)
+  return fetch(url, {
+    ...init,
+    headers: authenticatedHeaders(init.headers),
+    credentials: 'omit',
+    redirect: 'error',
+    signal: AbortSignal.timeout(15_000)
+  })
 }
 
 const authenticatedGet = <T>(path: string): Promise<T> =>
@@ -1592,38 +1600,55 @@ const api: Window['api'] = {
       void savedGames.seenPicture(savedFor(), game.id, bytes).catch(notKept)
       return bytes
     },
+    // Without an account, only the few frames the replay's pass allows are sent.
     async sendShot(game, picture) {
-      if (!getWebSessionToken()) return
       if (picture.byteLength === 0 || picture.byteLength > MAX_LIVE_SHOT_BYTES) return
-      await liveCardRequest(game, 'shot', {
-        method: 'POST',
-        headers: { 'content-type': 'image/webp' },
-        body: picture
-      })
+      let pass: string | null = null
+      if (!getWebSessionToken()) {
+        const replay = replayNodes.get(game.id)
+        if (!replay?.pass || replay.framesLeft <= 0) return
+        replay.framesLeft -= 1
+        pass = replay.pass
+      }
+      await liveCardRequest(
+        game,
+        'shot',
+        { method: 'POST', headers: { 'content-type': 'image/webp' }, body: picture },
+        pass
+      )
     }
   },
   replayViewer: {
+    cardAddress(matchId: string) {
+      const replay = replayNodes.get(matchId)
+      return replay ? `${replay.origin}/live-watch/${matchId}` : null
+    },
     async demo(matchId: string): Promise<ReplayDemo> {
       // A replay watched before opens from this browser, also after the service deleted its copy.
       const accountId = readCachedSession()?.player.id ?? null
       const saved = await readSavedWebReplay(accountId, matchId)
       if (saved) return saved
+      let pass: string | null = null
       const { file, url } = await fetchDemoOnWeb(matchId, {
         // A finished queue match is public; any other replay needs the account.
         info: (id) =>
           requestJson(`/profile/matches/${id}/demo`, {
             authenticated: Boolean(getWebSessionToken())
           }),
-        download: (url) =>
-          fetch(url, {
+        download: async (url) => {
+          const response = await fetch(url, {
             headers: authenticatedHeaders(),
             credentials: 'omit',
             redirect: 'error',
             signal: AbortSignal.timeout(180_000)
-          }),
+          })
+          pass = response.headers.get('x-replay-shot-pass')
+          return response
+        },
         apiOrigin: currentApiOrigin,
         trustedOrigin: (origin) => Boolean(allowedHelperApiOrigin(origin))
       })
+      replayNodes.set(matchId, { origin: url.origin, pass, framesLeft: PASS_FRAMES })
       const bytes = new Uint8Array(await file.arrayBuffer())
       const protocol = demoNetProtocol(bytes)
       if (protocol === null) throw new Error('MATCH_DEMO_UNAVAILABLE')
