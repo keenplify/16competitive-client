@@ -17,7 +17,14 @@ export function prepareMobileWeb(): void {
   if (publicLiveMatch(window.location.pathname)) {
     // The watch page is only the viewer: it keeps its size and takes the whole
     // screen, also the strips beside a phone's camera notch.
-    viewport?.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    // The page itself never zooms: a pinch belongs to the viewer's track. A phone
+    // that zooms a page this heavy can run out of memory and load it again.
+    viewport?.setAttribute(
+      'content',
+      'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+    )
+    // Safari ignores that setting; it asks through this event of its own.
+    document.addEventListener('gesturestart', (event) => event.preventDefault())
     return
   }
   const scale = Math.min(
