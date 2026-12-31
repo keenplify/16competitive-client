@@ -6648,3 +6648,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Replays
 
 - Share replay frames directly from a finished match card.
+
+## v2027.101.2 — 2026-12-31
+
+### Replay Viewer
+
+- Replay frames can now be sent from the browser viewer without an account.
