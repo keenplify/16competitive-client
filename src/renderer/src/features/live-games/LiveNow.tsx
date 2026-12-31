@@ -273,6 +273,10 @@ export function LiveNowSection({ className }: { className?: string }): JSX.Eleme
   const delaySeconds = useLiveGamesStore((state) => state.delaySeconds)
   const end = useRef<HTMLDivElement>(null)
   const shown = games.length + recent.length
+  // Which game's matches are listed; names, so they read the same in every language.
+  const [version, setVersion] = useState<'all' | 'cs16' | 'cs13'>('all')
+  const listedHere = (mode: string): boolean =>
+    version === 'all' || (version === 'cs13') === mode.startsWith('cs13')
   useEffect(() => {
     const mark = end.current
     if (!mark || !more) return
@@ -313,22 +317,54 @@ export function LiveNowSection({ className }: { className?: string }): JSX.Eleme
       )}
     >
       <div className="mx-auto max-w-6xl">
-        <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-neutral-200 uppercase">
-          {t(games.length > 0 ? 'live.listTitle' : 'live.watch')}
-          {games.length > 0 && (
-            <span className="font-normal normal-case text-neutral-500">
-              · {t('live.liveCount', { count: games.length })} ·{' '}
-              {t('live.delay', { minutes: Math.round(delaySeconds / 60) })}
-            </span>
-          )}
-        </h2>
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-neutral-200 uppercase">
+            {t(games.length > 0 ? 'live.listTitle' : 'live.watch')}
+            {games.length > 0 && (
+              <span className="font-normal normal-case text-neutral-500">
+                · {t('live.liveCount', { count: games.length })} ·{' '}
+                {t('live.delay', { minutes: Math.round(delaySeconds / 60) })}
+              </span>
+            )}
+          </h2>
+          <div
+            className="flex shrink-0 border border-white/15"
+            role="group"
+            aria-label="Game version"
+          >
+            {(
+              [
+                ['all', 'All'],
+                ['cs16', '1.6'],
+                ['cs13', '1.3']
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={version === value}
+                onClick={() => setVersion(value)}
+                className={twMerge(
+                  'cursor-pointer px-3 py-1 text-xs font-semibold tabular-nums text-neutral-400 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300',
+                  version === value && 'bg-white/15 text-white'
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="grid grid-cols-3 gap-4">
-          {games.map((game) => (
-            <LiveGameCard key={game.id} game={game} />
-          ))}
-          {recent.map((game) => (
-            <RecentGameCard key={game.id} game={game} />
-          ))}
+          {games
+            .filter((game) => listedHere(game.mode))
+            .map((game) => (
+              <LiveGameCard key={game.id} game={game} />
+            ))}
+          {recent
+            .filter((game) => listedHere(game.mode))
+            .map((game) => (
+              <RecentGameCard key={game.id} game={game} />
+            ))}
           {loading &&
             Array.from({ length: RECENT_PAGE }, (_, index) => <CardPlaceholder key={index} />)}
         </div>
