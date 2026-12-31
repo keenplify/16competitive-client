@@ -337,7 +337,7 @@ export function ReplayViewer(): JSX.Element | null {
         KeyF: () => {
           if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
           else if (frame.current?.requestFullscreen)
-      void frame.current.requestFullscreen().catch(() => undefined)
+            void frame.current.requestFullscreen().catch(() => undefined)
         }
       }
       const step = steps[event.code]
@@ -512,7 +512,7 @@ export function ReplayViewer(): JSX.Element | null {
           className={twMerge(
             'flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-4',
             mobile &&
-              'absolute inset-x-0 top-0 z-20 h-12 gap-2 border-b-0 bg-gradient-to-b from-black via-black/70 to-transparent px-2 transition-opacity duration-200 motion-reduce:transition-none',
+              'absolute inset-x-0 top-0 z-20 h-12 gap-2 border-b-0 bg-gradient-to-b from-black via-black/70 to-transparent px-2 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] transition-opacity duration-200 motion-reduce:transition-none',
             mobile && !showControls && 'pointer-events-none opacity-0'
           )}
         >
@@ -719,7 +719,7 @@ export function ReplayViewer(): JSX.Element | null {
           <div
             ref={controls}
             className={twMerge(
-              'shrink-0 border-t border-white/10 px-4 pb-3 pt-2 mobile:px-2! mobile:pb-1!',
+              'shrink-0 border-t border-white/10 px-4 pb-3 pt-2 mobile:pl-[max(0.5rem,env(safe-area-inset-left))]! mobile:pr-[max(0.5rem,env(safe-area-inset-right))]! mobile:pb-[max(0.25rem,env(safe-area-inset-bottom))]!',
               immersive &&
                 'absolute inset-x-0 bottom-0 z-10 border-t-0 bg-gradient-to-t from-black via-black/75 to-transparent pt-12 transition-opacity duration-200 motion-reduce:transition-none',
               !showControls && 'pointer-events-none opacity-0'

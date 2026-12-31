@@ -10,19 +10,24 @@ const VIRTUAL_SHORT_SIDE = 480
  * window 480 pixels tall. Tablets are tall enough and keep their size.
  */
 export function prepareMobileWeb(): void {
-  // The public watch page has its own phone layout.
-  if (!isMobileWeb() || publicLiveMatch(window.location.pathname)) return
+  if (!isMobileWeb()) return
+  // The replay viewer has phone styles of its own, which this class turns on.
   document.documentElement.classList.add('mobile-web')
+  const viewport = document.querySelector('meta[name="viewport"]')
+  if (publicLiveMatch(window.location.pathname)) {
+    // The watch page is only the viewer: it keeps its size and takes the whole
+    // screen, also the strips beside a phone's camera notch.
+    viewport?.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    return
+  }
   const scale = Math.min(
     1,
     Math.max(0.7, Math.min(window.screen.width, window.screen.height) / VIRTUAL_SHORT_SIDE)
   )
   if (scale === 1) return
   const fixed = scale.toFixed(3)
-  document
-    .querySelector('meta[name="viewport"]')
-    ?.setAttribute(
-      'content',
-      `width=device-width, initial-scale=${fixed}, minimum-scale=${fixed}, maximum-scale=${fixed}, user-scalable=no`
-    )
+  viewport?.setAttribute(
+    'content',
+    `width=device-width, initial-scale=${fixed}, minimum-scale=${fixed}, maximum-scale=${fixed}, user-scalable=no`
+  )
 }
