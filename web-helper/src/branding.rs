@@ -225,7 +225,7 @@ impl Lease {
         let api = api.to_owned();
         let token = token.to_owned();
         Self::start_worker("helper-game-branding.json", None, move || {
-            let agent = crate::tls::agent_builder().timeout(Duration::from_secs(8)).redirects(0).build();
+            let agent = crate::tls::api_agent();
             let mut bytes = Vec::new();
             agent.get(&format!("{api}/partners/branding/me"))
                 .set("Authorization", &format!("Bearer {token}"))

@@ -783,11 +783,7 @@ fn session_request_error(error: ureq::Error) -> String {
 mod philippines_lan;
 
 fn connection(api: &str, token: &str, match_id: &str) -> Result<Connection, String> {
-    let agent = crate::tls::agent_builder()
-        .redirects(0)
-        .timeout_connect(CONNECT_TIMEOUT)
-        .timeout(Duration::from_secs(10))
-        .build();
+    let agent = crate::tls::api_agent();
     let request = || agent
         .get(&format!(
             "{api}/matchmaking/matches/{match_id}/helper-connection"

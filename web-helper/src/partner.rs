@@ -30,11 +30,15 @@ pub struct Server {
     pub connection_id: Option<String>,
 }
 pub(crate) fn request(api: &str, token: &str, path: &str, post: bool) -> Result<Value, String> {
-    let agent = crate::tls::agent_builder()
-        .redirects(0)
-        .timeout_connect(crate::CONNECT_TIMEOUT)
-        .timeout(Duration::from_secs(10))
-        .build();
+    let agent = if post {
+        crate::tls::agent_builder()
+            .redirects(0)
+            .timeout_connect(crate::CONNECT_TIMEOUT)
+            .timeout(Duration::from_secs(10))
+            .build()
+    } else {
+        crate::tls::api_agent()
+    };
     // A connection that never opens is tried again: nothing reached the server.
     let response = crate::with_connect_retries(|| {
         let request = agent
