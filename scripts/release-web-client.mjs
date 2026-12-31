@@ -40,8 +40,11 @@ export function releaseWebHosts() {
   return hosts
 }
 
-/** Lists the batch folders whose API process (bun src/index.ts) is running. */
-const liveDirsCommand = `for p in $(pgrep -f 'bun src/index.ts'); do readlink /proc/$p/cwd; done | sort -u`
+/**
+ * Lists the batch folders whose API process is running: the Rust program (bin/c16-api)
+ * or, on a host still on the TypeScript backend, bun src/index.ts.
+ */
+const liveDirsCommand = `for p in $(pgrep -f 'bin/c16-api|bun src/index.ts'); do readlink /proc/$p/cwd; done | sort -u`
 
 /** Keeps only well-formed batch folders from the remote process listing. */
 export function parseLiveDirs(output) {
