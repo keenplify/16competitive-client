@@ -74,7 +74,7 @@ export function reelText(language: SupportedLanguageCode): ReelText {
     roundMvp: ({ side, player, award, value }) => {
       const key = MVP_AWARDS[award]
       return [
-        t('reel.mvp.win', { side: side === 'ct' ? 'CT' : 'T' }),
+        t(side === 'ct' ? 'reel.mvp.ctWin' : 'reel.mvp.tWin'),
         // Put in after translating: a name is the player's own text.
         t('reel.mvp.player').split('{{name}}').join(player),
         `${key ? t(key) : award} (${value})`
