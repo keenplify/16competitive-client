@@ -567,7 +567,7 @@ export function ReplayViewer(): JSX.Element | null {
           <select
             aria-label={t('replay.followPlayer')}
             title={t('replay.followPlayer')}
-            className="h-9 w-64 shrink-0 mobile:w-44! rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
+            className="h-9 w-64 shrink-0 mobile:w-auto! mobile:max-w-44 mobile:min-w-0 mobile:flex-[4] mobile:shrink rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
             value={state.playerRef ?? ''}
             disabled={!ready || busy || state.players.length < 2}
             onChange={(event) => void state.follow(event.target.value)}
@@ -595,7 +595,7 @@ export function ReplayViewer(): JSX.Element | null {
           <select
             aria-label={t('replay.view')}
             title={t('replay.viewKeys')}
-            className="h-9 w-40 shrink-0 mobile:w-36! rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
+            className="h-9 w-40 shrink-0 mobile:w-auto! mobile:max-w-36 mobile:min-w-0 mobile:flex-[4] mobile:shrink rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
             value={state.camera}
             disabled={!ready || busy}
             onChange={(event) => state.setCamera(event.target.value as ReelCamera)}
@@ -778,7 +778,7 @@ export function ReplayViewer(): JSX.Element | null {
                   <Play className="size-5" aria-hidden />
                 )}
               </IconButton>
-              <span className="w-28 shrink-0 truncate text-sm tabular-nums text-neutral-300">
+              <span className="w-28 shrink-0 truncate text-sm tabular-nums text-neutral-300 mobile:w-auto!">
                 {playback
                   ? `${formatTime(playback.position.time)} / ${formatTime(playback.length)}`
                   : '—'}
@@ -806,12 +806,17 @@ export function ReplayViewer(): JSX.Element | null {
               ) : (
                 <Button
                   variant="secondary"
-                  className="w-44 shrink-0 gap-2 rounded-none"
+                  className="w-44 shrink-0 gap-2 rounded-none mobile:w-auto! mobile:px-2.5"
+                  aria-label={t('replay.playHighlights')}
+                  title={t('replay.playHighlights')}
                   disabled={!ready || busy || state.clipCount === 0}
                   onClick={() => player?.playHighlights()}
                 >
-                  <Clapperboard className="size-4" aria-hidden />
-                  {t('replay.playHighlights')}
+                  <Clapperboard className="size-4 shrink-0" aria-hidden />
+                  {/* An upright phone has no room for the words. */}
+                  <span className="truncate mobile:max-[480px]:hidden">
+                    {t('replay.playHighlights')}
+                  </span>
                 </Button>
               )}
               <span className="min-w-0 flex-1" />

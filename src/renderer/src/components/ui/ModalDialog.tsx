@@ -118,7 +118,7 @@ export function ModalDialog({
         aria-describedby={describedBy}
         className={twMerge(
           'fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto rounded-none border border-white/15 bg-neutral-950 p-0 text-white backdrop:bg-black/80',
-          fullScreen && 'm-0 h-dvh max-h-none w-full max-w-none overflow-x-hidden border-0',
+          fullScreen && 'm-0 h-dvh max-h-none w-full max-w-none overflow-x-clip border-0',
           className
         )}
         onCancel={(event) => {

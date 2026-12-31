@@ -18,6 +18,19 @@ const followedPlayer = (): string[] => {
 }
 
 /**
+ * Closing the viewer goes back to where the visitor came from: the page before in
+ * this tab, or the tab before when the link opened a new one. A tab the browser
+ * will not close goes to the website instead.
+ */
+const leave = (): void => {
+  if (history.length > 1) return history.back()
+  window.close()
+  window.setTimeout(() => {
+    location.href = 'https://papamo.dev/16competitive'
+  }, 300)
+}
+
+/**
  * Spectating has its own shell: no account, game setup or matchmaking controllers.
  * A match that is over opens as its replay, so a shared link keeps working.
  */
@@ -59,8 +72,13 @@ export function PublicLiveWatch({ matchId }: { matchId: string }): JSX.Element {
       }
     }
     void check()
+    // The viewer is this page: once the visitor closes it, nothing is left to see here.
+    const closed = useReplayViewerStore.subscribe((state, before) => {
+      if (!disposed && state.status === 'closed' && before.status !== 'closed') leave()
+    })
     return () => {
       disposed = true
+      closed()
       window.clearTimeout(timer)
       useReplayViewerStore.getState().close()
     }
