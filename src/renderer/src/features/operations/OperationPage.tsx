@@ -396,8 +396,8 @@ export function OperationPage(): JSX.Element {
   }
 
   return (
-    <section className="operation-enter mt-6 overflow-hidden border border-white/10 bg-neutral-950 shadow-2xl">
-      <header className="relative min-h-[520px] overflow-hidden bg-[radial-gradient(circle_at_70%_35%,rgba(14,116,144,.28),transparent_52%)] lg:min-h-[620px]">
+    <section className="operation-enter mt-6 mobile:mt-2! overflow-hidden border border-white/10 bg-neutral-950 shadow-2xl">
+      <header className="relative min-h-[520px] overflow-hidden bg-[radial-gradient(circle_at_70%_35%,rgba(14,116,144,.28),transparent_52%)] lg:min-h-[620px] mobile:min-h-[21rem]!">
         {heroUrl && (
           <img
             src={heroUrl}
@@ -408,14 +408,14 @@ export function OperationPage(): JSX.Element {
         )}
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,7,18,.96),rgba(3,7,18,.76)_42%,rgba(3,7,18,.24)_78%),linear-gradient(0deg,rgba(3,7,18,.94),transparent_65%)]" />
         <div className="operation-hero-scan pointer-events-none absolute inset-0 opacity-30" />
-        <div className="relative flex min-h-[520px] flex-col justify-between gap-8 p-6 sm:p-9 lg:min-h-[620px] lg:p-12">
+        <div className="relative flex min-h-[520px] flex-col justify-between gap-8 p-6 sm:p-9 lg:min-h-[620px] lg:p-12 mobile:min-h-[21rem]! mobile:gap-3! mobile:p-4!">
           <div className="max-w-[55%] min-w-64">
             <div className="flex items-center gap-4">
               {logoUrl && (
                 <img
                   src={logoUrl}
                   alt=""
-                  className="size-20 object-contain drop-shadow-2xl"
+                  className="size-20 object-contain drop-shadow-2xl mobile:size-14!"
                   draggable={false}
                 />
               )}
@@ -423,17 +423,17 @@ export function OperationPage(): JSX.Element {
                 <p className="text-xs font-black tracking-[0.24em] text-sky-300 uppercase">
                   Operation
                 </p>
-                <h2 className="mt-1 text-4xl font-black tracking-tight text-white uppercase sm:text-5xl">
+                <h2 className="mt-1 text-4xl font-black tracking-tight text-white uppercase sm:text-5xl mobile:text-3xl!">
                   {operation.title}
                 </h2>
               </div>
             </div>
             {operation.description && (
-              <p className="mt-5 max-w-xl text-sm leading-6 text-neutral-200/85">
+              <p className="mt-5 max-w-xl text-sm leading-6 text-neutral-200/85 mobile:mt-2! mobile:text-xs! mobile:leading-5!">
                 {operation.description}
               </p>
             )}
-            <div className="mt-6 flex flex-wrap gap-2 text-[10px] font-bold tracking-[0.14em] uppercase">
+            <div className="mt-6 flex flex-wrap gap-2 text-[10px] font-bold tracking-[0.14em] uppercase mobile:mt-3!">
               <span className="border border-sky-300/30 bg-sky-300/10 px-2.5 py-1.5 text-sky-200">
                 {operation.phase}
               </span>
@@ -464,11 +464,11 @@ export function OperationPage(): JSX.Element {
             )}
           </div>
 
-          <div className="w-fit min-w-56 border border-white/15 bg-black/55 px-5 py-4 backdrop-blur-sm">
+          <div className="w-fit min-w-56 border border-white/15 bg-black/55 px-5 py-4 backdrop-blur-sm mobile:px-3! mobile:py-2!">
             <p className="text-[10px] font-bold tracking-[0.18em] text-neutral-400 uppercase">
               Operation Points
             </p>
-            <p className="mt-1 text-4xl font-black tabular-nums text-white">
+            <p className="mt-1 text-4xl font-black tabular-nums text-white mobile:text-2xl!">
               {displayedPoints.toLocaleString()}
               <span className="ml-2 text-sm text-sky-300">OP</span>
             </p>
@@ -481,8 +481,8 @@ export function OperationPage(): JSX.Element {
         </div>
       </header>
 
-      <div className="relative border-t border-white/10 bg-neutral-950/95 p-5 sm:p-7">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="relative border-t border-white/10 bg-neutral-950/95 p-5 sm:p-7 mobile:p-3!">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 mobile:mb-2!">
           <div>
             <p className="text-xs font-black tracking-[0.2em] text-sky-400 uppercase">
               Reward track

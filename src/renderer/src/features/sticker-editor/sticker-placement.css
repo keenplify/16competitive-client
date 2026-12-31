@@ -22,3 +22,18 @@
 .sticker-placement-actions .sticker-placement-apply { background: #177a4b; border-color: #2b9f66; font-weight: 700; }
 .sticker-placement-actions button:hover:not(:disabled) { filter: brightness(1.15); }
 @media (max-width: 700px) { .sticker-placement-heading { padding-top: 20px; } .sticker-placement-tools { gap: 16px; } .sticker-placement-tools label { width: 115px; } }
+/* A phone on its side: the weapon keeps the middle, the heading and the tools take one short line each. */
+.mobile-web .sticker-placement { min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+.mobile-web .sticker-placement-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 12px; padding: 8px 56px 0; }
+.mobile-web .sticker-placement-heading h1 { font-size: 20px; }
+.mobile-web .sticker-placement-heading p { margin: 0; font-size: 16px; }
+.mobile-web .sticker-placement-heading small { flex-basis: 100%; font-size: 12px; }
+.mobile-web .sticker-placement-close { top: 4px; right: 8px; }
+.mobile-web .sticker-placement-model { min-height: 0; }
+.mobile-web .sticker-placement-footer { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px 20px; padding: 4px 12px 8px; }
+.mobile-web .sticker-placement-footer > p { display: none; }
+.mobile-web .sticker-placement-tools { flex-wrap: nowrap; gap: 16px; }
+.mobile-web .sticker-placement-tools canvas { width: 44px; height: 44px; }
+.mobile-web .sticker-placement-tools label { width: 120px; }
+.mobile-web .sticker-placement-actions { align-items: center; }
+.mobile-web .sticker-placement-actions button { min-width: 110px; padding: 8px 12px; }

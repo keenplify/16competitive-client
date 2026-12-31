@@ -38,6 +38,7 @@ import {
   useReplayViewerStore
 } from './replay-viewer.store'
 import { useIdleControls } from './use-idle-controls'
+import { isMobileWeb } from '../../web-runtime'
 
 /** The player list's groups. CT and T are the game's own team names. */
 const PLAYER_GROUPS = [
@@ -211,7 +212,11 @@ export function ReplayViewer(): JSX.Element | null {
   const picture = useRef<HTMLDivElement>(null)
   const controls = useRef<HTMLDivElement>(null)
   const [fullscreen, setFullscreen] = useState(false)
-  const awake = useIdleControls(fullscreen, controls)
+  // A phone gives the whole screen to the picture, as full screen does.
+  const mobile = isMobileWeb()
+  const immersive = fullscreen || mobile
+  const awake = useIdleControls(immersive, controls)
+  const shownAtPress = useRef(true)
 
   // The launcher's music stays silent while a replay or live match is open,
   // also in the corner window; the player's music volume is left as it was.
@@ -331,7 +336,8 @@ export function ReplayViewer(): JSX.Element | null {
         ArrowDown: () => player.setVolume(player.state.volume - 0.1),
         KeyF: () => {
           if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
-          else void frame.current?.requestFullscreen().catch(() => undefined)
+          else if (frame.current?.requestFullscreen)
+      void frame.current.requestFullscreen().catch(() => undefined)
         }
       }
       const step = steps[event.code]
@@ -467,7 +473,8 @@ export function ReplayViewer(): JSX.Element | null {
 
   const toggleFullscreen = (): void => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
-    else void frame.current?.requestFullscreen().catch(() => undefined)
+    else if (frame.current?.requestFullscreen)
+      void frame.current.requestFullscreen().catch(() => undefined)
   }
 
   // Full screen gives the whole screen to the picture; the controls lie over it
@@ -500,21 +507,28 @@ export function ReplayViewer(): JSX.Element | null {
       className="bg-black"
       contentClassName="flex h-full flex-col"
     >
-      <div className="flex h-full min-h-0 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-4">
+      <div className="relative flex h-full min-h-0 flex-col">
+        <header
+          className={twMerge(
+            'flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-4',
+            mobile &&
+              'absolute inset-x-0 top-0 z-20 h-12 gap-2 border-b-0 bg-gradient-to-b from-black via-black/70 to-transparent px-2 transition-opacity duration-200 motion-reduce:transition-none',
+            mobile && !showControls && 'pointer-events-none opacity-0'
+          )}
+        >
           {live ? (
             <LiveBadge />
           ) : (
             <Clapperboard className="size-5 shrink-0 text-amber-300" aria-hidden />
           )}
-          <h2 className="truncate text-base font-semibold">
+          <h2 className="truncate text-base font-semibold mobile:hidden!">
             {live ? live.game.map : t('replay.title')}
           </h2>
           {/* Always the same width, so the header does not move when the list fills. */}
           <select
             aria-label={t('replay.followPlayer')}
             title={t('replay.followPlayer')}
-            className="h-9 w-64 shrink-0 rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
+            className="h-9 w-64 shrink-0 mobile:w-44! rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
             value={state.playerRef ?? ''}
             disabled={!ready || busy || state.players.length < 2}
             onChange={(event) => void state.follow(event.target.value)}
@@ -542,7 +556,7 @@ export function ReplayViewer(): JSX.Element | null {
           <select
             aria-label={t('replay.view')}
             title={t('replay.viewKeys')}
-            className="h-9 w-40 shrink-0 rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
+            className="h-9 w-40 shrink-0 mobile:w-36! rounded-none border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-100 outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:opacity-60"
             value={state.camera}
             disabled={!ready || busy}
             onChange={(event) => state.setCamera(event.target.value as ReelCamera)}
@@ -599,17 +613,22 @@ export function ReplayViewer(): JSX.Element | null {
           <div
             className={twMerge(
               'relative flex min-h-0 flex-1 items-center justify-center p-2',
-              fullscreen && 'p-0'
+              immersive && 'p-0'
             )}
           >
             {/* The picture keeps a 16:9 box from the start, so nothing moves when it arrives. */}
             <div
               className={twMerge(
-                'relative aspect-video max-h-full w-full max-w-[calc((100dvh-14rem)*16/9)] bg-neutral-950 mobile:max-w-[calc((100dvh-12rem)*16/9)]!',
-                fullscreen && 'aspect-auto h-full max-w-none bg-black'
+                'relative aspect-video max-h-full w-full max-w-[calc((100dvh-14rem)*16/9)] bg-neutral-950',
+                immersive && 'aspect-auto h-full max-w-none bg-black'
               )}
               ref={picture}
+              onPointerDownCapture={() => {
+                shownAtPress.current = showControls
+              }}
               onClick={(event) => {
+                // On a phone the first touch only brings the controls up.
+                if (mobile && !shownAtPress.current) return
                 // A click on a player's row of the spectator HUD watches that player.
                 const { reel } = replayViewerParts()
                 const canvas = reel?.canvas
@@ -650,7 +669,7 @@ export function ReplayViewer(): JSX.Element | null {
                   role="status"
                   className={twMerge(
                     'pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 bg-black/75 px-3 py-1.5 text-xs text-neutral-200',
-                    fullscreen && showControls && 'bottom-44'
+                    immersive && showControls && 'bottom-44'
                   )}
                 >
                   {!live.ended && <LoaderCircle className="size-3.5 animate-spin" aria-hidden />}
@@ -700,8 +719,8 @@ export function ReplayViewer(): JSX.Element | null {
           <div
             ref={controls}
             className={twMerge(
-              'shrink-0 border-t border-white/10 px-4 pb-3 pt-2',
-              fullscreen &&
+              'shrink-0 border-t border-white/10 px-4 pb-3 pt-2 mobile:px-2! mobile:pb-1!',
+              immersive &&
                 'absolute inset-x-0 bottom-0 z-10 border-t-0 bg-gradient-to-t from-black via-black/75 to-transparent pt-12 transition-opacity duration-200 motion-reduce:transition-none',
               !showControls && 'pointer-events-none opacity-0'
             )}
@@ -836,6 +855,7 @@ export function ReplayViewer(): JSX.Element | null {
                 </span>
               </Button>
               <IconButton
+                className={mobile && !document.fullscreenEnabled ? 'hidden' : undefined}
                 label={t(fullscreen ? 'replay.exitFullscreen' : 'replay.fullscreen')}
                 onClick={toggleFullscreen}
               >

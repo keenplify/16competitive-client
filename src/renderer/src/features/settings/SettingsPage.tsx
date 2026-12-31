@@ -497,13 +497,13 @@ export function SettingsPage(): JSX.Element {
       data-page-scroll="settings"
     >
       <div className="settings-content mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:py-10 mobile:px-3! mobile:py-3!">
-        <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-start mobile:mb-3!">
+        <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-start mobile:mb-3! mobile:flex-row! mobile:items-center! mobile:gap-3!">
           <div className="settings-heading min-w-0 flex-1">
-            <p className="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Settings</p>
-            <h1 className="mt-2 text-3xl font-semibold">
+            <p className="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase mobile:hidden!">Settings</p>
+            <h1 className="mt-2 text-3xl font-semibold mobile:mt-0! mobile:text-xl!">
               {webRuntime ? '1.6 Competitive settings' : 'Launcher settings'}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-neutral-400">
+            <p className="mt-2 max-w-2xl text-sm text-neutral-400 mobile:hidden!">
               {webRuntime
                 ? 'Configure browser audio, voice, language, and account credentials.'
                 : 'Configure the game client, manage downloaded assets, and update your account credentials.'}
@@ -511,13 +511,13 @@ export function SettingsPage(): JSX.Element {
           </div>
           <SettingsSearch
             contentRef={searchContentRef}
-            className="relative z-30 w-full lg:ml-auto lg:w-80 lg:shrink-0"
+            className="relative z-30 w-full lg:ml-auto lg:w-80 lg:shrink-0 mobile:w-72! mobile:shrink-0!"
           />
         </div>
 
-        <div className="settings-layout grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
-          <aside className="settings-navigation sticky top-0 z-20 -mx-5 bg-neutral-950/95 px-5 py-3 backdrop-blur lg:top-6 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-            <nav className="grid grid-cols-2 gap-1  border border-white/10 bg-neutral-900/85 p-1.5 lg:grid-cols-1">
+        <div className="settings-layout grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12 mobile:grid-cols-[11rem_minmax(0,1fr)]! mobile:gap-4!">
+          <aside className="settings-navigation sticky top-0 z-20 -mx-5 bg-neutral-950/95 px-5 py-3 backdrop-blur lg:top-6 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:backdrop-blur-none mobile:mx-0! mobile:max-h-[calc(100dvh-4.5rem)]! mobile:self-start! mobile:overflow-y-auto! mobile:bg-transparent! mobile:p-0! mobile:backdrop-blur-none!">
+            <nav className="grid grid-cols-2 gap-1  border border-white/10 bg-neutral-900/85 p-1.5 lg:grid-cols-1 mobile:grid-cols-1!">
               {sectionButton('general', 'General')}
               {showInGameAppearance && sectionButton('crosshair', 'In-game appearance')}
               {sectionButton('audio', 'Voice & Audio')}
@@ -525,7 +525,7 @@ export function SettingsPage(): JSX.Element {
               {sectionButton('credentials', 'Credentials')}
             </nav>
 
-            <div className="mt-3 grid grid-cols-2 gap-1 lg:grid-cols-1">
+            <div className="mt-3 grid grid-cols-2 gap-1 lg:grid-cols-1 mobile:grid-cols-1!">
               <Button
                 variant="ghost"
                 className="justify-start border border-white/10 text-neutral-300 hover:bg-white/5 hover:text-white"
@@ -576,12 +576,12 @@ export function SettingsPage(): JSX.Element {
                   Get desktop app
                 </ButtonLink>
               )}
-              <p className="col-span-2 px-3 pt-1 text-[11px] text-neutral-600 lg:col-span-1">
+              <p className="col-span-2 px-3 pt-1 text-[11px] text-neutral-600 lg:col-span-1 mobile:col-span-1!">
                 {webRuntime ? 'Web' : 'Launcher'}{' '}
                 <span className="font-mono">{currentVersion ?? '…'}</span>
               </p>
               <nav
-                className="col-span-2 mt-2 border-t border-white/10 px-3 pt-3 lg:col-span-1"
+                className="col-span-2 mt-2 border-t border-white/10 px-3 pt-3 lg:col-span-1 mobile:col-span-1!"
                 aria-label="Community links"
               >
                 <p className="text-[11px] font-semibold tracking-wider text-neutral-500 uppercase">
@@ -608,7 +608,7 @@ export function SettingsPage(): JSX.Element {
           <div ref={searchContentRef} className="min-w-0">
             <section
               ref={generalRef}
-              className="min-h-[50vh] scroll-mt-20 pb-16 lg:scroll-mt-8 lg:pb-24"
+              className="min-h-[50vh] scroll-mt-20 pb-16 lg:scroll-mt-8 lg:pb-24 mobile:scroll-mt-2! mobile:pb-8!"
             >
               <div className="mb-5">
                 <p className="text-xs font-semibold tracking-[0.18em] text-neutral-400 uppercase">
@@ -826,7 +826,7 @@ export function SettingsPage(): JSX.Element {
             {showInGameAppearance && (
               <section
                 ref={crosshairRef}
-                className="min-h-[50vh] scroll-mt-20 pb-16 lg:scroll-mt-8 lg:pb-24"
+                className="min-h-[50vh] scroll-mt-20 pb-16 lg:scroll-mt-8 lg:pb-24 mobile:scroll-mt-2! mobile:pb-8!"
               >
                 <div className="mb-5">
                   <p className="text-xs font-semibold tracking-[0.18em] text-neutral-400 uppercase">
@@ -876,7 +876,7 @@ export function SettingsPage(): JSX.Element {
 
             <section
               ref={audioRef}
-              className="min-h-[50vh] scroll-mt-20 pb-16 lg:scroll-mt-8 lg:pb-24"
+              className="min-h-[50vh] scroll-mt-20 pb-16 lg:scroll-mt-8 lg:pb-24 mobile:scroll-mt-2! mobile:pb-8!"
             >
               <div className="mb-5">
                 <p className="text-xs font-semibold tracking-[0.18em] text-neutral-400 uppercase">
@@ -948,7 +948,7 @@ export function SettingsPage(): JSX.Element {
 
             <section
               ref={assetsRef}
-              className="min-h-[50vh] scroll-mt-20 pb-16 lg:scroll-mt-8 lg:pb-24"
+              className="min-h-[50vh] scroll-mt-20 pb-16 lg:scroll-mt-8 lg:pb-24 mobile:scroll-mt-2! mobile:pb-8!"
             >
               <div className="mb-5">
                 <p className="text-xs font-semibold tracking-[0.18em] text-neutral-400 uppercase">
@@ -968,7 +968,7 @@ export function SettingsPage(): JSX.Element {
 
             <section
               ref={credentialsRef}
-              className="min-h-[calc(100vh-8rem)] scroll-mt-20 pb-20 lg:scroll-mt-8"
+              className="min-h-[calc(100vh-8rem)] scroll-mt-20 pb-20 lg:scroll-mt-8 mobile:scroll-mt-2! mobile:pb-8!"
             >
               <div className="mb-5">
                 <p className="text-xs font-semibold tracking-[0.18em] text-neutral-400 uppercase">

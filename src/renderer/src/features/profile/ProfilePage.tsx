@@ -46,7 +46,7 @@ export function ProfilePage({ playerId }: { playerId?: string }): JSX.Element {
     >
       <div className="mx-auto w-full max-w-[1800px]">
         {
-          <div className="profile-toolbar sticky top-0 z-10 flex flex-wrap items-end justify-between gap-3">
+          <div className="profile-toolbar sticky top-0 z-10 flex flex-wrap items-end justify-between gap-3 mobile:top-12! mobile:-mx-3 mobile:flex-nowrap! mobile:bg-neutral-950/90 mobile:px-3 mobile:backdrop-blur">
             <TabList
               className="profile-tabs min-w-0 flex-1"
               ariaLabel={t('profile.sections')}
