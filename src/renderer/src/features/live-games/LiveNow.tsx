@@ -253,6 +253,18 @@ export function LiveNowHint({ className }: { className?: string }): JSX.Element 
   )
 }
 
+/** Which game's matches the watch list shows; kept between launches. */
+type WatchVersion = 'all' | 'cs16' | 'cs13'
+const WATCH_VERSION_KEY = '16competitive:watch-list-game'
+const savedWatchVersion = (): WatchVersion => {
+  try {
+    const saved = window.localStorage.getItem(WATCH_VERSION_KEY)
+    return saved === 'cs16' || saved === 'cs13' ? saved : 'all'
+  } catch {
+    return 'all'
+  }
+}
+
 /**
  * Games to watch, below the home view, three to a row: the matches being
  * played now first, then finished ones the service still holds or whose replay
@@ -274,7 +286,15 @@ export function LiveNowSection({ className }: { className?: string }): JSX.Eleme
   const end = useRef<HTMLDivElement>(null)
   const shown = games.length + recent.length
   // Which game's matches are listed; names, so they read the same in every language.
-  const [version, setVersion] = useState<'all' | 'cs16' | 'cs13'>('all')
+  const [version, setVersion] = useState<WatchVersion>(savedWatchVersion)
+  const chooseVersion = (next: WatchVersion): void => {
+    setVersion(next)
+    try {
+      window.localStorage.setItem(WATCH_VERSION_KEY, next)
+    } catch {
+      // Storage may be unavailable; the choice then lasts until the launcher closes.
+    }
+  }
   const listedHere = (mode: string): boolean =>
     version === 'all' || (version === 'cs13') === mode.startsWith('cs13')
   useEffect(() => {
@@ -343,7 +363,7 @@ export function LiveNowSection({ className }: { className?: string }): JSX.Eleme
                 key={value}
                 type="button"
                 aria-pressed={version === value}
-                onClick={() => setVersion(value)}
+                onClick={() => chooseVersion(value)}
                 className={twMerge(
                   'cursor-pointer px-3 py-1 text-xs font-semibold tabular-nums text-neutral-400 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300',
                   version === value && 'bg-white/15 text-white'
