@@ -95,6 +95,43 @@ const FREE_KEYS = new Set([
 ])
 
 /**
+ * The play or pause sign that flashes in the middle of the picture when
+ * playback starts or stops, whichever way it was asked for.
+ */
+function PlayPauseFlash({ playing }: { playing: boolean | undefined }): JSX.Element {
+  const sign = useRef<HTMLDivElement>(null)
+  const last = useRef(playing)
+  useEffect(() => {
+    const changed = last.current !== undefined && playing !== undefined && playing !== last.current
+    last.current = playing
+    if (!changed || !sign.current) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    sign.current.getAnimations().forEach((animation) => animation.cancel())
+    sign.current.animate(
+      [
+        { opacity: 0.9, transform: 'scale(1)' },
+        { opacity: 0, transform: still ? 'scale(1)' : 'scale(1.6)' }
+      ],
+      { duration: 500, easing: 'ease-out' }
+    )
+  }, [playing])
+  const Sign = playing ? Play : Pause
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      aria-hidden
+    >
+      <div
+        ref={sign}
+        className="flex size-20 items-center justify-center rounded-full bg-black/60 opacity-0"
+      >
+        <Sign className="size-9 fill-white text-white" />
+      </div>
+    </div>
+  )
+}
+
+/**
  * A live match in a small window in the corner, so the rest of the app stays
  * usable while waiting for a match. A click on the picture makes it large again.
  */
@@ -606,6 +643,7 @@ export function ReplayViewer(): JSX.Element | null {
               onDoubleClick={toggleFullscreen}
             >
               <div ref={stage} className="absolute inset-0" />
+              {ready && <PlayPauseFlash playing={playback?.playing} />}
               {/* Over the picture, so nothing moves when playback catches up with the match. */}
               {ready && live && (playback?.waiting || live.ended) && atLive && (
                 <p
