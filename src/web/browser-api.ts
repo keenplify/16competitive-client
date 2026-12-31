@@ -1609,7 +1609,11 @@ const api: Window['api'] = {
       const saved = await readSavedWebReplay(accountId, matchId)
       if (saved) return saved
       const { file, url } = await fetchDemoOnWeb(matchId, {
-        info: (id) => authenticatedGet(`/profile/matches/${id}/demo`),
+        // A finished queue match is public; any other replay needs the account.
+        info: (id) =>
+          requestJson(`/profile/matches/${id}/demo`, {
+            authenticated: Boolean(getWebSessionToken())
+          }),
         download: (url) =>
           fetch(url, {
             headers: authenticatedHeaders(),

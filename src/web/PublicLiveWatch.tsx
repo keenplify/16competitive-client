@@ -9,9 +9,18 @@ import { requestJson } from './browser-session'
 import 'react-toastify/dist/ReactToastify.css'
 import '../renderer/src/assets/toast.css'
 
-type LoadState = 'loading' | 'waiting' | 'open' | 'failed'
+type LoadState = 'loading' | 'waiting' | 'open' | 'replay' | 'failed'
 
-/** Spectating has its own shell: no account, game setup or matchmaking controllers. */
+/** Who the replay follows first, when the link names a player. */
+const followedPlayer = (): string[] => {
+  const name = new URLSearchParams(location.search).get('player')?.trim()
+  return name && name.length <= 64 ? [name] : []
+}
+
+/**
+ * Spectating has its own shell: no account, game setup or matchmaking controllers.
+ * A match that is over opens as its replay, so a shared link keeps working.
+ */
 export function PublicLiveWatch({ matchId }: { matchId: string }): JSX.Element {
   const { t } = useTranslation()
   const [load, setLoad] = useState<LoadState>('loading')
@@ -40,8 +49,13 @@ export function PublicLiveWatch({ matchId }: { matchId: string }): JSX.Element {
         }
         setLoad('open')
         await useReplayViewerStore.getState().openLive(game, body.delaySeconds)
-      } catch {
-        if (!disposed) setLoad('failed')
+      } catch (error) {
+        if (disposed) return
+        const over = error && typeof error === 'object' && 'status' in error && error.status === 404
+        if (!over) return setLoad('failed')
+        // Not live any more, or never was: the viewer reports a replay that cannot be had.
+        setLoad('replay')
+        await useReplayViewerStore.getState().open(matchId, followedPlayer())
       }
     }
     void check()
@@ -55,19 +69,24 @@ export function PublicLiveWatch({ matchId }: { matchId: string }): JSX.Element {
     <>
       <I18nRuntime />
       <main className="grid min-h-screen place-content-center gap-4 bg-neutral-950 p-6 text-center text-neutral-100">
-        <h1 className="text-2xl font-bold">{t('live.title')}</h1>
+        <h1 className="text-2xl font-bold">
+          {t(load === 'replay' ? 'replay.title' : 'live.title')}
+        </h1>
         <p className="min-h-6" role="status">
-          {t(
-            load === 'failed'
-              ? 'live.unavailable'
-              : load === 'waiting'
-                ? 'live.waiting'
-                : load === 'open'
-                  ? 'live.watching'
-                  : 'live.connecting'
-          )}
+          {load !== 'replay' &&
+            t(
+              load === 'failed'
+                ? 'live.unavailable'
+                : load === 'waiting'
+                  ? 'live.waiting'
+                  : load === 'open'
+                    ? 'live.watching'
+                    : 'live.connecting'
+            )}
         </p>
-        <p className="text-sm text-neutral-400">{t('live.delay', { minutes: 5 })}</p>
+        {load !== 'replay' && (
+          <p className="text-sm text-neutral-400">{t('live.delay', { minutes: 5 })}</p>
+        )}
         <a className="text-amber-300 underline underline-offset-4" href="/pwa/">
           1.6 Competitive
         </a>
