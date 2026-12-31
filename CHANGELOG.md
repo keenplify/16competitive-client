@@ -6642,3 +6642,9 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Web Release
 
 - Web releases now connect to the correct API.
+
+## v2027.101.1 — 2026-12-31
+
+### Replays
+
+- Share replay frames directly from a finished match card.
