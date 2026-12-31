@@ -6654,3 +6654,12 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 ### Replay Viewer
 
 - Replay frames can now be sent from the browser viewer without an account.
+
+## v2027.101.3 — 2026-12-31
+
+### Replay Viewer
+
+- Grenades now show the pin being pulled before they’re thrown.
+- Weapon skins are visible to replay viewers without an account.
+- The replay viewer now fits upright phone screens.
+- Closing the replay viewer returns you to the previous screen.
