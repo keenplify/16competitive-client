@@ -6626,3 +6626,19 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Game files can download from a nearer mirror when available.
 - The helper can use a relay if a direct API connection fails.
 - API route checks happen in the background to improve connection switching.
+
+## v2026.1231.2 — 2026-12-31
+
+### Mobile Watch Page
+
+- Watch pages now fit phones better and use the full screen.
+- Pages no longer zoom unexpectedly on mobile.
+
+### Mobile Replays
+
+- Player bodies stay visible while the replay track can be pinched to zoom.
+- Replay controls hide after tapping the screen.
+
+### Web Release
+
+- Web releases now connect to the correct API.
