@@ -73,6 +73,7 @@ export function RoomSettingsModal({
     technicalTimeouts: room.technicalTimeouts ?? true,
     fadeToBlack: room.fadeToBlack === true,
     disableBreaks: room.disableBreaks === true,
+    knifeRound: room.knifeRound === true,
     startingMoney: (room.startingMoney ?? 800) === 800 ? null : room.startingMoney,
     roundTimeMinutes: room.roundTimeMinutes ?? null,
     freezeTimeSeconds: room.freezeTimeSeconds ?? null
@@ -118,6 +119,7 @@ export function RoomSettingsModal({
   const allowsClassicMode = supportsClassicMode(shownMode)
   const allowsMoney = selectedMode !== 'ffa' && selectedMode !== 'arena'
   const allowsRoundTime = selectedMode !== 'ffa'
+  const knifeRoundChanged = rules.knifeRound !== (room.knifeRound === true)
   const { startingMoney = null, roundTimeMinutes = null, freezeTimeSeconds } = rules
   const freezeTimeValid =
     !allowsRoundTime ||
@@ -174,6 +176,8 @@ export function RoomSettingsModal({
             technicalTimeouts: rules.technicalTimeouts,
             fadeToBlack: allowsMoney && rules.fadeToBlack,
             disableBreaks: allowsMoney && rules.disableBreaks,
+            // The room keeps its value in a mode without rounds; older backends do not know it.
+            ...(knifeRoundChanged ? { knifeRound: rules.knifeRound } : {}),
             ...(bulkDifficulty && showBotDifficulty ? { botDifficulty: bulkDifficulty } : {}),
             friendlyFire: rules.friendlyFire,
             classicMode: allowsClassicMode && rules.classicMode,
@@ -193,6 +197,7 @@ export function RoomSettingsModal({
                 technicalTimeouts: rules.technicalTimeouts,
                 ...(allowsMoney ? { fadeToBlack: rules.fadeToBlack } : {}),
                 ...(allowsMoney ? { disableBreaks: rules.disableBreaks } : {}),
+                ...(knifeRoundChanged ? { knifeRound: rules.knifeRound } : {}),
                 ...(selectedMode !== 'arena' ? { friendlyFire: rules.friendlyFire } : {}),
                 ...(allowsMoney ? { startingMoney } : {}),
                 ...(allowsRoundTime ? { roundTimeMinutes } : {})

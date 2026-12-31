@@ -13,6 +13,9 @@ const english = {
   'customRoom.fadeToBlack': 'Fade to black',
   'customRoom.fadeToBlackHint':
     'Dead players see a black screen until the next round, so they cannot watch or call out for teammates.',
+  'customRoom.knifeRound': 'Knife round',
+  'customRoom.knifeRoundHint':
+    'The match opens with a knife round: knives only, no buying. It does not count, and its winners start as Terrorists.',
   'customRoom.disableBreaks': 'Disable breaks',
   'customRoom.disableBreaksHint':
     'By default a player can type /break in game to sit out as a spectator and /unbreak again to return. Tick this to turn breaks off.',
@@ -99,6 +102,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.fadeToBlack': 'Затемнение экрана',
     'customRoom.fadeToBlackHint':
       'После смерти экран остаётся чёрным до следующего раунда: нельзя наблюдать и подсказывать команде.',
+    'customRoom.knifeRound': 'Ножевой раунд',
+    'customRoom.knifeRoundHint':
+      'Матч начинается с раунда на ножах: только ножи, без закупки. Он не идёт в счёт, победители начинают за террористов.',
     'customRoom.disableBreaks': 'Отключить перерывы',
     'customRoom.disableBreaksHint':
       'По умолчанию игрок может написать /break в игре, чтобы уйти в наблюдатели, и снова /unbreak, чтобы вернуться. Отметьте, чтобы отключить перерывы.',
@@ -184,6 +190,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.fadeToBlack': 'Fade to black',
     'customRoom.fadeToBlackHint':
       'Itim ang screen ng patay na player hanggang sa susunod na round, kaya hindi siya makakapanood o makakapagturo sa kakampi.',
+    'customRoom.knifeRound': 'Knife round',
+    'customRoom.knifeRoundHint':
+      'Magsisimula ang match sa knife round: kutsilyo lang, bawal bumili. Hindi ito kasama sa score, at Terrorist muna ang mananalo.',
     'customRoom.disableBreaks': 'I-off ang break',
     'customRoom.disableBreaksHint':
       'Bilang default, puwedeng mag-type ng /break sa laro ang player para manood muna bilang spectator, at /unbreak ulit para bumalik. I-tick ito para i-off ang break.',
@@ -271,6 +280,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.fadeToBlack': 'จอดำเมื่อเสียชีวิต',
     'customRoom.fadeToBlackHint':
       'ผู้เล่นที่ตายจะเห็นจอดำจนถึงรอบถัดไป จึงดูหรือบอกตำแหน่งให้เพื่อนร่วมทีมไม่ได้',
+    'customRoom.knifeRound': 'รอบมีด',
+    'customRoom.knifeRoundHint':
+      'แมตช์เริ่มด้วยรอบมีด: ใช้ได้แค่มีดและซื้อของไม่ได้ ไม่นับคะแนน และทีมที่ชนะจะเริ่มเป็นผู้ก่อการร้าย',
     'customRoom.disableBreaks': 'ปิดการพัก',
     'customRoom.disableBreaksHint':
       'โดยปกติผู้เล่นพิมพ์ /break ในเกมเพื่อออกไปเป็นผู้ชม และพิมพ์ /unbreak อีกครั้งเพื่อกลับมา ติ๊กเพื่อปิดการพัก',
@@ -351,6 +363,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.fadeToBlack': 'Layar gelap saat mati',
     'customRoom.fadeToBlackHint':
       'Pemain yang mati melihat layar hitam sampai ronde berikutnya, sehingga tidak bisa menonton atau memberi info ke rekan tim.',
+    'customRoom.knifeRound': 'Ronde pisau',
+    'customRoom.knifeRoundHint':
+      'Pertandingan dibuka dengan ronde pisau: hanya pisau, tidak bisa membeli. Tidak dihitung, dan pemenangnya mulai sebagai Terrorist.',
     'customRoom.disableBreaks': 'Matikan istirahat',
     'customRoom.disableBreaksHint':
       'Secara default pemain bisa mengetik /break di dalam game untuk menjadi penonton dan /unbreak lagi untuk kembali. Centang untuk mematikan istirahat.',
@@ -437,6 +452,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.fadeToBlack': 'मरने पर काली स्क्रीन',
     'customRoom.fadeToBlackHint':
       'मरे हुए खिलाड़ी को अगले राउंड तक काली स्क्रीन दिखती है, इसलिए वह देख या टीम को बता नहीं सकता।',
+    'customRoom.knifeRound': 'नाइफ राउंड',
+    'customRoom.knifeRoundHint':
+      'मैच नाइफ राउंड से शुरू होता है: केवल चाकू, खरीदारी नहीं। यह स्कोर में नहीं गिना जाता और जीतने वाले टेररिस्ट बनकर शुरू करते हैं।',
     'customRoom.disableBreaks': 'ब्रेक बंद करें',
     'customRoom.disableBreaksHint':
       'डिफ़ॉल्ट रूप से खिलाड़ी गेम में /break लिखकर दर्शक बन सकता है और फिर /unbreak लिखकर लौट सकता है। ब्रेक बंद करने के लिए इसे चुनें।',
@@ -520,6 +538,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.fadeToBlack': 'Tela preta ao morrer',
     'customRoom.fadeToBlackHint':
       'Jogadores mortos veem a tela preta até a próxima rodada e não podem assistir nem avisar os colegas.',
+    'customRoom.knifeRound': 'Rodada de faca',
+    'customRoom.knifeRoundHint':
+      'A partida começa com uma rodada de faca: só facas, sem compras. Não conta para o placar, e os vencedores começam como Terroristas.',
     'customRoom.disableBreaks': 'Desativar pausas',
     'customRoom.disableBreaksHint':
       'Por padrão, o jogador pode digitar /break no jogo para ficar como espectador e /unbreak de novo para voltar. Marque para desativar as pausas.',
@@ -605,6 +626,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.fadeToBlack': '死亡時に暗転',
     'customRoom.fadeToBlackHint':
       '死亡したプレイヤーは次のラウンドまで画面が暗転し、観戦や味方への報告ができません。',
+    'customRoom.knifeRound': 'ナイフラウンド',
+    'customRoom.knifeRoundHint':
+      '試合はナイフラウンドで始まります。ナイフのみで購入はできません。スコアには含まれず、勝ったチームがテロリストで始めます。',
     'customRoom.disableBreaks': '休憩を無効にする',
     'customRoom.disableBreaksHint':
       '既定では、プレイヤーはゲーム内で /break と入力して観戦に回り、もう一度 /unbreak で戻れます。チェックすると休憩を無効にします。',
@@ -689,6 +713,9 @@ export const roomSettingsTranslations: Record<SupportedLanguageCode, RoomSetting
     'customRoom.fadeToBlack': 'Fundido a negro',
     'customRoom.fadeToBlackHint':
       'Los jugadores muertos ven la pantalla en negro hasta la siguiente ronda, así no pueden observar ni dar información a sus compañeros.',
+    'customRoom.knifeRound': 'Ronda de cuchillos',
+    'customRoom.knifeRoundHint':
+      'La partida empieza con una ronda de cuchillos: solo cuchillos, sin compras. No cuenta para el marcador y los ganadores empiezan como Terroristas.',
     'customRoom.disableBreaks': 'Desactivar descansos',
     'customRoom.disableBreaksHint':
       'Por defecto, un jugador puede escribir /break en el juego para descansar como espectador y /unbreak para volver. Marca esta opción para desactivar los descansos.',

@@ -106,6 +106,8 @@ export interface CustomGameRoom {
   /** mp_fadetoblack: a dead player sees a black screen until the next round. */
   fadeToBlack?: boolean
   disableBreaks?: boolean
+  /** The match opens with a knife round; its winners start as Terrorists. Absent from older backends. */
+  knifeRound?: boolean
   /** Everyone in the match sees stock models; /classic cannot turn it off there. CS 1.6 only. */
   classicMode?: boolean
   friendlyFire?: boolean
@@ -181,6 +183,7 @@ export interface CustomGameSettings {
   /** mp_fadetoblack: a dead player sees a black screen until the next round. */
   fadeToBlack?: boolean
   disableBreaks?: boolean
+  knifeRound?: boolean
   /** Everyone in the match sees stock models; /classic cannot turn it off there. CS 1.6 only. */
   classicMode?: boolean
   friendlyFire?: boolean

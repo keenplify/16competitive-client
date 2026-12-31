@@ -16,6 +16,20 @@ type TeamMode = 'unrated' | 'cs13_3v3'
 const isTeamMode = (mode: string): mode is TeamMode => mode === 'unrated' || mode === 'cs13_3v3'
 const winterMaps = new Set(['cs_office', 'aim_glacier', 'fy_iceworld2k', 'de_dust2_snow'])
 
+/**
+ * A team's header colour: the side it starts on. Team 1 starts as Terrorists, unless a
+ * knife round decides it. Backends that do not send `knifeRound` gave CS 1.6 rooms a
+ * random first side, so those keep the old colours.
+ */
+export function startingSideTone(
+  room: { mode: CustomGameMode; knifeRound?: boolean },
+  team: 1 | 2
+): 'blue' | 'red' | 'neutral' {
+  if (room.knifeRound === undefined && room.mode !== 'cs13_3v3') return team === 1 ? 'blue' : 'red'
+  if (room.knifeRound && room.mode !== 'arena') return 'neutral'
+  return team === 1 ? 'red' : 'blue'
+}
+
 export type FfaPool = 'winter_ffa' | 'ffa'
 export function ffaPool(id: string): FfaPool {
   return winterMaps.has(id) ? 'winter_ffa' : 'ffa'

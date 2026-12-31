@@ -108,6 +108,7 @@ export function CreateCustomGameModal({
     technicalTimeouts: remembered.technicalTimeouts,
     fadeToBlack: remembered.fadeToBlack,
     disableBreaks: remembered.disableBreaks,
+    knifeRound: remembered.knifeRound,
     startingMoney: remembered.startingMoney,
     roundTimeMinutes: remembered.roundTimeMinutes,
     freezeTimeSeconds: savedFreezeTime(ownerId)
@@ -152,6 +153,9 @@ export function CreateCustomGameModal({
       ...(rules.disableBreaks && selectedMode !== 'ffa' && selectedMode !== 'arena'
         ? { disableBreaks: true }
         : {}),
+      ...(rules.knifeRound !== undefined && selectedMode !== 'ffa' && selectedMode !== 'arena'
+        ? { knifeRound: rules.knifeRound }
+        : {}),
       ...(rules.friendlyFire !== undefined && selectedMode !== 'arena'
         ? { friendlyFire: rules.friendlyFire }
         : {}),
@@ -177,6 +181,7 @@ export function CreateCustomGameModal({
           technicalTimeouts: rules.technicalTimeouts,
           fadeToBlack: rules.fadeToBlack,
           disableBreaks: rules.disableBreaks,
+          knifeRound: rules.knifeRound,
           startingMoney: rules.startingMoney,
           roundTimeMinutes: rules.roundTimeMinutes
         })

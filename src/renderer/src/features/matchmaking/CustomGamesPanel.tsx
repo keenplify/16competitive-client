@@ -42,7 +42,7 @@ import {
   pcashToLocalMinor
 } from '../../../../shared/community-currency'
 import { useTranslation } from '../i18n/i18n'
-import { roomModeChoice } from './winter-ffa-label'
+import { roomModeChoice, startingSideTone } from './winter-ffa-label'
 import { customModeName } from './custom-mode-name'
 import { CustomGameModeHelp } from './CustomGameModeHelp'
 import { CreateCustomGameModal } from './CreateCustomGameModal'
@@ -421,7 +421,7 @@ export function CustomGamesPanel({
                   <div key={team} className={ffa ? 'room-ffa' : 'min-w-0'}>
                     <RoomRoster
                       title={ffa ? t('profile.players') : t('roomLobby.team', { n: team })}
-                      tone={team === 2 ? 'red' : 'blue'}
+                      tone={ffa ? 'blue' : startingSideTone(room, team)}
                       host={room.ownerId}
                       currentPlayerId={currentPlayerId}
                       members={members}

@@ -42,6 +42,8 @@ export interface RememberedRoomSettings {
   technicalTimeouts?: boolean
   fadeToBlack?: boolean
   disableBreaks?: boolean
+  /** Kept only once the owner has changed it, so the community's default applies until then. */
+  knifeRound?: boolean
   friendlyFire?: boolean
   /** null means the default amount. */
   startingMoney?: number | null
@@ -86,6 +88,7 @@ export function savedRoomSettings(playerId: string | null | undefined): Remember
         : {}),
       ...(typeof value.fadeToBlack === 'boolean' ? { fadeToBlack: value.fadeToBlack } : {}),
       ...(typeof value.disableBreaks === 'boolean' ? { disableBreaks: value.disableBreaks } : {}),
+      ...(typeof value.knifeRound === 'boolean' ? { knifeRound: value.knifeRound } : {}),
       ...(typeof value.friendlyFire === 'boolean' ? { friendlyFire: value.friendlyFire } : {}),
       ...(money === null ||
       (typeof money === 'number' && Number.isInteger(money) && money >= 800 && money <= 16000)

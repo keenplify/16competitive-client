@@ -113,6 +113,10 @@ button.room-blocked-seat:not(:disabled):hover {
   border-color: #ff7967;
   background: linear-gradient(105deg, #913f3e, #472731 75%);
 }
+.room-roster[data-tone='neutral'] .room-roster-head {
+  border-color: #a3adb8;
+  background: linear-gradient(105deg, #4c545d, #2a3037 75%);
+}
 .room-roster[data-tone='spectators'] .room-roster-head {
   min-height: 36px;
   border-color: #82aea5;
@@ -187,6 +191,10 @@ button.room-blocked-seat:not(:disabled):hover {
 :root[data-launcher-theme='vgui2'] .room-roster[data-tone='red'] .room-roster-head {
   --banner-start: #90433d;
   --banner-end: #40252d;
+}
+:root[data-launcher-theme='vgui2'] .room-roster[data-tone='neutral'] .room-roster-head {
+  --banner-start: #4f565e;
+  --banner-end: #2b3037;
 }
 :root[data-launcher-theme='vgui2'] .room-roster[data-tone='spectators'] .room-roster-head {
   --banner-start: #334846;
@@ -267,6 +275,10 @@ button.room-blocked-seat:not(:disabled):hover {
 :root:not([data-launcher-theme='vgui2']) .room-roster[data-tone='red'] .room-roster-head {
   --team-accent: #ff8675;
   background: linear-gradient(90deg, #422c30, #211b20 65%);
+}
+:root:not([data-launcher-theme='vgui2']) .room-roster[data-tone='neutral'] .room-roster-head {
+  --team-accent: #a9b3be;
+  background: linear-gradient(90deg, #30363d, #1a1e23 65%);
 }
 :root:not([data-launcher-theme='vgui2']) .room-roster[data-tone='spectators'] .room-roster-head {
   --team-accent: #87b2a4;

@@ -37,6 +37,8 @@ export interface PartnerBranding {
   playWithBotsBesideCustom?: boolean
   /** Legacy 1.3 custom rooms this community hosts without a bet play only race to 5. */
   noBetCs13RaceToFive?: boolean
+  /** New custom rooms open with a knife round unless the host turns it off. */
+  customKnifeRound?: boolean
   /** Clear the read-only attribute of config.cfg before a game starts. */
   unlockGameConfig?: boolean
   desktopAppEnabled?: boolean
@@ -266,6 +268,8 @@ export const parsePartnerBranding = (
     throw new Error('Invalid Play with Bots placement setting.')
   if (value.noBetCs13RaceToFive !== undefined && typeof value.noBetCs13RaceToFive !== 'boolean')
     throw new Error('Invalid no-bet race to 5 setting.')
+  if (value.customKnifeRound !== undefined && typeof value.customKnifeRound !== 'boolean')
+    throw new Error('Invalid knife round setting.')
   if (value.unlockGameConfig !== undefined && typeof value.unlockGameConfig !== 'boolean')
     throw new Error('Invalid game config setting.')
   if (value.desktopAppEnabled !== undefined && typeof value.desktopAppEnabled !== 'boolean')
@@ -338,6 +342,7 @@ export const parsePartnerBranding = (
       playWithBotsEnabled: value.playWithBotsEnabled !== false,
       ...(value.playWithBotsBesideCustom === true ? { playWithBotsBesideCustom: true } : {}),
       ...(value.noBetCs13RaceToFive === true ? { noBetCs13RaceToFive: true } : {}),
+      ...(value.customKnifeRound === true ? { customKnifeRound: true } : {}),
       unlockGameConfig: value.unlockGameConfig === true,
       ...(value.hideCommunityChat !== undefined
         ? { hideCommunityChat: value.hideCommunityChat as boolean }

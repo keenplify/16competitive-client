@@ -77,6 +77,7 @@ const isRoom = (value: unknown): value is CustomGameRoom =>
   (value.technicalTimeouts === undefined || typeof value.technicalTimeouts === 'boolean') &&
   (value.fadeToBlack === undefined || typeof value.fadeToBlack === 'boolean') &&
   (value.disableBreaks === undefined || typeof value.disableBreaks === 'boolean') &&
+  (value.knifeRound === undefined || typeof value.knifeRound === 'boolean') &&
   (value.classicMode === undefined || typeof value.classicMode === 'boolean') &&
   (value.friendlyFire === undefined || typeof value.friendlyFire === 'boolean') &&
   (value.halfRounds === undefined || isCustomHalfRounds(value.halfRounds)) &&
@@ -141,6 +142,8 @@ const validateSettings = (value: unknown): CustomGameSettings => {
   if (fadeToBlack !== undefined && typeof fadeToBlack !== 'boolean') throw new Error('Invalid fade to black setting')
   const disableBreaks = value.disableBreaks
   if (disableBreaks !== undefined && typeof disableBreaks !== 'boolean') throw new Error('Invalid disable breaks setting')
+  const knifeRound = value.knifeRound
+  if (knifeRound !== undefined && typeof knifeRound !== 'boolean') throw new Error('Invalid knife round setting')
   const classicMode = value.classicMode
   if (classicMode !== undefined && typeof classicMode !== 'boolean')
     throw new Error('Invalid Classic Mode setting')
@@ -178,6 +181,7 @@ const validateSettings = (value: unknown): CustomGameSettings => {
     ...(technicalTimeouts === undefined ? {} : { technicalTimeouts }),
     ...(fadeToBlack === undefined ? {} : { fadeToBlack }),
     ...(disableBreaks === undefined ? {} : { disableBreaks }),
+    ...(knifeRound === undefined ? {} : { knifeRound }),
     ...(classicMode === undefined ? {} : { classicMode }),
     ...(friendlyFire === undefined ? {} : { friendlyFire }),
     ...(halfRounds === undefined ? {} : { halfRounds }),
@@ -220,6 +224,10 @@ const validateSettingsUpdate = (value: unknown): CustomGameSettingsUpdate => {
   if (value.disableBreaks !== undefined) {
     if (typeof value.disableBreaks !== 'boolean') throw new Error('Invalid disable breaks setting')
     update.disableBreaks = value.disableBreaks
+  }
+  if (value.knifeRound !== undefined) {
+    if (typeof value.knifeRound !== 'boolean') throw new Error('Invalid knife round setting')
+    update.knifeRound = value.knifeRound
   }
   if (value.classicMode !== undefined) {
     if (typeof value.classicMode !== 'boolean') throw new Error('Invalid Classic Mode setting')

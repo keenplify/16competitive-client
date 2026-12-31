@@ -2,6 +2,7 @@ import type { JSX, ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { HelpTooltip } from '../../components/ui/HelpTooltip'
 import { useTranslation } from '../i18n/i18n'
+import { usePartnerBrandingStore } from '../partner-branding/partner-branding.store'
 import { backendMode, supportsClassicMode, type RoomModeChoice } from './winter-ffa-label'
 
 /** Undefined keeps the server's default; null is the mode and map default. */
@@ -11,6 +12,7 @@ export interface RoomRules {
   technicalTimeouts?: boolean
   fadeToBlack?: boolean
   disableBreaks?: boolean
+  knifeRound?: boolean
   startingMoney?: number | null
   roundTimeMinutes?: number | null
   freezeTimeSeconds: number | null
@@ -179,6 +181,9 @@ export function RoomRuleOptions({
   children?: ReactNode
 }): JSX.Element {
   const { t } = useTranslation()
+  const knifeRoundDefault = usePartnerBrandingStore(
+    (state) => state.branding?.customKnifeRound === true
+  )
   const backend = backendMode(mode)
   const teamRules = backend !== 'ffa' && backend !== 'arena'
   const timed = backend !== 'ffa'
@@ -264,6 +269,13 @@ export function RoomRuleOptions({
         checked={teamRules && rules.fadeToBlack === true}
         disabled={disabled || !teamRules}
         onChange={(value) => onChange({ fadeToBlack: value })}
+      />
+      <SwitchRow
+        label={t('customRoom.knifeRound')}
+        help={t('customRoom.knifeRoundHint')}
+        checked={teamRules && (rules.knifeRound ?? knifeRoundDefault)}
+        disabled={disabled || !teamRules}
+        onChange={(value) => onChange({ knifeRound: value })}
       />
       <SwitchRow
         label={t('customRoom.disableBreaks')}

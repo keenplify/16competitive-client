@@ -5,9 +5,12 @@ import { Button } from '../../components/ui/Button'
 import { useTranslation } from '../i18n/i18n'
 import { CustomGamePlayerRank } from './CustomGamePlayerRank'
 
+/** Blue starts as Counter-Terrorists, red as Terrorists; neutral is not decided yet. */
+export type RosterTone = 'blue' | 'red' | 'neutral' | 'spectators'
+
 interface RoomRosterProps {
   title: string
-  tone: 'blue' | 'red' | 'spectators'
+  tone: RosterTone
   members: CustomGameMember[]
   capacity: number
   maximum: number
