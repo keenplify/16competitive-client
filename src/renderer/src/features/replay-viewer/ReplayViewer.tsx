@@ -507,7 +507,7 @@ export function ReplayViewer(): JSX.Element | null {
       className="bg-black"
       contentClassName="flex h-full flex-col"
     >
-      <div className="relative flex h-full min-h-0 flex-col">
+      <div className="relative flex h-full min-h-0 flex-col mobile:touch-none">
         <header
           className={twMerge(
             'flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-4',

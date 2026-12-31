@@ -27,25 +27,29 @@ export function useIdleControls(active: boolean, controls: RefObject<HTMLElement
     let timer = 0
     let x = -1
     let y = -1
+    // A finger leaves the last control it tapped hovered until it taps elsewhere.
+    let touch = false
     const wake = (): void => {
       setAwake(true)
       window.clearTimeout(timer)
       timer = window.setTimeout(rest, HIDE_AFTER_MS)
     }
     const rest = (): void => {
-      if (controls.current?.matches(':hover')) wake()
+      if (!touch && controls.current?.matches(':hover')) wake()
       else setAwake(false)
     }
     const move = (event: PointerEvent): void => {
       // While the free camera holds the mouse, moving it only looks around.
       if (document.pointerLockElement) return
+      touch = event.pointerType === 'touch'
       // The browser also reports a move when only the cursor's look changed.
       if (event.clientX === x && event.clientY === y) return
       x = event.clientX
       y = event.clientY
       wake()
     }
-    const press = (): void => {
+    const press = (event: PointerEvent): void => {
+      touch = event.pointerType === 'touch'
       if (!document.pointerLockElement) wake()
     }
     const key = (event: KeyboardEvent): void => {
