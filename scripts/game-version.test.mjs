@@ -33,7 +33,7 @@ test('configured games support independent desktop and web installations', async
         }
       }
       new Function('require', 'exports', 'window', source)(
-        () => ({ isWebRuntime: () => web }),
+        () => ({ isWebRuntime: () => web, isMobileWeb: () => false }),
         exports,
         { api }
       )

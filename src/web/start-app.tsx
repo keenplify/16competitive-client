@@ -1,4 +1,5 @@
-import { publicLiveMatch } from './public-live-route'
+import { isMobileWeb } from '../renderer/src/web-runtime'
+import { prepareMobileWeb } from './mobile-viewport'
 import { partnerWorkerPath } from './partner-runtime'
 import './partner-login-capture'
 import { WebApp } from './WebApp'
@@ -18,22 +19,15 @@ if ('serviceWorker' in navigator) {
   void navigator.serviceWorker.register(partnerWorkerPath()).catch(() => undefined)
 }
 
-const mobileOrTablet =
-  /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent) ||
-  (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1100)
-
-if (mobileOrTablet && !publicLiveMatch(location.pathname)) {
-  document.documentElement.classList.add('web-mobile-gate')
-} else {
-  if (resumeCustomGame) {
-    useCustomGamesStore.setState({ playView: 'custom', playViewManuallySelected: true })
-    useNavigationStore.getState().navigate('play')
-  }
-  installDiagnosticLogCapture()
-  installButtonSpotlight()
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <WebApp />
-    </StrictMode>
-  )
+prepareMobileWeb()
+if (resumeCustomGame && !isMobileWeb()) {
+  useCustomGamesStore.setState({ playView: 'custom', playViewManuallySelected: true })
+  useNavigationStore.getState().navigate('play')
 }
+installDiagnosticLogCapture()
+installButtonSpotlight()
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <WebApp />
+  </StrictMode>
+)

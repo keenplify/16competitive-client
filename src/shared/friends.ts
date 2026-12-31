@@ -22,6 +22,8 @@ export interface FriendPlayer {
   level: number
   levelTitle: string
   presence: FriendPresence
+  /** Online only through the web app on a phone or tablet, where the game cannot run. */
+  mobile?: boolean
 }
 
 export interface FriendSearchResult extends FriendPlayer {

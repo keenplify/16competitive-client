@@ -40,7 +40,7 @@ import { usePartyStore } from '../party/party.store'
 import { translate, useLanguageStore } from '../i18n/i18n'
 import type { AssetPreparation } from './MatchAssetPreparation'
 import { useCustomGamesStore } from './custom-games.store'
-import { isWebRuntime } from '../../web-runtime'
+import { isMobileWeb, isWebRuntime } from '../../web-runtime'
 import { readMatchmakingPreferences, saveMatchmakingPreferences } from './matchmaking-preferences'
 
 // A local acknowledgement is UX state only; matchmaking penalties remain server-owned.
@@ -961,6 +961,7 @@ export const useMatchmakingStore = create<MatchmakingState>((set, get) => {
 
   let queueJoin: Promise<void> | null = null
   const joinOnce: MatchmakingState['joinQueue'] = async (options) => {
+    if (isMobileWeb()) return
     if (get().showReadyWarning()) return
     for (const matchId of leftMatchIds) terminalMatchIds.delete(matchId)
     leftMatchIds.clear()

@@ -79,7 +79,7 @@ export function CommunitiesPage({ friendsCollapsed }: { friendsCollapsed: boolea
   return (
     <section
       data-i18n-skip
-      className="communities-page community-readable-text mx-auto w-full max-w-6xl p-5 pb-16 text-white sm:p-8"
+      className="communities-page community-readable-text mx-auto w-full max-w-6xl p-5 pb-16 text-white sm:p-8 mobile:p-3!"
     >
       <header className={discovering ? 'border-b border-white/15 pb-6' : ''}>
         {discovering && (

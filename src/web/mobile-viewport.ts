@@ -1,0 +1,28 @@
+import { isMobileWeb } from '../renderer/src/web-runtime'
+import { publicLiveMatch } from './public-live-route'
+
+/** The layout is drawn as if the screen's short side were this tall. */
+const VIRTUAL_SHORT_SIDE = 480
+
+/**
+ * The app is laid out for a desktop window. A phone in landscape is about 390 pixels tall, which
+ * is too little for it, so the page is drawn smaller: a phone then shows the same picture as a
+ * window 480 pixels tall. Tablets are tall enough and keep their size.
+ */
+export function prepareMobileWeb(): void {
+  // The public watch page has its own phone layout.
+  if (!isMobileWeb() || publicLiveMatch(window.location.pathname)) return
+  document.documentElement.classList.add('mobile-web')
+  const scale = Math.min(
+    1,
+    Math.max(0.7, Math.min(window.screen.width, window.screen.height) / VIRTUAL_SHORT_SIDE)
+  )
+  if (scale === 1) return
+  const fixed = scale.toFixed(3)
+  document
+    .querySelector('meta[name="viewport"]')
+    ?.setAttribute(
+      'content',
+      `width=device-width, initial-scale=${fixed}, minimum-scale=${fixed}, maximum-scale=${fixed}, user-scalable=no`
+    )
+}

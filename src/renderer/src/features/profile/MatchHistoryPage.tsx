@@ -38,7 +38,7 @@ export function MatchHistoryPage({ showHeader = true }: { showHeader?: boolean }
   return (
     <main
       className={
-        showHeader ? 'min-h-[calc(100vh-5rem)] w-full bg-black/60 p-6 text-white sm:p-10' : 'w-full'
+        showHeader ? 'min-h-[calc(100vh-5rem)] w-full bg-black/60 p-6 text-white sm:p-10 mobile:p-3!' : 'w-full'
       }
     >
       <div className={showHeader ? 'mx-auto w-full max-w-5xl' : 'w-full'}>

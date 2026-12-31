@@ -259,7 +259,7 @@ async function harness() {
     },
     '../auth/auth.store': { useAuthStore: { getState: () => ({}), subscribe: () => () => {} } },
     './custom-games.store': { useCustomGamesStore: { getState: () => ({ currentRoom: null }) } },
-    '../../web-runtime': { isWebRuntime: () => false }
+    '../../web-runtime': { isWebRuntime: () => false, isMobileWeb: () => false }
   }
   const module = new vm.SourceTextModule(source, { context })
   await module.link((name) => {

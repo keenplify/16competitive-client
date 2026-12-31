@@ -107,7 +107,7 @@ function renderPanel(
       useMemo: (factory) => factory()
     },
     'react/jsx-runtime': { jsx, jsxs: jsx },
-    '../../web-runtime': { isWebRuntime: () => true },
+    '../../web-runtime': { isWebRuntime: () => true, isMobileWeb: () => false },
     '../community/links': { useHideDesktopOnlyFeatures: () => true },
     '../i18n/i18n': { useTranslation: () => ({ t: (key) => key }) },
     './community-copy': { useCommunityText: () => (key) => key },

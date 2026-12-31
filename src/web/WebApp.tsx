@@ -12,6 +12,8 @@ import { hasIncomingPartnerLogin } from './partner-login-capture'
 import { usePartnerLoginStore } from './partner-login.store'
 import { PartnerLoginController } from './PartnerLoginController'
 import { usePartnerReturnStore } from './partner-return.store'
+import { isMobileWeb } from '../renderer/src/web-runtime'
+import { RotateDeviceNotice } from './RotateDeviceNotice'
 
 export function WebApp(): JSX.Element {
   const matchId = publicLiveMatch(location.pathname)
@@ -52,6 +54,7 @@ function SessionWebApp(): JSX.Element {
         <PartnerLoginFailure returnUrl={returnUrl} />
       )}
       {!redirecting && !(partnerGate && phase === 'waiting_login') && <PartnerLoginController />}
+      {isMobileWeb() && <RotateDeviceNotice />}
     </>
   )
 }

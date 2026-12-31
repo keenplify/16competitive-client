@@ -2,6 +2,7 @@ import { usePartnerGamePreferenceStore } from '../settings/partner-game-preferen
 import { create } from 'zustand'
 import type { GameVersion } from '../../../../shared/game-version'
 import { configuredGames } from '../settings/game-availability'
+import { isMobileWeb } from '../../web-runtime'
 
 export const useLoadoutGameStore = create<{
   game: GameVersion
@@ -17,7 +18,8 @@ export const useLoadoutGameStore = create<{
     if (get().available.includes(game)) set({ game })
   },
   load: async () => {
-    const available = await configuredGames()
+    // A phone has no game installed, so both loadouts can be arranged there.
+    const available: GameVersion[] = isMobileWeb() ? ['cs16', 'cs13'] : await configuredGames()
     set((state) => ({
       available,
       loading: false,

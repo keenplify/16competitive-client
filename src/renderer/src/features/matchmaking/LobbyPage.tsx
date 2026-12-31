@@ -3,7 +3,7 @@ import { configuredGames } from '../settings/game-availability'
 import { Button } from '../../components/ui/Button'
 import { useClassicMode } from '../settings/classic-mode.store'
 import { InventoryDialogs } from '../inventory/InventoryPage'
-import { isWebRuntime } from '../../web-runtime'
+import { isMobileWeb, isWebRuntime } from '../../web-runtime'
 import { LauncherWindow } from '../../components/ui/LauncherWindow'
 import { useTranslation } from '../i18n/i18n'
 import { CommunitiesPage } from '../communities/CommunitiesPage'
@@ -149,7 +149,7 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
     <div
       ref={scroller}
       data-page-scroll="lobby"
-      className="fixed inset-0 z-0 flex min-h-screen flex-col overflow-y-auto pt-16 sm:pt-20"
+      className="fixed inset-0 z-0 flex min-h-screen flex-col overflow-y-auto pt-16 sm:pt-20 mobile:pt-12!"
     >
       {/* On the home view the background belongs to the scene: it is one
           screen tall and scrolls away with it, leaving the list on black. The
@@ -164,7 +164,7 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
         </div>
       )}
       {/* Never shorter than the window below the menu, so the list under it starts off screen. */}
-      <div className="relative flex min-h-[calc(100vh-4rem)] flex-1 shrink-0 sm:min-h-[calc(100vh-5rem)]">
+      <div className="relative flex min-h-[calc(100vh-4rem)] flex-1 shrink-0 sm:min-h-[calc(100vh-5rem)] mobile:min-h-[calc(100dvh-3rem)]!">
         {!communityOnly && railEnabled && (
           <LobbyNewsPanel className="absolute top-0 left-0 z-10 h-full" />
         )}
@@ -202,7 +202,7 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
                 isCurrentPlayer
               }
             })}
-            className="h-full min-h-[calc(100vh-5rem)] w-full"
+            className="h-full min-h-[calc(100vh-5rem)] w-full mobile:min-h-[calc(100dvh-3rem)]!"
           />
         </LobbyModelErrorBoundary>
         {showFallback && sceneStatus !== 'ready' && (
@@ -212,12 +212,14 @@ const LobbyScene = memo(function LobbyScene({ player, party }: LobbySceneProps):
               <p role="status" className="mt-2 min-h-16 text-sm text-neutral-300">
                 {t(sceneStatus === 'error' ? 'lobby.sceneUnavailable' : 'lobby.sceneLoading')}
               </p>
-              <Button
-                className="mt-4 w-full"
-                onClick={() => useNavigationStore.getState().navigate('play')}
-              >
-                {t('nav.play')}
-              </Button>
+              {!isMobileWeb() && (
+                <Button
+                  className="mt-4 w-full"
+                  onClick={() => useNavigationStore.getState().navigate('play')}
+                >
+                  {t('nav.play')}
+                </Button>
+              )}
             </section>
           </div>
         )}
@@ -306,7 +308,10 @@ export function LobbyPage(): JSX.Element {
     !completedMatch &&
     ['idle', 'joining', 'queued', 'leaving', 'match_found', 'ready_check'].includes(queueStatus)
   const [installationReady, setInstallationReady] = useState<boolean | null>(null)
-  const [friendsRailMode, setFriendsRailMode] = useState<'collapsed' | 'peek' | 'pinned'>('pinned')
+  const [friendsRailMode, setFriendsRailMode] = useState<'collapsed' | 'peek' | 'pinned'>(
+    // A phone has no room to keep the list open beside the page.
+    isMobileWeb() ? 'collapsed' : 'pinned'
+  )
   const friendsCollapsed = friendsRailMode === 'collapsed'
   const [friendsHoverOpenDisabledUntil, setFriendsHoverOpenDisabledUntil] = useState(0)
   const [missionsOpen, setMissionsOpen] = useState(false)
@@ -348,7 +353,7 @@ export function LobbyPage(): JSX.Element {
     if (completedMatch) dismissCompletedMatch()
     if (nextPage === 'profile') collapseFriendsSidebar()
     if (nextPage === 'communities') {
-      setFriendsRailMode('pinned')
+      if (!isMobileWeb()) setFriendsRailMode('pinned')
       if (!useCommunitiesStore.getState().editing) useCommunitiesStore.getState().setView('home')
     }
     if (nextPage === 'profile') setProfileTab('overview')
@@ -620,7 +625,7 @@ export function LobbyPage(): JSX.Element {
       <InventoryDialogs />
       {content && (
         <div
-          className={`vgui-page-host relative z-10 transition-[padding-right] duration-300 ease-out ${showingMatchSession ? 'h-dvh overflow-hidden pt-16 sm:pt-20' : 'bg-linear-to-t from-neutral-950 via-neutral-950/80 to-neutral-950/25 pt-16 backdrop-blur-md sm:pt-20'} ${showingMatchSession ? '' : showingPlaySelection || page === 'store' ? 'h-dvh overflow-hidden' : 'min-h-screen'} ${
+          className={`vgui-page-host relative z-10 transition-[padding-right] duration-300 ease-out ${showingMatchSession ? 'h-dvh overflow-hidden pt-16 sm:pt-20 mobile:pt-12!' : 'bg-linear-to-t from-neutral-950 via-neutral-950/80 to-neutral-950/25 pt-16 backdrop-blur-md sm:pt-20 mobile:pt-12!'} ${showingMatchSession ? '' : showingPlaySelection || page === 'store' ? 'h-dvh overflow-hidden' : 'min-h-screen'} ${
             // The friends rail renders nothing while a match needs attention, so
             // its reserved width must be released for the whole match lifecycle.
             matchNavigationLocked ? 'md:pr-0' : friendsCollapsed ? 'md:pr-11' : 'md:pr-72'

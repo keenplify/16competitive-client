@@ -1,6 +1,6 @@
 import type { JSX } from 'react'
 import type { FriendPlayer } from '../../../../shared/friends'
-import { Search, Users } from 'lucide-react'
+import { Search, Smartphone, Users } from 'lucide-react'
 import { ProfileRankInsignia } from '../../components/ui/ProfileRankInsignia'
 
 interface CollapsedFriendRailProps {
@@ -54,11 +54,18 @@ export function CollapsedFriendRail({
                           ariaLabel={friend.username}
                           className="size-8"
                         />
-                        {friend.presence !== 'OFFLINE' && (
-                          <span
-                            className={`absolute right-1 bottom-1 size-1.5 rounded-full ${friend.presence === 'IN_GAME' ? 'bg-amber-300' : 'bg-emerald-300'}`}
+                        {friend.presence === 'ONLINE' && friend.mobile ? (
+                          <Smartphone
+                            className="absolute right-0.5 bottom-0.5 size-2.5 text-emerald-300"
                             aria-hidden="true"
                           />
+                        ) : (
+                          friend.presence !== 'OFFLINE' && (
+                            <span
+                              className={`absolute right-1 bottom-1 size-1.5 rounded-full ${friend.presence === 'IN_GAME' ? 'bg-amber-300' : 'bg-emerald-300'}`}
+                              aria-hidden="true"
+                            />
+                          )
                         )}
                       </div>
                     ))}

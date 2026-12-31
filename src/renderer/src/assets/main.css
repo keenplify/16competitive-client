@@ -8,6 +8,9 @@
 @import '@fontsource/rajdhani/600.css';
 @import '@fontsource/rajdhani/700.css';
 
+/* The web app on a phone or tablet: `mobile:` styles apply only there. */
+@custom-variant mobile (&:where(.mobile-web, .mobile-web *));
+
 @theme {
   --font-sans: 'Rajdhani', sans-serif;
   --font-audiowide: 'Audiowide', sans-serif;

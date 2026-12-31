@@ -29,6 +29,7 @@ import { useCustomGamesStore } from '../matchmaking/custom-games.store'
 import { useNavigationStore } from '../navigation/navigation.store'
 import { useWindowFocusStore } from '../navigation/window-focus.store'
 import { usePartyStore, type ChatTab } from './party.store'
+import { isMobileWeb } from '../../web-runtime'
 
 // Matches the backend's contributors/default-community.ts platform fallback.
 const PLATFORM_COMMUNITY_ID = '57653b74-0b2d-48a3-b3ae-83f3780f94a3'
@@ -152,7 +153,8 @@ export function PartyChat(): JSX.Element {
   } | null>(null)
   useDismissibleMenu(Boolean(playerMenu), playerMenuRef, () => setPlayerMenu(null))
   const chatDock = useCustomGamesStore((state) => state.chatDock)
-  const [floatingOpen, setChatOpen] = useState(true)
+  // On a phone the open chat would cover most of the page.
+  const [floatingOpen, setChatOpen] = useState(() => !isMobileWeb())
   const chatOpen = Boolean(chatDock) || floatingOpen
   const [minimizedPing, setMinimizedPing] = useState<MinimizedChatPing | null>(null)
   const chatVisible =
@@ -610,7 +612,8 @@ export function PartyChat(): JSX.Element {
       )}
       {chatOpen && (
         <aside
-          className="lobby-chat-panel fixed bottom-4 left-4 z-[21] flex h-72 w-[calc(100%-2rem)] max-w-lg flex-col overflow-hidden border border-white/20 bg-black/75 text-white shadow-2xl backdrop-blur-sm"
+          // On a phone the open chat takes the whole screen: there is no room to read beside it.
+          className={`lobby-chat-panel fixed flex flex-col overflow-hidden border border-white/20 text-white shadow-2xl backdrop-blur-sm ${isMobileWeb() && !chatDock ? 'inset-0 z-[60] bg-neutral-950/95' : 'bottom-4 left-4 z-[21] h-72 w-[calc(100%-2rem)] max-w-lg bg-black/75'}`}
           data-active={activeSurface === 'chat'}
           onPointerDownCapture={() => !chatDock && activate('chat')}
           onFocusCapture={() => !chatDock && activate('chat')}

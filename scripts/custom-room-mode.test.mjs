@@ -145,7 +145,7 @@ async function formHarness(
         : specifier === '../auth/auth.store'
         ? { useAuthStore: (select) => select({ session: null }) }
         : specifier === '../../web-runtime'
-        ? { isWebRuntime: () => false }
+        ? { isWebRuntime: () => false, isMobileWeb: () => false }
         : specifier === './WebHelperSetup'
           ? { WebHelperSetup: () => null }
           : specifier === './web-helper-prompt.store'

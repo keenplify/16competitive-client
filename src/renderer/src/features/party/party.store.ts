@@ -12,6 +12,10 @@ import { useAuthStore } from '../auth/auth.store'
 import { playChatMessageSound } from '../chat/chat-message-sound'
 import { useLobbyLoadoutStore } from './lobby-loadout.store'
 import { buildMarketingLobby, MARKETING_LOBBY_ENABLED } from './marketing-lobby'
+import { isMobileWeb } from '../../web-runtime'
+
+/** A party exists to queue together, and a phone or tablet cannot play. */
+const MOBILE_PARTY_MESSAGE = 'Parties are available on desktop only.'
 import { communityLinks, resolveCommunityLinks } from '../community/links'
 
 type PartyRequestStatus = 'idle' | 'loading' | 'inviting' | 'responding' | 'leaving'
@@ -480,6 +484,10 @@ export const usePartyStore = create<PartyState>((set, get) => ({
       set({ notice: 'The marketing lobby is local-only.' })
       return
     }
+    if (isMobileWeb()) {
+      set({ error: MOBILE_PARTY_MESSAGE })
+      return
+    }
     const username = get().inviteUsername.trim()
     if (!/^[A-Za-z0-9_]{3,32}$/.test(username)) {
       set({ error: 'Enter a username with 3–32 letters, numbers, or underscores.' })
@@ -510,6 +518,10 @@ export const usePartyStore = create<PartyState>((set, get) => ({
       set({ notice: 'The marketing lobby is local-only.' })
       return
     }
+    if (isMobileWeb()) {
+      set({ error: MOBILE_PARTY_MESSAGE })
+      return
+    }
     if (!/^[A-Za-z0-9_]{3,32}$/.test(username)) {
       set({ error: 'That friend has an invalid username.' })
       return
@@ -531,6 +543,10 @@ export const usePartyStore = create<PartyState>((set, get) => ({
   respond: async (invitationId, decision) => {
     if (MARKETING_LOBBY_ENABLED) {
       set({ notice: 'The marketing lobby is local-only.' })
+      return
+    }
+    if (decision === 'accept' && isMobileWeb()) {
+      set({ error: MOBILE_PARTY_MESSAGE })
       return
     }
     set({ status: 'responding', error: null, notice: null })

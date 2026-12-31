@@ -626,14 +626,14 @@ export function ShopPage(): JSX.Element {
   }, [])
 
   return (
-    <main className="shop-page flex h-[calc(100dvh-4rem)] min-h-0 w-full flex-col overflow-hidden p-4 text-white sm:h-[calc(100dvh-5rem)] sm:p-6 xl:p-8">
+    <main className="shop-page flex h-[calc(100dvh-4rem)] min-h-0 w-full flex-col overflow-hidden p-4 text-white sm:h-[calc(100dvh-5rem)] sm:p-6 xl:p-8 mobile:h-[calc(100dvh-3rem)]! mobile:p-3!">
       <div className="flex min-h-0 w-full flex-1 flex-col">
         <ClassicModeBanner />
-        <header className="flex shrink-0 flex-wrap items-end justify-between gap-5 border-b border-white/10 pb-6 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]">
+        <header className="flex shrink-0 flex-wrap items-end justify-between gap-5 border-b border-white/10 pb-6 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)] mobile:items-center! mobile:gap-2! mobile:pb-2!">
           <div>
-            <p className="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Store</p>
-            <h1 className="mt-2 text-3xl font-semibold">{t('nav.store')}</h1>
-            <p className="mt-2 text-sm text-neutral-200">
+            <p className="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase mobile:hidden">Store</p>
+            <h1 className="mt-2 text-3xl font-semibold mobile:mt-0! mobile:text-xl!">{t('nav.store')}</h1>
+            <p className="mt-2 text-sm text-neutral-200 mobile:hidden">
               Earn Points by playing. Papa Cash is the premium currency.
             </p>
           </div>
@@ -663,7 +663,7 @@ export function ShopPage(): JSX.Element {
         <div
           ref={scrollRef}
           id={scrollContainerId}
-          className="shop-scroll mt-5 min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
+          className="shop-scroll mt-5 mobile:mt-2! min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
           tabIndex={0}
           aria-label={t('nav.store')}
         >

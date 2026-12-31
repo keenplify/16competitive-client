@@ -72,7 +72,7 @@ window.show=({theme,owner,rail})=>{
                 'use-effective-launcher-theme': `export const useEffectiveLauncherTheme=()=>window.theme;`,
                 'asset-download-gate': `export const highlightDownload=noop;export const useCheckingGameFiles=()=>false;export const checkingGameFiles=()=>false;export const showResourceProgress=noop;export const highlightActiveDownload=noop;`,
                 'map-previews': `export const localMapPreviews={};`,
-                'web-runtime': `export const isWebRuntime=()=>false;`
+                'web-runtime': `export const isWebRuntime=()=>false;export const isMobileWeb=()=>false;`
               }
               const name = args.path.split('/').at(-1)
               const hook =

@@ -730,6 +730,17 @@
   }
 }
 
+/* The web app on a phone: the top bar is shorter there and the screen has no room for margins. */
+:root[data-launcher-theme='vgui2'].mobile-web .vgui-page-window-host {
+  inset: 3.25rem 0.5rem 0.5rem;
+}
+:root[data-launcher-theme='vgui2'].mobile-web .vgui-page-window-host.vgui-with-friends {
+  right: 18.5rem;
+}
+:root[data-launcher-theme='vgui2'].mobile-web .vgui-page-window-host.vgui-friends-collapsed {
+  right: 3.25rem;
+}
+
 :root[data-launcher-theme='vgui2'] [data-modal-dialog]::backdrop {
   background: rgb(0 0 0 / 25%);
 }

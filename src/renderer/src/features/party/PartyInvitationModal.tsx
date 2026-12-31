@@ -2,13 +2,15 @@ import { ModalDialog } from '../../components/ui/ModalDialog'
 import type { JSX } from 'react'
 import { Button } from '../../components/ui/Button'
 import { usePartyStore } from './party.store'
+import { isMobileWeb } from '../../web-runtime'
 
 export function PartyInvitationModal(): JSX.Element | null {
   const invitations = usePartyStore((state) => state.invitations)
   const status = usePartyStore((state) => state.status)
   const respond = usePartyStore((state) => state.respond)
 
-  if (invitations.length === 0) return null
+  // A phone or tablet cannot play, so it is not asked to join a party.
+  if (invitations.length === 0 || isMobileWeb()) return null
 
   return (
     <ModalDialog

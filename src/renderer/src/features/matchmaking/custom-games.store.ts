@@ -1,5 +1,5 @@
 import { waitForGameFiles } from '../skins/asset-download-gate'
-import { isWebRuntime as pguardWebRuntime } from '../../web-runtime'
+import { isMobileWeb, isWebRuntime as pguardWebRuntime } from '../../web-runtime'
 import { verifyInstalledNativeHelper } from './native-helper-action'
 import { useWebHelperPromptStore } from './web-helper-prompt.store'
 import {
@@ -327,6 +327,7 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     }
   },
   createRoom: async (settings) => {
+    if (isMobileWeb()) return false
     if (!(await ensureRequiredWebHelper(() => void get().createRoom(settings)))) return false
     if (!(await waitForGameFiles(settings.mode))) return false
     set({ error: null })
@@ -420,6 +421,7 @@ export const useCustomGamesStore = create<CustomGamesState>((set, get) => ({
     }
   },
   joinRoom: async (roomId, password, hostApiUrl) => {
+    if (isMobileWeb()) return false
     if (!(await ensureRequiredWebHelper(() => void get().joinRoom(roomId, password, hostApiUrl))))
       return false
     const room = get().rooms.find(candidate => candidate.id === roomId)

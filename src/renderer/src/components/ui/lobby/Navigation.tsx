@@ -14,6 +14,7 @@ import { PlayWindowStatus } from '../../../features/matchmaking/PlayWindowStatus
 import { useHeaderPastFirstScreen, useHeaderScrolled } from './useHeaderScrolled'
 import { useCommunitiesStore } from '../../../features/communities/communities.store'
 import { usePartnerBrandingStore } from '../../../features/partner-branding/partner-branding.store'
+import { isMobileWeb } from '../../../web-runtime'
 
 const pages = [
   { id: 'demos', labelKey: 'nav.demos', icon: pageIcons.demos },
@@ -81,8 +82,9 @@ export function LobbyNavigation({
   const nodes = useMatchmakingStore((state) => state.nodes)
   const selectedNodeId = useMatchmakingStore((state) => state.selectedNodeId)
   const playWindowNode = displayedPlayWindowNode(nodes, selectedNodeId)
+  const playUnavailable = isMobileWeb()
   const canNavigate = (page: LobbyPageId): boolean =>
-    !locked || page === 'settings' || page === 'play'
+    page === 'play' ? !playUnavailable : !locked || page === 'settings'
   const activeMissions =
     missionSnapshot?.quests.filter((quest) => !quest.completed && quest.progress < quest.target)
       .length ?? 0
@@ -91,7 +93,7 @@ export function LobbyNavigation({
     <nav
       data-i18n-skip
       className={twMerge(
-        'pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center px-3 sm:h-20 sm:px-5',
+        'pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center px-3 sm:h-20 sm:px-5 mobile:h-12!',
         className
       )}
       aria-label={t('nav.lobbyNavigation')}
@@ -205,6 +207,7 @@ export function LobbyNavigation({
               data-idle-hint-target={isPlay ? 'play' : undefined}
               disabled={!canNavigate(id)}
               aria-label={label}
+              title={isPlay && playUnavailable ? t('nav.playDesktopOnly') : undefined}
               aria-current={active ? 'page' : undefined}
               onClick={() => {
                 onNavigate(id)
@@ -227,7 +230,15 @@ export function LobbyNavigation({
                 )}
                 aria-hidden="true"
               />
-              <span className="relative z-10 hidden max-w-36 truncate sm:inline">{label}</span>
+              {/* A phone has room for the current page's name only. */}
+              <span
+                className={twMerge(
+                  'relative z-10 max-w-36 truncate',
+                  playUnavailable ? (active ? 'inline' : 'hidden') : 'hidden sm:inline'
+                )}
+              >
+                {label}
+              </span>
             </button>
           )
         })}

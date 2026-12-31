@@ -152,7 +152,7 @@ export function SkinAssetSyncIndicator(): React.JSX.Element | null {
         className="flex items-center gap-2  border border-cyan-300/30 bg-slate-950/90 px-3 py-2 text-cyan-100 shadow-xl backdrop-blur transition hover:bg-slate-800"
       >
         <Clipboard className="size-4" aria-hidden="true" />
-        {reportLabels[language].title}
+        <span className="mobile:sr-only">{reportLabels[language].title}</span>
       </button>
       {renderPanels(
         <>

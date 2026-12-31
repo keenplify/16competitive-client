@@ -332,7 +332,7 @@ export function LiveNowSection({ className }: { className?: string }): JSX.Eleme
       id={SECTION_ID}
       aria-label={t(games.length > 0 ? 'live.listTitle' : 'live.watch')}
       className={twMerge(
-        'relative z-10 min-h-[calc(100vh-5rem)] shrink-0 border-t border-white/15 bg-neutral-950 px-6 pt-10 pb-16',
+        'relative z-10 min-h-[calc(100vh-5rem)] shrink-0 border-t border-white/15 bg-neutral-950 px-6 pt-10 pb-16 mobile:px-3! mobile:pt-4! mobile:pb-6!',
         className
       )}
     >

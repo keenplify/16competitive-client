@@ -125,6 +125,8 @@ test('the regional handoff opens Play > Custom once, before rendering', async ()
       (name) => name === './browser-session' ? session : {
         useNavigationStore: { getState: () => ({ navigate: (page) => { state.page = page } }) },
         useCustomGamesStore: { setState: (patch) => Object.assign(state, patch) },
+        isMobileWeb: () => false,
+        prepareMobileWeb: () => {},
         installDiagnosticLogCapture: () => {},
         installButtonSpotlight: () => {},
         createRoot: () => ({ render: () => {} }),

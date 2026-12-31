@@ -605,7 +605,7 @@ export function ReplayViewer(): JSX.Element | null {
             {/* The picture keeps a 16:9 box from the start, so nothing moves when it arrives. */}
             <div
               className={twMerge(
-                'relative aspect-video max-h-full w-full max-w-[calc((100dvh-14rem)*16/9)] bg-neutral-950',
+                'relative aspect-video max-h-full w-full max-w-[calc((100dvh-14rem)*16/9)] bg-neutral-950 mobile:max-w-[calc((100dvh-12rem)*16/9)]!',
                 fullscreen && 'aspect-auto h-full max-w-none bg-black'
               )}
               ref={picture}
@@ -797,7 +797,8 @@ export function ReplayViewer(): JSX.Element | null {
               <Button
                 variant="primary"
                 hidden={Boolean(live)}
-                className="relative h-11 w-44 shrink-0 gap-2 overflow-hidden rounded-none px-2"
+                // A phone only watches: making a video file there is too heavy.
+                className="relative h-11 w-44 shrink-0 gap-2 overflow-hidden rounded-none px-2 mobile:hidden!"
                 disabled={!ready || busy || (!section && state.clipCount === 0)}
                 onClick={() => void state.exportVideo()}
               >
@@ -846,7 +847,7 @@ export function ReplayViewer(): JSX.Element | null {
               </IconButton>
             </div>
             {/* A line of its own, always present, so the controls never move. */}
-            <div className="relative mt-1 flex h-9 items-center gap-3">
+            <div className="relative mt-1 flex h-9 items-center gap-3 mobile:hidden!">
               <p className="min-w-0 flex-1 truncate text-xs text-neutral-500" title={hint}>
                 {hint}
               </p>

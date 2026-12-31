@@ -51,7 +51,7 @@ export function ClassicModeBanner() {
   // An account limited to CS 1.3 has no Classic Mode switch in Settings.
   const hasSetting = usePartnerGamePreferenceStore((s) => s.game !== 'cs13')
   return enabled ? (
-    <aside className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-l-2 border-amber-400 bg-amber-950/90 px-4 py-2 text-sm text-amber-100">
+    <aside className="mb-3 flex shrink-0 flex-wrap items-center mobile:hidden! justify-between gap-x-4 gap-y-2 border-l-2 border-amber-400 bg-amber-950/90 px-4 py-2 text-sm text-amber-100">
       <p role="status" className="min-w-0 flex-1 basis-64">
         <strong>{t('classic.on')}</strong> {t('classic.banner')}
       </p>

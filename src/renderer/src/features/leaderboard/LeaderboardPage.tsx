@@ -102,7 +102,7 @@ export function LeaderboardPage(): JSX.Element {
     : 'grid-cols-[3.5rem_1fr_auto] gap-4'
 
   return (
-    <main className="leaderboard-page min-h-[calc(100vh-4rem)] w-full p-5 text-white sm:min-h-[calc(100vh-5rem)] sm:p-10">
+    <main className="leaderboard-page min-h-[calc(100vh-4rem)] w-full p-5 text-white sm:min-h-[calc(100vh-5rem)] sm:p-10 mobile:p-3!">
       <header className="mx-auto flex max-w-3xl flex-wrap items-end justify-between gap-4 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]">
         <div>
           <p className="text-xs font-bold tracking-[.2em] text-sky-400 uppercase">Rankings</p>

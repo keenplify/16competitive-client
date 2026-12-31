@@ -490,11 +490,11 @@ export function SettingsPage(): JSX.Element {
     <main
       ref={scrollRef}
       onScroll={updateActiveSection}
-      className="h-[calc(100vh-5rem)] overflow-y-auto scroll-smooth text-white"
+      className="h-[calc(100vh-5rem)] overflow-y-auto scroll-smooth text-white mobile:h-[calc(100dvh-3rem)]!"
       data-page-scroll="settings"
     >
-      <div className="settings-content mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:py-10">
-        <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+      <div className="settings-content mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:py-10 mobile:px-3! mobile:py-3!">
+        <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-start mobile:mb-3!">
           <div className="settings-heading min-w-0 flex-1">
             <p className="text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">Settings</p>
             <h1 className="mt-2 text-3xl font-semibold">

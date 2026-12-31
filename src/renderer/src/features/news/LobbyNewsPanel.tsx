@@ -75,18 +75,19 @@ export function LobbyNewsPanel({ className }: LobbyNewsPanelProps): JSX.Element 
   return (
     <aside
       className={twMerge(
-        'lobby-news-rail hidden w-64 shrink-0 overflow-y-auto p-4 md:block',
+        // On a phone the rail never scrolls: what does not fit is left out.
+        'lobby-news-rail hidden w-64 shrink-0 overflow-y-auto p-4 md:block mobile:w-52 mobile:overflow-hidden! mobile:p-2! mobile:pb-14!',
         className
       )}
     >
-      <div className="space-y-2">
+      <div className="space-y-2 mobile:flex mobile:h-full mobile:flex-col mobile:flex-wrap mobile:content-start mobile:gap-2 mobile:space-y-0! mobile:*:w-full">
         {operation && (
           <button
             type="button"
             onClick={openOperation}
             className="group relative block w-full overflow-hidden border border-amber-300/25 bg-neutral-950/85 text-left shadow-xl transition hover:-translate-y-0.5 hover:border-amber-300/60 hover:shadow-[0_12px_30px_rgba(245,158,11,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           >
-            <span className="block h-44 w-full bg-[radial-gradient(circle_at_center,_rgba(245,158,11,0.2),_rgba(10,10,10,0.95)_72%)]" />
+            <span className="block h-44 w-full mobile:h-28 bg-[radial-gradient(circle_at_center,_rgba(245,158,11,0.2),_rgba(10,10,10,0.95)_72%)]" />
             {operationBannerUrl && (
               <img
                 src={operationBannerUrl}
@@ -100,7 +101,7 @@ export function LobbyNewsPanel({ className }: LobbyNewsPanelProps): JSX.Element 
               Active Operation
             </span>
             <span className="absolute inset-x-0 bottom-0 p-3">
-              <span className="block text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase">
+              <span className="block text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase mobile:hidden">
                 View Operation
               </span>
               <strong className="mt-1 line-clamp-2 block text-sm leading-5 text-white">

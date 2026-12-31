@@ -224,7 +224,7 @@ async function harness({
       useLanguageStore: { getState: () => ({ language: 'en' }) }
     },
     './custom-games.store': { useCustomGamesStore: { getState: () => ({ currentRoom: null }) } },
-    '../../web-runtime': { isWebRuntime: () => web },
+    '../../web-runtime': { isWebRuntime: () => web, isMobileWeb: () => false },
     './winter-ffa-label': winterModes,
     './play-with-bots': {
       searchAsksForBots: (until, now = Date.now()) => until !== null && now <= until

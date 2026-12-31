@@ -18,6 +18,7 @@ import {
   requestJson
 } from './browser-session'
 import { webSteamLaunchUrl } from './steam-launch'
+import { isMobileWeb } from '../renderer/src/web-runtime'
 import {
   fastestSample,
   parseLatencyMemory,
@@ -56,6 +57,11 @@ let rejectConnect: ((error: Error) => void) | null = null
 let reconnectTimer: number | null = null
 let heartbeatTimer: number | null = null
 let authenticated = false
+/** A server from before phones were let in refuses a sign-in that carries `mobile`. */
+let mobileFlagRefused = false
+/** A phone or tablet can browse but not play; friends see it as "Mobile". */
+const mobileFlag = (): { mobile?: true } =>
+  isMobileWeb() && !mobileFlagRefused ? { mobile: true } : {}
 let sentClientMode: 'web' | 'desktop' = 'web'
 let capabilityAuthentication: Promise<void> | null = null
 let capabilityAuthenticated: (() => void) | null = null
@@ -174,7 +180,8 @@ function synchronizeNativeCapability(): void {
     type: 'authenticate',
     token,
     client: mode,
-    globalChatLanguage: currentLanguage()
+    globalChatLanguage: currentLanguage(),
+    ...mobileFlag()
   })
 }
 
@@ -330,7 +337,8 @@ const handleMessage = async (message: MatchmakingServerMessage): Promise<void> =
       type: 'authenticate',
       token,
       client: sentClientMode,
-      globalChatLanguage: currentLanguage()
+      globalChatLanguage: currentLanguage(),
+      ...mobileFlag()
     })
     return
   }
@@ -468,6 +476,23 @@ const openSocket = (): Promise<void> => {
     if (!isCurrent()) return
     try {
       const message = JSON.parse(String(event.data)) as MatchmakingServerMessage
+      if (
+        !authenticated &&
+        Object.keys(mobileFlag()).length > 0 &&
+        (message as { type?: string }).type === 'validation'
+      ) {
+        // An older server: sign in again the way it expects. The phone then shows as "Online".
+        mobileFlagRefused = true
+        const token = getWebSessionToken()
+        if (token)
+          send({
+            type: 'authenticate',
+            token,
+            client: sentClientMode,
+            globalChatLanguage: currentLanguage()
+          })
+        return
+      }
       void handleMessage(message).catch((error) => {
         console.error('[WebMatchmaking] event handling failed', error)
       })

@@ -644,7 +644,7 @@ async function warmupStoreHarness() {
   vm.runInNewContext(source, {
     exports,
     require: (name) => {
-      if (name === '../../web-runtime') return { isWebRuntime: () => false }
+      if (name === '../../web-runtime') return { isWebRuntime: () => false, isMobileWeb: () => false }
       if (name === '../../../../shared/matchmaking') return { isRankedBotSessionMode }
       assert.equal(name, 'zustand')
       return { create }

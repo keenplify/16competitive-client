@@ -51,7 +51,7 @@ async function harness(overrides = {}, region = { selectedNodeId: 'local' }) {
   const context = vm.createContext({ console, Error, window: { api: { customGames: api } } })
   const module = new vm.SourceTextModule(source, { context })
   const mocks = {
-    '../../web-runtime': { isWebRuntime: () => false },
+    '../../web-runtime': { isWebRuntime: () => false, isMobileWeb: () => false },
     './native-helper-action': { verifyInstalledNativeHelper: async () => false },
     '../skins/asset-download-gate': { waitForGameFiles: overrides.checkFiles ?? (async () => true) },
     './web-helper-required.store': {

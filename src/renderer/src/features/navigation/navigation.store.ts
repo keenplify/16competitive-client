@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { isMobileWeb } from '../../web-runtime'
 
 export type LobbyPageId =
   | 'demos'
@@ -44,7 +45,11 @@ export const useNavigationStore = create<NavigationState>((set) => ({
   openStickerStore: (name) =>
     set({ page: 'store', storeStickerSearch: name, settingsTarget: null }),
   settingsTarget: null,
-  navigate: (page) => set({ page, settingsTarget: null, storeStickerSearch: null }),
+  navigate: (page) => {
+    // Every way into the play page ends here, so a phone never reaches it.
+    if (page === 'play' && isMobileWeb()) return
+    set({ page, settingsTarget: null, storeStickerSearch: null })
+  },
   openDiscordSettings: () => set({ page: 'settings', settingsTarget: 'discord' }),
   openClassicModeSettings: () => set({ page: 'settings', settingsTarget: 'classic' }),
   clearSettingsTarget: () => set({ settingsTarget: null }),

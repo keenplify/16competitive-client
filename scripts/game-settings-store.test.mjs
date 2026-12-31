@@ -31,7 +31,7 @@ function harness(web, api, games = [], showToast = () => {}) {
           translate: (_language, key) => key,
           useLanguageStore: { getState: () => ({ language: 'en' }) }
         }
-      if (name.endsWith('web-runtime')) return { isWebRuntime: () => web }
+      if (name.endsWith('web-runtime')) return { isWebRuntime: () => web, isMobileWeb: () => false }
       return { DEFAULT_CROSSHAIR: {}, DEFAULT_PLAYER_PING_KEY: 'G' }
     },
     exports,

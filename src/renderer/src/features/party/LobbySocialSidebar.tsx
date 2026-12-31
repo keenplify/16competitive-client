@@ -9,12 +9,14 @@ import {
   MessageCircle,
   Pin,
   Search,
+  Smartphone,
   UserRound,
   UserMinus,
   UserPlus,
   Users,
   X
 } from 'lucide-react'
+import { isMobileWeb } from '../../web-runtime'
 import {
   useEffect,
   useId,
@@ -69,7 +71,13 @@ function RankPopover({
   const tooltipId = useId()
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null)
   const presence =
-    player.presence === 'IN_GAME' ? 'In game' : player.presence === 'ONLINE' ? 'Online' : 'Offline'
+    player.presence === 'IN_GAME'
+      ? 'In game'
+      : player.presence === 'ONLINE'
+        ? player.mobile
+          ? 'Mobile'
+          : 'Online'
+        : 'Offline'
   const progress = profileRankProgress(player.profileXp)
   const progressPercent = Math.min(
     100,
@@ -163,8 +171,11 @@ function FriendRow({
         className="size-8"
         nameClassName={`min-w-0 truncate text-xs font-semibold ${online ? 'text-neutral-100' : 'text-neutral-500'}`}
       />
+      {friend.presence === 'ONLINE' && friend.mobile && (
+        <Smartphone className="size-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+      )}
       <div className="flex items-center opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
-        {canInvite && friend.presence === 'ONLINE' && (
+        {canInvite && friend.presence === 'ONLINE' && !friend.mobile && (
           <button
             type="button"
             className="  p-1.5 text-sky-300 hover:bg-sky-400/15 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-sky-400"
@@ -360,8 +371,9 @@ export function LobbySocialSidebar({
   const isSearching =
     queueStatus === 'joining' || queueStatus === 'queued' || queueStatus === 'leaving'
   const isFull = party?.members.length === 5
-  const canInvite = !isFull && !isSearching
-  const notificationCount = partyInvitations.length + friendRequests.length
+  const canInvite = !isFull && !isSearching && !isMobileWeb()
+  const notificationCount =
+    (isMobileWeb() ? 0 : partyInvitations.length) + friendRequests.length
   const matchNeedsAttention = [
     'match_found',
     'ready_check',
@@ -371,7 +383,14 @@ export function LobbySocialSidebar({
   ].includes(queueStatus)
   const groups = [
     { label: 'In game', items: friends.filter((friend) => friend.presence === 'IN_GAME') },
-    { label: 'Online', items: friends.filter((friend) => friend.presence === 'ONLINE') },
+    {
+      label: 'Online',
+      items: friends.filter((friend) => friend.presence === 'ONLINE' && !friend.mobile)
+    },
+    {
+      label: 'Mobile',
+      items: friends.filter((friend) => friend.presence === 'ONLINE' && friend.mobile)
+    },
     { label: 'Offline', items: friends.filter((friend) => friend.presence === 'OFFLINE') }
   ]
 

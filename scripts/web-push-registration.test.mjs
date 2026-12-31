@@ -139,7 +139,7 @@ function queue(ensureBrowserPush) {
   )(
     (name) => {
       if (name === 'zustand') return { create }
-      if (name.endsWith('web-runtime')) return { isWebRuntime: () => true }
+      if (name.endsWith('web-runtime')) return { isWebRuntime: () => true, isMobileWeb: () => false }
       if (name.endsWith('browser-push')) return { ensureBrowserPush }
       if (name.endsWith('i18n/i18n'))
         return { useLanguageStore: { getState: () => ({ language: 'tl' }) } }

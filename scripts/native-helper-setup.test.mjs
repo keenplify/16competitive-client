@@ -184,7 +184,7 @@ test('login prompt renders across lobby pages and never queues without an explic
     require: (name) => {
       if (name === 'react') return { useEffect: () => {}, useRef: (current) => ({ current }) }
       if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }) }
-      if (name === '../../web-runtime') return { isWebRuntime: () => web }
+      if (name === '../../web-runtime') return { isWebRuntime: () => web, isMobileWeb: () => false }
       if (name === '../auth/auth.store')
         return {
           useAuthStore: (select) =>
