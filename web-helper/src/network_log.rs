@@ -65,6 +65,7 @@ pub(crate) fn middleware(
     let target = target(request.url());
     let url = request.url().to_owned();
     let method = request.method().to_owned();
+    crate::api_ping::used(&url);
     let started = Instant::now();
     let result = next.handle(request);
     let elapsed = started.elapsed().as_millis() as u64;

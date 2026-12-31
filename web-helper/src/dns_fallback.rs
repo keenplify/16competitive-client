@@ -31,7 +31,8 @@ pub(crate) fn resolve(netloc: &str) -> io::Result<Vec<SocketAddr>> {
     }
 }
 
-fn resolve_direct(netloc: &str) -> io::Result<Vec<SocketAddr>> {
+/// Without the relays: also used to find out whether the direct route works again.
+pub(crate) fn resolve_direct(netloc: &str) -> io::Result<Vec<SocketAddr>> {
     let system = netloc
         .to_socket_addrs()
         .map(|addresses| addresses.collect::<Vec<_>>());

@@ -8,7 +8,6 @@ use std::{
     fs::{self, OpenOptions},
     io::{Read, Write},
     path::{Path, PathBuf},
-    time::Duration,
 };
 
 #[derive(Deserialize)]

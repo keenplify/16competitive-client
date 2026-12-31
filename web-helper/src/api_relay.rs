@@ -62,6 +62,21 @@ pub(crate) fn connection_failed(url: &str) {
     }
 }
 
+/// Called when new direct connections to the host work again.
+pub(crate) fn recovered(url: &str) {
+    let Some(host) = relayed_host(url) else {
+        return;
+    };
+    if let Ok(mut failing) = failing().lock() {
+        failing.remove(&host);
+    }
+}
+
+/// Whether requests to this URL go through a relay first at the moment.
+pub(crate) fn on_relays(url: &str) -> bool {
+    relayed_host(url).is_some_and(|host| is_failing(&host) && !relays_of(&host).is_empty())
+}
+
 fn is_failing(host: &str) -> bool {
     failing()
         .lock()
@@ -222,6 +237,20 @@ mod tests {
             Err(io::Error::new(io::ErrorKind::NotFound, "no usable address")),
         );
         assert!(missing.is_err());
+    }
+
+    #[test]
+    fn a_host_that_recovered_goes_direct_again() {
+        set_relays("back.example.dev", &[Ipv4Addr::new(185, 70, 196, 213)]);
+        connection_failed("https://back.example.dev/");
+        assert!(on_relays("https://back.example.dev/health"));
+        recovered("https://back.example.dev/health");
+        assert!(!on_relays("https://back.example.dev/health"));
+        assert_eq!(with_relays("back.example.dev", 443, direct()).unwrap(), direct().unwrap());
+        // Without relays there is nothing to be on.
+        set_relays("bare.example.dev", &[]);
+        connection_failed("https://bare.example.dev/");
+        assert!(!on_relays("https://bare.example.dev/health"));
     }
 
     #[test]
