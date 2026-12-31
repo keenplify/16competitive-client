@@ -284,6 +284,43 @@ export function ReplayViewer(): JSX.Element | null {
     }
   }, [liveId, state.status, state.version])
 
+  // A finished match has a card too: frames of its replay go to the service that
+  // keeps it, which holds on to a few for everyone. Its address comes with the
+  // Watch list, so a replay opened from elsewhere sends none.
+  const replayId = state.live || state.recordingId ? null : state.matchId
+  useEffect(() => {
+    if (!replayId || state.status !== 'ready') return
+    const keep = (): void => {
+      try {
+        const { recent, saved } = useLiveGamesStore.getState()
+        const feedUrl = [...recent, ...saved].find((game) => game.id === replayId)?.feedUrl
+        // A paused replay would send the same frame again.
+        if (!feedUrl || !useReplayViewerStore.getState().playback?.playing) return
+        replayViewerParts()
+          .reel?.picture(480, 270)
+          ?.toBlob(
+            (blob) =>
+              void blob
+                ?.arrayBuffer()
+                .then((picture) =>
+                  window.api.liveWatch.sendShot({ id: replayId, feedUrl }, picture)
+                )
+                .catch(() => undefined),
+            'image/webp',
+            0.6
+          )
+      } catch {
+        // The card then keeps the picture it has.
+      }
+    }
+    const first = window.setTimeout(keep, 4000)
+    const timer = window.setInterval(keep, 20_000)
+    return () => {
+      window.clearTimeout(first)
+      window.clearInterval(timer)
+    }
+  }, [replayId, state.status, state.version])
+
   useEffect(() => {
     const update = (): void => setFullscreen(document.fullscreenElement === frame.current)
     document.addEventListener('fullscreenchange', update)

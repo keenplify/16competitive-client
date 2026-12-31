@@ -107,7 +107,7 @@ export interface LiveWatchApi {
    * Shares this device's own frame of a game it is watching (WebP), for the
    * cards of everyone else. The service keeps it for a short while.
    */
-  sendShot(game: LiveGame, picture: ArrayBuffer): Promise<void>
+  sendShot(game: PicturedGame, picture: ArrayBuffer): Promise<void>
 }
 
 export interface LiveGameStatus {
