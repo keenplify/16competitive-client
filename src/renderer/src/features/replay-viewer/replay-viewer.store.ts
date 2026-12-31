@@ -356,6 +356,8 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
       : 'cs16'
     : replayGameOfProtocol(demoNetProtocol(new Uint8Array(demo, 0, Math.min(544, demo.byteLength))))
   const viewModels = await skinViewModels()
+  // The weapon is held in the hand the account plays with (cl_righthand).
+  const cvars = await window.api.gameSettings.getCvars().catch(() => ({}) as Record<string, number>)
   if (run !== loadRun) return false
   // Classic Mode is a CS 1.6 setting; it draws every skin with the original model.
   const classic = game === 'cs16' && useClassicMode.getState().enabled
@@ -377,6 +379,7 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
     },
     // Which first-person model belongs to each skin a player holds.
     viewModels,
+    rightHanded: cvars.cl_righthand !== 0,
     width: WIDTH,
     height: HEIGHT,
     text: reelText(language),
