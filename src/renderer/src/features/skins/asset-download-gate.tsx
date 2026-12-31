@@ -134,7 +134,7 @@ function downloadNotice(): {
     return (
       <div
         id="game-file-progress"
-        className={`relative w-full min-w-0 border-l-2 border-cyan-300 py-1 pl-3 text-sm ${failed && !blocking ? 'pr-8' : 'pr-3'}`}
+        className={`relative w-full min-w-0 overflow-hidden border-l-2 border-cyan-300 py-1 pl-3 text-sm ${failed && !blocking ? 'pr-8' : 'pr-3'}`}
         role="status"
       >
         {failed && !blocking && closeButton}
@@ -158,7 +158,7 @@ function downloadNotice(): {
         )}
         {progress?.currentFile && (
           <p
-            className="mt-1 truncate font-mono text-[11px] text-neutral-400"
+            className="mt-1 w-0 min-w-full truncate font-mono text-[11px] text-neutral-400"
             title={progress.currentFile}
           >
             {progress.currentFile}

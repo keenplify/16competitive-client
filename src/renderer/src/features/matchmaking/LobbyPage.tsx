@@ -299,10 +299,12 @@ export function LobbyPage(): JSX.Element {
     'server_ready'
   ].includes(queueStatus)
   const matchNeedsAttention = queueStatus === 'match_found' || queueStatus === 'ready_check'
+  // The play page keeps the window's height through the ready check too: the custom room
+  // sizes itself from that height and is empty without it.
   const showingPlaySelection =
     page === 'play' &&
     !completedMatch &&
-    ['idle', 'joining', 'queued', 'leaving'].includes(queueStatus)
+    ['idle', 'joining', 'queued', 'leaving', 'match_found', 'ready_check'].includes(queueStatus)
   const [installationReady, setInstallationReady] = useState<boolean | null>(null)
   const [friendsRailMode, setFriendsRailMode] = useState<'collapsed' | 'peek' | 'pinned'>('pinned')
   const friendsCollapsed = friendsRailMode === 'collapsed'
