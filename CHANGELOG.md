@@ -6663,3 +6663,10 @@ All notable changes to 1.6 Competitive Launcher are documented here.
 - Weapon skins are visible to replay viewers without an account.
 - The replay viewer now fits upright phone screens.
 - Closing the replay viewer returns you to the previous screen.
+
+## v2027.103.1 — 2027-01-02
+
+### Live and Replay Cards
+
+- Live and replay cards now support screenshot previews.
+- Map previews appear when a screenshot isn’t available.
