@@ -373,8 +373,8 @@ const show = async (run: number, playerRef: string | null, set: SetState): Promi
     ...(loaded.live ? { live: loaded.live } : { demo }),
     player: playerRef ?? undefined,
     pickPlayer: (roster) => findReelPlayer(roster, names),
-    // The corner text names the player's community when they are in one.
-    watermark: partnerName() ?? undefined,
+    // The export names the player's community or the game the replay came from.
+    watermark: partnerName() ?? (game === 'cs13' ? '1.3 Competitive' : '1.6 Competitive'),
     // The player's own game folder first, then the service for what it lacks.
     // A CS 1.3 recording is drawn with CS 1.3 files, a CS 1.6 one with CS 1.6 files.
     files: async (path) => {
