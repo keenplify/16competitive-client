@@ -46,6 +46,29 @@ function MapPicture({ map, lazy }: { map: string; lazy?: boolean }): JSX.Element
   )
 }
 
+function GamePicture({
+  map,
+  picture,
+  lazy
+}: {
+  map: string
+  picture?: string | null
+  lazy?: boolean
+}): JSX.Element {
+  const [failed, setFailed] = useState<string>()
+  if (!picture || picture === failed) return <MapPicture map={map} lazy={lazy} />
+  return (
+    <img
+      key={picture}
+      src={picture}
+      alt=""
+      className="h-full w-full object-cover"
+      draggable={false}
+      onError={() => setFailed(picture)}
+    />
+  )
+}
+
 function GameTag({ mode }: { mode: string }): JSX.Element {
   return (
     <span className="mr-1.5 border border-white/20 px-1 text-[10px] font-semibold text-neutral-300">
@@ -86,11 +109,7 @@ function LiveGameCard({ game }: { game: LiveGame }): JSX.Element {
       className="group w-full rounded-none border border-white/15 bg-neutral-950/90 text-left transition hover:border-amber-300/70 focus-visible:border-amber-300 focus-visible:outline-none"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
-        {card?.picture ? (
-          <img src={card.picture} alt="" className="h-full w-full object-cover" draggable={false} />
-        ) : (
-          <MapPicture map={game.map} />
-        )}
+        <GamePicture map={game.map} picture={card?.picture} />
         <LiveBadge className="absolute top-1.5 left-1.5" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
           {t('live.watch')}
@@ -151,11 +170,7 @@ function RecentGameCard({ game }: { game: RecentGame }): JSX.Element {
       className="group w-full rounded-none border border-white/15 bg-neutral-950/90 text-left transition hover:border-amber-300/70 focus-visible:border-amber-300 focus-visible:outline-none"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
-        {picture ? (
-          <img src={picture} alt="" className="h-full w-full object-cover" draggable={false} />
-        ) : (
-          <MapPicture map={game.map} lazy />
-        )}
+        <GamePicture map={game.map} picture={picture} lazy />
         <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
           {t('live.watchReplay')}
         </span>
